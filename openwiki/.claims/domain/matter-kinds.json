@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5a02b4132aba78537a3235576dbd00299c469316bb3898836998b11fc4633ae1",
+  "claims": [
+    {
+      "id": "claim_18fc8e47c1b14854a11f6b0c994a5f69",
+      "statement": "Every case carries a matter_kind with three values: public_records (RCW 42.56, the default and every pre-existing row), litigation_discovery (counsel's records pull with no statutory clock), and ferpa_parent (34 CFR 99.10 access by a parent or eligible student); the kind decides which law governs the case.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/migrations/0046_matter_kinds.py",
+          "version": "repo-file-v1:sha256:891551725839630233dee7a844fd23160a13b8d876a30f22330e50af7b6187ef"
+        },
+        {
+          "resource": "repo://apps/records/models.py",
+          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+        },
+        {
+          "resource": "repo://docs/decisions/0004-matter-kinds.md",
+          "version": "repo-file-v1:sha256:8d63977d673f8825b526f344410565715635a8c7099b735a8f1b66189de573a9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9ba3ecd70bfa41a78f1963a3468e6628",
+      "statement": "Case numbers carry the matter kind through independent per-kind sequences with PRR-, LIT-, and FER- prefixes, so a litigation or FERPA number is never mistaken for a public records request.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/models.py",
+          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_request_numbering.py",
+          "version": "repo-file-v1:sha256:9fa5af3277945e652145b94ecdcf00d102995cc7da458f562ba99badf58deb71"
+        }
+      ]
+    },
+    {
+      "id": "claim_75b85bcfd4b5438a98bea74bebb72bf7",
+      "statement": "matter_kind is immutable after intake: PublicRecordsRequest.save() raises MATTER_KIND_IMMUTABLE_MESSAGE when matter_kind changes on an existing row (including via update_fields), and the queryset update() and bulk_update() reject matter_kind changes the same way, following ADR 0004.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/models.py",
+          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_matter_kinds.py",
+          "version": "repo-file-v1:sha256:45196fdc401b98b5565ad65f224a7373b6663b30cbc4738695ecd3cbd2568d63"
+        },
+        {
+          "resource": "repo://docs/decisions/0004-matter-kinds.md",
+          "version": "repo-file-v1:sha256:8d63977d673f8825b526f344410565715635a8c7099b735a8f1b66189de573a9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3bf07dc0b1514b4b8f75cfdb192fbb5d",
+      "statement": "Migration 0046 installs a database-level guard, records_prevent_request_matter_kind_rewrite, that rejects a matter_kind rewrite below the ORM on PostgreSQL (BEFORE UPDATE OF trigger) and SQLite (aborting trigger), and re-arms the description trigger because the SQLite table rebuild drops triggers.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/migrations/0046_matter_kinds.py",
+          "version": "repo-file-v1:sha256:891551725839630233dee7a844fd23160a13b8d876a30f22330e50af7b6187ef"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_matter_kinds.py",
+          "version": "repo-file-v1:sha256:45196fdc401b98b5565ad65f224a7373b6663b30cbc4738695ecd3cbd2568d63"
+        }
+      ]
+    },
+    {
+      "id": "claim_95c05e7762604dc5a3e13f518bef2e6f",
+      "statement": "Intake refuses any non-public_records kind on a requester-originated channel (portal and email, the REQUESTER_ORIGINATED_CHANNELS set), so the anonymous public form and the intake mailbox can only open public records requests; only a staff actor on a staff channel may open a litigation or FERPA matter.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/email_intake.py",
+          "version": "repo-file-v1:sha256:23c532435ade13e5abddd754baec89bfd7c022d35546e6b0ab74e223ac720329"
+        },
+        {
+          "resource": "repo://apps/records/intake.py",
+          "version": "repo-file-v1:sha256:7632bcf6003be7b66519e4d7911ae7256943e48791ba8de10aa3d9327fb35822"
+        },
+        {
+          "resource": "repo://apps/records/models.py",
+          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+        },
+        {
+          "resource": "repo://apps/records/public_views.py",
+          "version": "repo-file-v1:sha256:8bd2b4ddc224bb25fa781a41b2c508c88574c15ea1e8ecdc3c98368eca052048"
+        }
+      ]
+    },
+    {
+      "id": "claim_f78afa8c413742adad09add0d1d9d9a9",
+      "statement": "The staff intake API accepts a matter_kind only on mail, in-person, and phone channels and defaults it to public_records when omitted.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+        }
+      ]
+    },
+    {
+      "id": "claim_2fd3e435c5744bb693f8d6b4826ec4fb",
+      "statement": "Intake sets the clock by kind: a public_records request gets statutory_response_due through the compute_statutory_deadline task, a ferpa_parent request gets ferpa_access_due (received date plus 45 calendar days) in the same creation transaction, and a litigation request gets no statutory date; compute_statutory_deadline itself returns without a deadline for any non-public-records kind.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/deadlines.py",
+          "version": "repo-file-v1:sha256:d2230b8005b236943e8921f3e7ca5f55e6ed450100e4711a799a666a034b4047"
+        },
+        {
+          "resource": "repo://apps/records/intake.py",
+          "version": "repo-file-v1:sha256:7632bcf6003be7b66519e4d7911ae7256943e48791ba8de10aa3d9327fb35822"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+        }
+      ]
+    },
+    {
+      "id": "claim_212872918e7d4b838d2355589224ba0a",
+      "statement": "The FERPA clock is calendar-day arithmetic in ferpa_access_due(), which shares none of the RCW 42.56.520 business-day engine's holiday, after-hours rollover, or clarification-tolling logic, and it is stored in its own field so PRA queries cannot read it as statutory_response_due.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/deadlines.py",
+          "version": "repo-file-v1:sha256:d2230b8005b236943e8921f3e7ca5f55e6ed450100e4711a799a666a034b4047"
+        },
+        {
+          "resource": "repo://apps/records/models.py",
+          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_matter_kinds.py",
+          "version": "repo-file-v1:sha256:45196fdc401b98b5565ad65f224a7373b6663b30cbc4738695ecd3cbd2568d63"
+        }
+      ]
+    },
+    {
+      "id": "claim_913b0f393e3843e68c695b9bec99dd83",
+      "statement": "_create_draft calls _require_kind_allows_correspondence first: a litigation_discovery matter may send no requester correspondence at all, and a non-public-records matter (FERPA) may not send any letter in PRA_STATUTORY_CORRESPONDENCE_KINDS; the PRA set includes acknowledgment, clarification request, scope clarification, estimate revision, interpretation and estimate, fee estimate, no-records closure, nonpayment closure, third-party notice, and denial.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/services.py",
+          "version": "repo-file-v1:sha256:ce3e92e4f599829e1cea1d47722581580ab58761cc5ef7e3ee45d553207d1118"
+        },
+        {
+          "resource": "repo://apps/correspondence/tests/test_interpretation_estimate_letter.py",
+          "version": "repo-file-v1:sha256:e59c9bab40de7ab507e1efa77c1cef15a8af14ea7a9dd3cff949a9aba50182e7"
+        },
+        {
+          "resource": "repo://apps/correspondence/tests/test_scope_letter_draft.py",
+          "version": "repo-file-v1:sha256:a529fb2ec4847c80bd4c647554fb3bbab8922cfc584cfc34810f14268d357ddd"
+        }
+      ]
+    },
+    {
+      "id": "claim_707d829181d04d4b97bdd2931c15f969",
+      "statement": "Merging is refused across matter kinds: merge_requests() raises a ValidationError when the source and target have different matter_kind values.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        },
+        {
+          "resource": "repo://docs/decisions/0004-matter-kinds.md",
+          "version": "repo-file-v1:sha256:8d63977d673f8825b526f344410565715635a8c7099b735a8f1b66189de573a9"
+        }
+      ]
+    },
+    {
+      "id": "claim_820a1c465169434ebb58615e4ba8d5fb",
+      "statement": "The day-5 safety net (auto_acknowledge_safety_net) and the scope and estimate letter drafting sources read only PublicRecordsRequest.objects.public_records(), so litigation and FERPA matters are never queued for an automated acknowledgment or system-drafted RCW letter.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/estimate_letters.py",
+          "version": "repo-file-v1:sha256:2369775914aab0988f9bc0e2b369b4a3a47bdc73289557537a87f35e45ca4b7d"
+        },
+        {
+          "resource": "repo://apps/records/models.py",
+          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+        },
+        {
+          "resource": "repo://apps/records/scope_letters.py",
+          "version": "repo-file-v1:sha256:cb3f3df90fd6b9a68d23c6488431c73b12149cc9f3e7ec9cb79ce3f64f67624a"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+        }
+      ]
+    },
+    {
+      "id": "claim_636076478cd4442a8c46f06189a1d862",
+      "statement": "JLARC reporting counts only public_records requests: build_jlarc_report() draws its request set from public_records(), and classify_request_for_jlarc() refuses any other kind outright rather than storing a classification a later report would have to exclude.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/jlarc.py",
+          "version": "repo-file-v1:sha256:57c6c67727b8ed51960322d4ecc1cbbd42d448318325cab6923b19ee3245d6c4"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_matter_kinds.py",
+          "version": "repo-file-v1:sha256:45196fdc401b98b5565ad65f224a7373b6663b30cbc4738695ecd3cbd2568d63"
+        }
+      ]
+    },
+    {
+      "id": "claim_5a68d2d7423145029e25c37bcd87933c",
+      "statement": "The Next due basis depends on kind: litigation yields no due date, ferpa_parent yields its ferpa_access_due with basis ferpa, and public_records yields the statutory, estimate, or district-target basis; the SQL used for sorting mirrors this logic clause for clause.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/response_due.py",
+          "version": "repo-file-v1:sha256:1758ea8058a3b98c5e96c5a258eedf609c3c8efde3f236a24d49ead23d143f0c"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_next_response_due.py",
+          "version": "repo-file-v1:sha256:fec08585c542d0208c03ff1ba5102718de2d5bafeafac89fdc075f0ef0f3a0b6"
+        }
+      ]
+    },
+    {
+      "id": "claim_b87d20457454479ea27daa1dc8966f16",
+      "statement": "Recording a FERPA identity verification is a Records Officer action: record_ferpa_identity_verification() requires a current Records Officer, a FERPA matter, an allowed method, and a substantive note, stores one append-only FerpaIdentityVerification row per case, and writes a timeline event and audit row; the staff API endpoint is a human-only handoff under the requests.verify_ferpa_identity capability.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/capabilities.py",
+          "version": "repo-file-v1:sha256:3082fc9e1b65f567882ff5c496bc5493205558045a3f3b25d7322db2fb236bfd"
+        },
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+        },
+        {
+          "resource": "repo://apps/records/models.py",
+          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+        },
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_3c19ed4e728549d6a4369a689bd28a45",
+      "statement": "No production release, installment, or disclosure path checks for a FERPA identity verification before disclosing a ferpa_parent matter: the verification model is referenced only by the model, migration, service, API resource, and tests, so the FERPA release gate required by ADR 0004 is an unverified open item.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+        },
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        },
+        {
+          "resource": "repo://docs/decisions/0004-matter-kinds.md",
+          "version": "repo-file-v1:sha256:8d63977d673f8825b526f344410565715635a8c7099b735a8f1b66189de573a9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0dcdc5969af34327b12562a55bc7eb52",
+      "statement": "A compliance guard (matter-kind-ast-guard in test_compliance) asserts that no task reaches record_ferpa_identity_verification, so a background schedule cannot record the identity judgment.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py",
+          "version": "repo-file-v1:sha256:23135f7a29dba4044fa4ee0c5567bb234a34549fc4fb21029cf8d4cc5169a490"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

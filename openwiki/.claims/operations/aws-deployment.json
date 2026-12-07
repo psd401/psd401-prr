@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:4bbf9103cd36a4c348cf59dcc695e8ce0fbb60c8cd6bbc363c24f8991431ac52",
+  "claims": [
+    {
+      "id": "claim_d2034b0efd264ac18f855cc4e3212b54",
+      "statement": "Production is released only by the single CDK command `cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod` run from merged main, with no step between merge and that command.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+        },
+        {
+          "resource": "repo://docs/aws-deploy.md",
+          "version": "repo-file-v1:sha256:5829964428bb8f72f23464d530967959e9483160025266e15897a6605653c320"
+        },
+        {
+          "resource": "repo://infra/cdk/README.md",
+          "version": "repo-file-v1:sha256:01e85ec148d2e175bf399a738551f234a54cbd30c5f8cb49e923b430d14e8b27"
+        }
+      ]
+    },
+    {
+      "id": "claim_b4d0de13e11b44ad9608c3197b8930b4",
+      "statement": "The CDK app defines the production stack `psd401-prr-prod` with termination protection and a separate `psd401-prr-terraform-state` stack; `infra/cdk/` is the only AWS provisioning path, with no console, CLI, or Terraform path for this application's resources.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/app.ts",
+          "version": "repo-file-v1:sha256:c376f2ce925630a58df9f46a17e15bfb8ea99b3e93575557d077817d6e5927aa"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L36-L50",
+          "version": "repo-lines-v1:sha256:7fab35de0463c50599eff46dffe5b8079c57bf18aaa95497abb95489c26bbadb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjZjIxNGI5NzYyMTg5OTkzYjMxOWJkMjlmYWQxYjMzNzZiZTliYTMxMDIyZDE0MjY4MTRkZmI0OTVmODU1NjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MzY4Mjk5YjZiNzc4YzBjMTQxYzI3YmI2NDQxODE0NDI0NmNlOWNlMjA2NWZkZWQ5M2IzMDkwMTcxZjE4OWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkYzI2NTg1YTcyZjEzOWUyZmY0YTJiNTcxMWQxMWQyNGViMDA2YzgwZGMxMTA3NmFjYzM2NWRiY2QzZGU5NDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmZTU1Mzk3YzlhMjM1MzI1ZjRmZjZjMDJiMzFhYWUyZWU1YzYzNjMyMDFmN2VkZjMwYWNhMWNmNjk5Y2Q0ZDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f8ce2d9afc554e0a91c67bc3f1fa144f",
+      "statement": "A CDK deploy uploads the repository as an S3 application asset that excludes .env and .env.* files, openwiki, docs screenshots, frontend build output, node_modules, and local agent scratch directories, so operator-held secrets and generated wiki pages never reach the host.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L775-L830",
+          "version": "repo-lines-v1:sha256:aa0d5ba99dde1400329be47ad3cd0f1ad7990c97ccd260886b1d78e56a488cdf:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZGI0NmRjMjdhZjE5YTFjY2ZmMDRiZTFhMGY5MDM2MzQ4NjRkNmQwNDFkYmQ3NTFhYzY5YmVjN2MyMzYzZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0YzAyMTE3OWQyMmM0ZDFjN2NmOTk1MjhiOWMyYzMyMjkzZjM3NDM4MGI3NmUxYjkxZjA5MzEzZjU4N2MzZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2ZTUzZjhkZGY2ZmVmZTZmMzBhNGY0ZjJkM2JmYTc2ZTM5ODE2NjY5NWM1OTdjMmU3M2Q2ZGE4MWE1NGUxYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3NzVjNDFkOTk4NGI4YWM1ZDA3ZDQ3YmFiODcxZjU3NDUyYTU3ODY2YzIxZTEyNjZkZGVjMWY5YjVlMjJlODcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_28b74b2d85fd40649c2a7093296dec17",
+      "statement": "The deployment runs as an SSM AWS-RunShellScript association on the production host with a 3300-second command timeout and a 3600-second wait for success, so the CDK deploy waits for the host script to finish.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1490-L1505",
+          "version": "repo-lines-v1:sha256:cecf363312c3cfb93386b6277ca71f37b26159b80fcc4824a099ef4fdbec7ccf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNzk4MzY1ZThiY2Y3MzU3ODdjZTYxMDFkNDNjY2MyNzNjYTRjOTRhZGZmNzI2ZGJhZjU5ZjFjNDBhZDQyZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjOWQ5NzUzNDJlOTExZDJkYzNlOGIxYjNlYTJhZTQzYWVkMTY4ZTFkZjE1MzE5ZTQ5ZTY3ZWMyZTI5ZWJkOWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyYzgwMzg5ODNhNDA5Y2Q4MGFlMGM5YjJkMGM2MTA1OGNlZjFlNDc4MTBlMGI1YzM3YWU1ZWI2MmEyM2JiNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyOWEzNTJiMzQ3MTkxYTU3MjI4ZTljZDBiNzJjNTE2MmMzNTI1OGE3YzgwMDQ5Nzc0ZTY4OTc3ZGM1YmMyMGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_29306ee6f57f4b7ebdd580ef73f2218d",
+      "statement": "The host deploy script takes a non-blocking deployment lock and classifies the run as a warm replacement when web, worker, and beat are all running, a cold start when none are running, and a hard failure on a partial runtime.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
+          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+        },
+        {
+          "resource": "repo://infra/cdk/rehearsal/README.md",
+          "version": "repo-file-v1:sha256:3738556ef873ff26c1efa737bf368f63034c131c6c917239d1eb28e19338580c"
+        }
+      ]
+    },
+    {
+      "id": "claim_acd58419951c4aafb01ccbe2b14789fc",
+      "statement": "Each deploy takes an application backup before running migrations, on both warm and cold starts, and runs migrate, the one-time settings import, and verify_settings_secrets before the replacement services take traffic.",
+      "evidence": [
+        {
+          "resource": "repo://docs/aws-deploy.md",
+          "version": "repo-file-v1:sha256:5829964428bb8f72f23464d530967959e9483160025266e15897a6605653c320"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
+          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_881cdf5418ef4fd98bd352f0ab0e840d",
+      "statement": "On a warm start, a failure after the first mutation restores the previous image through a local tag and recreates the previous runtime; on a cold start there is no previous runtime, so the script fails with application_cold_start_rollback_unavailable and leaves the staged release and container state in place.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
+          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+        },
+        {
+          "resource": "repo://infra/cdk/rehearsal/README.md",
+          "version": "repo-file-v1:sha256:3738556ef873ff26c1efa737bf368f63034c131c6c917239d1eb28e19338580c"
+        },
+        {
+          "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts#L440-L452",
+          "version": "repo-lines-v1:sha256:037ba774fc3ab32a1111cfb09f7d32dff4fe72e585fc0e486a7216208dc010d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMjI1MDk0YWVhMWY1NGVkYTA5NjgzYThmZjQwM2VlYWY1ZTVmMGQ3ZWY5MmU4OTI0ZjYyNjk5MDhhNGUzMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhYzFjMDQ5OGFjYjdmOWQyNGYyNGE0M2FlZDhjY2YwOTdhOWMzMzQ1OWExZGNlM2FmZTI2MTk5OWYzMjRjOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2YThlYzg0NzgzNGY4ZjJlOGI2YmI1YzZlNGRiZjg4MTU1MTM0MmE3MjQyOWM0OGRmZmRiYmI2N2E0N2U2YzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ab33b9bde2b849729a46cd5ae03a443a",
+      "statement": "When inbound Gmail is enabled in the settings store, the release reconciles stored eligible unmatched receipts, replays the durable Gmail checkpoint, enqueues a new scheduled poll, and fails the deployment unless the replacement worker completes that exact poll and advances the checkpoint.",
+      "evidence": [
+        {
+          "resource": "repo://docs/aws-deploy.md",
+          "version": "repo-file-v1:sha256:5829964428bb8f72f23464d530967959e9483160025266e15897a6605653c320"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L639-L669",
+          "version": "repo-lines-v1:sha256:2463df012a35a9513b307e0415833b3923a800ed0ee56c0ce475b9171d52ca67:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxY2NhMjkyNDZhYjJjYmNhODdhZTJiOTViNGM3NTViNGIyMTMzOTY5YWEzODk4ZTJhYzM0ZDY1OWYwYjUxZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhMDQxYjRmODFhOTJhYjVjZDg0OTc5NTkxZDBlYzA3MDdjOWU4NzliYmRkNjY2YjBjYTQ4YjAwOWRmNzg1NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiODg5MTdlNzEzOWEzOWUxYjZlNzdlNzk2YmNjZDk3MzRkMzczODg2MGQ4NDNmMmRkM2NmMmFkNTg4ZWQzZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyMTAyNDYwNGM5YWFmOGU1Zjg2ZTA5YmUxZDVmMjU3ZDlkMWQ1MGVmNDZiMTkyNTQ2YmRiODc0N2E5YTBjNzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1c608fb4f28145ff888f3286cd247ac0",
+      "statement": "The release's public-intake check is non-submitting: it fetches /request over HTTPS, requires both signed-form bootstrap cookies, and fetches the built JavaScript asset, and it creates no synthetic public-records request.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/README.md",
+          "version": "repo-file-v1:sha256:01e85ec148d2e175bf399a738551f234a54cbd30c5f8cb49e923b430d14e8b27"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
+          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_2604a1c8098d420eb6b1fd2a797af277",
+      "statement": "Housekeeping after a successful release (image pruning, build-cache pruning, and release-directory pruning) is non-fatal, runs only after the rollback trap is disarmed, and deletes nothing when the container inventory or deployment record cannot be read.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
+          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_9f973483e67f4c3f8ad51f6807a0be16",
+      "statement": "The runtime keys DJANGO_SECRET_KEY and PRR_SETTINGS_ENCRYPTION_KEY live in the Secrets Manager secret psd401-prr/prod/runtime; the stack creates it empty, retains it, never writes its value, and every Django process refuses to start if the secret is missing, unreadable, or malformed.",
+      "evidence": [
+        {
+          "resource": "repo://config/runtime_secrets.py",
+          "version": "repo-file-v1:sha256:e613add84a90a270cfb889f26d07b4dd29ad45144efe2672e7061b78bbe71346"
+        },
+        {
+          "resource": "repo://docs/aws-deploy.md",
+          "version": "repo-file-v1:sha256:5829964428bb8f72f23464d530967959e9483160025266e15897a6605653c320"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L216-L232",
+          "version": "repo-lines-v1:sha256:fb99e3f1a3a7f8cb81ad3b192fc533625b376d1537bae6115f65a3d06e65aa2c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjM2Q1OTg4OWYzMjdjOTk5Yjg0MjRmMWI1YmU2NDdmOGY2MzFjNzIxMDE4NDY4MTQxOTczN2NiZTNmZjJmNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiZDI0ZTVhNmQ4NTJmMzIwM2NlYWVmOGFmNWExZmJjNjU5ZGNmODVjYzdkZmMwMGYwZTgyMGEwZTg3ZGYzYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxMjBlOGEzOTQ0M2ZiZTQ4OTE0YzEwYWU5NGYyNWFiZTE0N2VkYjJlYzkwYTAzNTMwMzA2NDczZDRkNTVmYmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_47c1edc8991d4fdd9229617698a7d622",
+      "statement": "Three CloudWatch alarms (app backup missing or failed, root disk at or above 80 percent, and inbound Gmail missing or failed) notify one SNS topic on ALARM and OK transitions, and the topic emails the addresses listed in alarmEmails in config.ts.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/config.ts",
+          "version": "repo-file-v1:sha256:dea64e93316d630c61a463d1c5bd4e53150cffb0232a77ca6e47ed2c4794f275"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1655-L1760",
+          "version": "repo-lines-v1:sha256:a0a705bef9522da52950274f94d796fb0599f9503eace36a71370a92a780a030:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2MDlhNTY2Yjc1YzRiNTMxZGY5ODY2ZmYzNzAxYWE0YzhhYjk1YzE1NDBjM2M0ZDNiZWY5MDM4NjIyMzY3MmNmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4OWFkNzYwNmYxMjE4YmZiNWJjYTQ3OTUzYjBhYTRlZWZhMjdlOTBiYzk5ODc3ZmZiNzMwODljYWY2NTljNmIxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3NWFjZDY2YjE5ZDhmOWE4NDY2NzNkY2MzZmI5ZjcyMjU0Y2M4ZDcyMWZkZjQ5M2FhYmZiYWZlNmMyZDVjOWQ3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmMTRjNDkyODJmMDU0YmM5YWNhNDQ5OTY3NjEzMjQyZTkxMjZhZjY3MzYwNDYxMDg5ZGY4MGRhMTNlYzVjZTVmIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_619b6143b7a646cc965fd02a3d94c9e6",
+      "statement": "The hosting stack does not own the VPC, internet gateway, Route 53 zone, DNS records, Elastic IP allocation, CDK bootstrap, or the production subnet; the subnet is found by its shared tags and synth fails unless exactly one subnet matches.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/README.md",
+          "version": "repo-file-v1:sha256:01e85ec148d2e175bf399a738551f234a54cbd30c5f8cb49e923b430d14e8b27"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L60-L90",
+          "version": "repo-lines-v1:sha256:c23489ed6a4054d33a7797ca6fe43f8f5f857c51a477b6a7372313d306307540:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3YWNkYjFmY2U0YTE4YTIyYTE0YTRhMmJhYjM4NTc5MjhlYjEwOTZjYWQxNjM0ZTJkMzQ1YjIwNGExODc3MDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViYjExODA0NDU0YTlkNDEyZTczNWM3MGFmMGUyMTMyZGZjNzAzNGQxN2JlMjZiNjk4MmNhZmVjM2QxN2ZjZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwMTBlOGQ2MTY5Mzc1MjQ3NDNlMmZkOTU3YjdiZWM2MTBkNzYwZTg1MjU2MmNhMjNlMDhkNTBkODdjMmE4ZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MWYxYmE2ZWFhZDUyYzI4ZDA3YTU2MDQxYjUyYjM2ZDM0ZjhjNTQ3ODllMTc1N2Q0Yzk0MzQ1NzY0YTNlOGMifQ"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/shared-subnet.ts",
+          "version": "repo-file-v1:sha256:0c5ce4af19c9815362378a9b3c5412cb1bcc639398a8399734f7a8ec9df3f84a"
+        }
+      ]
+    },
+    {
+      "id": "claim_25968a8fcc044c6c9af93383de6b6e7d",
+      "statement": "The runtime IAM role name psd401-prr-prod-runtime is a contract matched by the Terraform google-identity configuration, so renaming it or calling as a user rather than the role breaks keyless Google group lookups.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/README.md",
+          "version": "repo-file-v1:sha256:01e85ec148d2e175bf399a738551f234a54cbd30c5f8cb49e923b430d14e8b27"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L205-L215",
+          "version": "repo-lines-v1:sha256:932fb1bef0a92d5d878db2c64b27e2d4b5a9da60d484fa1939c23a9b522d59d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2MzFjYmFmYjUzYTc2OGJlMGU1NmFiNmMwNGZhMjkwODliNWViYWFmNTk4ZTEwOTFjMjUxMmM1MjlkZWU5MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExNDRlMzM2NjU0ZDVmZDZmYTI4NjZjYWU1YWVlY2ZjNDk4Zjg5Yzg4OTZjNDJkNjA3OGNiMzI5ZTJlYzU5NTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4YzAzZTNjNjQzMzNiZTk1MzA4NmJmZjZlOWQ1ZjFjNjczYTViZmYyMDBlM2MwN2ExMGY0MzEwOWYyNTBkYzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e41706c0441b4ebdb3a01bf75576b273",
+      "statement": "Synthesis is gated by cdk-nag AwsSolutions and CfnGuard rules that treat every unacknowledged finding as an error, so cdk synth fails on new findings, including in credential-free CI synth.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/app.ts",
+          "version": "repo-file-v1:sha256:c376f2ce925630a58df9f46a17e15bfb8ea99b3e93575557d077817d6e5927aa"
+        },
+        {
+          "resource": "repo://infra/cdk/test/app.test.ts#L101-L130",
+          "version": "repo-lines-v1:sha256:43190a7a20803520f6e3655feafeb4cac6acd19ac3b3077678db7eccf808af9c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0NTFhOGVlODhlNDBjOWM4MTkwM2JjMTkwOGRiYjQwZTE5ZGU0NjgzYWFiZWY5YTYyNWE1NmFmMjJjMTA4M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5N2NhMjBjNWNkNTljNDM3NGQxMDA1MjdiODg5ZWE5NTlmNzQwZTM0ZTZkNDI4YmU1NWU0NTM4YmE1NTEwYjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzNDAyY2FmZWRhODJjZmY0MjZiOTQxZThiOTEyYzVhOTg3MDFlOTVhNTYzNTUyOWRiNjUzMTc3YTMwOWY5ZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyMWFjNTc4N2RhYWRmYjYzMmQ2NWMzODAzMzFiMWNhOTJkZGJkNWM4ZWQ4YTdhZTU1MDgxZTllNTM5OGNiZWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cda80a1202484b76b5a7a560b6e82ede",
+      "statement": "The host's security group admits only ports 80 and 443 with no SSH ingress, and AWS Systems Manager is the only management path.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/README.md",
+          "version": "repo-file-v1:sha256:01e85ec148d2e175bf399a738551f234a54cbd30c5f8cb49e923b430d14e8b27"
+        },
+        {
+          "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts#L411-L420",
+          "version": "repo-lines-v1:sha256:24f0ffcd9302810f1e0ff52cad9ede848c90a0cf5f1fc3640c125445c441156e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZWJiMWI2ZGNlMzQyMDcxOTYyMGEwYTgyZGEyYWU5M2JhMGY5Yjc1N2U0MjIzMmQ2NWJlMTVkMWFmYjUzOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5M2ZjOTc4OTQxNDA2MjMwOTZjYTlkYjcxNTQ0MjJkNDA0NGNkZGJmYzk1YWQ0MGRhYTc4NWY5YjkzNDJjZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2ZjExYjFkYTFjMTYwNDk1ZTJmNjJkZTllZjE1M2JmM2JmMTQ4MWI2Mjc3MmNjZjIyNzM1MGQyY2I2ZjlmYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlYWY1YjI2MWQyNDUwY2FjNzY1ZWMzNmI3MjRhOGJiMGQyZjg5OTYwOWNhMjM4YzVmMjU5Mjc4MjkwNTA4OGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b6586126ebd14a138464859369f5b38d",
+      "statement": "District-tunable application settings are changed in the application and not in a release, and only the bootstrap set remains in .env.app; the rest are imported once and later .env.app lines for them are ignored.",
+      "evidence": [
+        {
+          "resource": "repo://docs/aws-deploy.md",
+          "version": "repo-file-v1:sha256:5829964428bb8f72f23464d530967959e9483160025266e15897a6605653c320"
+        }
+      ]
+    },
+    {
+      "id": "claim_f1974e11a6d141758723e82a2457d3ff",
+      "statement": "The CDK unit tests assert the stack template and the deploy script text and cannot prove host behavior; the rehearsal harness runs the synthesized deploy script in an Ubuntu container against stubbed Docker, systemctl, and curl to exercise warm, cold, and partial runtimes.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/rehearsal/README.md",
+          "version": "repo-file-v1:sha256:3738556ef873ff26c1efa737bf368f63034c131c6c917239d1eb28e19338580c"
+        },
+        {
+          "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts",
+          "version": "repo-file-v1:sha256:bb04bddb70a693890752ee4b73b53c0a2f8e49b48ae3e47bfc7e8712793e7e81"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

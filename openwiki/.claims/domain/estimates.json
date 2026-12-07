@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:e7ab0dc5adda5cc50e87e186af4a4194e7dfcca633934b5c03f29ecf5228e9dc",
+  "claims": [
+    {
+      "id": "claim_7542b53d54a74ff8b3baa82bf9bc595b",
+      "statement": "estimate_request() refuses any matter that is not public_records and refuses a deposit above ten percent of the expected charge.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/estimates.py",
+          "version": "repo-file-v1:sha256:ee19340ff254599ef4aace9c7b54f6eadf02e1fdd5e722cae5410217b0191c7e"
+        }
+      ]
+    },
+    {
+      "id": "claim_3fab915964f049a1b19b9f33e9284c7d",
+      "statement": "estimate_request() stores an append-only RecordsEstimate holding its inputs and result and audits it as records.estimate_computed; it does not change request status, estimated_completion, or send anything to a requester.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/estimates.py",
+          "version": "repo-file-v1:sha256:ee19340ff254599ef4aace9c7b54f6eadf02e1fdd5e722cae5410217b0191c7e"
+        }
+      ]
+    },
+    {
+      "id": "claim_0333ee88d11546ff92293f2133c4f88f",
+      "statement": "Responsive-count ranges treat reviewed responsive and withheld records as certain, group unreviewed records by their standing AI suggestion, and scale each group by the measured district-wide agreement rate using a 95% Wilson interval; a group with no measured decisions spans zero to all of its records.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/agreement.py",
+          "version": "repo-file-v1:sha256:bc3c94d3f9d32aa05e8b2bde30c28599269cc8a0fecb6cd8bcd42ae1fadf7178"
+        },
+        {
+          "resource": "repo://apps/records/estimates.py",
+          "version": "repo-file-v1:sha256:ee19340ff254599ef4aace9c7b54f6eadf02e1fdd5e722cae5410217b0191c7e"
+        }
+      ]
+    },
+    {
+      "id": "claim_904aa7b8e93a4b83a5a51111b20519ae",
+      "statement": "The fee is computed only from the adopted fee schedule in effect on the estimate date and applies only to records that would be released (responsive and not withheld); with no adopted schedule the estimate reports no fee rather than guessing one.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/estimates.py",
+          "version": "repo-file-v1:sha256:ee19340ff254599ef4aace9c7b54f6eadf02e1fdd5e722cae5410217b0191c7e"
+        }
+      ]
+    },
+    {
+      "id": "claim_51dad49be9204252a106862541dc3ef2",
+      "statement": "The completion date is derived from review throughput: record.reviewed audit rows in the trailing 20 business days divided by 20, applied to the backlog ahead plus the case's own unreviewed records; with no review in the window no completion date is estimated, and the completion note states that the date covers review only.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/estimates.py",
+          "version": "repo-file-v1:sha256:ee19340ff254599ef4aace9c7b54f6eadf02e1fdd5e722cae5410217b0191c7e"
+        }
+      ]
+    },
+    {
+      "id": "claim_e7c7f3e555534abfaac424c52451a092",
+      "statement": "prepare_estimate_letters() returns zero unless both PRR_AI_ADVISORY_ENABLED and PRR_AI_AUTOMATIC_ESTIMATE_LETTER_ENABLED are on, and it runs hourly at minute 15 with a limit of 10 as the prepare-estimate-letters beat job.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/estimate_letters.py",
+          "version": "repo-file-v1:sha256:2369775914aab0988f9bc0e2b369b4a3a47bdc73289557537a87f35e45ca4b7d"
+        },
+        {
+          "resource": "repo://config/celery.py",
+          "version": "repo-file-v1:sha256:77abf0271b24d1cbf9b5bdd96b635c5089993acea6c52250f3154f683c6a77fc"
+        }
+      ]
+    },
+    {
+      "id": "claim_a622352f261e40ac9449f0e19330d8f3",
+      "statement": "A case becomes ready for an interpretation letter only when it is an open public_records case not in clarification, has a completed request-intent run, has no unreviewed record lacking an AI suggestion, and has no outstanding non-cancelled interpretation letter or estimate computed today.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/estimate_letters.py",
+          "version": "repo-file-v1:sha256:2369775914aab0988f9bc0e2b369b4a3a47bdc73289557537a87f35e45ca4b7d"
+        }
+      ]
+    },
+    {
+      "id": "claim_ad04d7e7889846c5a995566019a7f615",
+      "statement": "The interpretation letter is drafted only when the computed estimate has a completion date; an undated estimate is kept and the case waits for a later run, and a ValidationError for one case is logged without stopping the batch.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/estimate_letters.py",
+          "version": "repo-file-v1:sha256:2369775914aab0988f9bc0e2b369b4a3a47bdc73289557537a87f35e45ca4b7d"
+        }
+      ]
+    },
+    {
+      "id": "claim_2a80e26e399240e18fe31e1f37bb5b8e",
+      "statement": "create_interpretation_estimate_draft() with no actor creates a system-prepared draft, and rejects closed or clarification cases, estimates belonging to another request, estimates with no completion date, missing request-intent summaries, and a second outstanding interpretation letter.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/services.py",
+          "version": "repo-file-v1:sha256:ce3e92e4f599829e1cea1d47722581580ab58761cc5ef7e3ee45d553207d1118"
+        }
+      ]
+    },
+    {
+      "id": "claim_0b238d791e6f466fbf8c6ea9d5b40fa8",
+      "statement": "SYSTEM_PREPARED_DRAFT_KINDS contains only the interpretation-and-estimate kind and the informational scope-letter kind, and _create_draft refuses a system-prepared draft of any other kind or one that is automated or carries an actor.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/services.py",
+          "version": "repo-file-v1:sha256:ce3e92e4f599829e1cea1d47722581580ab58761cc5ef7e3ee45d553207d1118"
+        }
+      ]
+    },
+    {
+      "id": "claim_1770bef5caff4243bcf16e78a0515bf6",
+      "statement": "Approval and sending of a draft require a Records Officer: approve_and_send and the approval step both call the Records Officer check, so no system path approves or queues a system-prepared draft.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/services.py",
+          "version": "repo-file-v1:sha256:ce3e92e4f599829e1cea1d47722581580ab58761cc5ef7e3ee45d553207d1118"
+        }
+      ]
+    },
+    {
+      "id": "claim_35ff7d9d99864085b6503e7171d2b814",
+      "statement": "Confirmed delivery of an interpretation-and-estimate letter creates a non-automated EstimateRevision whose reason names the computed RecordsEstimate, moves estimated_completion to the stated date, and adds a requester-visible status event; computing the estimate alone does not move estimated_completion.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/services.py",
+          "version": "repo-file-v1:sha256:ce3e92e4f599829e1cea1d47722581580ab58761cc5ef7e3ee45d553207d1118"
+        },
+        {
+          "resource": "repo://apps/records/estimates.py",
+          "version": "repo-file-v1:sha256:ee19340ff254599ef4aace9c7b54f6eadf02e1fdd5e722cae5410217b0191c7e"
+        }
+      ]
+    },
+    {
+      "id": "claim_2bab61e5360443e3b01adc6669bb88fa",
+      "statement": "The staff endpoint GET /api/staff/requests/{number}/estimate-letter/ is read-only and returns the waiting interpretation-letter draft together with its stored estimate, which the case-header EstimateLetterCard previews before calling the ordinary approve-and-send endpoint.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+        },
+        {
+          "resource": "repo://frontend/src/case/EstimateLetterCard.tsx",
+          "version": "repo-file-v1:sha256:66ebefb3dbb79bdc56efd251e902b97ece7e9368214edbaf421d4b6cf24176ea"
+        }
+      ]
+    },
+    {
+      "id": "claim_2e9928a242024b42885c48c7dbf2ee68",
+      "statement": "prepare_scope_letters() drafts an informational scope letter only when PRR_AI_AUTOMATIC_SCOPE_LETTER_ENABLED (requiring advisory AI, off by default) is on, and only for an open public_records case not in clarification with a completed request-intent run and a finished Vault count not yet marked prepared, no running scoping session, no Vault collection task, and no unsent scope-clarification letter.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/registry.py",
+          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+        },
+        {
+          "resource": "repo://apps/records/scope_letters.py",
+          "version": "repo-file-v1:sha256:cb3f3df90fd6b9a68d23c6488431c73b12149cc9f3e7ec9cb79ce3f64f67624a"
+        }
+      ]
+    },
+    {
+      "id": "claim_d7b718eebac94c46ab5f37133c82625c",
+      "statement": "Each scope-letter draft is created under a row lock on the request, from the latest finished count and the request-intent summary truncated to 500 characters, with only well-formed narrowing options and a response date ten business days out; every finished count of the case is marked scope_letter_prepared_at even when the draft fails validation, so a deleted draft is not redrafted for the same count.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/scope_letters.py",
+          "version": "repo-file-v1:sha256:cb3f3df90fd6b9a68d23c6488431c73b12149cc9f3e7ec9cb79ce3f64f67624a"
+        }
+      ]
+    },
+    {
+      "id": "claim_e858b1640cfb4d8aa60535d74d051797",
+      "statement": "create_system_scope_letter_draft() has no form argument, always writes the informational form, and creates a system-prepared draft with no author; the clarification form, which tolls the response period on delivery, is only created by the officer-authored create_scope_clarification_draft().",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/services.py",
+          "version": "repo-file-v1:sha256:ce3e92e4f599829e1cea1d47722581580ab58761cc5ef7e3ee45d553207d1118"
+        }
+      ]
+    },
+    {
+      "id": "claim_7c3dd4a4c8114121aaab13e6651d79a0",
+      "statement": "Delivery of an informational scope letter has no request-status effect; only a delivered clarification-form scope letter transitions the request to CLARIFICATION.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/services.py",
+          "version": "repo-file-v1:sha256:ce3e92e4f599829e1cea1d47722581580ab58761cc5ef7e3ee45d553207d1118"
+        }
+      ]
+    },
+    {
+      "id": "claim_f8b6944015c0434abda7bdfb61bb9721",
+      "statement": "The prepare-scope-letters beat job runs every ten minutes with a limit of 10 and drafts only, never sends.",
+      "evidence": [
+        {
+          "resource": "repo://config/celery.py",
+          "version": "repo-file-v1:sha256:77abf0271b24d1cbf9b5bdd96b635c5089993acea6c52250f3154f683c6a77fc"
+        }
+      ]
+    },
+    {
+      "id": "claim_0e0458d3442f4846a4cb5ee05be71401",
+      "statement": "The estimate-letter guard (estimate-letter-ast-guard, test_a_system_prepared_letter_is_drafted_never_sent) asserts the interpretation drafting path calls no approval, queue, send, transition, estimate-revision, or deposit function and that SYSTEM_PREPARED_DRAFT_KINDS is exactly the interpretation and scope kinds.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py",
+          "version": "repo-file-v1:sha256:23135f7a29dba4044fa4ee0c5567bb234a34549fc4fb21029cf8d4cc5169a490"
+        }
+      ]
+    },
+    {
+      "id": "claim_4e11ff72264b49cea4ccbe17ae706da2",
+      "statement": "The scope-letter guard (scope-letter-ast-guard, test_a_system_scope_letter_is_drafted_never_sent_or_clock_stopping) asserts the scope drafting path calls no approval, queue, send, transition, estimate, or fee function and cannot produce the clarification form.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py",
+          "version": "repo-file-v1:sha256:23135f7a29dba4044fa4ee0c5567bb234a34549fc4fb21029cf8d4cc5169a490"
+        }
+      ]
+    },
+    {
+      "id": "claim_36ce001a30e642c587ee4ed5ae717b60",
+      "statement": "The scope-ast-guard, asserted in test_no_automated_path_exists, forbids every task module from calling create_scope_clarification_draft, the officer-authored clarification form, and from calling the estimate revision, approval, or queue entry points.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py",
+          "version": "repo-file-v1:sha256:23135f7a29dba4044fa4ee0c5567bb234a34549fc4fb21029cf8d4cc5169a490"
+        }
+      ]
+    },
+    {
+      "id": "claim_82be2d26e5ab46a6a3d8256e5fb64423",
+      "statement": "Estimate revisions are human-only: validate_estimate_revision rejects automated callers and non-staff actors and requires a reason of at least ten characters, and revise_estimate creates a draft without changing the request.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/letters.py",
+          "version": "repo-file-v1:sha256:c303b7209cf15ac7a9f48990b24d7132d10f537e3a2ba0f78cf713f50e6db7f7"
+        }
+      ]
+    },
+    {
+      "id": "claim_6f975ae9c8704c9089a94276438cc220",
+      "statement": "The interpretation-and-estimate and scope-clarification templates state in their headers that counsel review is required before production use; that marker is part of the template source and is not changed by the system.",
+      "evidence": [
+        {
+          "resource": "repo://templates/correspondence/interpretation_estimate/v1.txt",
+          "version": "repo-file-v1:sha256:9190c5ea704c25239a561a4cf9361dca7600d77c3ba70ac6cd1898c0d6583aeb"
+        },
+        {
+          "resource": "repo://templates/correspondence/scope_clarification/v1.txt",
+          "version": "repo-file-v1:sha256:f59c3cec40cf22dd2af3dd421f85b55ec040a2c7a17667ca99058dab3ad1838a"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}
