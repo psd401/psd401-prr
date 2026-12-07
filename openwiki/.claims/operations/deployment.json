@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:cfce449949245981f08aba077f3e7d40832ed265ba24d1f8d83895fe21b04b66",
+  "claims": [
+    {
+      "id": "claim_ae0a1203fe92453a8129daa251e222df",
+      "statement": "The release image is built in two stages: a bun stage builds the frontend into frontend/dist, and a python:3.12-slim runtime stage installs the record-handling tools (ghostscript, qpdf, tesseract-ocr, LibreOffice writer/calc/impress filters, fonts-liberation, ffmpeg) and the application.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L1-L40",
+          "version": "repo-lines-v1:sha256:b2e5e7a42b4cf30f66b0c40cd06783f1d656077fafb2c192b7b487a9c99b8061:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ODVkNzBlYTM3NWM3MGNmOWQ1ODBmMWRjYzFkN2M1MWE0MDRhMzlmZmNjMmVmZTA4ODJiYWI3NTNhNzYyYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmNzdmOWIxMDViOTMxOTE2ZDk2N2NhMWFiZGJhYmM3NzI1ZTNhMmVhNjAyNDIxYTc1ZGY1YWE3NmYzNzA0ZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0OGNlYWQzZTY2MDc3ZmJkYzc1NDM4MjdhZGQyODMzNWY1ZGU5NTBiZjQ4NGUxM2Y1ZWJlY2MyNzMxNDI4NGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d10dc453ef1549bcaaf027b6b8db2344",
+      "statement": "The image installs Python dependencies with uv from the committed uv.lock using --locked and --no-dev, pins the uv binary by digest, forbids uv from downloading an interpreter (UV_PYTHON_DOWNLOADS=never), and places the environment at /opt/venv outside the application copy layer, so a lockfile drift or base-image Python change fails the build.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L24-L60",
+          "version": "repo-lines-v1:sha256:5d209104ca11d2d42b87527285ab0a10d55f2586f27fd930525219bd8c4ed776:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4YmFmMzIyNGY2NGYzYWNkYzcyMmM5NTlkMTM3YWE1MmI2MzQ1ZmQzYTE4YTY5MzdjZjBiNGYxMTcwYmY4ZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3M2Y5MGM2OWE1ODMyYjIxMzg2NzBhMzc4OTg0OTU4NWMzMjBlNjRmYWFkNmI2Mjc3MjEzMGJlZTJhYjc1NDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjNWI4Nzg4OWM5OGJiNTliMmY5ZDBlM2I4Y2FmMDYyNzU1MDUyNWU5NjQ2NjZiZWYxZDRkZmY4M2Y2MGNjMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0NGMyOTI1YTcxZTY4MTNmZjcxMjkwOGRlNWQ1MDM3NGQzMjE3NmZhNjQ1ZGM1MzllZTUzY2MxOGE5NzRjNmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_27683ab4a5884fc0908ce002d934a268",
+      "statement": "The image build rejects any PRR_RELEASE_SHA that is not a 40-character lowercase hexadecimal value (exit 64) and writes it to the org.opencontainers.image.revision label; the image ENTRYPOINT is docker/entrypoint.sh and its default CMD runs Gunicorn with the Uvicorn worker class on config.asgi:application.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L1-L62",
+          "version": "repo-lines-v1:sha256:f7d983b9d62c6dd45207c6e895b9dcfcca8cc410faec5416f2c122ccd2299b60:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ODVkNzBlYTM3NWM3MGNmOWQ1ODBmMWRjYzFkN2M1MWE0MDRhMzlmZmNjMmVmZTA4ODJiYWI3NTNhNzYyYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxOGY5Y2UyN2ZlZjQ0YzQ0NjZiYjNkNjMxMTVhMjQwY2JlNWVlYmRmMmM3MWI0Y2RmNzE1OTZmNmFkNGYwNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7d4daa2e61c34ce59a260c9fb8fbcd0b",
+      "statement": "The repository root has four Compose files with distinct roles: docker-compose.yml is a local developer dependency stack that must not be deployed; docker-compose.minio.yml is an object-store overlay for CI config validation and storage-policy tests only; docker-compose.deploy.yml is the base production stack; docker-compose.aws.yml is the AWS overlay. Only the deploy/aws pair is a deployment stack.",
+      "evidence": [
+        {
+          "resource": "repo://docker-compose.aws.yml#L1-L10",
+          "version": "repo-lines-v1:sha256:93ffef7ce7d18ae6f26c40c3745c500b33228ee345a0f4afc52e44d8f038f9eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYTYzODVjZTYwZjEzNmQ0MWJmM2IwM2Q3OGVkNzIxYzQxM2E1N2UyOGExNTgxYTEzOWQ2MTIwODAyYTkxZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNmNjOGJhZjYxY2Y2MzA2M2U0ZDY1YTlkM2IwYzYzYThlMDFlMzJmN2M4NzJkODU2NzBhZmI3M2M0ZTUxODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5ZTBlOWUxYTA0MjQyMmQ1ZmEzYzc1MWZkNzU5ZTFmODkxZDcwZDQyZjYyMWNiMjJmYzIwN2E5NDM0ZTIyZWYifQ"
+        },
+        {
+          "resource": "repo://docker-compose.deploy.yml#L1-L12",
+          "version": "repo-lines-v1:sha256:1d343e0f5fe9a6538cc8e37a0618da959cdc43ff0907217c93af38361b178752:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiZWViN2IwYWM5OGUyNWM4NTkyMjIyNmRhMTAwMDllZjY0ODNkMmRlODRhMmEzMjY3Y2U1YmQ5ODEwY2Q2MGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5ZGY0NTNlZWIwMWI4NTZhMGZkNDJiNDk3NzNmZmY2NzVhOTU2YWFkM2Y2YmUyY2FjMWE4YTk3NDYyY2U4YjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1Yjk5ZmU0ZDUxN2EzNDRkNTA5YjU1NWFiNzkxMDExYjliODRiZDE2ODVkZmFhZTAzZDRiMGZiZmU0MmI1Y2EifQ"
+        },
+        {
+          "resource": "repo://docker-compose.minio.yml#L1-L10",
+          "version": "repo-lines-v1:sha256:f227a49883c83973fde6203ab58adcb51d88176970b2189b8ee8966f95faf101:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiNGM1ODgxMTMzN2E0OGMwOThhNTZhYWIwOWFiZmM5ZmFkMTYwNGVhOWNlZTU1NjdhYzg4YWFhMWI4NjViYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4NThjYjQ5M2UwNzRlN2U3NGQxNjA2NTVhOTU0MGYyOWRjNmRjYzgxMjhkMWE4ZTZlZGI2NTc5MGIwM2M5YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5MzRkODlhMjIwNThiNDY1ZGNlZTExZmY4OGFlZWE5ZDM3OTE1ZmZmODg1YThkNWYzZDU3ZmU1Yzg5MDI0YjUifQ"
+        },
+        {
+          "resource": "repo://docker-compose.yml#L1-L3",
+          "version": "repo-lines-v1:sha256:adc0ff89143130d10cdd327fc64ccf8532fef404a09f2cec4306938e2d78c265:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTE0NjlhYjgzNmY3ZjllZDY5ZGMxYjYxYTc2NjU1MjNhOGRkOTIwM2JiOGE3OGIwMzljZTZjZjg3MjMyZWQzMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmE3M2ZjY2RjOTllYTgzNTk2N2M3ZGVlN2VmYmVkMWYzY2E4NzI2MGQ5MjkzMTg1MGZkZDY2ZGE4Y2IxMmYxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjYzNjMyNjc1MDRiYTMyYzBlODFlODBjMzQ4ZmFjYmY4ZjZkMjI3Mzk0MDNjOThiYmU2MjMyOWFiZGJlZjkyYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_30a5506b49034b0faf1a446d1fac82f0",
+      "statement": "The base production compose file carries no object-store variable or service, because Compose interpolates it before overlays merge; each deployment layers exactly one object store (MinIO for validation, S3 via the instance role on AWS) on top.",
+      "evidence": [
+        {
+          "resource": "repo://docker-compose.aws.yml#L14-L28",
+          "version": "repo-lines-v1:sha256:12c897c19567448501c420c0e8a2e5beb1d00453dfa956590d16d4f246e4958c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzYWE5OWYzMGFkNWU1OGE5ZTE3NzczYTFhZGRhMjZiMWI0ZDdlOTUzODEwOTNlNjU2OGNhNmI0ZjgxNmFhZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmOGNiODk0Yzc3YzQyNWZjY2Q1OGVhZjJlZGY1MjcwZmFiMjljOGQ5NmFkZjExNmEwNTIyN2I0ZWUxMGM3OTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5ZTBlOWUxYTA0MjQyMmQ1ZmEzYzc1MWZkNzU5ZTFmODkxZDcwZDQyZjYyMWNiMjJmYzIwN2E5NDM0ZTIyZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllY2EyN2E1ZTdkZmM5MGRhODVmNjI1NmVlYTcxMzRiMGRhNTAxNWEwYWZiMWRjYTZhMWNhZTRiMGIzN2M2MWMifQ"
+        },
+        {
+          "resource": "repo://docker-compose.deploy.yml#L8-L16",
+          "version": "repo-lines-v1:sha256:c38fb3e4fb4d03c8d07c8d496e4cf9189b33130f97b705de50533ef7c9779577:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjQ5YmMwOGFkMDgwMWJmYTg2MjBhZmFiN2M2NzNlZTkyNTdkZDExMWI3ZmVhMGMzYzNiNTU2NWNjMmUzNzk5MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGJmYWJmODgxMTAxY2ExYzk5YmU1OTM5ZWM1Mzg3MDMzZDYxM2E5YmY3Yjg0M2UwODNmMjRiYWM1YWFkZTExZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmYwNjM4YzAxZDcxZWMzM2NhZWE0ODBmNTUxMTU5MTU5ZThhNzZmYTdjOTQ4MDFhYTkzMmJhYTRlMDg4MWNlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmE5NzY0YWQ0ODRiOThlMDA3NWY1OTIyZTgyMDc0NWE2MDhhYmI5NjM5NTE2ZjA5ZDcwMTQzY2ZmNWVlMzI5YyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7d8a6e6ebf594223a0dc9acfa64211b0",
+      "statement": "In the base production stack, db and redis publish no host ports and the web port binds only to 127.0.0.1:8000; the application services (web, worker, beat, migrate) mount no source tree, and the only bind mount is the read-only docker/postgres-init directory used by db and db-role-init.",
+      "evidence": [
+        {
+          "resource": "repo://docker-compose.deploy.yml#L150-L160",
+          "version": "repo-lines-v1:sha256:3f8ffe11053ee77d4fff5c0b56b64b555242d31d189da0beffa8638d28b8dcb0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmZGQ1NWVmMmFlM2NhNjc0YTRjM2E1NmRhYjM0Zjg5MDhkNzQwNDMyM2RiNTRlYWRkYzRlNGNmMTg5ZThmY2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1M2QyYWYyOGQwYWUzNWI3YTk2NmFjZDYzMDRiMGE0Zjg3OGVkZmJmNzAwZGEyMWVjYTIzYWRkYmNjNWVmMTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwNzFmOGRlY2Q0N2FmMzM0MzBjNWU4MmFkZmNmNDFkNmU1NTlhOThkNzk1YTA5Mzg0ODU1NDU5OThhNjMyN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkYWJmZmU1YjYzZTJmYjE3MjU3YjcyNThkYjg1ZjU0MGNmNmIyYTY3YzVlMzYxMzQ5ZmMxZTgwOTc0ZmE5N2IifQ"
+        },
+        {
+          "resource": "repo://docker-compose.deploy.yml#L17-L30",
+          "version": "repo-lines-v1:sha256:2b31ff0bd312fef407ef44fac691d41e686c348db1453f56040bcef7699018e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjFhOTI0NTk2ZmJlYzViYTAyNjVkOGRmM2FkZmI1OGNjMzlmODFhZmViM2RkMDhjN2YyNGY3M2Y2ODZiZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZTUxMDY4NTFlOWYyNGQxNWQ1NzZkMzNjY2ZjODI0MTY4YWQ2MzQxZGNjOTA0MGFmNjg1NjEwZGExZGE1OTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2OWE4ODBlODkyOGFlYTMxY2VlNjFlYzNjYjhkNDVhMjMwOTRmZTA2ZmE3OTJlY2EyYjBjNzBhOTZhNGZkNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5NmNkYmVlZGZmYmE2YzgyMzNlNDliZmUyM2EwMGM4ZDljNjQwYTU4MWEzNTZmYTRkOGUyMWY1ODc3OThkMDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_36ed5e25f3b1435db2f6d76ee1770896",
+      "statement": "The CI deployment-compose job validates both object-store overlays with docker compose config, and a second step parses the base plus AWS overlay with no MinIO values so a required MinIO variable cannot be added to the base file; a repository test asserts that no separate psd-ci-jobs.yml workflow exists.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L628-L676",
+          "version": "repo-lines-v1:sha256:6947cd23ada0ef0587c9dc0a857132d92b597a5d36211b410170ccb18ef264ce:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NzNkOTNkZWZlODY4MzhkODY1ZjdjMmQ3MDY2MjRmN2ZmOGUxZTI0NjBiNmMxMjJmN2JlZGJkOTY5NjQyMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhZWZlNmVjMWQxNzk3NmFmMWZkZDMyMjE2ZmRmNDg0MjE4N2QxYzg5NzA0MGIzZWEzNmU3ZjZlMzVlZjVkNjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmNGFlOTBhNzAzMjJiMmQ0ZDA2MDU1NjlhZTgyMTYzMGRmMmViNzBhY2M3NzA5ZDViMGUzZjdhNGExZTkzNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1ZGE3NTg3MGUxN2FmODhkNDhkZTlmZjJiZjZlNmFiMzgxY2U2MjQ5MTBlNzNhYTU5MmNkNjI2ZTNjMmRmYTgifQ"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_security_boundaries.py#L975-L982",
+          "version": "repo-lines-v1:sha256:c3a81ea5ccc215dce80fb92cc1b988addf634107aae028ee5c9b53a003184182:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjg5YzliNzMyZjQ3ODViZjUyMWY3YWVlOTA2ZDU0MjU0YjQ3NGEzYzIyNTI2ZGMyM2VhYWZiMjE1ZjIxMjg4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmM1M2U5ZWU1MTI0M2I1NmNlMmYwZTE1MzA5OTU3ODRiMWUwYmMyYTg4YmUyMWE4YjkwMzRkNDAyNmI1ZjhlZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjdkOGM0YThhN2RlMTg1OTIzY2U3N2JlYmYzZDU4NTA1MDMyNmJhNGZmNGY0NmMzYzljNzgzMTc2ZTMyZjBhZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWRhYTcxOWQwMWEwZjZhM2Q3Nzk3Nzc0YmQ1YTJhY2YxY2UxYTU5MDAzNzZiMGYxNDg0YmViMGYyZTA3MzZiNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9e55243d7ced48ed8e1af7d2d3095a7b",
+      "statement": "On the AWS host the caddy service is the only public listener (ports 80 and 443); Caddy reverse-proxies the environment hostname to web:8000 and sets X-Forwarded-Proto to https, overwriting any client-supplied value.",
+      "evidence": [
+        {
+          "resource": "repo://docker-compose.aws.yml#L140-L166",
+          "version": "repo-lines-v1:sha256:4c5159b2e1679d480fab63123b76114e709419f48b8079c698ae08149ffd9f4e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NDU2OGJhYWUyYmZjODMyNjczNmMwNTY5NTQ3OTMwMmVkNTU1MzMzMmNiMmEwYTZhYTk2ZmY5MWMzNWIzOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxYmQ5NWRiY2EwODJjOGM0MDgzY2ZiMDFiMDRjYzg3ZTQzYzZlOWQxYWJlNWQ2NzQ4OWNlMmFlYzc4YzUwOWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3NGJiMzIwNzU2YWNjNDNhZGJiM2M1MmJlZWVjZDAxMzliNGZmMTY4YzlhNjg0ZjI2NTYzYmY0OGQ0YWFiOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://docker/Caddyfile#L1-L16",
+          "version": "repo-lines-v1:sha256:c2c0c17de83d58c72e9ff9b3e1cca9234ec261c612d3e5fd38d2634342bd43c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExMTFlOGRlNzNiZGM1NDgwNTE2OWNhYTE1YTFjNTczOGI3MTk5N2M1MWIwNDI0OWQ4MDRmOWIzOWU4YTBlZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_797cd46063024997891fbaad9ef36c64",
+      "statement": "Django trusts X-Forwarded-Proto only when DJANGO_TRUST_X_FORWARDED_PROTO is true, which the AWS overlay sets on the web service alone; settings attach SECURE_PROXY_SSL_HEADER only under that switch, and the trust is sound only because Caddy is the single route into web.",
+      "evidence": [
+        {
+          "resource": "repo://config/settings.py#L378-L380",
+          "version": "repo-lines-v1:sha256:9ac733ac8e3cdc534806037f793f827754984daad87ee49104b607524a6de30e:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWJmYzRlOWM2ZjU4OTdiYmI5MWY5Yjc5ZjYwZDUzNDMyZjhkYjEwNTg4NTIzOTIxNDVhMTA3ZjNhNzMwYzE0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQyMTVkMDgyZDhjNDUyZjZkMDhhNjJhYTAxYTI1ZTUzZjgzNzUwMGVhOGFjYzYyMmMwYTg1YWJlYzdhZjI1YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWQxNGY2ZTU1Yzg0MTFhNTFiYzY5YWE0YjFlYjBhNzhhNDlmMjM4N2VkMjQ3YmMzZTYwOWUwMjc5YWMyOTBhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTQ5NDU3NTVmMDYzOTBlMjI0YmZhYWRhOGRkZmU4ODY2Y2U1ZTliYzM4MjA2MjcwZTlhMmRiOWM1NDczZTlmNSJ9"
+        },
+        {
+          "resource": "repo://docker-compose.aws.yml#L118-L124",
+          "version": "repo-lines-v1:sha256:9005a51aee0a48f186527b8dfe584f269753586eeec34d111c718a70e2b9d79f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmE5NDcyNTQ4ZDdkMjg3NzA3NWM3OWYxYzk4YTY5OTMxMWRhNTUyNzQzYzcxN2VkODc3MmU5MDIzYjYwNjJlYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjg0MmRjOWEyY2VlZGM3ZmIxNTY2NTE3MDU3Nzc1M2JjOWU1ZmVlNDEzOGQ3YzVjM2YyZWUyZjYzMGY1MDQxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTg0NWZhMWE0ZWI3MmMxYTQ1OWE3MmM4NmIzZTJhY2MzYTc0YWNjNWQ1YjE3NjAwODhiYzYzOWRmZjgxMDMwNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_80991f73c51e466ebe2b20515c16868a",
+      "statement": "Every container's entrypoint waits for the database (bounded by DB_WAIT_ATTEMPTS and DB_WAIT_DELAY), then runs manage.py check --deploy --fail-level ERROR, which aborts startup on error; migrations, the settings import, seeding, and superuser creation run only when RUN_MIGRATIONS, AUTO_SEED, or the DJANGO_SUPERUSER_* variables opt in, and an 'already taken' superuser result is tolerated.",
+      "evidence": [
+        {
+          "resource": "repo://docker/entrypoint.sh#L1-L78",
+          "version": "repo-lines-v1:sha256:a390351c5e171c507b4674f44ae26c9e23ca187764b238eb85ecbee52a36ae82:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4NzVmOTI4NTQ2YWVlNzg1NWNiMWRiOWFmYzhhYjNmMWE4YTM0ZDQzZGU1YmJkNjJmNzA3NmQ3YmE5ZjM5MTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlMTI0YjMwMTEzZGQyYWJiZTY4NGQ5MjJjMDk3YWE0OThjZTVhOGE1ZjIyNTVhOTQxZmYyYzFlMDVkNGUxOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1af835b867a44d1884156bbccb6cc2f7",
+      "statement": "The project's production_security_checks runs only when PRR_DEPLOYMENT_MODE is production and returns errors for DEBUG on, a placeholder or short SECRET_KEY, disabled SECURE_SSL_REDIRECT, SESSION_COOKIE_SECURE, or CSRF_COOKIE_SECURE, and a '*' entry in ALLOWED_HOSTS; it checks static settings only and leaves saved switches to the save path.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/checks.py#L1-L60",
+          "version": "repo-lines-v1:sha256:e04dbd3bad754a568e87e241d4f527c41d513a0b6e63b7deb2bf632ec65f0387:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0Zjk5ZDc2YjMxMTk3ZWVlM2UxYzZmNGQwZDlkZmE2MjYwYzNmMWE5YTI0OTZkNTcyNjZhNzkyNjhjMzQ3OTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyZGUxNThhZTBiNGVjMDc5MjRlM2MxNDQ5NTBkZTNkNzFmMzM0ZmE3ODNlMzY1NWE4MmJjMDFmNGZlNThkMDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxM2JhYzY1NWJkMTdhMTViMGJmOTM2Y2FjZmI1MTdkZWVmMGQ1ZmM2YTAxODIyMDgxOWM3NWRhM2I1ZWM2MGUifQ"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_security_boundaries.py#L157-L193",
+          "version": "repo-lines-v1:sha256:79f5e35fcde2da88aac6f843f2d08dbe6bdacd2388c1500f9e874e5e7d5a8962:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2YmFhM2NjMDU2NjlkYzljOWEyOTFhYzI4MjkxM2Q0YThhYWU4YTgyY2FiY2EwZjAyZDYyOTIwZjMzYWQwMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1OTkwOGI3N2E1ZjEzOGZmNTIzMTJkM2QxZWMxMDM0MjcwNDU0MzI0NTE5OTA3ZDNkN2I4NDk2ZTMwNmQ2YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxZDUxYzRjY2RiY2RhNjNmNDFmODEyY2QyOWE3MWZjMTBhNzkxYmQ2YTZkODk4NTc4NDMwNjU2Yzk4ODYwYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1MTc0NGU4ZDUzMDI1ZTI3MTk3NzUxZmIwNWM3YmMzNTQxOWU5YzVkZWQyMWI1MjE2ZDc2YTE4YzE2OTk4YTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7810e3710a6d464ab17368b771adcc9d",
+      "statement": "Production is deployed only by one CDK command run from merged main, `cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod`; no step runs between merge and that command, and production (prr.psd401.net) is the sole deployed target.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+        },
+        {
+          "resource": "repo://docs/aws-deploy.md#L1-L16",
+          "version": "repo-lines-v1:sha256:e154a6592a4f1baea28cbef5a6585e22d37c39019a69db4367399f02ad0702e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjMmE5ODY5OGEwMDAwZjgxYzYzODIzMzAzNGU4OTg2MjUxMTRjOTBkMGVhMjY3NTE3MWI1NmRmNDZmNWQ3MDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4MmVjOGNmNzdlNWU0ZDdhZjJkYWU0ZmEzYmUwMzNiZmFlODU1MDdlYTY1ZGJlODhmN2IyMjliMjk2ODNhZTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3865241db2df45d9b30997ad17df286d",
+      "statement": "The CDK deploy script unpacks the immutable application asset into /srv/prr/cdk-releases/<hash>, builds the image tagged psd401-prr:cdk-<hash> with PRR_RELEASE_SHA set to the asset hash, and takes an application backup before any schema change; migrate runs with --noinput in the migrate service, the settings import runs in the worker service, and verify_settings_secrets runs before replacement web takes traffic.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1173-L1222",
+          "version": "repo-lines-v1:sha256:88ac79a640c0a8b6531ad9031c20d4a4e9428941679cb86647275bb1fb847335:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyNzUwYmU4YTYwMzkwOTkwNjhhZDUzMGEzZWQyZDc3YzgwYjMxMzZhMjllOWE4NTgyY2YxNTRhZDE3ZTAzZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzMzk2ODI4MDJmMzAyNmU1MWFiN2I1YjM1Y2E0OTc4ZjFkMWRmNDVlZDhmZDgyOTEwNzQyYzlhZjNiNGE2ZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2MTdiYjExODIwMWZiOTY1MTQwNTU2YzI1MzI5NDZjOTYwMGE4Y2M1MWE2NDBlODY3ZTRhM2FmYWNmOGM3ODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0MDFiY2NkYjU1OTZhYTFkYzU1Mjg0MzRhYmZkYTNmYzZlZDhkY2Y1MTY5NmIwZTMwNjRhYWRmYmYzN2E0MTMifQ"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L941-L1000",
+          "version": "repo-lines-v1:sha256:a76ecd6f843783fc756b1a575d608f173a08ad84cd50cdc1cdbcff45a9fe7a99:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NGRhMjJkN2JkNzE1MzY3OTViMDVjMzhlZDFmYTcwN2NmMGZhMWVlY2YzNThhNmFjNzNiYjA4MThiNjA2MGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkMTFkZGJlMzAyY2QyOTFkYjUyY2MyNjNmYmM0YmE1OGI5MzBlYjYwYWFiYmU4ZTI0YjYxZTBmNzI2ZmIyMTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiNjhkNWQ1N2ZhNDI0NGVlZGYzZTM3NWJmMTg0YjYzNzBkNzExY2RlNTQ4Y2EzMzYzZDAzMzMxMzMwODZjY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxMGY0NjdkNGUwYjAwNTU3ZDg2YTFiMGNkMDRlOTA5ODQ3YzI2Y2RiZTgzMTkyM2FlNDE4MTU3NGYyMDNlMjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b18b0fc73f354edf898245147485cf51",
+      "statement": "The deploy script takes a lock, and a warm deployment (web, worker, and beat all running) that fails after mutation runs an ERR/signal rollback trap that restores the previous image and runtime; a cold start (no services running) has no previous runtime to restore and fails loudly, while a partial runtime is refused.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1000-L1015",
+          "version": "repo-lines-v1:sha256:3b47d78c75281aae3d312201b349acc8fd3d9e62ee426f1bc42471164df4b428:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkMTFkZGJlMzAyY2QyOTFkYjUyY2MyNjNmYmM0YmE1OGI5MzBlYjYwYWFiYmU4ZTI0YjYxZTBmNzI2ZmIyMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmOTNmZGQxMjMzYmRmMmE0ODc5MDgyOWRlM2JhMzA0YWJkYzc1MWI2ZTY4YWQyMGJlYzYxMDYyZmVlYmY4MWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwZmY3NmEzZjQ5NDk4NDg5OTFhYTViYTQ3NGI4NTk3ZWYxY2Y3Mzc0NmE2MzA5MGVkZmRiZjBmZWY3NTNkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkNmVlZWQwOTRmYzhiMDJjMjUwY2Y4YWJiZmU0NDllOGUxNTk4ZTdmZDAzZTNmOWRhYjEzMWVjZmQ0MjRkMzMifQ"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1099-L1135",
+          "version": "repo-lines-v1:sha256:05c0f3d5597483b45b291ee371f93e0c0638c193281b8d50dfa588c48b318f78:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxZGFkMWU5ZTQ1MWIzOTI4ODdkNjI3NGM2Nzc3ZjEyMTJjNGMwZTNhYTk2MjA5MDZmMzEyNzdkNzMwNmYxMWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2NDQ2OTM4ODhjMGRlY2U5MDZiYTEwYTc5MjA1MDYxNTI2MjQwYzM2NTllZWIzYWY5ODBlY2UzZDhiNWRhZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiNjQ5ZTgzNDUyYmFlNjNkNzQwOWU1Yzc4NDM2NmZhM2FiYzI5MzM2MGMyYTcwMzY5YTdlZTM0YjNhYzIzNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiZDFiZDI0YTliNzM5N2E2OGU1NmRmOWQ4NmE5ZDg5MmVhYjRkNDUxMjNjNjBhZTQwMjcxYTVkMTRhZDU3OWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_782662da642449b79f788e0f307fc7ef",
+      "statement": "The prr-compose host wrapper, installed to /usr/local/sbin by the CDK stack, resolves the live release from /srv/prr/cdk-current, requires the deploy and AWS compose files, takes the image from the running web container or the version file, and includes the Gmail activation overlay whenever that file exists.",
+      "evidence": [
+        {
+          "resource": "repo://infra/aws/prr-compose.sh#L1-L73",
+          "version": "repo-lines-v1:sha256:f1b6af802ed2be7f9d422dab49dfbc0d8cad417f60e9b483d50d4673d5284236:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4NzVmOTI4NTQ2YWVlNzg1NWNiMWRiOWFmYzhhYjNmMWE4YTM0ZDQzZGU1YmJkNjJmNzA3NmQ3YmE5ZjM5MTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYzQzNGZkM2M3ZTgzMGZmOTFkY2Y2ODgwMzM4NzNlNDM2YTQ4YjliNzNkY2FmMmQ2ODFjMDZhNzVlMWE0ODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1149-L1149",
+          "version": "repo-lines-v1:sha256:0f2eb7426f2c7c6dbf2efb9933d3e0a7eb1df5b65f232cfb983ad6130e9efba7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGYyZWI3NDI2ZjJjN2M2ZGJmMmVmYjk5MzNkM2UwYTdlYjFkZjViNjVmMjMyY2ZiOTgzYWQ2MTMwZTllZmJhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGYyZWI3NDI2ZjJjN2M2ZGJmMmVmYjk5MzNkM2UwYTdlYjFkZjViNjVmMjMyY2ZiOTgzYWQ2MTMwZTllZmJhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjRkNzAzMTQ1ZDk2MGY2YWY1NjA5MGMzZjQ1YjkyZThiMTY4M2RmYzg0YThiOWQ0ZGUzOTgxYmE1OTE1YjRkMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGY5OGI2OTk0OWI1MjgxN2QwMzljYWViYTAxNTUwNDBkZDBhNGQ0YjZkMDdjNzBkOTY0ZWZiOWQ5ZWIxNzUxNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f0c7f5b23fb84144ae72445e801542b8",
+      "statement": "Unresolved: the release-owned sources disagree on whether the presence of the Gmail activation overlay enables inbound polling; the wrapper and deploy script select the overlay by file presence, while the deploy's continuity proof reads the settings store for PRR_GMAIL_ENABLED and PRR_GMAIL_INBOUND_POLL_ENABLED and docs/aws-deploy.md says the overlay no longer decides.",
+      "evidence": [
+        {
+          "resource": "repo://docs/aws-deploy.md#L300-L384",
+          "version": "repo-lines-v1:sha256:b752b7265526ec413c4d3fbe671669dd50606fd1080813d2523291a3d1a688f0:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhZTJiM2JjMDg4ZDg4ZmJhZDU5YjYzZjRlYTliMGZiODc2ODk5YjhiOGFiODFmNWEyNmVkMzJlYzg4MjMyY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlMzU3OTdkN2M4NDc1MGZkZDcxMmYxZjRlMGFkM2FhNWFiZGJhOTI0NmUyNDdlZmM2ZWMyZDU0YWQ1Nzk4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjYjI2NDc1NzRjMWE4ODFiMDUyMDUxOGE2MWQwM2I3NjQ0MGFjZTg1Mzc1OGYyMjA5ZjJhNWVjZTUyMjJmODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://infra/aws/prr-compose.sh#L1-L20",
+          "version": "repo-lines-v1:sha256:44adf1924e2e970bb3d59bda54c8c882b66a4a5886eec9e1515c800aaf67eaa6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4NzVmOTI4NTQ2YWVlNzg1NWNiMWRiOWFmYzhhYjNmMWE4YTM0ZDQzZGU1YmJkNjJmNzA3NmQ3YmE5ZjM5MTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyMjU4YmMwZWYwMzQzM2ZjODk0ODgyNDcyNGE1NzJlYTU2YTlmMjU3NjU1NDEzZmEwYWQ5YTBjMGQ5NmRhNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1YWZlNjY5MmIyZDE4YjBjOTc4NjE2ZjdjNjM0Yjc0OGU3ZjRlNDgxZGE1MGY0ZmIzODIxNDdlYmJjY2ZlNzkifQ"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1249-L1249",
+          "version": "repo-lines-v1:sha256:7358e89acd96b3c9efb97baf4b852a8746b85a215bf8407e8864c9767eabf71c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzM1OGU4OWFjZDk2YjNjOWVmYjk3YmFmNGI4NTJhODc0NmI4NWEyMTViZjg0MDdlODg2NGM5NzY3ZWFiZjcxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzM1OGU4OWFjZDk2YjNjOWVmYjk3YmFmNGI4NTJhODc0NmI4NWEyMTViZjg0MDdlODg2NGM5NzY3ZWFiZjcxYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjY4ODljNGY4OTM3Y2I3NTEyMjg3OWIyZWFlNDdhOGYzMTQ3NmE5NjQ0OWU2NzRlNzdiMjg5N2I3MmNlZWQwYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTBiNjY1OGU2ZDFlZWFiZTgwMjM0MGQ4ZWVlN2IzNjQxM2UwYjAzNWQzMTA1MWJlNzU5ZGExZDA1NDBmMDNjNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_28c9d2bc0fba4c218d3b50c1f1638c6a",
+      "statement": "The AWS overlay gives db, redis, clamav, web, worker, beat, and caddy restart: unless-stopped and a json-file log cap of 10 MB across three files, so the host recovers from reboots and logs cannot exhaust the 50 GiB root volume.",
+      "evidence": [
+        {
+          "resource": "repo://docker-compose.aws.yml#L104-L118",
+          "version": "repo-lines-v1:sha256:c873ffeeaf790196d1eb7adf5247c751fb3aa96d9fb81bb7eb862daef23bce55:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2YjE4MDJhM2EwNGVlYWZiZDNiOWUzYmQ0NDIzYmVhYzhlMDgxZGMzMWE1NzQ0YTk2NWFmMThlMDMwOTQ3NTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhOTQ3MjU0OGQ3ZDI4NzcwNzVjNzlmMWM5OGE2OTkzMTFkYTU1Mjc0M2M3MTdlZDg3NzJlOTAyM2I2MDYyZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkYzc3Y2IyOTAwMTQxMjUwYTRiN2U5ZjhjZDQzMWQ2N2U0OTVjMmYwM2Q2ODg2N2IyNmFlYTgxMGVkMDNjZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4YTVmZWIwYTU2YjJlZDcyNjY2NWZkMzkxNTM5MzRlMjNiYTM2MWY3NTU4NGJhMDRiNDc2ZDJmZmNlZjY0ZjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_af02455dd68c4dd2acc9f84c60f3c885",
+      "statement": "The base production compose file's comment on the migrate service describes recurring releases as running only a nonmutating migrate --check, but the CDK release script runs migrate --noinput in that service, so the script is the authority on what a release applies.",
+      "evidence": [
+        {
+          "resource": "repo://docker-compose.deploy.yml#L120-L131",
+          "version": "repo-lines-v1:sha256:b07451b98712736da22ca803d6c0426c1a43cd31ae4e59e39b0ad9e990dc18b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNzQ2MzM0ZmRiZDY1MTMyMzlmMTMyNmRiOGI2MTI3NTdiNWIzMmMwODA4YjUwODFhOTkzN2Y2NTMzYjhkYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZjRkNGNhYzFiYmJhMzc1MjdmMzZmMzExNjlmYzYzZTI0YWEyYTI1MDM3YWZiNDIwMjE3MjcxZGJjY2RkZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjYWVmNmJmMjFkNGQ0OGM3ZDI1ZmUxMDFhNGRjZjgwZjY3YTUwMzVhMGU3ZTgxOTczOTU0MDJmYzA5YjU4YTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3MDA1Y2I5MzEzZjJmYzcxNGNhNzljZjg4MzZjYjE3ZDgwMGVkNzhiZTk3YzA4ZGYwMzdiODc3ODUyMzcwMWMifQ"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1195-L1199",
+          "version": "repo-lines-v1:sha256:95683d6e6db9e1e0c3a2ed111301d2c7437e5bc186d51bb9851645e4eaddde07:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMzMmY1Mjk1ODQ0NzJjNmVmNzU2NDE0MTQ5YmRhMTE5Y2VlNGVhODMwMmZhMjMzYTk0ZDRmN2NjYmUxZDZkNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzU2MzM0YzZiMmY1NGIwMzg4NTcyMzJiMGVlYzQ0MTUwNzNhMmFjNWQ3YTBhODBmYzFlM2U2OTkwN2Q0ZWI3YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTgwZjgyOWEzMzNjMjZmZGVmMjFkNWM5NzE4MWViZjc0Yzg3YmQwMzgzMDAyZWQwYmFkNThlOWFhMjkwN2ZkMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGNkZGU0ZWJlOWE5NTdkMDkxZjhmNzk5ZmU5MzYwMDllZWFjMzk0N2Y4NmI5MGIxY2ZjODM0ZTNjMWI2ZjhjMyJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

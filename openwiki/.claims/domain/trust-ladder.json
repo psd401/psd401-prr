@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:6f0319f4bc85429552da0a27ff65f1473bfa7687fbf1e66eed9c66c7dcf0cfd7",
+  "claims": [
+    {
+      "id": "claim_9ae97782b0eb41b49f868edf80b8b398",
+      "statement": "Responsive has no automatic trust mode: trust_mode reads PRR_TRUST_RESPONSIVE_MODE and converts a stored auto value to batch, and the cluster batch accepts only batch or auto modes.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/registry.py",
+          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+        },
+        {
+          "resource": "repo://apps/records/review_batches.py",
+          "version": "repo-file-v1:sha256:17cf3b096ae36f5c88a57a0f90fb3bad1ea08e7ad18011ca988d6d8008631725"
+        }
+      ]
+    },
+    {
+      "id": "claim_5101f9e5e25a4948be18165ffc1a9bed",
+      "statement": "A Ready-to-discard batch is available only when PRR_TRUST_NON_RESPONSIVE_MODE is auto; its candidates are unreviewed records whose standing AI suggestion is non_responsive at or above the confidence floor, and the database refuses any discard batch that proposes a state other than non_responsive.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/migrations/0055_review_batches.py",
+          "version": "repo-file-v1:sha256:8ef6acf29ec17458048b38f2340bc96614a2270a77aff68e9accf25a001bf6c9"
+        },
+        {
+          "resource": "repo://apps/records/models.py",
+          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+        },
+        {
+          "resource": "repo://apps/records/review_batches.py",
+          "version": "repo-file-v1:sha256:17cf3b096ae36f5c88a57a0f90fb3bad1ea08e7ad18011ca988d6d8008631725"
+        }
+      ]
+    },
+    {
+      "id": "claim_13f887f3f89c445e886db2da66215fd0",
+      "statement": "Opening a batch decides nothing: it writes a review.batch_created audit row and stores a random sample drawn with SystemRandom at open time, with the sample size fixed when the batch opens, so later changes to the sample-size setting do not redraw it.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/review_batches.py",
+          "version": "repo-file-v1:sha256:17cf3b096ae36f5c88a57a0f90fb3bad1ea08e7ad18011ca988d6d8008631725"
+        }
+      ]
+    },
+    {
+      "id": "claim_c56c9f7f2ecf454e9401924d24e44a6f",
+      "statement": "Opening a batch refuses an empty set, a set larger than MAX_BATCH_RECORDS (2000), and any set overlapping a blocked batch of the same case; reopening an identical open set returns the existing batch and its sample.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/review_batches.py",
+          "version": "repo-file-v1:sha256:17cf3b096ae36f5c88a57a0f90fb3bad1ea08e7ad18011ca988d6d8008631725"
+        }
+      ]
+    },
+    {
+      "id": "claim_c218141926064a8f838960a67f4c0202",
+      "statement": "decide_batch requires the reviewer role and an open batch, accepts judgments only for exactly the stored sample, and reviews each sampled unreviewed record individually through the shared review service before deciding whether the rest applies.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/review.py",
+          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+        },
+        {
+          "resource": "repo://apps/records/review_batches.py",
+          "version": "repo-file-v1:sha256:17cf3b096ae36f5c88a57a0f90fb3bad1ea08e7ad18011ca988d6d8008631725"
+        }
+      ]
+    },
+    {
+      "id": "claim_691112d5ebf34a26abe84c93d8b3db84",
+      "statement": "A batch applies its proposed outcome to the remaining unreviewed records only when every sampled judgment matches the proposal; any disagreement sets the batch to blocked, keeps the sample reviews, and leaves the remaining records unreviewed for per-record review, and records skipped records that were reviewed after the batch opened rather than overturning them.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/review_batches.py",
+          "version": "repo-file-v1:sha256:17cf3b096ae36f5c88a57a0f90fb3bad1ea08e7ad18011ca988d6d8008631725"
+        }
+      ]
+    },
+    {
+      "id": "claim_0bda64de0f894c749541defb8c0e9adc",
+      "statement": "The trust policy gates only opening a batch: decide_batch does not re-read the trust mode, so a mode change after a batch opens does not revoke that open batch.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/review_batches.py",
+          "version": "repo-file-v1:sha256:17cf3b096ae36f5c88a57a0f90fb3bad1ea08e7ad18011ca988d6d8008631725"
+        }
+      ]
+    },
+    {
+      "id": "claim_f76d51a1c66d422d817092c18e3b0da7",
+      "statement": "The AI never applies a batch outcome: batch decisions are human reviewer judgments, and the batch service does not set AdvisoryRun.applied.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/review_batches.py",
+          "version": "repo-file-v1:sha256:17cf3b096ae36f5c88a57a0f90fb3bad1ea08e7ad18011ca988d6d8008631725"
+        }
+      ]
+    },
+    {
+      "id": "claim_4c459840754c4d75adb09d008de18151",
+      "statement": "The batch decide endpoint is human-only: token callers receive a human_only_handoff instead of reaching decide_batch, and only Records Officers and Reviewers may use the review-batch API.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/review_batches.py",
+          "version": "repo-file-v1:sha256:0a2a358123d29c7d5f48228fde6ca8b3b79293ae7a31bcd96dc57c3e88912516"
+        }
+      ]
+    },
+    {
+      "id": "claim_60d45d0c5b174c37950ca95e3e51f4ed",
+      "statement": "A redaction proposal group is decided by a reviewer over exactly its sample: each sampled proposal must be accepted or rejected, each rejection needs a reason of at least 10 characters, and one sampled rejection blocks the group so the remaining proposals stay pending.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/redaction_batches.py",
+          "version": "repo-file-v1:sha256:78d39a8478ff3c4aad653d45d0a21c186d5b065160f49740b6522c899ea15395"
+        }
+      ]
+    },
+    {
+      "id": "claim_cfc4c473506b4055986cf09534e62355",
+      "statement": "The automatic intake path can apply only the spam and non_request labels, each governed by its own trust-mode setting; every other intake label is never auto-applied.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/registry.py",
+          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+        },
+        {
+          "resource": "repo://apps/records/intake_trust.py",
+          "version": "repo-file-v1:sha256:e42802eace88c8df9bf1edb279a4ee323131f056aec9e2610a66e46528646303"
+        }
+      ]
+    },
+    {
+      "id": "claim_26c42223f60241169c1a3da0ad74edc8",
+      "statement": "The intake trust settings default to suggest with choices suggest and auto, and the shared automatic closure confidence floor defaults to 95 percent within a 50 to 100 range.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/registry.py",
+          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+        }
+      ]
+    },
+    {
+      "id": "claim_bb107cbfa49c4f70ae0d3890049583f1",
+      "statement": "auto_apply_intake_label closes a case only when the intake classification run is automatic, complete, an intake classification, labelled spam or non_request with a trusted mode, and at or above the confidence floor, and only when it is the case's latest intake classification with no officer feedback and no earlier automatic application.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/intake_trust.py",
+          "version": "repo-file-v1:sha256:e42802eace88c8df9bf1edb279a4ee323131f056aec9e2610a66e46528646303"
+        }
+      ]
+    },
+    {
+      "id": "claim_86f08490d23c4042a149d1f32b31f20f",
+      "statement": "Automatic intake closure additionally requires the case to still be in received status and to have been created from an email intake receipt; the service transition refuses closure while a correspondence delivery is unresolved, and any refusal writes nothing and leaves the case with a person.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/intake_trust.py",
+          "version": "repo-file-v1:sha256:e42802eace88c8df9bf1edb279a4ee323131f056aec9e2610a66e46528646303"
+        },
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_6b6442b793934719a747ff7052563fcb",
+      "statement": "A successful automatic closure is recorded as a non-request status event with no actor, an IntakeAutoApplication row linked to the classification run, an intake.auto_applied audit row, and an email to Records Officers; it sends nothing to the requester.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/intake_trust.py",
+          "version": "repo-file-v1:sha256:e42802eace88c8df9bf1edb279a4ee323131f056aec9e2610a66e46528646303"
+        },
+        {
+          "resource": "repo://apps/records/notifications.py",
+          "version": "repo-file-v1:sha256:ed2f5928cd10a4d0798948ea38a09710a054952620e82219051c2142a0f8d349"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_intake_trust.py",
+          "version": "repo-file-v1:sha256:034341b3e53646d84009c5c7d8cfdd4b3108f3a9a2f16b7d3f3bbbd3499549b3"
+        }
+      ]
+    },
+    {
+      "id": "claim_3e425882d75a442086950dd57ec40ea7",
+      "statement": "The automatic path never denies a request: the system closure note is accepted only for the closed_non_request destination, so no other status can be reached without a human actor.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_b3a4393cf42b478e8d0f6be4f1dd61bb",
+      "statement": "Reopening the request undoes an automatic intake closure, and the intake closure is never re-applied to the same classification run.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/intake_trust.py",
+          "version": "repo-file-v1:sha256:e42802eace88c8df9bf1edb279a4ee323131f056aec9e2610a66e46528646303"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_intake_trust.py",
+          "version": "repo-file-v1:sha256:034341b3e53646d84009c5c7d8cfdd4b3108f3a9a2f16b7d3f3bbbd3499549b3"
+        }
+      ]
+    },
+    {
+      "id": "claim_415a9587695b4ea2872b55cd8448941c",
+      "statement": "The day-five safety-net acknowledgment does not queue for a case that the intake trust ladder closed automatically.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_intake_trust.py",
+          "version": "repo-file-v1:sha256:034341b3e53646d84009c5c7d8cfdd4b3108f3a9a2f16b7d3f3bbbd3499549b3"
+        }
+      ]
+    },
+    {
+      "id": "claim_b1f5cc2ce0864ae0a44cf5f31ae9a4d4",
+      "statement": "Only the intake trust module may call the system closure path, enforced by an AST guard test in test_compliance.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py",
+          "version": "repo-file-v1:sha256:23135f7a29dba4044fa4ee0c5567bb234a34549fc4fb21029cf8d4cc5169a490"
+        }
+      ]
+    },
+    {
+      "id": "claim_df4659a679b74e148fde93e45880e375",
+      "statement": "The advisory worker calls auto_apply_intake_label after an intake classification run completes, so the trust ladder is evaluated only at that point.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py",
+          "version": "repo-file-v1:sha256:1c466574b830406235aafe48ef2ad25f44ca4bd8e9c29f988a1b890707fdae67"
+        }
+      ]
+    },
+    {
+      "id": "claim_a41c0f73a2d44731868b30c36f38376b",
+      "statement": "Intake labels other than spam and non_request, including duplicate_of, reach a case only through an officer-approved decision batch, never automatically.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/decision_batches.py",
+          "version": "repo-file-v1:sha256:e0501e5158e14e8dc21f726439c204460dc83f5a65c3ddab52275f5720e95e03"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

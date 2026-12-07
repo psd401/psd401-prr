@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:9e8be3342529bd5cebaa36c4c1af303771afa34ee1c47895111394e6d957e7f8",
+  "claims": [
+    {
+      "id": "claim_ab9bea2425e042daa9f4e72b11e8422e",
+      "statement": "A Django-stored integration principal passes the shared exact-scope check only if it is active, not staff or superuser, has no usable password, belongs to no group, and holds exactly one direct permission equal to the one expected for that integration.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/service_identities.py",
+          "version": "repo-file-v1:sha256:adae61be6c2966ee0137b0a663797f5fdc0aba4583650006eded6ad8a12f0563"
+        }
+      ]
+    },
+    {
+      "id": "claim_3e9c652e5d1b4349b5877206b66a5cb7",
+      "statement": "provision_integration_identity is the only sanctioned path that creates or rotates a named integration's API token; it accepts only registered identity definitions, refuses the two reserved Gmail transport usernames, refuses to repurpose an account with interactive or extra access, and refuses to create a second token without rotation.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/provision_mcp_readonly.py",
+          "version": "repo-file-v1:sha256:75fa5e951d36fbf8c9b473a2a54063ddc038007f28df85049f6d99218d75f09b"
+        },
+        {
+          "resource": "repo://apps/records/service_identities.py",
+          "version": "repo-file-v1:sha256:adae61be6c2966ee0137b0a663797f5fdc0aba4583650006eded6ad8a12f0563"
+        }
+      ]
+    },
+    {
+      "id": "claim_c4931e1feabb4f738b93b254964024a8",
+      "statement": "The shared read-only MCP identity holds exactly the records.read_staff_api permission; for a non-staff caller the API permission class lets only safe-method reads through on views that allow read-only agents, and a human-only action returns a 403 human_approval_required handoff to token callers rather than performing it.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/handoffs.py",
+          "version": "repo-file-v1:sha256:d761947697e7120b242c6dd27d7c6fc81bfcca6e01a027abd3e450430be0ce6c"
+        },
+        {
+          "resource": "repo://apps/api/permissions.py",
+          "version": "repo-file-v1:sha256:40bd0ba13207df028287c1ad4712fbba37c466e7a01a6b0ecc259aa31fe2b488"
+        },
+        {
+          "resource": "repo://apps/records/service_identities.py",
+          "version": "repo-file-v1:sha256:adae61be6c2966ee0137b0a663797f5fdc0aba4583650006eded6ad8a12f0563"
+        }
+      ]
+    },
+    {
+      "id": "claim_b237031ae803458f9026237242d51dcd",
+      "statement": "The outbound and inbound Gmail transport principals are migration-provisioned, non-login system rows that carry no API token; each is checked at send, poll, or receipt time by require_exact_outbound_identity or require_exact_inbound_identity, and a presented credential must be a current token for that same user, so a revoked token fails even when the account still holds its permission.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/gmail_sync.py",
+          "version": "repo-file-v1:sha256:16c1b4086f333643a1dc36b8a799255d0ec0bb628e730d70be225d4c5074153e"
+        },
+        {
+          "resource": "repo://apps/correspondence/receiving.py",
+          "version": "repo-file-v1:sha256:4d787dad87d9e125c556275af89e4017ee2234988585cd9faff75ad071fcd005"
+        },
+        {
+          "resource": "repo://apps/correspondence/services.py",
+          "version": "repo-file-v1:sha256:ce3e92e4f599829e1cea1d47722581580ab58761cc5ef7e3ee45d553207d1118"
+        },
+        {
+          "resource": "repo://apps/correspondence/transport.py",
+          "version": "repo-file-v1:sha256:c77d40d64222e8d6836a7b8fec35cadb8bfd4fdb764e765f5d6ea9697716a54a"
+        },
+        {
+          "resource": "repo://apps/records/service_identities.py",
+          "version": "repo-file-v1:sha256:adae61be6c2966ee0137b0a663797f5fdc0aba4583650006eded6ad8a12f0563"
+        }
+      ]
+    },
+    {
+      "id": "claim_456aa1f7a5014520bdd7bd8d864299e2",
+      "statement": "The delegated intake mailbox uses keyless Google delegation: production exchanges the runtime cloud identity for a federated credential, impersonates a dedicated service account, and delegates only as the one configured mailbox, and the client refuses a private-key credential whenever Django DEBUG is off.",
+      "evidence": [
+        {
+          "resource": "repo://apps/integrations/gmail/client.py",
+          "version": "repo-file-v1:sha256:cf3811e1ff7dd20ef3ed278568f657a6bf3568470028176865224a17c7856096"
+        },
+        {
+          "resource": "repo://apps/integrations/gmail/client.py#L1-L15",
+          "version": "repo-lines-v1:sha256:dd76153e358343cec7f9373a9f2a56bdeab5444da1e35c436a64e250442e4abc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1M2M1YjMzMzE0NTFiOGJkNjNiYThlYTAwMDcwMDNlMjdiYjcyNDA4OGYzY2Q1OGNmZWNjMWY0NjRhOWFmNzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzODRiZmRiMmRmMzgwYjY1NTdjYzdhNzFkMTY4OTE0MTViY2NhYTg3Njk5NDA2ZTIzNmY3NTJjNjQxNTM4OWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkZGM0MWQ1YTc4YThiMmFmNDgwMDM4NjgwNzgzNTQwNzM4YTQ2ZGIwNDVmNzc2ZDY0MTg1YzJlYzUyNTg4ZWEifQ"
+        },
+        {
+          "resource": "repo://docs/gmail-transport.md",
+          "version": "repo-file-v1:sha256:8b3939793e67a38744d0bf22ae3b794882f661a03989246633e662a482a15ff8"
+        }
+      ]
+    },
+    {
+      "id": "claim_02b70b8b8109442080618d314fde78ff",
+      "statement": "The intake mailbox's granted Gmail scopes are exactly gmail.send and gmail.modify; modify is used only to label inbound messages after durable receipt.",
+      "evidence": [
+        {
+          "resource": "repo://apps/integrations/gmail/client.py",
+          "version": "repo-file-v1:sha256:cf3811e1ff7dd20ef3ed278568f657a6bf3568470028176865224a17c7856096"
+        },
+        {
+          "resource": "repo://docs/gmail-transport.md",
+          "version": "repo-file-v1:sha256:8b3939793e67a38744d0bf22ae3b794882f661a03989246633e662a482a15ff8"
+        }
+      ]
+    },
+    {
+      "id": "claim_8b8864358708426eb1574dc84106e7b1",
+      "statement": "verify_configuration checks the Gmail credential, the pinned delegated subject, the required scopes, and the mailbox profile without sending any message, and a failed check marks the Gmail identity unverified on the settings save path without refusing the save.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/verification.py",
+          "version": "repo-file-v1:sha256:57a1af5ee3d685c4d84ac522a079f5d946635132ac92fdd9a68171d4f0cd62fb"
+        },
+        {
+          "resource": "repo://apps/integrations/gmail/client.py",
+          "version": "repo-file-v1:sha256:cf3811e1ff7dd20ef3ed278568f657a6bf3568470028176865224a17c7856096"
+        }
+      ]
+    },
+    {
+      "id": "claim_7be0c6687c3341ffab7740d2c90edf54",
+      "statement": "The inbound mailbox poller reads only messages added to the Inbox from a durable history checkpoint, falls back to a bounded lookback query when the checkpoint is missing or expired, and restricts non-production polling to the environment's own label so an isolated test cannot consume a production reply.",
+      "evidence": [
+        {
+          "resource": "repo://docs/gmail-transport.md",
+          "version": "repo-file-v1:sha256:8b3939793e67a38744d0bf22ae3b794882f661a03989246633e662a482a15ff8"
+        }
+      ]
+    },
+    {
+      "id": "claim_008c3e9428ff48d3b907e77e4ddb27ed",
+      "statement": "Vault collection authenticates by impersonating a dedicated service identity that acts as a configured Vault administrator account, with only the e-discovery and read-only Cloud Storage scopes; outside debug mode a local key file is forbidden and a missing impersonation target fails closed as VaultUnavailable.",
+      "evidence": [
+        {
+          "resource": "repo://apps/integrations/vault/client.py",
+          "version": "repo-file-v1:sha256:ac36e5aa4d3ac5ed55a175c6a55b27866bf31fbf88cbb2d3c4d026f8f470e00b"
+        }
+      ]
+    },
+    {
+      "id": "claim_e14767245880434f99ccb8d6076000e2",
+      "statement": "Unattended Vault activity is limited to automatic intent counts of Gmail, Drive, and Chat, which never hold, collect, change status, or reach the requester, and, only in automatic trust-scope mode, one export of a finished automatic scoping session's count; Drive and Chat are counted through a count-only export that is never downloaded and is deleted once read.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+        },
+        {
+          "resource": "repo://apps/integrations/vault/client.py",
+          "version": "repo-file-v1:sha256:ac36e5aa4d3ac5ed55a175c6a55b27866bf31fbf88cbb2d3c4d026f8f470e00b"
+        }
+      ]
+    },
+    {
+      "id": "claim_69453b9c70be4bb0a84d2934497a7d71",
+      "statement": "The Aware (Avigilon Alta Video) service identity signs in with a service-account password held in application secrets; its session is sealed and shared through the Django cache, sign-in is serialized by a lock, a 401 triggers one re-login and retry, a 403 is never retried, and neither the password nor the session cookie appears in logs or exception messages.",
+      "evidence": [
+        {
+          "resource": "repo://apps/integrations/avigilon/client.py",
+          "version": "repo-file-v1:sha256:91935a79678609ac4d4df40da80953582af47bc72b6625945f49214dc5a2eeb5"
+        },
+        {
+          "resource": "repo://apps/integrations/avigilon/tests/test_client_security.py",
+          "version": "repo-file-v1:sha256:df5a9f070ea1bdc535551f220356e3c274959053c4d07adf0ac1e51bb19b705c"
+        },
+        {
+          "resource": "repo://apps/integrations/avigilon/tests/test_session.py",
+          "version": "repo-file-v1:sha256:9e40934d12e3215726c2a336ca95e72cdb7c7698fc53e246946e140a56621925"
+        }
+      ]
+    },
+    {
+      "id": "claim_d4e33be80ec84cfcb817e6faedb845d3",
+      "statement": "The Aware identity's writes are limited to creating and deleting no-expiry camera bookmarks; bookmark deletion is reached only from the footage release and exclusion paths after their evidence commits, and when Aware is unavailable or unconfigured, footage holds degrade to urgent manual facilities instructions rather than silence or expiry.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+        },
+        {
+          "resource": "repo://apps/integrations/avigilon/client.py",
+          "version": "repo-file-v1:sha256:91935a79678609ac4d4df40da80953582af47bc72b6625945f49214dc5a2eeb5"
+        },
+        {
+          "resource": "repo://apps/records/triage.py",
+          "version": "repo-file-v1:sha256:7b04d9dd8adb54b5a6a8d581c6ace3cc08ca138174f278132d9031174ca0056a"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f842976836c466e989d4e82ccecb816",
+      "statement": "The standalone stdio MCP server requires a base URL and an API token, registers only the shared read tools, and its client issues only GET requests, so the write-tool allowlist stays disabled on that transport.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/mcp/client.py",
+          "version": "repo-file-v1:sha256:4634f85324b7344db9b6246b7fc1a8d7d31209435b152da25020194281974549"
+        },
+        {
+          "resource": "repo://integrations/mcp/server.py",
+          "version": "repo-file-v1:sha256:389d136ff91f3d275a9f0e9973ca34b8f69d9e5bfe7ccd431311a8680c3c664f"
+        },
+        {
+          "resource": "repo://integrations/mcp/tools.py",
+          "version": "repo-file-v1:sha256:5c2c7142492e6213610386c9bdce2a9536e91bc0a3fe7917e36435a0472413f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_f2e593a98a334de08944e4851293f13b",
+      "statement": "Hosted /mcp requires an Authorization Token header and preflights it through the Django stack before the MCP handshake or any tool runs: an invalid or revoked token returns 401, and an unavailable authentication service returns 503, with each request forwarding only the caller's own credential.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/mcp/hosted.py",
+          "version": "repo-file-v1:sha256:88721acc0450c22051afa6462734f1eddaa45d4055e83d5d6153fbd08ac1663d"
+        }
+      ]
+    },
+    {
+      "id": "claim_8b0a420493e942e99006a6002c14fd3b",
+      "statement": "Hosted MCP exposes exactly five gated draft or proposal tools (acknowledgment draft, clarification letter draft, collection task notes proposal, exemption citation suggestion, and decision batch proposal); they are registered only with include_write_tools, and each requires an attributed personal token, so the shared MCP identity is refused before any REST call.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/mcp/client.py",
+          "version": "repo-file-v1:sha256:4634f85324b7344db9b6246b7fc1a8d7d31209435b152da25020194281974549"
+        },
+        {
+          "resource": "repo://integrations/mcp/tools.py",
+          "version": "repo-file-v1:sha256:5c2c7142492e6213610386c9bdce2a9536e91bc0a3fe7917e36435a0472413f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_4a64f856ddba4e57a33eb4ffed0ab9cd",
+      "statement": "None of the five hosted draft or proposal MCP tools can approve, send, decide, or change legal state; the decision batch proposal stores a proposal that only a person approves in the staff UI.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/handoffs.py",
+          "version": "repo-file-v1:sha256:d761947697e7120b242c6dd27d7c6fc81bfcca6e01a027abd3e450430be0ce6c"
+        },
+        {
+          "resource": "repo://integrations/mcp/tools.py",
+          "version": "repo-file-v1:sha256:5c2c7142492e6213610386c9bdce2a9536e91bc0a3fe7917e36435a0472413f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_b68a9b3189854fbfb946df5fca9cf2b1",
+      "statement": "The only anonymous API routes are the public request intake route and the staff login route, and public intake is the sole anonymous business operation; it accepts a single write-only POST and returns only the new request number.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/capabilities.py",
+          "version": "repo-file-v1:sha256:3082fc9e1b65f567882ff5c496bc5493205558045a3f3b25d7322db2fb236bfd"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_security_boundaries.py",
+          "version": "repo-file-v1:sha256:de7af864bba226be0bc9a09298d5221548fd95b21e6626a078e822d47d3a67ad"
+        },
+        {
+          "resource": "repo://docs/security.md",
+          "version": "repo-file-v1:sha256:12dfbc08ed2af05b4759212964257e6601fa96b130943644649ab9869224317a"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

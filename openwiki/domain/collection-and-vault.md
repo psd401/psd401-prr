@@ -1,9 +1,8 @@
 ---
 type: Domain
-title: Collection, the System Registry, and Vault Ingest
-description: How a PRR case finds its records - the RecordSystem registry and triage-created CollectionTasks, the human-reviewed Google Vault count and collection across Gmail, Drive, and Chat, and the resumable ingest of Vault exports into immutable, scanned RecordItems. Covers the gates, per-source states, and tests for each step.
-tags: [domain, collection, vault, record-systems, ingest, google-vault, drive, chat]
-timestamp: 2026-11-08T18:00:00Z
+title: Collection and Vault
+description: How PRR records are collected through the RecordSystem registry and Google Vault - collection tasks, the reviewed count, the human-gated collection and export, the count-only export for Drive and Chat, the two unattended Vault actions, and the resumable ingest of exports into RecordItems. Use it to find the gates, per-source states, and tests for each step.
+tags: [domain, collection, vault, record-systems, ingest, google-vault, drive, chat, scoping]
 openwiki:
   roles: [domain, integration, workflow]
   change_kinds: [vault, collection, record-system, ingest, scoping]
@@ -15,18 +14,57 @@ openwiki:
     - "A Vault collection starts only from a completed count, with no blocking collection deposit gate, the same reviewed scope hash, at least one collectable source, and a current Records Officer."
     - "A Vault collection creates one CollectionTask per collectable source; a source that counted exactly zero is not exported, and a source whose count is unavailable or still running is exported."
     - "Every Vault message or Drive file becomes a RecordItem only after its raw bytes are retained and scanned; a RecordItem is never a responsiveness decision."
-    - "Exactly two Vault actions can run unattended: the automatic count under iterative scoping from an intake intent proposal, which only counts, and, only when PRR_TRUST_SCOPE_MODE is auto, the collection of a finished automatic session's final count on a request with no Vault collection yet."
+    - "Exactly two Vault actions can run unattended: the automatic intent count under iterative scoping, which only counts, and, only when PRR_TRUST_SCOPE_MODE is auto, the collection of a finished automatic session's final count recorded trigger=automatic."
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_vault_counts apps.records.tests.test_vault_collections apps.records.tests.test_vault_source_counts apps.records.tests.test_vault_source_collections --settings=config.test_settings"]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
+  - id: openwiki-source-854f1666d5e9b8c2146798f0
+    resource: repo://apps/api/resources/record_systems.py
+  - id: openwiki-source-e64a6fa5c900a6dc9bacea2b
+    resource: repo://apps/configuration/registry.py
+  - id: openwiki-source-a9b519e6225fa6a8b75ec5fb
+    resource: repo://apps/integrations/vault/client.py
+  - id: openwiki-source-f7c2801d8d72abf235735dc9
+    resource: repo://apps/records/collection_supersession.py
+  - id: openwiki-source-c2d34ba9b3539cc104171bf0
+    resource: repo://apps/records/management/commands/seed_systems.py
+  - id: openwiki-source-852c95854b1a353a4176cbe4
+    resource: repo://apps/records/models.py
+  - id: openwiki-source-991c3302a730642b75f8f610
+    resource: repo://apps/records/notifications.py
+  - id: openwiki-source-68353ffeab71f6d15faf0577
+    resource: repo://apps/records/scoping.py
+  - id: openwiki-source-fe6c5afe26a9289aec9f536b
+    resource: repo://apps/records/tasks.py
+  - id: openwiki-source-542c7f7cebf1632e06816af5
+    resource: repo://apps/records/tests/test_compliance.py
+  - id: openwiki-source-2ec205c58941db7b43afb1f9
+    resource: repo://apps/records/triage.py
+  - id: openwiki-source-2d648343e8c3d4b1037aed3b
+    resource: repo://apps/records/vault_collections.py
+  - id: openwiki-source-4801112b78d2b1b84bbc5e38
+    resource: repo://apps/records/vault_counts.py
+  - id: openwiki-source-7fe962edc3ab90fa500251fc
+    resource: repo://apps/records/vault_ingest.py
+  - id: openwiki-source-0765842614566d11a45aa42f
+    resource: repo://apps/records/vault_metadata.py
+  - id: openwiki-source-e199e2170ae23cac761c9ee6
+    resource: repo://config/celery.py
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
-# Collection, the System Registry, and Vault Ingest
+# Collection and Vault
 
 Collection is how a PRR case gathers candidate records from the district's
 systems. It has three parts: a registry of systems, a per-system **collection
-task**, and a Google Vault path that counts, collects, and ingests Gmail and
-Drive exports. Every step is human-initiated except the count the intake
-advisory may request. Records found here go to review, and review decides
-responsiveness.
+task**, and a Google Vault path that counts, collects, and ingests Gmail, Drive,
+and Chat exports. Every step is human-initiated except two unattended Vault
+actions, described under [iterative scoping](#iterative-scoping-from-intake-intent).
+Records found here go to review, and review decides responsiveness.
 
 ## The system registry and triage
 
@@ -34,8 +72,9 @@ responsiveness.
 retention profile, triage keywords, and an adequate-search checklist. It is
 seeded by `manage.py seed_systems`, and a re-seed keeps district-entered
 custodian and retention edits. Staff CRUD is in
-[`apps/api/resources/record_systems.py`](../../apps/api/resources/record_systems.py),
-which blocks deletion of a system that a collection task references.
+[`apps/api/resources/record_systems.py`](../../apps/api/resources/record_systems.py).
+Its `destroy` action refuses every delete with HTTP 405 and tells staff to set
+`active=false`, because registry rows are referenced by collection tasks.
 
 Each system's `search_checklist` is the adequate-search procedure for that source. Triage
 copies it into the collection task's instructions (`apps/records/triage.py`), and staff
@@ -48,20 +87,24 @@ not rendered by code. Before changing registry or triage scope, read
 `AGENTS.md` names as required reading for that change.
 
 Intake calls `triage.route_to_systems()` in
-[`apps/records/triage.py`](../../apps/records/triage.py). It creates one manual
-`CollectionTask` per matching system. An `urgent_hold` system, such as bus video,
-also sends an immediate preservation alert. The footage path is separate. See
-[Footage triage](footage.md).
+[`apps/records/triage.py`](../../apps/records/triage.py). For each active system whose
+triage keywords match the request description, it creates one manual `CollectionTask`
+(idempotent per request and system), records a `TRIAGE` status event, and sends a
+collection-task notice. A system flagged `urgent_hold`, such as bus video, gets a due
+date one business day out instead of five, and its notice is marked URGENT and sent
+immediately to the system's custodian (or the Records Officers when none is set) with
+the supervisor copied. The footage path is separate. See [Footage triage](footage.md).
 
 A `CollectionTask` has a `kind` (`vault_mail`, `vault_drive`, `vault_chat`, or `manual`), a
-`state` (`pending`, `running`, `ingesting`, `complete`, or `failed`), and an
-optional `assigned_to`. Changing `assigned_to` is the one explicit handoff into
-the [work queue](work-queue.md). Tasks are not deleted, because they are the
-working record.
+`state` (`pending`, `running`, `ingesting`, `complete`, or `failed`), a `trigger`
+(`manual` or `automatic`), and an optional `assigned_to`. Changing `assigned_to` is the one
+explicit handoff into the [work queue](work-queue.md). Tasks are not deleted, because they
+are the working record. A database constraint allows at most one Vault task per count and
+source.
 
 ## The Vault path
 
-Google Vault is reached through the keyless, delegated identity in
+Google Vault is reached through a keyless, delegated identity in
 [`apps/integrations/vault/client.py`](../../apps/integrations/vault/client.py).
 The module docstring lists the flow: matter, hold, export, poll, and download.
 Django owns every decision around it.
@@ -93,7 +136,8 @@ per-source rules.
 `VaultCountRun` in [`apps/records/models.py`](../../apps/records/models.py)
 keeps the provenance of a count: scope, custodian emails, date range, input
 SHA-256, trigger (`manual` or `automatic`), and the Vault matter. `request_vault_count()`
-creates it. `start_vault_count()` and `advance_vault_count()` in
+creates it, and refuses a second count while one is pending or running on the same request.
+`start_vault_count()` and `advance_vault_count()` in
 [`apps/records/vault_counts.py`](../../apps/records/vault_counts.py) run it.
 `vault_count_enabled()` reports whether the delegated identity is configured. The
 count does no more than estimate. It creates no hold, export, collection task, or
@@ -112,8 +156,11 @@ migration `0062_vault_drive_and_chat` is.
 - **Per-source state** lives in `VaultCountRun.source_counts`: `counting`, `counted`, or
   `unavailable`, each with a plain-language reason. A source still running after
   `COUNT_EXPORT_TIMEOUT` (four hours) is reported unavailable. A rate-limited export is
-  retried. The run completes once every source is counted or unavailable
-  (`_complete_if_settled()`), and it stores the sum as `total_count`.
+  retried until that same timeout. A count-only export that finishes `FAILED` keeps the
+  total Vault reports for it, marked as Google's reported total and not as a finished count;
+  a zero total is not kept, so that source stays uncounted. The run completes once every
+  source is counted or unavailable (`_complete_if_settled()`), and it stores the sum of
+  counted sources as `total_count`.
 - **Staff view.** `source_count_summary()` gives one row per source with no provider
   identifiers. `apps/api/vault_counts.py` exposes it as `source_counts`, and `collectable`
   is true only for a complete run with at least one collectable source.
@@ -176,22 +223,32 @@ the human gate. It requires, in order:
 It creates one `CollectionTask` per collectable source, each with its own `kind`
 (`SOURCE_KINDS` maps `mail`, `drive`, and `chat` to `vault_mail`, `vault_drive`, and
 `vault_chat`). Every task shares the count's terms, custodians, and date range. A repeated
-call creates nothing new. A task that failed before its export can be requeued alone. A
-failed task whose export already exists, or whose count was superseded, refuses a new
-collection, and the officer must count again. The task's instructions say that an
-entire-organization scope does not claim an organization-wide hold. Named custodians are
-refined later for a targeted hold.
+call creates nothing new for a source that already has a task. A task that failed before its
+export can be requeued alone. A failed task whose export already exists, or whose count was
+superseded, refuses a new collection, and the officer must count again. The task's
+instructions say that an entire-organization scope does not claim an organization-wide hold.
+Named custodians are refined later for a targeted hold.
 
-Holds follow the source and the trigger. A Gmail collection always places its hold. A Drive
-or Chat collection places a hold only when a person starts it. An automatic Drive or Chat
-collection creates the export without a new hold (`start_vault_collection()`, and
-`test_an_automatic_chat_collection_adds_no_hold` in
-`apps/records/tests/test_vault_source_collections.py`).
+Holds follow the source, the scope, and the trigger. A Gmail collection places a targeted
+hold only when the count names custodian accounts (the `accounts` scope). An entire-organization
+collection places no hold. A Drive or Chat collection places a hold only when a person starts
+it and the scope names custodians. An automatic Drive or Chat collection creates the export
+without a new hold (`start_vault_collection()`, and `test_an_automatic_chat_collection_adds_no_hold`
+in `apps/records/tests/test_vault_source_collections.py`).
+
+Each `start_vault_collection()` call is a transaction. If a deposit gate opened after queueing,
+it fails the task with no export and keeps any preservation hold already placed. Provider
+faults in `execute_vault_collection` are retried with bounded budgets: a Vault rate limit
+(HTTP 429) waits two minutes per try, and other faults back off up to five minutes. Once a
+budget is spent, the task fails with a fixed, content-free code.
 
 ### Export polling and ingest
 
-The `poll_vault_exports` beat task (every 10 minutes) advances running exports
-and reconciles stale ingest claims. `ingest_vault_export` in
+The `poll_vault_exports` beat task (every 10 minutes, from `config/celery.py`) advances running
+exports. A completed export moves its task to `ingesting` and enqueues ingest, unless a
+collection deposit is open, in which case the task waits. An export Vault reports `FAILED`
+moves its task to `failed` with a staff status event. The same task reconciles abandoned ingest
+claims and advances Drive and Chat counts (`_advance_vault_counts()`). `ingest_vault_export` in
 [`apps/records/vault_ingest.py`](../../apps/records/vault_ingest.py) is resumable:
 
 - `VaultIngestRun` holds a lease token and heartbeat. A stale claim is
@@ -199,21 +256,26 @@ and reconciles stale ingest claims. `ingest_vault_export` in
 - **Per source.** Gmail and Chat exports are MBOX messages and take the message path, so a
   Chat message is stored with `source_system` `google_vault_chat`. A Drive export is a set
   of files. `_process_drive_file()` ingests each one as a candidate record and keeps the
-  original bytes. The largest object an export may contain is `PRR_VAULT_EXPORT_MAX_BYTES`.
-  An export with a bigger object stops with a reported error rather than ingesting part of
-  it. Ingested Drive and Chat records enter review like Gmail records.
+  original bytes. Downloads of export objects are bounded by `PRR_VAULT_EXPORT_MAX_BYTES`,
+  and the whole export by `PRR_VAULT_EXPORT_TOTAL_MAX_BYTES`. An object over the limit fails the
+  export with a reported `export_too_large` error rather than ingesting part of it. Ingested
+  Drive and Chat records enter review like Gmail records.
 - `VaultExportObject` records each file of the export with its sizes and digests.
   Archives are bounded (member count and expanded bytes), and messages are capped.
 - Each message is retained as raw bytes before any conversion. `VaultMessageArtifact`
-  holds the digest and the quarantine and scan state.
-  `convert_message_to_searchable_pdf()` renders the message to a text PDF and
-  OCRs it, and the result becomes a `RecordItem`.
-- Duplicate messages are detected with `_message_duplicate()`.
+  holds the digest and the quarantine and scan state. A message is quarantined, scanned
+  by ClamAV, and only then written as an immutable object. `convert_message_to_searchable_pdf()`
+  renders the message to a text PDF and OCRs it, and the result becomes a `RecordItem`.
+- Duplicate messages are detected with `_message_duplicate()`, which matches on the
+  Message-ID and body digest together. A duplicate that was superseded earlier returns to
+  review when a new collection finds it (see below).
 - Custodian facts come from the export's metadata CSV. `vault_metadata.py`
-  reads it so that one message names every account it was delivered to.
-  `RecordItemCustodian` stores those rows. Each message's parsed header facts and
-  body digest are stored by `parse_email_metadata`, and the review tags derived from
-  them are in [record facts and tags](record-facts-and-tags.md).
+  reads it so that one message names every account it was delivered to. Attachable
+  accounts are limited to the exact domains in `PRR_CUSTODIAN_ACCOUNT_DOMAINS`; other
+  mailboxes are counted and dropped, never listed. `RecordItemCustodian` stores the kept
+  rows. Each message's parsed header facts and body digest are stored by
+  `parse_email_metadata`, and the review tags derived from them are in
+  [record facts and tags](record-facts-and-tags.md).
 
 A completed ingest starts the record-review advisories described in
 [Advisory AI](advisory-ai.md). Those are proposals only.
@@ -249,14 +311,17 @@ The rules, all enforced in `supersede_collection()`:
 
 - Only a current Records Officer may supersede, and the reason must be at least
   `MIN_SUPERSESSION_REASON` (20) characters after trimming.
-- Only records of that task still `unreviewed` change. A record a reviewer already decided is
-  left alone. Nothing is deleted, and the records keep their custody chain.
+- Only a completed Vault collection task can be superseded. Only records of that task still
+  `unreviewed` change. A record a reviewer already decided is left alone. Nothing is deleted,
+  and the records keep their custody chain.
 - Each change writes one `record.reviewed` audit row per record. A
   `CollectionSupersession` row records the reason, the actor, and the count. The
   `CollectionSupersession` model is append-only (`AppendOnlyModelMixin`). A
   `collection.superseded` audit row and a requester-hidden `StatusEvent` follow, and work
   reconciliation is scheduled for the affected records.
-- A second call on the same task changes nothing and writes no new supersession row.
+- A second call on the same task changes nothing and writes no new supersession row. A
+  re-scope (`rescope()`) can still record a zero-count supersession so that the replaced
+  collection is never again the current one.
 
 Superseded records leave the working set in these places:
 
@@ -269,10 +334,10 @@ Superseded records leave the working set in these places:
 
 When a later collection finds the same message, Vault ingest calls
 `restore_superseded_record()` from `_mark_duplicate()` in
-[`apps/records/vault_ingest.py`](../../apps/records/vault_ingest.py). The record returns to
-`unreviewed` under the new task, its reviewer fields are cleared, and the restore is audited
-as `record.restored_by_collection`. A narrower re-collection therefore cannot quietly hide a
-message that it still considers relevant.
+[`apps/records/vault_ingest.py`](../../apps/records/vault_ingest.py). The record moves to the
+new collection, returns to `unreviewed`, its reviewer fields are cleared, and the restore is
+audited as `record.restored_by_collection`. A narrower re-collection therefore cannot quietly
+hide a message that it still considers relevant.
 
 Focused test: `apps/records/tests/test_collection_supersession.py`.
 `SupersedeCollectionServiceTests` covers scope, append-only evidence, the no-op retry, the reason
@@ -299,8 +364,8 @@ session is a `ScopingSession` with a `max_iterations` copied from
   any, and the whole organization otherwise. Custodians outside the configured district
   domain are dropped before counting.
 - When a count completes, `continue_scoping()` reads the total and the busiest custodian
-  accounts, then asks the advisory model either to stop or to propose a tighter query.
-  A usable refinement becomes the next iteration, and the loop repeats.
+  accounts, then asks the advisory model either to stop or to propose a tighter query. A
+  usable refinement becomes the next iteration, and the loop repeats.
 - The session stops for one of these reasons, recorded in `stop_reason`: the model says
   stop; the iteration limit is reached; the refinement is unusable or repeats an earlier
   scope; the model is unavailable, so the last count stands; or a count fails, which
@@ -318,8 +383,37 @@ stateDiagram-v2
     failed --> [*]
 ```
 
-Caption: a session's end is the only state change. A `complete` session with
+Caption: a session's end is the only state change. A `complete` automatic session with
 `PRR_TRUST_SCOPE_MODE=auto` may also schedule a collection, described below.
+
+### The two unattended Vault actions
+
+AGENTS.md rule 11 allows exactly two Vault actions without a person:
+
+1. **Automatic intent counts** of Gmail, Drive, and Chat, run by iterative scoping. These
+   only count. They never hold, collect, change status, or reach the requester. Drive and
+   Chat are counted with a count-only export that is read once and deleted. It is never
+   downloaded and never becomes a record. `count-export-ast-guard` in
+   `apps/records/tests/test_compliance.py` pins that the count path cannot call the download,
+   hold, export, collection, or record-creating functions, and that only `vault_counts.py`
+   calls `ensure_count_export` and `delete_export`.
+2. **Automatic collection**, only when `PRR_TRUST_SCOPE_MODE` is `auto` (its default is
+   `suggest`, under which nothing is collected automatically). `_finish()` schedules
+   `_collect_automatically()` after commit for a finished automatic session.
+   That calls `queue_automatic_vault_collection()` on the session's final completed count.
+   The call is refused unless the session is automatic and complete, the count is the
+   session's final count, and the request has no Vault collection yet. The task is recorded
+   `trigger=automatic` with no actor. The deposit gate and the per-source hold rule are the
+   same as for an officer's collection. `automatic-collection-ast-guard` pins that
+   `scoping.py` is the only caller.
+
+Two details of the automatic path matter for changes. The code skips the automatic collection
+when the final count's summed `total_count` is zero (`_collect_automatically()`). A count
+where Gmail counted zero and Drive or Chat could not be counted therefore sums to zero and is
+not collected automatically, even though rule 11 describes collecting every source that counted
+above zero or could not be counted. Treat that gap as open until a decision resolves it. The
+automatic path also never starts from an officer's re-run (`trigger=manual`), and it never adds
+a second collection to a request.
 
 ### Collection from the approved scope
 
@@ -329,19 +423,11 @@ Two paths start a Vault collection from a scope:
   Collection tab, or calls `rescope()`. Re-scoping requires a reason of at least
   `MIN_SUPERSESSION_REASON` characters and a finished current collection. It queues the
   new collection first, which checks the reviewed count hash, and then supersedes the
-  previous collection's unreviewed records (see
+  previous collection's unreviewed records, one task per source (see
   [superseding an over-broad collection](#superseding-an-over-broad-collection)).
-- **Automatic, only in trust-scope `auto` mode.** `PRR_TRUST_SCOPE_MODE` defaults to
-  `suggest`. When it is `auto`, `_finish()` schedules `_collect_automatically()` after
-  commit for a finished automatic session. That calls
-  `queue_automatic_vault_collection()` on the final completed count, but only when the
-  count has at least one collectable source and the request has no Vault collection yet.
-  The collection is recorded with `trigger=automatic` and no actor. The deposit gate, the
-  per-source hold rule, and the export into review are the same as for an officer's
-  collection. An officer's re-run never collects by itself.
+- **Automatic, only in trust-scope `auto` mode.** Described above.
 
-AGENTS.md rule 11 records the district decision and its volume risk. Its sentence "Unattended
-Vault actions are exactly two" covers the count and this collection path. See
+AGENTS.md rule 11 records the district decision and its volume risk. See
 [advisory AI](advisory-ai.md) for the switches that start the intent proposal.
 
 Focused tests:
@@ -368,7 +454,8 @@ Minimal validation: `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records
 
 - Any new Vault operation must sit behind the same count, review hash, and officer
   gate. Do not widen either unattended path (the automatic count or the `auto` collection) to
-  another operation; AGENTS.md rule 11 lists both.
+  another operation; AGENTS.md rule 11 lists both. Do not describe Vault data access outside
+  these defined export paths in new docs.
 - Keep the expected-hash check. It is what stops a collection from running on a
   scope a person did not review.
 - For ingest changes, keep retention before conversion, and keep
@@ -377,6 +464,8 @@ Minimal validation: `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records
   `apps/api/tests/test_vault_counts.py` for the staff API contract.
 - Supersession changes must keep the evidence append-only and keep the restore path in
   `_mark_duplicate()`. Run `apps.records.tests.test_collection_supersession` with them.
+- Changes to the automatic zero-total skip in `_collect_automatically()` must be reconciled
+  with rule 11's wording at the same time.
 
 Related: [Requests](requests.md) (the case that owns these tasks),
 [Work queue](work-queue.md) (collection and record-review work items),

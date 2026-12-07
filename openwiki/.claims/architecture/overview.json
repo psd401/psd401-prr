@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:00ffa7c95bce6d2380ece190f71f4ca58a41cffa1916247b044bc0b791e09ab7",
+  "claims": [
+    {
+      "id": "claim_bc1970b48d7e4871bfeda2c31a91a4b7",
+      "statement": "The repository separates bootstrap configuration from district-tunable settings: config/ holds credentials, identity, infrastructure addresses, and bootstrap seed switches, while apps/configuration/ holds every district-tunable value such as switches, limits, rates, timeouts, domain and address lists, and the advisory model.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/registry.py",
+          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+        },
+        {
+          "resource": "repo://config/settings.py#L1-L40",
+          "version": "repo-lines-v1:sha256:9b80af8c45953b0d6aaaac89d93d9d24e6907875d11b63f7aae2d838ee47f419:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3YTNhOTg4YzY2ODc0YjI0NDlmMmY1MjdmYWU1YTVjNTZiYWZjODUyY2Q5NzI4ODgwMjBmNjM3MmI5NGQxM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2YTA0OTg4MGMwMzJiNTdiYTZjMDk2MTllMjI2ODg2ZDc2Mjg3MTEwZjM3Yjg0NDU0M2Y0MzAzM2Q1ZDUxOWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjNzM2YzA2ZmE2NjIxY2E1ZjhjZTZhMTEyZmFmNzM2NzNkYWJkMGE3NGU1NWViODA1NjQxYmFkMDRhYmIwNzcifQ"
+        },
+        {
+          "resource": "repo://docs/architecture.md",
+          "version": "repo-file-v1:sha256:6dae63c20667ceaa51660595a1d9849df58a22019fc979806d74a273e391a0f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_debb0e464a0d43d6ba458b8a23ac5f92",
+      "statement": "Registered district-tunable settings are read only through apps.configuration.runtime.get(); reading settings.PRR_* for a registered key or using a module-level constant is prohibited because those values are fixed at import, so a stored change takes effect in web, worker, and beat without a restart.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/runtime.py#L266-L290",
+          "version": "repo-lines-v1:sha256:eddd8e3d104bf643de13a6e70b7695ef67b50a73c90dbf4c74143bdbd27b7fea:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmNWU0MDg0YjBlNjdjYzU3ZTZiMTFkMjQ5NDA0ZTFhN2FlYTM0NDNiMDNiNTA5NDZmYmFmZWY5ZmE1ZDBkNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5NTM2YTc5ZWFkYzcwZmE1Y2Q4ZTE5NTZlMjkxZDZkMDAzZGY0MGI5ZTYxNDM3Y2Q4ODc0ZDU0ZmUyZmViY2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzOTI0OWU3ZmVkNmU2NjMzZmE1ZmFhN2JiMTI3YWE5ZGY5ODI5NDQ0MDZhZGE3NDEyMmRlMzNjOTQxNzhjMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0MWJmNWE4NjA3YmVkZTEyNTdhN2YyNWFiOGJhMGIzNmIwOGUwODY0MzU4MzVkNjg0MDBjM2I5NWU3ZmRkNjAifQ"
+        },
+        {
+          "resource": "repo://docs/architecture.md",
+          "version": "repo-file-v1:sha256:6dae63c20667ceaa51660595a1d9849df58a22019fc979806d74a273e391a0f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_4168bb8ca3cb4ecba66ec65f253b2abc",
+      "statement": "apps/configuration/services.set_value() is the only write path for district settings; it re-verifies Application Admin authority inside the write, requires a substantive reason, refuses secret-typed keys, and records the change in the append-only setting history and the audit log.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/services.py#L192-L242",
+          "version": "repo-lines-v1:sha256:add04b157bc158605ee1458581b51c33ac1fa142afb2e9fc47d3724696b44949:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NTkzYjlmN2Q1MjZlMTUyNDhiYmUyODA2OTllM2RkOGJjOTBiMWIyZTEzMzFiOTdkYzY4ZTU5NjY5YzA0OTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ODg0ZTg0YmJlMjA1ZjU0YjUwMmI1Y2FhMmYyZjBiMDk1MDdjZjc0ZjY3Y2U5OThkNjg2Y2Y4YWU0MTRiNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzOTI0NTY0YzEyNWFjYzZmNGI3ZGY4NTBiOGUxYmZjNzdiZjY0OGZhZTNmMjE4NWE0ZTk1N2M3NDJmMDRjNDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e5894d7b81344b6d80f9af5a4537ba25",
+      "statement": "Status changes go only through apps/records/services.transition(), which locks the request row, refuses transitions out of closed statuses, and requires a confirmed correspondence delivery before correspondence-driven statuses are set; the compliance rule that forbids assigning PublicRecordsRequest.status directly is Rule 2.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py#L628-L690",
+          "version": "repo-lines-v1:sha256:0edb6d0d2e2b356577b0eb37a7c59acc82c54ea20dc4eb1f1311f67c7fb593f1:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmMTJlNjA1MzJkNGQwYzZlYzBmN2UxNTg1M2IzNDBiYjllNTA5MjY5MzdhZGEwNDQ1NjUyNGExMzg0NjRiMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzMjg3MzZlNTM5Y2E3OGI4NzEzNDc0OGQ5YjIwYjQyMzUzY2QyZGVjOGQyZTVhZjNiMWExYTc4YTJkY2M2NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1N2E1ZDdiN2I5MjM2ZjMwMWEyNmFkOTY1YWM0MjZlODA1NjJlYmNkYTExZmI2NTk2OTViZTkwZjY2ZGQyMGEifQ"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md#L20-L25",
+          "version": "repo-lines-v1:sha256:770eee04288c1152f81980313aef054766da342925335809857a7231767f30d9:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzZkNzZkNGM3NDBiMDJiZGU0N2E5NTQwNDI5NWNkNzM0ZmZlMjQxMzkxMTAwOTc3ODY3NzljMDAyMzE0ZTIxMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjJmMTNjYmMyMWRkNTI3YmFkZGE1ODMzZWZmMGEzMzlkZjQwNDgyOTgyZTUyZjBiOGZhNTIxYTFlMTdiNTZlNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzZlMjNjMzcwNjJiZTRhZWFjOTlkNGVkNTI4ZDU0OWZjZDY3YjFmOTE1ZWVkMDJmNWZhYjI2NTYzZjFkYjJiZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWQwNTQ5NDZkYWRhZWZiNGJhZDIxNTE0OTYxYWIzNWU0YjQyODJjZDUwOWRmZmRlYzViOGY5NzVmMmQ4NDRhYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_20042c4a87424617b7e315ecbec889bb",
+      "statement": "Besides transition(), the only other status assignment in apps/records/services.py is a reopen function that applies only to requests already in a closed status and refuses merged requests.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py#L836-L858",
+          "version": "repo-lines-v1:sha256:68c84371e9d6039495a97efe54e0f6a0fffee468adf053dcec3889cd05621704:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYmVjNDg0ZGMzODQ1NGFiMTg3ZDczZmM1NGRlMGIzODBhZDYyNzMxNTA5ODc1MzgwZTUwYzFjOGUwZDE1YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkMjcxNGM0NTM4NWU0N2IwNDcxODk5MmQxMjVhYjJkNTYxM2FlZjI0MzRjMzBkNzdjYzAxZjhjZjRmOTE0YzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MmEzMDlhNjg4NWY5M2MxNDA4OTA0ODdjNTRkYjUzZmFkM2ZlODE2MTZmNjBjZGVhY2M2ZTUwNGM1Mjc2ZmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a289437293b7485e937c779bbe825ae2",
+      "statement": "Compliance Rule 1 requires Django to own deadline math, request state, exemptions, redactions, public intake, Gmail send and poll, and the audit trail, with in-process Celery work owning email transport and no external automation platform in a request or requester-correspondence path.",
+      "evidence": [
+        {
+          "resource": "repo://docs/compliance-rules.md#L13-L18",
+          "version": "repo-lines-v1:sha256:2aa6ccc250bcde817a1ab5475c2fdd0163fc71f1f1b60686160fc00498290b54:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGZlYjQ1NDkxNjViNTZkNjNkOTE4YTAwNzBhODkxMzlkMDIxM2ZjNzkzYTQ5MGM4ZjI1Y2E2YWM5ZWVmNzQ3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWNjNDBiY2ViMWM3MjZkNDg2Y2FmODdkZGM5NTY0ZTg3ZDAyMWNiOWY5OWRhZTExYzY0ZjM2Nzc3MDBlODFjZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjA2MjUzYTE5NjI2YTZiY2U3ODNkYzE1NTg1MmE2NDU3NmZjOWYyNDY3NjBmZjEyNTFiZWUwNGFiYWJjOTg3YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWMyZmY1ZjBkOTc4OWE5ZWJjZWMxNzNhOTljOGFhZjhjMWJlNjA5ZWY3MGZlY2ViZjU5YTRmNTE4NTZiYTYyMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f6dac64717744b8b20dbf7832da8b82",
+      "statement": "Automated requester-facing messages are limited to two paths under Rule 6: the day-5 safety-net acknowledgment is the only automated statutory response, and the submission receipt is non-statutory and cannot change status or satisfy the deadline; estimate revisions require a named human through revise_estimate().",
+      "evidence": [
+        {
+          "resource": "repo://docs/compliance-rules.md#L41-L70",
+          "version": "repo-lines-v1:sha256:6321318e2735c7ee1f8f9883a9b91ee1c3e810c163f1ef45de9ab2ed79881566:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwYThiZjc3ZDUzMTEwODhkZWU3NTI0OWE4OWJlZjYxMTEzMGFkNmQyYjcyZTdiNWQxNDE2MmQ0ZTk0YzhhMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNTE3YWZkYTEyMThlMjIxMTI1MWI5MDliNjMzNTk1MDk5OTlhN2VhNGFiM2U0YjMzMGEwOWMwOWY4OWI0OTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5YWMzNzljNWVkYzEwYTA5M2E0YzQ5Nzk5NDRiMmE2MjA5YjA1MzZkZDMwN2ZjYjRkNDc5ZTlmMjRiNWE2NWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwOGQ0YjdmNGY1NWVhMzQ1YzEyYmM4N2ZmNTFjMzQ3ZmEwNWIyNTBmODVjMWY3MjQ2OWU2ODM3Mjc1ZDIwMzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_80825144456c45f78c1f24c5aec88deb",
+      "statement": "AuditLog and StatusEvent are append-only under Rule 4: the audit model is built on an append-only mixin and the audit() helper records action, target, actor, detail, and client IP.",
+      "evidence": [
+        {
+          "resource": "repo://apps/append_only.py",
+          "version": "repo-file-v1:sha256:7e72c8ce8056d1d6f2f5b2c6b45746be2f6e9a1225e8ac092be7abc487b49168"
+        },
+        {
+          "resource": "repo://apps/audit/models.py#L1-L32",
+          "version": "repo-lines-v1:sha256:c0e8eab2b171a9d4f1c2a6767085a3a320d77865249e9fb581eb6574b0af307b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4YzRlNzQwOTFiZTYzZGVlMzBjMTNiNDIwZTBkZjVhYWI2ODdjYThhZjYzZWVkNzM1YzgxZTFiYmNkZjBlMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md#L32-L34",
+          "version": "repo-lines-v1:sha256:e5007ade44c98cc23ab07b791eaf76780198fe5627743a536040866e4802612f:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODZhNjhkYzdmMzM0YjEzODg4MTQ2N2Y3ZjAyZjk3NzdlOTA4MDcxNTc3OGI3YzQyNzViZWM5NWQ3YTkxMGE5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2MwZDIyMjU5ZGQ1ODA5MmQwMTRhNzUxODJmNGY0MmJlYTE0NjA2OWE2NzI0M2U0MjFlZDc4MGE4ZjViNTM5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDY4NjUxNzliYjA4MWQ1ZGFkN2I5NWU4MDhlYjEyZjc5YzRlNzAyODNkYjgxYmM0MmZjMDdlZDQ0YzA3OWZiNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDlmNTViYzE2ZjBmZWMwNjY0M2QxNDRjY2VlMDI2MjEzMTgzNTRiMWI3YjE4N2MzZTRmNDdiNmQzNmQ5NDRlNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_92bc8728d12640248ecd352cad604e45",
+      "statement": "Public intake is the only anonymous application operation: POST /api/public/requests/ is write-only, CSRF-protected, rate limited, idempotent, and returns only a request number, and every other business or data API requires an explicit identity (Rule 11).",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/public_tokens.py",
+          "version": "repo-file-v1:sha256:f924f105c6128bb04657272afe105a0ded945e6702e8d1e69d2a5f1499532e58"
+        },
+        {
+          "resource": "repo://config/urls.py",
+          "version": "repo-file-v1:sha256:ff7890abc2df7b7e7408f66f499fd46e98299e651e9be10737dbc1f5ea78883f"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md#L261-L270",
+          "version": "repo-lines-v1:sha256:4886e19728a32b1df5ca6597319ba116cfe58a1f804fb942ff9a2081f873fb7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2MGIwOTA1MGJmY2UxNjA1NjE5YmE1MDJjN2VkNTExMGFkMGY2YTU4ZDJhY2E0MTMwYTJiOWM1YzA5YjlmM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkMzQ2NWU5ZmVjYmI0Y2Y2ZmQwZTMzYjI2ZDNhMGFmZTZkMjVhYTJmYTQ1MTAzODZlMTc3NmFjZDI4M2QzMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkMzEzODkwMTUzMTBjMTdhZGMyMDk5YmYxOWExMmYyZGVjMDg1NTA3ZmFhMTkwZWEwMDk5NDk4NGNjZGYwNWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_14a4f60a9877450abda6e389e02aea6c",
+      "statement": "The staff REST API is mounted under /api/staff/, and a DRF router auto-discovers every module in apps/api/resources/ through its register() function; both sign-in routes are always wired and each refuses unless the settings store names it as the active mode.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/urls.py#L1-L50",
+          "version": "repo-lines-v1:sha256:3780f8d967afa090f6162d6adacf46cf192e66982b6c7f03a7f84d61bfa9fd43:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlMjJmNDhmODk5NTkxOWIxZGI0NmI0ZTdjMWIyYTY1YWU4M2EyOTBkM2ZjZWVjOTVmYzlmM2Y2NjE4NmUzMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://config/urls.py",
+          "version": "repo-file-v1:sha256:ff7890abc2df7b7e7408f66f499fd46e98299e651e9be10737dbc1f5ea78883f"
+        }
+      ]
+    },
+    {
+      "id": "claim_8816fe4ae24540439baca53ca84af8c9",
+      "statement": "config/asgi.py composes the Django application with a hosted streamable HTTP MCP endpoint at /mcp; the Starlette lifespan owns the MCP session manager, so mounted application lifespans do not run.",
+      "evidence": [
+        {
+          "resource": "repo://config/asgi.py#L1-L60",
+          "version": "repo-lines-v1:sha256:9c80df4b12569c2d08d75b36829c452715d57911cd85d0ae014c70dc764a3c65:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiYzQzMDUyNDk1OGY0ZTkyMGRlN2MxYjEyMmYyYjIwNTA5ODU0OTFmOGUwOTBjNWQ3OGQxZmYyOWRiM2U1ZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkMzRhOWRmNzc5Yjk1NjZiMDRhZDJiOWU2Y2RkZTNiMWQ1ZTZjMWE4YzhiOTdhYjdjMjhhN2IxM2EzM2JkNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyZTYyYWQzNWE2MzRjMTczNjIyYzhmYWFjYzYyNWIwMjY2ODBkMWUwNjM5YmU0MTFmMTI4YmIzYWY0OTUwMDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b7946b994c0c46f7b7341e31b2b197d5",
+      "statement": "Hosted MCP exposes a fixed set of attributed personal-token draft and proposal tools that approve, queue, and send nothing, while the standalone stdio client and the shared nonstaff identity remain read-only (Rule 11).",
+      "evidence": [
+        {
+          "resource": "repo://docs/compliance-rules.md#L261-L276",
+          "version": "repo-lines-v1:sha256:35895a17d76757b1c439c49ed959d10bb0e7c6093d90f3a4655d717f57658ddb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0NDMzOGJiMmU0ZWIxMWNjNGY1NTdjMTQwODY4MWQ1YjNkM2Y2MWFkOWY2NDU1NTFlNTE4YjdjM2NkNzgyOTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkMzQ2NWU5ZmVjYmI0Y2Y2ZmQwZTMzYjI2ZDNhMGFmZTZkMjVhYTJmYTQ1MTAzODZlMTc3NmFjZDI4M2QzMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxYWM3ZmM1YzIxOGJiZmQ4MzhiMmE3MjI2MDY0MzZkZWFmNzZiNDhkOTJlYWU1YTlkMTg4NWEwY2U1YWViNTIifQ"
+        },
+        {
+          "resource": "repo://integrations/mcp/hosted.py",
+          "version": "repo-file-v1:sha256:88721acc0450c22051afa6462734f1eddaa45d4055e83d5d6153fbd08ac1663d"
+        }
+      ]
+    },
+    {
+      "id": "claim_7be2c26279724e29ad1d22260b5950a7",
+      "statement": "Google access stays keyless and read-only under Rule 12: application code performs only named-user direct membership lookups against configured groups, and the repository has no Admin SDK directory client or direct Google Drive API client; Drive and Chat content is reached only through Vault exports.",
+      "evidence": [
+        {
+          "resource": "repo://apps/integrations/vault/client.py#L440-L470",
+          "version": "repo-lines-v1:sha256:c376b9247cab344352922c268f264f2bcf415f5d6b3a00879ad856d7fb5ab242:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyOTZlMTQ5MTkxNmRjNmE5MTczODU4NjBmMDQ1OTcxZThiNTk0MTVkODU0NDY1ZWE5NzFmZDM3ZGJiODEyNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhYWIzNjhlNzg4ZThmNjA4OTkxN2JiOGFkNGM4NzJmMGZjZWNjYTJjOTg3Mzc1MTk0NzQ1ZDRkMjQxOGU4YmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1Y2QwY2JkNmMxMDA3OWUxNWQxYThmNmJhMWY5ZTUxZjQzY2U5YzMwNjdlMWM3N2M2ZWM3Y2NkODk5MjgyOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjMDAxZDgwNTcyYmY2NTg0NTA4NWMwYTE2ZjRkNTc5OTU4YWZmOGYyY2IxNTAzYzgxZDVlODU2MzA3YTRhYjQifQ"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md#L347-L355",
+          "version": "repo-lines-v1:sha256:923a6068d9780f7e6e493b92f43218461fee9adc5dd0824aab4f0827a6e3435d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk3NzFmOWM5ZDE0NDIyODY1N2RiZjZjZWUzYzM5YzhmMDcxODRmZjFmZmQxMTI3ZWQ2MWFmODhjNzIwNmE4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTYyYWNhMTEwYmU5YWMxZTNlZWMxNTY3MWY4NTM0MjY0NzM3Y2UzOTNjYzFiMDVkNzdiYTEzMDhlN2E1M2NlMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzg0N2RjYjJhYzQ3OTdjNzY2OTc1YTRkODUyMmY4ZGY3MmRmMjBiYTdlYzA3ZjlhZTY4MzQ1NmM0ODEwNTVmNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8c5641b60d1044ce8ab8158d3128f9a4",
+      "statement": "Staff sign-in in production uses Google OIDC with PKCE enabled (OIDC_USE_PKCE), while local mode uses Django session authentication.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/urls.py#L1-L50",
+          "version": "repo-lines-v1:sha256:3780f8d967afa090f6162d6adacf46cf192e66982b6c7f03a7f84d61bfa9fd43:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlMjJmNDhmODk5NTkxOWIxZGI0NmI0ZTdjMWIyYTY1YWU4M2EyOTBkM2ZjZWVjOTVmYzlmM2Y2NjE4NmUzMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://config/settings.py#L440-L450",
+          "version": "repo-lines-v1:sha256:d1e510853005038bd08dd3b633a397ca7734154050afde98d95c16c5896fa6a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiZDk0NmUwODJjMDFkZDcwMmE4NWIxNDVhYmFlZjBmNmQ4NjRlZjRjYWE5MjQyYTRlZDk5OTEwNjgzODdjYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxN2ZkMjc5OGYzZGQ0ZWY2OTlkOWViY2I1ZmNlYTZmMDRjZGE2OWZiN2Q5NDBlMjQ4OWU3NDVlOWJhZjkzYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkOGQyMzNlMGYyODI3YTgzODFhYjE1NzRhZDNkNGIyNzlkZGQ4YTM1Y2Q4ZjAzZjgxNTI3MzAxMzI5MGQ1MDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwMmEzYjhjOTI0ODMzM2Q4ZjJjNTgzYWVlM2I4MWE5YWRkY2RmZjRiMTJjYjRkZjg0Y2UzOTQ4MjgwMjc3MjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a5457c882a3a46c4acca9c078ad342b7",
+      "statement": "Time is governed by America/Los_Angeles: config/settings.py sets TIME_ZONE and the Celery timezone to that zone, datetimes are stored as UTC-aware values, and close-of-business and calendar-day logic converts to Pacific local time before reading the hour or date.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/deadlines.py#L1-L40",
+          "version": "repo-lines-v1:sha256:a862de0df255df6feed58cd02aa8129036e407e1fb9c1fc9f0e16cd70bda7dbb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMDNlY2RkNGE0ZDEwZjE5YzczZmQ0MmZkMTI0MzdmZDMzNTRhODI2ODE2MDVkYTUyNTVhOTdhMzkwNjhkYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlMjViMjAwNTU4YTU0NGJjOTM1NzVlNzRkNTRmYTMxNjZkYTdhZDk3M2Q4ZjIzYzdiN2M1MDQyYWNmN2ExZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3OWFlY2Y3M2RlNmFjNWNlZTA3ZjQxZTNkODRkMGU2ZWRlZGM2ZGQzNGJiNDViNTZlZmUzMWUxOWUzZDgxNTYifQ"
+        },
+        {
+          "resource": "repo://config/settings.py#L330-L355",
+          "version": "repo-lines-v1:sha256:2cf8d9598441678bce9460d157abd1d894be865961290b54563dcd30fcd35f23:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwY2EyNzMyZDI2ZDZiYzY2MzI2ZDc1NTE1ZTZlNmE5YzcxOTk4MTc5OTdhMThjOGFjZTRiOGM2NmIxZGFjZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiZDJjZDE1ZDJiN2EzNjlhNjBkMDM1MWQ4YWE3N2U2NGExZGYwMjBmNDkzMTQ4ZDllYjU0ZTZjOWQxMDkzMWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwYTM3MjdhYjI2YjNiYTdlYTJjNzliMmQ1NTk2YmFhNzEwMTJkZmRiOWM0MjQ1MmRhYTJmMmZjYTdjMTRiMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkODIxYjAxY2FhYTE3YjU2ZDI2MWZhZTY5ZTgyNjNkYzA1MzlkMWM5YjRkZmU3NjlkOWEwOTUzZGJjNWFkNjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6747c4451ebf436a99f9602b1fbd22d6",
+      "statement": "The statutory deadline engine implements the RCW 42.56.520 five-business-day window: the day after receipt starts the count, weekends and state and district holidays are excluded, and a request received after close of business counts as received the next business day.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/deadlines.py#L1-L40",
+          "version": "repo-lines-v1:sha256:a862de0df255df6feed58cd02aa8129036e407e1fb9c1fc9f0e16cd70bda7dbb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMDNlY2RkNGE0ZDEwZjE5YzczZmQ0MmZkMTI0MzdmZDMzNTRhODI2ODE2MDVkYTUyNTVhOTdhMzkwNjhkYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlMjViMjAwNTU4YTU0NGJjOTM1NzVlNzRkNTRmYTMxNjZkYTdhZDk3M2Q4ZjIzYzdiN2M1MDQyYWNmN2ExZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3OWFlY2Y3M2RlNmFjNWNlZTA3ZjQxZTNkODRkMGU2ZWRlZGM2ZGQzNGJiNDViNTZlZmUzMWUxOWUzZDgxNTYifQ"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md#L1-L12",
+          "version": "repo-lines-v1:sha256:e0adbc75e98de29f1dd7b9eec9bcd808f6bdfc0c597d9b7834af3ae08621b389:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NmRhNjliODY1MzZjOTAwMjZjYWY1OGY2YTUxMGQzYWFkYjljOGJjZjgyY2QyZGVmNGU5NjZlNTZhYmQ4ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzOGM0MTY2MWQxMWU0YWViOTRjMTE2MWY0ZWY3ZDliZTE1YzE1MzdkN2M4YjIwYjU4ODE3NmY0MjM5YThmZWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a4ee7dd6a05b4fad8fed1d3bf21d2de9",
+      "statement": "The default test suite runs on SQLite in memory through config/test_settings.py with eager Celery and a zero-TTL cache, while row-lock and uniqueness race tests require PostgreSQL through config/postgres_test_settings.py, and CI uses the postgres:16 service image that matches the PostgreSQL 16 runtime.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L295-L305",
+          "version": "repo-lines-v1:sha256:287a0708d5a586ac19b5503b5eea3497dfe158507b4d697900b26ce455803e39:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1MTc0ZmQyNTVjZTU2NzBiNDc4YWYwNDZjZDQzYzY3MzRmMjA2NTljZDExMjM4NWY3NTMzMDc1ODNiZmNkZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MmNkNWJhNzVkMTg5MjQ0MjczNTk2ZWM0OGQ2Y2VkMWRjMjc5N2FiODRhODdhZTJiMTRkYTc3NjA5Mjg2MjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmY2I1ZTk3MDIzNjNmMDUxNjQxMDczMjE3M2YxNTE4OTA1NzY0ZTk2YWViMjYwYmUxNTJlZWIyMGFjMThlZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhZTg0NTFhM2JlOTI1YWQ3MzA5ODhjZDM2Mjk3MjhkYmI2MjMzMDZiYTJhYzY4OWIyMzM5YjQ1ZjY3Y2E4YWEifQ"
+        },
+        {
+          "resource": "repo://config/postgres_test_settings.py#L1-L32",
+          "version": "repo-lines-v1:sha256:c6aeb1decdb6cfae3761b0b1b4cb680b08379342546cd15e39ca417b5ce0ddb6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNGQ4ZTk4OTg4OTIxZTMxNTliNTQ2MjkwNmI4NjlkYWE0NGU2ZjA4ZDcyN2JjYzg3OTgyOWFiYzViYTNjNDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://config/test_settings.py#L1-L45",
+          "version": "repo-lines-v1:sha256:4813d2afeb7db016ba8dff2e908c038f741038900a3591e6ed4ca24bfecad41e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3MjdhZGZmNTI0ZTA2MTYwMjJlYWRkOGY0YWYyMWEwNzc4YjI5ZmM0Yzc3YmRmZWZkMWFmY2UyY2JmNWU0YjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkMWUwNWNjNGUyYTBiMjE0ZGNkYmEzMDZlZWVhYmFkN2FiNGI5ZmRhYzI0MjVmNmU0NDAwNTg5ZmVmM2Y5MjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://docker-compose.yml#L1-L25",
+          "version": "repo-lines-v1:sha256:fd1df41c6d0b4659e1c3e63d7a298d97b2f7bebe2ddc012303bc761885a9ec16:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxNDY5YWI4MzZmN2Y5ZWQ2OWRjMWI2MWE3NjY1NTIzYThkZDkyMDNiYjhhNzhiMDM5Y2U2Y2Y4NzIzMmVkMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkZGFmYjllNjUyYWY2NzRkZTllOTViYzQwZmYyMTdhYzZkNjJlYWUxMmMyMzJlYjdhNThmYzUyY2U5M2UzNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhNWNkZmUxZWFmMzE1ZjU1NWE0MWFkY2NhZjg1ZTI5MGExNTcwNTNiNjY5MzBjODk2Y2I2YmZiZGY0ZjY2ZTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5442cb9faff94c3786681f3c8ec6e8d1",
+      "statement": "Celery beat, defined in config/celery.py, runs the operational jobs on fixed schedules: the deadline watchdog hourly, Vault export polling every ten minutes, inbound Gmail polling every minute, and correspondence delivery and attachment-recovery sweeps every minute.",
+      "evidence": [
+        {
+          "resource": "repo://config/celery.py#L1-L110",
+          "version": "repo-lines-v1:sha256:133ef8b294aa721f9e2c0d4b405d4459c89fb6240192d9a8768fcb511d6abf96:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNzI3YWRmZjUyNGUwNjE2MDIyZWFkZDhmNGFmMjFhMDc3OGIyOWZjNGM3N2JkZmVmZDFhZmNlMmNiZjVlNGI3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMjE3MWYzOGZlY2NjZDMxMDUyMWJlOTlkYWYzMThhYTJjOTMyNjU2MDRmYTlkMWI4YTY1M2QyYTU5YTc1YmVlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyOGUxN2ZkYzMxMTlhOTY1YjE0ZTEwMDMxMTg3ZDEzMmJiYThmNTliMGU0YmNmNmY2YmI1ODc2ODM3MWQ4MmYzIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_f7f09877a172432da5b9f5bab612f384",
+      "statement": "Object storage holds records, productions, exemption logs, Vault exports, and derivatives under generated opaque keys in allowed prefixes, and stored bytes are checked against recorded digests (ObjectIntegrityError); the runtime uses S3 in production and MinIO locally.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/storage.py#L1-L40",
+          "version": "repo-lines-v1:sha256:21b0708abe69737b275db8e676714f5b0cc9eb38dcd5d9455b8831717aa2e35d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4OThmMTA1MGEyMGQxZTM5NGRmMTAyMDFmMWFlM2U5MmZmNGUzMzk1YmRmMThkYmFjY2ZhZmE4YTA2ZWI5ODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNDYwMTEzMmJhOTgxM2QxMGJiZjZhNGVlNjdjY2MyYjNhMjZjYjI4N2MxOTMyNzVmNzVkMTNiYmY1Yzg4YzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2MmY1NTBhNDcxYzU2NjI3NzllNDEzNDBlNWE5ZTBmMDM4ZTc1ZjY2NTNmOGIyM2VkOTgzNTM4MTkxOTVmMmYifQ"
+        },
+        {
+          "resource": "repo://docker-compose.minio.yml",
+          "version": "repo-file-v1:sha256:495d7bab6e0a81ba2668017e2dc678fa9af55d7882ddd7bd7a96192cf49cf93f"
+        }
+      ]
+    },
+    {
+      "id": "claim_f1fbb9eb729244f09ea81c43bf26206b",
+      "statement": "Inbound raw messages and attachments are staged through a durable quarantine reservation before any external write, each upload is a single bounded PutObject, and only adopted evidence is retained; unadopted staging objects are removed only by a leased recovery sweep after a grace period and a database cross-check.",
+      "evidence": [
+        {
+          "resource": "repo://docs/architecture.md",
+          "version": "repo-file-v1:sha256:6dae63c20667ceaa51660595a1d9849df58a22019fc979806d74a273e391a0f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_33dba231a6b1472fa2bbb8635fa32d0d",
+      "statement": "Work-queue ownership of the next action is kept separate from legal request status, and it is owned by apps/work_queue rather than by the records lifecycle.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/models.py",
+          "version": "repo-file-v1:sha256:074581aa5c841b605842f409b48e8f03c54117abd3b3cb57d1075c0cf0110318"
+        },
+        {
+          "resource": "repo://docs/architecture.md",
+          "version": "repo-file-v1:sha256:6dae63c20667ceaa51660595a1d9849df58a22019fc979806d74a273e391a0f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_35ab10692d144d16b1e1c7e5e49ac1f3",
+      "statement": "The React staff workspace in frontend/ defines its routes in frontend/src/App.tsx, serves the public request form at /request, and falls through to the guarded staff application; compliance logic stays in Django, and the frontend only mirrors server rules for display.",
+      "evidence": [
+        {
+          "resource": "repo://docs/architecture.md",
+          "version": "repo-file-v1:sha256:6dae63c20667ceaa51660595a1d9849df58a22019fc979806d74a273e391a0f2"
+        },
+        {
+          "resource": "repo://frontend/src/App.tsx#L70-L155",
+          "version": "repo-lines-v1:sha256:48ad9da08374060a06221214ea84e71bfd5b235f87f1917a555a1cfefc709d44:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2YmEyMDVjYzA4MTIzYjMzOTU0YWM2NjY2ZjIxN2ZkYTY2M2ZmOWM3NTlkMDI0ODk4YjAzY2IxMDcwODM4ZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NzQ2N2IyNDRjZTZiYjhlOGFkODZiOWUzYWQzYWMzYTc3ZDhkOTllMDk2YWI2MzIyMjk5YzRiNTUzMjcxMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4YWYzMjYxYzk5N2UyYmIxMGIzZTUwMmJmMjIyYjkzMWVkZGJiMzg3MTUxZmQyMjU3MTc1ZjNmZGIwYTNkZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmYWUxYzk0OWY4MDg2ZGNlZGZiMDdmYmVjZmM1MWU1MGE2ZmJmOWNlNzhiN2UxMzg2ZjZiNjI1ODY3OTRjOWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8041646be46f4ba3a14fe9921df11b75",
+      "statement": "Each case carries a matter kind (public_records, litigation_discovery, or ferpa_parent) that decides which law governs it, and therefore its clock, letters, and intake restrictions (Rule 13).",
+      "evidence": [
+        {
+          "resource": "repo://docs/compliance-rules.md#L363-L370",
+          "version": "repo-lines-v1:sha256:1a426a94fede3f2f4dcefcabc32abeb4a6eb34f8534b0003c7e07f92a6633a1c:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjA1YzU4YTAwNTIyMmVmNDkxOGI4N2VkMmVhZjE2YWQyZmU1MThhYTViODVkMDkwM2U1OWU0ZDIyYjFjNjllOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTkwZjI3N2Q5OTdlYTk3YzJlMzRhMDk4ZWNlZTE4MTEzMTUzMmZmOTZlYjc3OTQwZGJkMDZiNmI0NTE3N2UzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2VlMGZjZDVlMDg2YzhkNDNhZWQ0ZGVhZWQ3N2U0ZjAyY2FiZmM5ODkzOGNjNjVjYTJkNWFlYTUxZmE4ODYwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGNmMTRmMTIxMzU2YTlhOWJkYmI1YjQ0ZDc1MGVmNDA2ZTJiYWQyOWI0ZDE0YzdiYTA5ZGI4OTAzNjA0YmRjZiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

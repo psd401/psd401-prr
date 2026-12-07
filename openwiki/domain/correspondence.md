@@ -3,7 +3,37 @@ type: Domain
 title: Requester Correspondence
 description: Requester correspondence for PSD401 PRR - immutable outbound and inbound records, delivery jobs and attempts, in-process Gmail transport with polling and reconciliation, forwarded-mail attribution to the original sender, MIME parsing and quarantine, the officer inbound review queues with human-only manual match and rematch, template versions, the matter-kind send guard, the non-statutory submission receipt, and capped batch drafting and sending of closure notices.
 tags: [domain, correspondence, legal-records, transport, mime]
-timestamp: 2026-11-08T00:00:00Z
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-be72b5a8c365c726d9de0f0e
+    resource: repo://apps/correspondence/gmail_sync.py
+  - id: openwiki-source-f3679b94c2c351a593899db1
+    resource: repo://apps/correspondence/models.py
+  - id: openwiki-source-a41b64e4a785088dfcf64942
+    resource: repo://apps/correspondence/receiving.py
+  - id: openwiki-source-682f11d617421566e93c2aa0
+    resource: repo://apps/correspondence/services.py
+  - id: openwiki-source-97b6c22afd63fb30dcf93eac
+    resource: repo://apps/correspondence/tasks.py
+  - id: openwiki-source-7917d9cfae75a4e95c2b3375
+    resource: repo://apps/correspondence/transport.py
+  - id: openwiki-source-bb507027372bbc44aa4d1acd
+    resource: repo://apps/integrations/gmail/client.py
+  - id: openwiki-source-be3aaba2b7c353a5d67e3660
+    resource: repo://apps/records/intake.py
+  - id: openwiki-source-fe6c5afe26a9289aec9f536b
+    resource: repo://apps/records/tasks.py
+  - id: openwiki-source-e199e2170ae23cac761c9ee6
+    resource: repo://config/celery.py
+  - id: openwiki-source-0278faed1377c637043678f6
+    resource: repo://config/mail_backends.py
+  - id: openwiki-source-9c5fc04f7e107f028c450dc9
+    resource: repo://config/settings.py
+  - id: openwiki-source-6cccc7f79693d07e3f3f67b7
+    resource: repo://docs/gmail-transport.md
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
 # Requester Correspondence
@@ -62,20 +92,24 @@ sequenceDiagram
     participant Officer as Records Officer
     participant API as Staff API
     participant Svc as correspondence services
-    participant Worker as Celery send task
-    participant Gmail as Gmail API
+    participant Worker as send_queued_delivery task
+    participant Gmail as Gmail client
     Officer->>API: approve draft
     API->>Svc: approve (freezes content and recipients)
     Officer->>API: queue
-    API->>Svc: queue (creates CorrespondenceDelivery)
-    Worker->>Svc: claim delivery (lease)
-    Worker->>Gmail: send approved message
-    Gmail-->>Worker: message id
-    Worker->>Svc: finalize attempt, confirm delivery
+    API->>Svc: queue (creates CorrespondenceDelivery, enqueues after commit)
+    Svc->>Worker: enqueue_queued_delivery (cache-deduplicated nudge)
+    Worker->>Worker: check Gmail and automated-outbound switches
+    Worker->>Svc: claim_delivery (exact transport principal, DB lease)
+    Worker->>Worker: build_delivery_message from the frozen SEND claim
+    Worker->>Gmail: send_raw
+    Gmail-->>Worker: message id and thread id
+    Worker->>Svc: report_delivery_result (sent, one attempt)
 ```
 
-Caption: outbound approval, queueing, and in-process send. Confirmed delivery is
-what unlocks correspondence-driven request statuses.
+Caption: outbound approval, queueing, and in-process send. The database lease, not the
+cache nudge, is the correctness boundary. Confirmed delivery is what unlocks
+correspondence-driven request statuses.
 
 ### Inbound
 
@@ -135,7 +169,7 @@ Schema migrations and domain services enforce:
 
 - Outbound and inbound direction and status combinations cannot mix.
 - Approved-or-later content has complete snapshots.
-- Only the safety-net acknowledgment may be marked `automated`.
+- Only the safety-net acknowledgment and the intake submission receipt may be marked `automated`, and only on outbound rows of those two kinds (`correspondence_automation_kind_allowed`).
 - Content and recipient snapshots cannot be rewritten after approval.
 - One delivery job per correspondence; sent jobs have exactly one successful attempt.
 - Inbound receipts are unique within provider scope.
@@ -224,6 +258,35 @@ and the partial unique constraint `correspondence_one_submission_receipt_per_req
 and the staff path in `apps/api/tests/test_officer_receipt_and_templates.py`.
 
 Minimal validation: `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.correspondence.tests.test_submission_receipt apps.correspondence.tests.test_rendering --settings=config.test_settings`.
+
+## Automated requester mail
+
+Exactly two paths may send requester mail without a named person approving that message.
+Every other requester letter needs a Records Officer approval and queueing action.
+
+- **Safety-net acknowledgment.** The hourly `auto-acknowledge-safety-net` beat entry (`:30`,
+  `config/celery.py`) calls `auto_acknowledge_safety_net` in `apps/records/tasks.py`. For a
+  public-records request whose statutory response date has arrived, is not terminal, and has
+  no initial response, it calls `queue_automated_acknowledgment`. The job stops entirely while
+  `AUTO_ACK_SAFETY_NET` is off. Queueing is not delivery: the request keeps its status until
+  confirmed delivery applies the legal effect.
+- **Submission receipt on intake.** Portal and email intake call `queue_submission_receipt`
+  (see [submission receipt](#submission-receipt)).
+
+Both paths approve and queue with `automated=True` and no human actor. The service layer
+admits only `ACKNOWLEDGMENT` and `SUBMISSION_RECEIPT` as automated kinds
+(`AUTOMATED_CORRESPONDENCE_KINDS`), and the database constraint
+`correspondence_automation_kind_allowed` refuses an automated row of any other kind. A
+human-initiated queue path calls the Records Officer check instead.
+
+Automated delivery has its own gate, `PRR_CORRESPONDENCE_AUTOMATED_OUTBOUND_ENABLED`. It is
+checked at queue time, again at claim time, and once more in `send_queued_delivery`, so
+already-queued automatic work stops when the switch is off. The gate is off during manual
+rollout. The intake receipt treats `AutomatedOutboundDisabled` as a transport-off condition
+and does not fail the accepted request. Focused tests:
+`apps/correspondence/tests/test_internal_gmail_sender.py`
+(`test_manual_only_mode_does_not_claim_existing_automatic_delivery`) and
+`apps/correspondence/tests/test_submission_receipt.py`.
 
 ## Template registry
 
@@ -392,7 +455,9 @@ before any work runs. Focused tests are `apps/correspondence/tests/test_batch_co
 
 ## Gmail transport
 
-Correspondence is delivered in-process through the Gmail API. The provider client is
+Correspondence is delivered in-process through the Gmail API. Gmail send and poll both run
+as Django Celery tasks; no external automation platform sits in any correspondence send or
+poll path (see the beat schedule in `config/celery.py`). The provider client is
 [`apps/integrations/gmail/client.py`](../../apps/integrations/gmail/client.py). Outbound
 sends run in `send_queued_delivery` in [`apps/correspondence/tasks.py`](../../apps/correspondence/tasks.py),
 which builds the RFC822 message with `apps/correspondence/transport.py`. Inbound polling
@@ -437,6 +502,32 @@ and reconciliation run in [`apps/correspondence/gmail_sync.py`](../../apps/corre
   `apps/api/tests/test_security_boundaries.py`.
 - **Authoritative fields**: Gmail `message.id`, `threadId`, and `internalDate`
   (epoch milliseconds converted to UTC RFC 3339).
+
+```mermaid
+sequenceDiagram
+    participant Beat as Celery beat
+    participant Poll as poll_inbound_gmail task
+    participant Sync as gmail_sync
+    participant Gmail as Gmail client
+    participant Recv as receive_inbound_message
+    participant Intake as email intake
+    Beat->>Poll: every minute
+    Poll->>Sync: poll_inbound_mailbox
+    Sync->>Sync: check poll switch, then Gmail switch
+    Sync->>Gmail: list_history from GmailSyncState checkpoint
+    Note over Sync,Gmail: no checkpoint or expired history means a bounded resync query
+    loop each listed message
+        Sync->>Gmail: get_message (raw bytes and metadata)
+        Sync->>Recv: store raw evidence, parse, commit receipt
+        Sync->>Intake: create_request_from_unmatched_email when eligible
+        Sync->>Gmail: add processed label
+    end
+    Sync->>Sync: advance checkpoint after the batch
+```
+
+Caption: the minute inbound poll. A Gmail transport failure aborts the batch and leaves the
+checkpoint unchanged. A failure on one message is recorded and the batch continues. The
+hourly reconciliation pass uses the same receiving path.
 
 Provider timestamps are the authoritative communication instants. They drive
 correspondence state, acknowledgment timing, estimate revisions, and Pacific-date

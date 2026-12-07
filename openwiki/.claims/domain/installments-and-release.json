@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:22d52faf5f2794a3f3e437c15ab8eab6e22f5a9973f8b2f81caf5945ba69d15a",
+  "claims": [
+    {
+      "id": "claim_278b7fd70ae840b6a0893e8e39e71aac",
+      "statement": "An installment is a numbered, immutable-once-packaged batch of release-ready record items from one request; membership can change only while no package is prepared and the installment is unreleased.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/installments.py#L140-L200",
+          "version": "repo-lines-v1:sha256:5e69b64129a4413910bf31b67e0c51ff310222f5510b019f8e0967a9e3a6ca03:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwOTZjMTU0NGYxNDYzNTE5M2Q1ZjM0MGYxOThiMGE0MGQ5ZjFiYzljYzEzMjIzZjI1MjE4MmU5OTNhMjg5M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0ZjZiZDZhZGNiYzM2MGFkMTBmZGNjZDlhNmNkMzA1YmQ5ODJjZWFkZDEzMDZkMDM0MDFkNTE2Y2IxMTgzMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkM2FkYzk1NGQ0MWY1YTNiZWExOTk1MmJiZDRkMzQzZjRhMTQxNGRmNjQ4NTk2Mzk3NzhlYzMyZDE4ZGI1MjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiZmVmYzEyZmVjYmJlNzM2NTUzZmFkOTI0ZTExMWI3YWUxMzBiZTg3NWYzMzAxM2EzMTNmMzQ0YmJhYjQ5ZmMifQ"
+        },
+        {
+          "resource": "repo://apps/records/installments.py#L245-L290",
+          "version": "repo-lines-v1:sha256:b14cdd7a8822cfa9713a745a204c0fb697c494c8dbd826bc80977add4737a6ca:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyODRiN2MwMzRlNTA4MmViZTFkZTQ5MzlmMmVjY2FhNWI0YmI2ZWY1NzliNjVhMDAzNWVlOTc4MWRkMmQ2ZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2YTcxNTI1NzJlZTg0ZjEwOTA2Yzc0YjlmMmE5MjQzNGRkYWIwZTNjNDI4MTNiMDRlNTk3ZWZjZWM5NTFiMjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3MTFkNGJhYzBjNzk1MDY2ZDM0MzVmYTRmNjkzMWMyOTY0MmNiN2UwMDVhODkyNmNlMzIwMDY4NzMzMWFmMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiZmVmYzEyZmVjYmJlNzM2NTUzZmFkOTI0ZTExMWI3YWUxMzBiZTg3NWYzMzAxM2EzMTNmMzQ0YmJhYjQ5ZmMifQ"
+        },
+        {
+          "resource": "repo://apps/records/installments.py#L60-L90",
+          "version": "repo-lines-v1:sha256:13c3a9a67a1c605dbec8dce6367406bd3c7430454cf942e5e066e4af38779007:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNWNhODU1OTIwMjhjMTg1ZmZlNTZjZmFkYjlhZjJjZGE3YTgzN2QxMzBlMTM3Zjg4MTBiMDNjYjg4NTBiNzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2ZDk3OTUwMGRhNThkMjFhNjMwZjkxMjZhNmY5N2FhMzA5M2RjMDkxNWMxZThhNTEwMGFjNjhmNmFlMTYyZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2YTE3N2Y5NWU3MTVmODkyYjg0MTc3MTM1ZTVhYjYxNTBmMWY0NzdmOTA2YjNhYzMyNjM5M2Q0YmU4YmViZDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c9fc415ac11466cbfe39070ebe702a9",
+      "statement": "Only release-ready record items can join an installment: each must be reviewed by a named reviewer, have its second review when required, and have a rendered redacted artifact when an active redaction exists; the SQL filter mirrors the packaging rules in production and production remains the authority.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/installments.py#L38-L95",
+          "version": "repo-lines-v1:sha256:788ebb23445f99a1767e11915aae9f38b5720ae5dc379bcd96117f28755a1ee5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzMTkzNWRjNWVlYWEzZWZjYjMyMDAwNjg3MjlmZDA0YzY0ZjdjZjYwOGY3YzY2ZTQzNjJmY2RmYjc0NThkZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkYzNmZGY4NTc0MjUwMWIwMTlhYjU0M2EwY2VlMWViN2YxMzhlOGY2YTdlZDAyOTEyMGM4NjNlY2NiM2QwMWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyNTg0ZTBkNjk1ZWIyOGFiZjQ2ZDgzNDI5MjI3NjYwOGVhNzVlMTkwYzIxM2M3MjA1MmVmOWY5OWQzNzY4N2YifQ"
+        },
+        {
+          "resource": "repo://apps/records/production.py#L70-L120",
+          "version": "repo-lines-v1:sha256:d3a20a7de14e36706d88b5e4348f5a41fcce5a808bbf26d36c0f142d4d7f7ca9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2ZWY1ZmU0MmE3NmExYjMyYjZkYzYyNTQ1YmU0YWQ2NTZlNWNjZDM5MjgwMjA0NjNiYjI3YjQ2Y2RiZDE2NGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3M2NlNWJiMzRiYTMxZTZiOTQwY2Y2NTQ4NjM5MjBmZjJkOGMyMDA0OWQzNTFlMzBiMTdhODZjNzJlMzU5ZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhZDYwMjgzYmM1ZmYzMmJlNTg0MmMzNGYzNjY3NDRjODM3ZDQ4M2U1NDZkYWU2YmUwMWMxOGUzM2FhODljZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3NzY1ZGU1OWIxNWQxZDg3NDcwZjM4Y2U5YTFlMDMyNjcyNDMwZmE3NTBkNGUyM2ZmODdiYTg5M2I5MzViNDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6fbfecc8e2b84694af866cf6b2a94280",
+      "statement": "Record bytes reach the release-ready set only through a scanned path: files are written to a private quarantine key, scanned by ClamAV against the exact bytes, copied to an immutable records key only when clean, and a RecordItem row is written only after that.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/scanned_records.py#L1-L80",
+          "version": "repo-lines-v1:sha256:d3771768a3dc99b9f1f952ef16d4522bcc4be0969697d02caebc6b54d2f18788:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlOWQ1YTI4YTQyOTdiZmI5NzAwZmRlMzYzMzA0Zjg3NjMxYmYzZjI4ODhiZThlNTg5YTgwZDc2ZjI1ZDY0OTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExODQ4NTBjNTg5NGI0NjU5MTBhZjE0YzJmYTczNjIyYTZkMjlkNTgwOGVlZGJmMTljYmUyZDNmOTcyYWI1MjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_10d20e1bc5e047a08f0842af6d54d85b",
+      "statement": "A record cannot sit in two live installments: creating or changing membership rejects any item already in an unrevoked installment, and revoking an installment frees its records for a replacement package.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/installments.py#L101-L125",
+          "version": "repo-lines-v1:sha256:137605ce121f301e50cc29f0134c7a3030111522f620f8bb9b2cf48990c5a8ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4MTQwZmZhMzkxZmNkMjM3NDcwYzMxMzQxNmZlMmZjNjk5ZTE5YzgzMmUxOTEyYjdjNmI4MDlhZjIzNmZlYzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4OWE2ZDMxNzZkZWQ2OTI0NWM3YjU3NDc2MDIxZTg4OWZhNDU1YWU3YmIzYjEzYjkwNDhhMjQxMmVhNjcwZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhNmQ0OWZlYWQ1N2I1ZWU2NWM1ZmRjYWYxMTMwNDYyOWRhNGQyZDY0NmNlYWVlYWNiNzdhZjM0ZWFjYjY1ZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4MmQwNzAwMmU1YmZjNWU4ZjgyNTU1N2YwZDZjYjNhODIzN2M0NTA3MWVhNDAzZjdjYThlYzNjYmJmZDBmMTkifQ"
+        },
+        {
+          "resource": "repo://apps/records/installments.py#L130-L150",
+          "version": "repo-lines-v1:sha256:346bb62d0b42f6e20780ae385a75248192251bf1ea8a094082ea84c6cf2bce13:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyM2U1MGYxOWY1ZWQ4NDJhZDY1NmI2NGY2Zjk0NGFjMzZlZGExMDY1NTBlOGVlYzFkMzkwOWExYzAxZTEwMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3MjNkOGFhNTk3MGY5MzMxYTMwYTU1MDhlNmU2YTUwZjAyODEzZWQ4NjY3OTllZTRmZDIyZDUwOGM3OWIyNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViMzY4MGE3YWNlMGIwYzViZTMzMjkwMGQ0ODMxZTA5YjgyZmZhZTNiYzNhMGE3YzlhNjZiOWIyMjlhNTBmYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxNmMxYTVmYTkzZWNkYWYxM2I0YzhhZTMzYzRjYmRjNzg4MTFmOWMwYWRlZjljOWE0NDEyYWM2NzQ4NGIwYzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e9db72841e3c45c9b9680699ac34fb65",
+      "statement": "Preparing an installment builds one ZIP from each item's approved artifact (the original, or the redacted copy when one exists) plus a canonical manifest, and records the package SHA-256, size, manifest hash, preparer, and time; a repeat on an unchanged installment returns the existing package, and a changed one is refused.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/production.py#L225-L260",
+          "version": "repo-lines-v1:sha256:c04bb245beaf0354cd2b2e473e46ae19e23c4ed533fa9f5a64a2d333cea1eb5e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlYTNmZDA5N2E5N2Y2ZTJkYjVhZDRlNTY3YTRhNjgwNGM1Yzg4NjQyZGRhMjMxOGEyN2EwN2IwZTZiMWY4ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MDcwNjc2YWM4NjU5NDY2MjE1ODE5Y2Y4YjE3NzliNzdkZmU1NTg5MWI2NzU3NDQyMGFlZjc4ODk1ZWE0N2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0NzYzZGI4MjczYTQ2NGQ5YTAxZDYzNGY4MDZiMjkwNzMyMTUyZWVkM2ExYmY1ZDQ2NzM3YzBiMjM1ZmMwMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzMmI4NWE5MzBiMzNkYmVlN2M0MWM2OWY3MTExMmZkMWI5MmQxNTgwYzUwN2NlYTRhYWUzMzgyOGUxYjgyNzcifQ"
+        },
+        {
+          "resource": "repo://apps/records/production.py#L370-L440",
+          "version": "repo-lines-v1:sha256:722f931d30213a69915d47a740103a6101b657f14bd4493b634a1f370b03c9a4:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyNDE4NmQ1YTBkZWMyMzE0MGUzZDI5MTA0MjNjNGYyNzRjZGFmMTJmMjI4MWIwNzc3NTRjZWNhMGRhZGU1MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NTdkZWI0YjFhNTQxZDc4MTI4MjhhZWI0NGNiOTNlNjg1MTI5ZTZhNTY4MThkOWMyZDRhZjRkYzU5M2UxMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5NDY4NWQ0NGIxNjA1NjBhMzBhMzY2ZWUzZTE2NTJmYzg3ZDg1MTdjMDhiZmE3ZDViOTliYmI3NjRhMDM4YjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjZWNhYjUxZDQ1ZjBmMDgwODU5YjgwZmI1Mjc0YWFmMjAyZDZjMGEyMDcwZTQ4NjY4MDExY2ZiMWE5YTVkYWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7629b03b2c8f407699248372076cbfba",
+      "statement": "An installment holding withheld or redacted items requires a generated exemption log before preparation; if the exemption evidence changes after the log is generated, the installment must be recreated rather than prepared.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/exemption_logs.py#L198-L225",
+          "version": "repo-lines-v1:sha256:5d3d4a310b25541736d8e5ecf086b185ec99e91915758b53f13186a6a32b3d21:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwOGIzODdiZmFlZmU3NTQ1NTg3YmQ3MjFlYTc4ZTg3OTViMzE5M2JiMDZmYzIxZmFmNjliMDhkOTU1ZGE0NTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5YmM2ZGJjMGQwN2Y1MzJiMTE0NThjMzkwNDYxNTcwM2I3NzE0YWQwZDA4NzVhMmZmOGFiNjI2Yzk1NzE0MDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlMzVkMmEwZWRkYmQ3MDU5NTAzMTRkZTY1MDE4YjE0MDllY2MwMTk1M2Y4ZjFhNzdiMTVmOTY5YzUzMjc1ZGQifQ"
+        },
+        {
+          "resource": "repo://apps/records/production.py#L150-L185",
+          "version": "repo-lines-v1:sha256:a85fc4afc153cc21656fd26f00ddf6192a134bbbfd37a369a74f8313a47ebe65:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NWE2ZGRmZjgyOTc5OTJhMmE4OWQzZTFjNzUwMDlkZjIxMzcwZWRmNzI4NzMxNzljY2NiMDE3YTVmNWIwMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwZTY4NGUxZjJmYTBhYTdkNTdlM2RjMmI1OWM3Y2Y2YjZlOTNhMTgwOTFlMGQ0OGY2ZmNlMDRlYzgyNDBkYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjMGEwYTkxYWZjZDRiZTIzMmMxM2Q3ZGYzYmJkZGZjYTdmZDAyYThkOTQ3MWQwOGVhMTc0NDQyZWU0ODIyOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyYzgxYjNiMGU4YWNlM2I0YzM3MzY2NDc3NGI3YmY3NzVkM2RhZjZjNmIyYzhiNmViMDBlYTVjY2I1MWFhMDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6cfa66303c6645f28b5365139d7b9e10",
+      "statement": "Release is the only step that makes package bytes reachable by a requester: it re-validates the prepared package against current legal evidence, requires a paid fee when one is assessed, requires an unrevoked installment and an open request, and issues a fresh random download token with an expiry.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/production.py#L400-L470",
+          "version": "repo-lines-v1:sha256:bd27ce674e56f73bf78c431fd4595e94b72523572823528a22b13ef5aebdee0c:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlZDQ4M2ZmZWNlMWMxYWM5ZjllZjYzNTQwMTRhZjI5YzM5MzExZDM1MDc0MjhkMTllODQ4MmJkYzA3NjEzZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwNzFhYzE0ZjM3ZDQyMzQzYWRkZTE1MTdjOWQ5ZDg4NjM0MDUwYWQ2YmIzOWQ0NzA5OWFmNzdlNGFkNTJmYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3NGFiOGI0MWI2MzVkOTNmMGRhODlhMDljZTkwZTM2NDNkOTQ5ZThmMDJiODk0NmNkYzBmOTVkOTI4ZmIwN2UifQ"
+        },
+        {
+          "resource": "repo://apps/records/production.py#L470-L520",
+          "version": "repo-lines-v1:sha256:ae0bde5d736ad433e05dcc29bea73a8e6bc26e475326e45edd16784b1398a088:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNDBiYjA3MjNkNjk2NGQ4Y2QwM2FiYTlkZTIzYTVjMjg1MTJlZDJlZDM1ZjBhNWY4MmRlMDliMDJhMjM1ZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhMGZiNTg2ZTE1YWU4ZDNlMDEzOWEyM2U3YzIxMWMwMTYwYTdiN2YxYTczMzkxY2M5MjNhYTk2MjFkOGE1NzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2NDM1ZjE2NDkyYTJkMjdhYmYwNDViZTgwZjU4NWY1MmQyM2NhMzRjOWY1ZWY1NDFiMzg3ZDU4YTRkYmRjYTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3ba8db5d51284257a2934233599da0c2",
+      "statement": "The deposit gate is checked on preparation and on an installment's first release, but not on renewal of an already-released link.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/production.py#L487-L505",
+          "version": "repo-lines-v1:sha256:0e57658e8409c887d4cfa0280b4e5040544fc9f7fffb6cfbcf00b50a5f9159b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyOTIzZWZlMjllMzBiN2I1MTFkZjk1Yjg2MTFlOTg2ZTIxNjRmZjdlMTVhOWIzMTAzMmFiOThjZDVhMGMyYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0NTkzN2I2ZDk4MmE3ZjI1NTNmYWNmOGMzZTExMzI1ZTZiMTAzYmU0MzM4OGJlZDg3Y2Q3OTUzYzhmMjc1MzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0ZThhZWZiZWVmNmNlM2ZhZjZmZWJlYzE1ZWZhNGYwMTNjNGMxNDU4OGI5MWM0ZjdkYTRiOTYzOTA3MzYyYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxMDZjZWNiNGU5ZDZhODBjZjZjYjQ4OTU3YzNjZjk1NGE0NzhiZmI1ZTgxYzlkMDAxYjBkMzE0NDVjMjUwMGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2a406da677a34c698278a043e3ff2b12",
+      "statement": "A released link is renewed only after it has expired and only through the notice-release path; a direct release call on an expired link is refused, and renewal issues a new token and expiry.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/production.py#L505-L545",
+          "version": "repo-lines-v1:sha256:170478afc5edfab8d08cfba189789c2d9c305a5d81209166cf104b6170333744:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0NTkzN2I2ZDk4MmE3ZjI1NTNmYWNmOGMzZTExMzI1ZTZiMTAzYmU0MzM4OGJlZDg3Y2Q3OTUzYzhmMjc1MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlNzcwMDY5NGYxZTY3NTlhYjVmOWU1MWYzMDdlYzYxY2FjNmU4OTkzNzM4NTlkYTQwNzM4MjY1YTE4Mzg4MTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwYjFiN2I3MjYxMmJhYmQ1MGUzNDI1NGI5NDVlNTA3M2RjNzFjNjg4N2MyNDM4ZGI1MzRlZWU3NDdlZGIzMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmYzA3MzRmOWFiNWI4OGMyMDY2ODA4ZTMzYTdiYjU5YmIwNjFhYzA5MDUzNDQ5OWFmYmI1Njg2YTI2Y2UxYWIifQ"
+        },
+        {
+          "resource": "repo://apps/records/production.py#L560-L565",
+          "version": "repo-lines-v1:sha256:715cff4678874237027bc6c5e65094a5d6d2adb43b5a3200bd2d1daaf89d784f:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZhOTNmZWZiYzgzM2RkZDBjOGQzOTFmNDI2ZTE2OTFmODMxOTNmMjMxNDJkYzU2YWI1YjU2NjdhYzc5MjZhYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTU1YTQxNjUwMTFhODBiM2IwMzA3MGY2Yzc2YzNiNzI1MjRiOTA4MzdhZDg4MDlhZDZjYjVkN2U0YTgzZjg0NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGRlMzcxMjEyZmYwMzM4Mjg5OWQ4YjhjNjJhMDVmNDBmZDYyZjAxYWFjODZjZGRlNDg2OGJhZDQwYzYzMWQ4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_650bd1363ba343c18a09d188d718fc48",
+      "statement": "A revoked installment can never be released again; revocation requires a substantive reason, leaves the artifact and audit trail in place, and can be done on a closed request.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/installments.py#L150-L185",
+          "version": "repo-lines-v1:sha256:decbc453a4916d5483a738a926d6233d9cd6d493411d2d200394ea2fc524c548:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3MjNkOGFhNTk3MGY5MzMxYTMwYTU1MDhlNmU2YTUwZjAyODEzZWQ4NjY3OTllZTRmZDIyZDUwOGM3OWIyNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5YzBjZDY3NDc5M2FiOTViNWQ0YzRlNTVhODM5NTliMjE4YTMyM2Q5OWVlNGI1NDU1NjFhYWE1NGNjOGRhZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlZWQ2NDNmZmQ2NjZlNjI5Y2ExYzc0NWUzNzQzYTQwYzU3YTFiOWU0ZjBjMDlhMjc4MjZmNmY5MmE0OTRjMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhYjNkOTQ0ZGI5MWI2OWQ0ZmZlYzM2NGJiOWNjN2QzOTcyMDdlNWM3NGZlZTIxYTNjYWVmNTMxZjgyOTI2MDUifQ"
+        },
+        {
+          "resource": "repo://apps/records/production.py#L400-L412",
+          "version": "repo-lines-v1:sha256:accf76feacd05c0f5c934c26ee6b6a459f88b81203e7927790ea466c0f454dd3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlZDQ4M2ZmZWNlMWMxYWM5ZjllZjYzNTQwMTRhZjI5YzM5MzExZDM1MDc0MjhkMTllODQ4MmJkYzA3NjEzZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMTRhZWIwMTVlOGI4ZTcxMDdjNTQyNmZjODY2ZGZmOWRiYWMyNjBjNmYxMTZhYzM1ODYxYjcwOTk5OGM4ZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwNzFhYzE0ZjM3ZDQyMzQzYWRkZTE1MTdjOWQ5ZDg4NjM0MDUwYWQ2YmIzOWQ0NzA5OWFmNzdlNGFkNTJmYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2ZmUwOWExNDRiMzEwMTU1YzJjYWY2MGRkNDQ2ZmU4YWUzMGFjY2MxYWY5ZWQ3MGI3NjRiODY5NWU5ODA2MWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c434eb392b9149a596eabe5e7cf870ff",
+      "statement": "The one-step release package build creates or finishes an installment, generates the exemption log when needed, and prepares the package; it checks blockers (closed request, open production deposit, no ready records) before creating anything, returns them as ReleasePackageBlocked with a code and case tab, and never releases or sends.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py#L3330-L3370",
+          "version": "repo-lines-v1:sha256:120cf8e8dc385fc2fe35a45fc2cc0a3542998fa9aff57d732f2273acb5ff9877:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjNWIxNWIyOTMzOTgxZDBlN2EyMjk4NGVlN2U2NWM2ZDQzZDk2ZTkzYmExOGZiZjdkNGI0NDBmMmE0M2NhYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1MjMwMThmNGYzOThhMzhlODA1MGY1MDM2YjBlMzVjYzVkZjJjNzc1MzZjZjA4MWVjOGEzNTMzZmI2YmU1MjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1NjA5NTdmZWJhOGNmOWI5MGM0ZjJhOWM0YzJlZmY3ZmFkYTI0N2M1NTQ2NmNiNTg2ZTY4MTAyMzFlNjY5ZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlOTE3MjNlZTMwYjY5NzMyZmZiNWNkYWViZjc3NDFiNDhhNzZjMGM0MDEwYThiYzYxMzAyN2RmYmFkOGQ2ZTQifQ"
+        },
+        {
+          "resource": "repo://apps/records/release_package.py#L1-L111",
+          "version": "repo-lines-v1:sha256:12763a7cd12ba2dbb73bb2c3e09ff52592583795673e7554e62330cf9ac5d5dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3OWEyYmUxOTFlODc3NTU3Y2QyZDQwMDMxMTUyYjFhNmJkMjBhNzk4MjZjNmYxMWU0ODMyYjg0OTdjMTlkNTg5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyZmZjOGJmNDMyNGE5NmJkMjk5NmQxYjk0MWIzYjcwOTI4ZDU1OWM3NTUzOTU4NzNiY2QwMDhkZmIyZmUzYTUzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_54e9e08e906f4adeb38097768549041a",
+      "statement": "The release-and-send action releases and drafts the installment notice in one transaction and sends it after that commit; if sending fails the release stands, an installment.release_notice_unsent audit entry is written, and the staff API returns HTTP 409 so the caller can distinguish a release with an unsent notice.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/records_misc.py#L2185-L2225",
+          "version": "repo-lines-v1:sha256:d6ad248ad3934ae8147c5dbdd13fcc714e234b471b74508ed01d393abbaf4ab8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NjljZjMzMWU3OTNmMWNlYTU4NzU4OTY5MGQ5NTkxOTFjYTlmOGY1MDAzOTA2ZjA0YWVmZmFjOTE0ODQ3NTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiYjYxN2M5ODQwMzgwOTE0MThmNmQxNTg0NTNiMjlkNDVhMTgwNDQyYjUyOTk3NTVjZWMzZDZhYmEyYjM0ZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlOTdjMzc2ZDk2ODAxYzdlZTM1OGZiYjc2NjliY2M1ZWUwYTE4ZjYzZGFlMjViOTA4ZTcwN2E0YTBlYzkxMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlMWY2YWFhNTc2MDE1YmNhZjVjYWM4M2JkZDVjMWVkNjIyODIzMTY1OTRkZWQyOWQ5ZDUwNzM0NWU3N2ViMjQifQ"
+        },
+        {
+          "resource": "repo://apps/records/installments.py#L422-L470",
+          "version": "repo-lines-v1:sha256:74c318f157ac6918754e81f29c12ed964dc9d8b60bbfc83104f263b6b6efec7d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4NDA0ZmQxZjYyNjhkMjcyMGVjOGJkYTE4N2NhMTQ2ZGUxYzU0ZTcwMjZhMGQwNDQ0Y2Q3OTJlODY4YzEwMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5MmRhZWVmYzA1YTA2NGFmMjIyODhhYjVhM2ZjYWQzNzRlNjkzMDlkODRhYzA3MmZmY2Y3ZTJjN2VhNjU5ZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1NzRlZTdjNGViNjk4ZTU1ZWI1ZjM2NzIwZTAwMTcwZTY3ZTBiOTBjMDUzNDIzMzVjNTIzYzdjYzNhYzlmNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkODIyYTUyMzdkYjlkY2QxYjgyNDUzMmQ2YjQ2ODM3ZjhiYmMwMWQxNjNjOTE5ZThmYzA4MzUwYTlmZDAwYTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_40ede07cbadb4f6fa66896e3e944f4f7",
+      "statement": "Requester download pages and the package stream are possession-token capabilities with no staff authentication: an unknown, malformed, unreleased, or unpaid token resolves as missing (404), while a revoked or expired installment returns an explicit unavailable page (410).",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/requester_downloads.py#L123-L175",
+          "version": "repo-lines-v1:sha256:b1b32336b815a13447912cb796b992e190f9d738fa549ab3678d6618a2a69b90:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NmM5OGI1NmY2YzY3ODgwYjgyNzMzZDYzOWQ4OTQ5NDliMjkwZTBmOGUyN2QyNjMyYTk1ZGZjNjNhNDcxNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhZDI4NWQ5NWZiZGFlNDMwNzE0OGZhOTU0YTk1MzdjMjg1ODEzOGIyYzRlNzI0OTI0MDYyNmYyMTFkYzA0ZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczMDMyNWY5ODBiNGFiZTBhNWJmZGViMmQzZWI5MzQ4NzZkM2EwNDMzMjU2NDQ0NzJjMTM2Y2NhMDJiOWE4MGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmODBjZjE3MmUwODJkOTM0OGM5OGExZjllYTdkNmIwMDA5MDk1YzQ0MjQ4ZWI3Y2FlMWNlZTUxNjA5NjdhMzYifQ"
+        },
+        {
+          "resource": "repo://apps/records/requester_downloads.py#L30-L80",
+          "version": "repo-lines-v1:sha256:3cb3438465b671657df79c504f9e4afdd5b4e8a397c8de3787985a1b64415240:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyY2QxZWZlOWE5ZDc2NTIwZjFiYTQ4MDdhMDU3NmFhMTJkMDc4MDdjZWNiZjMyZGVlODNlMzIxNzFlNmE0YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwOTMyOTkzYjhlNWUyMzQxYzJkNzUzNDc3MzEzODI4MjA1ODliOTAwOTVhNjE3MDVmZDBjNDg1ZTdmM2FkM2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3YjFiZmU3ZmNhNTg0YTdlOTlkY2RlN2JlOGExOWYzYzY1YTA3NjA5NmE0ODJiNGVjNTFjNTBlZmE1ZDBmZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwZWUxM2FhM2M2NGQ1MTE1ODA4MDIxZGI1NmZiZDQ0YThjYzAxMTAwNzVkNDU2NjJmZDU2ZmQwMDgyMThlM2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d593b737cb5b4724af96944441516318",
+      "statement": "The package is streamed only after its stored bytes are read back and verified against the recorded size and SHA-256; an integrity or storage failure is audited as installment.download_blocked and answered with HTTP 503 with no bytes served.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/requester_downloads.py#L255-L300",
+          "version": "repo-lines-v1:sha256:fbd7a2aefd81c0d074d1417e138b11cd93cbd16808dc19fa92c9a0eef6b2a48d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDMyZTk2NGQwOTMyMzUxZTVkMTg1MjY5MjgxYjE3MWEzYTA5YjA4YjI4NmU2NjFlYTQ3MDMyM2M4MmViNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4Y2M1MjFiZjNmYjVjM2E3NjEwYzU4OGVkMmRlN2IyOWVkMmZhZDk0N2UwYjM2YzkyMTMzZjBjZWUyMTliYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiNzFiZWFmNmY2Zjg0OTgzYTQ4NzMyODY0MTQ2NGRiNjI5YjhhNjVhMjFkMmI5OWI0MzZjNmQ4NDM1YzFiZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllOGVkZDNkZTQ1NDhjOWEyYzNjZGIzNjU4YjI0ZjhhNjdjZjJiZmQzZDAwMTMxNzc3YTBiYjYxYTVmMzM4YmEifQ"
+        },
+        {
+          "resource": "repo://apps/records/requester_downloads.py#L330-L345",
+          "version": "repo-lines-v1:sha256:ce1f8cbde3a109a05cd100160d1e53d13cca52784fc0751406f81c5a808e18c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxY2E0NDZjYmMwM2FmNjliYjUwODZhNDk2OTg0MTBjZDNkYzU5YmQ0ODQ3YzQ2NjUwNWI0NzE3YTM4ZTdjZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiMWQ0YjQyMzk3MzA5ZTlhODg5OGE2OTEyMDBmYWQ5N2RhY2ExMDQ5ZTE0MmEzYTNlMzFhZTI4YTQ0YjgxNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1MDdiOTlmYjUwNThjZjU2ODEwYjY2OTU4MDQ3MGMzMjhmY2Y2NjkyYWY5MWVjMDNhYzQ4M2MwMTUxMTc2MGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_94ce1792e7044789b8204b6569efe587",
+      "statement": "An optional access code is stored only as a hash, is read from a POST body only, and a wrong or missing code gets the download form with HTTP 403 and an audited installment.download_code_rejected event.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/installments.py#L300-L345",
+          "version": "repo-lines-v1:sha256:bb639da6fdcb305bc3377970fdd569236e3fbf4f0eec5cb4f5531b5b23327f18:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwNDhlYTc2Y2QwMjk1MzZjMWM1NDMzNGZhNTNlZjhmZGU2YjBjM2YxZDI0MWFlYTY2ZTQ2Y2Q4NTUzMjFkN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyZTU1ZWUzMmY2ZWRhY2FhYzJjMDJjYmUzYzI5ZThlYzE0YjkzMTA5MzYzMTllOTlmNzNiMDJhOGZlMTJhMjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0Mjg3NDJjZmMxZDFlODAxNThkN2JiNjI3N2VkMTdhMWM4YzExY2U0ZDVmNDU0ZWUwNzBjOTk5OWE1YThhMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhZWExY2JmYzVjMzA2NGM0NzNhZmE5MWE1YjNlNjBlMWM0ZmFmMDc1MTYyM2ZmNTkwMjE5NzM1N2ZmMDIwZmQifQ"
+        },
+        {
+          "resource": "repo://apps/records/requester_downloads.py#L262-L300",
+          "version": "repo-lines-v1:sha256:15252a25b6580a6bac89221a2368806d4fbd4cf6672d9c7fb16e43082d2814b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMDEwNWUwYTY4NTIxYzNkMzMyNjE1MzkwZTg1OWUzOWNmMjQxMjc0YTdkNzgxZDE5NmEzYWRhMDdiMTBmZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4Y2M1MjFiZjNmYjVjM2E3NjEwYzU4OGVkMmRlN2IyOWVkMmZhZDk0N2UwYjM2YzkyMTMzZjBjZWUyMTliYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2YjUxNWE0OWM4ZTM1OGMyZTY2ZTE4ZDE5N2YzNWUzMWI2MjNjYWRiNGJhMGNkY2FkMDc5MjFiYmQwNzUxY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllOGVkZDNkZTQ1NDhjOWEyYzNjZGIzNjU4YjI0ZjhhNjdjZjJiZmQzZDAwMTMxNzc3YTBiYjYxYTVmMzM4YmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d2d029c61e8643d3bdc0f471e9341f1b",
+      "statement": "Staff release actions are gated by capability: build_package, prepare, generate_exemption_log, release, and set/clear access code are human_confirmation, while release_and_send and revoke are human_only and high risk.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/capabilities.py#L1785-L1910",
+          "version": "repo-lines-v1:sha256:150f82531eff6d19cc7edeb17def039f9c4720c660ff3418ca66432c27454706:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0YmMyNzYzYjkxNzcxODYxYzM4Y2JmYWI1MTY5ZDE3ZjQ3OWY4MmU4YmYzODRlYzdlYjMzM2JkNzVlZmFkNjk1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjNjRhZDI3M2IyYzVhZjE1YmE0NDlhZjQ4ZjY1YmViYjg5ODNiOWQ5M2QzZTExMWI1YmEyZGFlMjUyZDZmNjhjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxNTZkMDRkMGIyN2YwNzUxYzU2NzdjYmY3MjUwMGNkYzEwMjIyNGJlOTg3MGY1MGJiMDNjZWI4M2JlNzdmOThkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxNTZkMDRkMGIyN2YwNzUxYzU2NzdjYmY3MjUwMGNkYzEwMjIyNGJlOTg3MGY1MGJiMDNjZWI4M2JlNzdmOThkIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_071173231b884e8fb5cc612d05247b19",
+      "statement": "Every release, revocation, access-code change, and requester download attempt writes an audit entry, and state-changing installment actions require a current Records Officer.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/installments.py#L101-L125",
+          "version": "repo-lines-v1:sha256:137605ce121f301e50cc29f0134c7a3030111522f620f8bb9b2cf48990c5a8ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4MTQwZmZhMzkxZmNkMjM3NDcwYzMxMzQxNmZlMmZjNjk5ZTE5YzgzMmUxOTEyYjdjNmI4MDlhZjIzNmZlYzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4OWE2ZDMxNzZkZWQ2OTI0NWM3YjU3NDc2MDIxZTg4OWZhNDU1YWU3YmIzYjEzYjkwNDhhMjQxMmVhNjcwZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhNmQ0OWZlYWQ1N2I1ZWU2NWM1ZmRjYWYxMTMwNDYyOWRhNGQyZDY0NmNlYWVlYWNiNzdhZjM0ZWFjYjY1ZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4MmQwNzAwMmU1YmZjNWU4ZjgyNTU1N2YwZDZjYjNhODIzN2M0NTA3MWVhNDAzZjdjYThlYzNjYmJmZDBmMTkifQ"
+        },
+        {
+          "resource": "repo://apps/records/production.py#L400-L412",
+          "version": "repo-lines-v1:sha256:accf76feacd05c0f5c934c26ee6b6a459f88b81203e7927790ea466c0f454dd3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlZDQ4M2ZmZWNlMWMxYWM5ZjllZjYzNTQwMTRhZjI5YzM5MzExZDM1MDc0MjhkMTllODQ4MmJkYzA3NjEzZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMTRhZWIwMTVlOGI4ZTcxMDdjNTQyNmZjODY2ZGZmOWRiYWMyNjBjNmYxMTZhYzM1ODYxYjcwOTk5OGM4ZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwNzFhYzE0ZjM3ZDQyMzQzYWRkZTE1MTdjOWQ5ZDg4NjM0MDUwYWQ2YmIzOWQ0NzA5OWFmNzdlNGFkNTJmYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2ZmUwOWExNDRiMzEwMTU1YzJjYWY2MGRkNDQ2ZmU4YWUzMGFjY2MxYWY5ZWQ3MGI3NjRiODY5NWU5ODA2MWMifQ"
+        },
+        {
+          "resource": "repo://apps/records/requester_downloads.py#L210-L225",
+          "version": "repo-lines-v1:sha256:48f2858ab9b0ff4148f9e0812145860c0811fb6a2a1c1d0fdeb6ca8f5af58de4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTUyODFjNzc3MjgzNmU3ZGI3YTY3ODVmMTgyMGJiMmIwNWUxOWJmZTRmNzQ2YzUxNTRhZTQxNWYyMzkyNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiNjU1N2MzNDg1YmNlYTI3YWZjOGUyMTJjNGY4YjhlYmIyMjc3ZTYxOWI2YTU2ZDgxZjViMDE3ZjFlYTJkNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkYzdlMGQ1YjkyNjMyYmI0MGI5MDZkYTU5MDExNTY0ZjNiODg1YTAyMjQxOTU4ZjhjNzkzNTNhMDU1NTQ2ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxYjAzMTg2OGU5ZWI4YTBlNzdlY2YxNzllMzUyMDBmNjZhMDgyZjJhODc4ZGRiYzZhYjk1ZDgxYTE2ZmYxM2MifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

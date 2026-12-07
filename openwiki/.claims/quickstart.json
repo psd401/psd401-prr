@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3034c81a09cc29a352ea474703b04af1d68dd9a5fa6a810cd06344a8cb16ff8e",
+  "claims": [
+    {
+      "id": "claim_cff8f68e5bbb4bf3970cf0c6b7116301",
+      "statement": "Automated tests run on SQLite in memory through config/test_settings.py with Celery tasks executed eagerly, while the runtime database is PostgreSQL 16 as declared by the local compose stack.",
+      "evidence": [
+        {
+          "resource": "repo://config/test_settings.py#L1-L12",
+          "version": "repo-lines-v1:sha256:9e28a2cbfdff6e1ab1518c3e5980434d01414c04643b185a4a5963957c869ab9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3MjdhZGZmNTI0ZTA2MTYwMjJlYWRkOGY0YWYyMWEwNzc4YjI5ZmM0Yzc3YmRmZWZkMWFmY2UyY2JmNWU0YjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNzJjMGFhMjE5YTM1YTA0YWI2Nzk4OTFiMzVjNGI1ZGNkYzI0YzEyZWY2ZmYwMmJlYmQ4NWMyMDAwYWFkZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhZWE3ZTU3NzE0ODc3YTI4Yjg0ZGY4NzdjNzEyNjlhNGNkOWRlZjA3MjRhMGRmNWQ5M2U0NWYzZGQyNWQyZDYifQ"
+        },
+        {
+          "resource": "repo://docker-compose.yml#L1-L8",
+          "version": "repo-lines-v1:sha256:f90ab1384e6e8f3af234d3291a1e46abbbe3f3347b0f12b7306f8944d9081786:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTE0NjlhYjgzNmY3ZjllZDY5ZGMxYjYxYTc2NjU1MjNhOGRkOTIwM2JiOGE3OGIwMzljZTZjZjg3MjMyZWQzMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTg0NWZhYzY5YjBkMmUzYjA2N2I5MDdjN2U1NGM0MGU5ZTI2MGI4Mzk1OWM2OGUxMWFlMTczNDIxMWJmYWNlMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmM1NTI3MTdjNDg4OTRlZjE1ZjU3Njk3MjYwNjgyM2Y1MTJmYTIxNDk2NjAzNDk5ODE2NDlmNWFjNTViNDk5NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d9877646826a44229fd38fe4386e263a",
+      "statement": "The Celery beat schedule is defined in config/celery.py (watchdogs, Vault polling, advisory and letter draft preparation, footage release and stall sweeping, correspondence recovery, and inbound Gmail polling), and the local compose stack runs a single worker and a beat process using the Django database scheduler.",
+      "evidence": [
+        {
+          "resource": "repo://config/celery.py#L1-L118",
+          "version": "repo-lines-v1:sha256:77abf0271b24d1cbf9b5bdd96b635c5089993acea6c52250f3154f683c6a77fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNzI3YWRmZjUyNGUwNjE2MDIyZWFkZDhmNGFmMjFhMDc3OGIyOWZjNGM3N2JkZmVmZDFhZmNlMmNiZjVlNGI3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://docker-compose.yml#L80-L102",
+          "version": "repo-lines-v1:sha256:eae940c8497ef76bbfb1fe8dfddb229655623cdc866074ecea0c78a037c8ddd9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmZGQ1NWVmMmFlM2NhNjc0YTRjM2E1NmRhYjM0Zjg5MDhkNzQwNDMyM2RiNTRlYWRkYzRlNGNmMTg5ZThmY2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMzEwYjUyZWIxZDE5NTE1OGMwNjE0ZTI2Yzg5NTE5Mzk3YTEwZWUxODg3ZjE1NzUyZTIyM2Q2NzY4ODY2YTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwYTZlZDIyNjY1ZmNjODBjMzQxMDEwODM1NzZhZWRkMDFmMzQ1YjY2MzgxYjQ3YzcxN2ViMWI2ODliZWJhOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_865db8033eb64236b5f3eea5e682805b",
+      "statement": "Production is the sole deployed environment, hosted at prr.psd401.net, and its release path is the single CDK deploy command for the stack psd401-prr-prod, with no step between merge to main and that command and no local or CI test run required as a deploy prerequisite.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/app.ts#L102-L102",
+          "version": "repo-lines-v1:sha256:78788684850edc42c55f7d37f59b0eda2bd05cd8751cdfea1eebfb30679a4cd1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg3ODg2ODQ4NTBlZGM0MmM1NWY3ZDM3ZjU5YjBlZGEyYmQwNWNkODc1MWNkZmVhMWVlYmZiMzA2NzlhNGNkMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg3ODg2ODQ4NTBlZGM0MmM1NWY3ZDM3ZjU5YjBlZGEyYmQwNWNkODc1MWNkZmVhMWVlYmZiMzA2NzlhNGNkMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjNkNzk2MzQ5ZTk1Yzk4OGI0YThjY2UxNmRlMzUxYzVjNDBkYWUzMDAxZjRlM2JlMzAzM2Q2OTQ1ZWFjYzA4NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmY0NmE5MzAwMDE0ZDE4MWI5MTk0NmUxZTZhZGFmOGRkODhjYWY2M2FkMjE3MmQwN2IyZDZmZWYyMWZmMDlkYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ae032bc7f62548e68a1fc9deab26ddda",
+      "statement": "Coding agents must never read, write, or commit the local .env file; local configuration is created from .env.example by the developer.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+        },
+        {
+          "resource": "repo://docs/development.md",
+          "version": "repo-file-v1:sha256:f1f3f37c019f8c84d507548786668665bcd24c4563989da6201daf9016300f7e"
+        }
+      ]
+    },
+    {
+      "id": "claim_f98301189074454cb753d3e4caf7b165",
+      "statement": "Local development selects Django-user sign-in through DJANGO_DEBUG=true and does not need Google or AWS access; production rejects the local identity mode at startup.",
+      "evidence": [
+        {
+          "resource": "repo://docs/development.md",
+          "version": "repo-file-v1:sha256:f1f3f37c019f8c84d507548786668665bcd24c4563989da6201daf9016300f7e"
+        }
+      ]
+    },
+    {
+      "id": "claim_f7098eb0f30c49838c304e58669844d0",
+      "statement": "The compliance rules are enforced in code and tests rather than policy text: status changes must go through services.transition(), redactions cite an ExemptionCitation foreign key, and AuditLog and StatusEvent are append-only.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+        }
+      ]
+    },
+    {
+      "id": "claim_5ec74d4660d74e6fb173fbe0fb337a42",
+      "statement": "The project status ledger at docs/project-status.md is a dated point-in-time record of the 2026-07-01 kickoff items and is not a current status page; the current gate is bash scripts/verify-fast.sh --full.",
+      "evidence": [
+        {
+          "resource": "repo://docs/project-status.md#L1-L10",
+          "version": "repo-lines-v1:sha256:28c13cc6a854f7a0b2d5e79ebe8e1600b2ad9d429d3a22e9de01851fa473f0b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ZDgxZGFkZTM5YjY3YjM0Mzk4OThiOGM1MDdhYjdmMGIzZmRkYThjZDgyOWQ1MTg3YTVmNDgzODhjY2ZlMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmNzYxZDAxZDFjODU3NTBkOTI4NTEzYWRiOWM3YWMyOTU1NWFkOGYxOGZjY2QzN2IzNmRiNDQ2MDdmMjlmNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwMzZiMjBlOTgxYTJkNmYxYjdlOGNlNjAwMDVjYmM5ZjYxNjZlY2UzMmIzOTBiODkwNjUxYzA0MzIzYThkYzYifQ"
+        },
+        {
+          "resource": "repo://scripts/verify-fast.sh",
+          "version": "repo-file-v1:sha256:02ee4545779ed3d94ba9af373422e92447473d2f01f67d24be35850483d4b637"
+        }
+      ]
+    },
+    {
+      "id": "claim_3be7c1fc7c9948a89a54fd4bcdecf804",
+      "statement": "The FERPA identity verification row is recorded only through services.record_ferpa_identity_verification and is exposed on the request API, but the installment, release package, and requester download code does not read it, so the ferpa_parent disclosure gate is not enforced there.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py#L2888-L2920",
+          "version": "repo-lines-v1:sha256:cde09e70719d1ad2222d5e7f094fe89b552b6aa489d01bed4ee14ba6f99bab19:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlODI4M2JiM2JjYzRhOGYyMGU1N2EzYWZhMDJkMWJhZjUzMjg2YzIzZmFlM2RjNzU0Yjg2YzQ3ODU1NGVhNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDMyZTk2NGQwOTMyMzUxZTVkMTg1MjY5MjgxYjE3MWEzYTA5YjA4YjI4NmU2NjFlYTQ3MDMyM2M4MmViNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViODZlOGMyNWRlZjRkN2MzZDZlY2Q2NWIyNmZmYzBhOGVkNGY3OThkYTRmOTgwZTgxODM4MDhkZGE0YThjOGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiMjgzNGQ5M2VhODhlODJmNTkxOWI4NTNkMTg0MWU4YzhhY2U0N2RmZTA5MTQwZjdlMWMxYmE3MGVmMTY3Y2MifQ"
+        },
+        {
+          "resource": "repo://apps/records/installments.py",
+          "version": "repo-file-v1:sha256:278499c49f6139e7b33d266e76773a468e769cc597dfedbf1d01ac3a793a3a74"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L2620-L2645",
+          "version": "repo-lines-v1:sha256:211736824115459a537c50b33bc36fedb96f545202b29bf888f18983ed44eb98:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2NGNlMWIwZWE0ODUxMDM2ODIxZWNmZTFiZmYxODBlM2QxYWQ4M2ZiNjRlMDY1MDkxZDY3YTNiN2FiMGZiMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMjYyODMwZGZiNGVlNTI1YjUwOTRiZTRlMzYwN2MzNDgyNmVkZDllNTI3YWIwMjk1ZTg4MzY1YTBhYmYyNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4MGFhNDMxZmVjZWFmZTAwNTk5MGU3NjU3MDUzNGUxYWNiNGFjMWNlMGQzODdmMjhjODExODRiY2I2YjU5ZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0Yzk5Y2RmNjllM2E5MGRkM2I1OTRkYmIyNmYxYWZmM2RmMTU1ZmE3MGJhMzJmZmY4ZTM2MzM4OTQzZmJlMWYifQ"
+        },
+        {
+          "resource": "repo://apps/records/services.py#L1122-L1190",
+          "version": "repo-lines-v1:sha256:9b2f19c0d77b06eacb368b91936a95f89d41797eb15af539f807ba0de31fee84:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNmY0ZTQ2YmM2ODIxMGU3ZmUzMTIwODdiNWNiZWNhMTU3Zjk2ZDZhMDRiZTExNzk2MGJkOGNiNjU1Yzk5NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYmVjNDg0ZGMzODQ1NGFiMTg3ZDczZmM1NGRlMGIzODBhZDYyNzMxNTA5ODc1MzgwZTUwYzFjOGUwZDE1YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxNDExZDRmMTg0YzhkYTUwZjI5N2IzZGZkMzY0ZWQ1NzQ4YTJlYmFhYzAyNDExM2IyOTFhMGZlNDlkODVkYjIifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

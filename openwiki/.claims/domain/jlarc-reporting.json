@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:b4e7f0554e9d0af0783b02653469d41e984f09a548b04b52389b91e54b175235",
+  "claims": [
+    {
+      "id": "claim_e9c133039ef9454595d4ab3230580be8",
+      "statement": "JLARC reporting applies to public_records matters only: build_jlarc_report reads PublicRecordsRequest.objects.public_records() for request-level counts and the request log, and litigation_discovery and ferpa_parent matters are excluded per Rule 13 and ADR 0004.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/jlarc.py#L344-L372",
+          "version": "repo-lines-v1:sha256:6de06f93174c52aa4e6551032f155422e47792c345360d46f0984173fe53f65c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMDBjNjUyMTVkNzg3ZTFjOThiMDk5OTFkYWM5YzRmNTQ1OGY3NjYyMDJhYWZiZTc2MDEwMGU2NjlmYjY5MjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyYjZhOTU0MDZmMmFiOGY1MDIyODhhOTVhMTg3MDE1NDkzNjllZjMxNGFhYzI4NjI4ZjQwZWM1MDAyNTk1ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmYWVlZDM3OGM0YmE1NzY3OGJjMDc2ODNhYmVkMTcxZjU4NDk3N2QzZmMyYmJlMWYwMzk5MTUzMDdkNDZkNTAifQ"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md#L363-L378",
+          "version": "repo-lines-v1:sha256:df165d463758f97a6aa62f6cc5add3d81ee74aaac924baa707ad57637b22e031:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwNWM1OGEwMDUyMjJlZjQ5MThiODdlZDJlYWYxNmFkMmZlNTE4YWE1Yjg1ZDA5MDNlNTllNGQyMmIxYzY5ZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMGUzYTQzNjdjNzQ1MGYxNjgzNmUwODlmODNjYzc5NjQ0MTNlZjFlMTU1MGQxZDEyZmNlM2Q5MDU1MGNmMTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlZTBmY2Q1ZTA4NmM4ZDQzYWVkNGRlYWVkNzdlNGYwMmNhYmZjOTg5MzhjYzY1Y2EyZDVhZWE1MWZhODg2MDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyNjQ3Njg0OTAzNTJiODAwNmRiODZlNjBkMTQzMWNmMmUzZDdjMTMyOWJiNWNmYzM2NjdhZWY2NTBkODViMTgifQ"
+        },
+        {
+          "resource": "repo://docs/decisions/0004-matter-kinds.md#L146-L152",
+          "version": "repo-lines-v1:sha256:56b282087670b549a31147383e38ec7a98dbf92f1dde1d4608351b96f92c422d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzE5NGVkNzlmNjhkZjY4ZmE4OTJiMmQ3ZjUyOGE2NTA4ZWQ2NmNmZWYyNjQ3NDBjZDRjNThlYjAyMTk2YmRiYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2NiYjY3YzY2Y2ExYzRmY2YxMmI0MDUxMjY5ZGJlOTEyYTFmMzYzZmVkZmViMzMxYTEwYzlhMzc5YzAxYmM1ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjhhMTAwMGY5YWMyNjE2MmEzZjcyNmM3OTljM2JhNmZhMzJhYjcxMjA0ODQzYWFjZGFiOWM3ODk0ODY4YTkwOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2QxNTY5OTIyODg3ZGY3MjU3NzIxYjc4MWQ5ZTMwNTRjMzg2NjFmMTc0MzJiMzZlNDRlNmExMzM1NWJkNjgxZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4f016a3ce4df45bf9601cfb9f3dfb288",
+      "statement": "classify_request_for_jlarc refuses any request whose matter_kind is not public_records with a ValidationError, rather than storing a classification that a report would have to skip.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/jlarc.py#L112-L140",
+          "version": "repo-lines-v1:sha256:bfddf092193d55952391c446bdf2e298b43e4b02fbe732760b376480152ff590:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1ZWVlYTYyYTYxM2YwYTM3MDNlZjVjODhkNzUwOTExNGFjNjQwM2FjMTIxNTY0ODU5OWZiNjkxMjU4ODkxYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3YTk1OGRlMzEzOWU5YzE3MzE2ZjA3ZWIxNjhkN2Q1NjE4OWU3NjE4NjBiZGJmMGNhNzdlY2M5ODQ0ZGY1OWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3YjAyZWIxYWZkNGVlOThmNjBhMDg3Y2RhOWM5ZTM0ZDViN2JmZWRhZDhhOGM1YzRiMWM3OTMyNTE1NjI3NTgifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_matter_kinds.py#L326-L400",
+          "version": "repo-lines-v1:sha256:4b5664097e05b06bfb22157e12de151fe7e2921132ca1dac7c5dfd32205ba37a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MTE5ZmVlZmI4ZmRmNWRhYjQ2ZTZmMWZhZjNmNGQzZTJmNzJjMDhlNzQwNzVlZTQ0NTQxNTFkMTMwOTE4YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1MDllNDU0NTZiNzdiODRjMzdiNTQ1ZTgzNWE5NThkYzUzYWVjNGQzNmRiOWIzNmUzN2QyNDA3ODcxMWJhMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3MDYzNzI4Yzk3NjczMTdiNTczMWIwNmFjMTA0NTVmNDVmOWEwNmVjMDBmOTVlZmRkYTg5YTEyMjljZGI3NWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8157edf2da044c6988200dd060eb9279",
+      "statement": "Staff minutes in the JLARC report are summed from every TimeEntry dated in the reporting period, and in-app recovered expenses are summed from every FeePayment received in the period, without filtering by matter kind, so time and payments on non-public-records matters flow into metrics 10 and 15.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/jlarc.py#L480-L525",
+          "version": "repo-lines-v1:sha256:88238d39008e9eb802512363eb751dd7c34b0f0cc4a8ac24b9e20f82ecd6795c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjYzgwNzgzYWY5ZjhiMmFiNTI0MDNkZjZiZDg4ZTJkYzFjZjNlNzMyNjk2Mzg3ZGMwODJhZGY2ZGUyOWJhZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiYTA3MWU2ZGJjYjlhMDM1NTBjNmE0ZmE4Mjk4YWE0MzVkNmEwMzNlMTliY2U4ZDY3YzVmOTZjMTUyOTU1NDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4MTZlNjYzNjg4OTFmNGI3YjA0M2Y1YTZhOWJiMzk2NTViYTUxOTYwYTNkZWRkOWIyNDVhZjBmZThmYmI5ODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0MWQ1MjA2OGUzY2EwMWIyZWNhMGQxYjk4MmM0YTM1Y2Q3NTFjMzhkNjQ0ZmMxZjIwZGM3N2ExMGJlODRiM2IifQ"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L2754-L2762",
+          "version": "repo-lines-v1:sha256:7317b9c8f752e1c38a1a511ef91aab3faa0dca90f9837d9b5f459ae76c983e83:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTA0YjFhZmM4Y2NkYWQyMjc5NDU1ZTI4ODY2NWYwNmNlNmM2NzU2ZTgyN2RkOTMyZTcxNWRjNjFkYTkwMjA3MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2NmNzJiNDY5YjIzOWFkN2YxYjRmN2I1ZjRkZmM2NTMzMjAxY2U4ZWRhMTNiNzkwZmQxZmY0OWI1MTdmZjM4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTE1MjIxNmM4Y2JiYTY0ODYyNDY2MjFjYmQ4OGRiOTAxODRhNTI2NmRhZTI1NWE5MWU4ZTMwNmNkNjEwZDZmYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d8f09afafcd41a0bc975b3615af692f",
+      "statement": "build_jlarc_report raises a ValidationError and produces no worksheet when no current JlarcAnnualSupplement exists for the year; the cost metrics are therefore fail-closed rather than reported as zero.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/jlarc.py#L344-L352",
+          "version": "repo-lines-v1:sha256:65aa9445da5ffeea009f47174a4b26c9891965be76fc4215dd8df54ff129dbe9:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIwMGM2NTIxNWQ3ODdlMWM5OGIwOTk5MWRhYzljNGY1NDU4Zjc2NjIwMmFhZmJlNzYwMTAwZTY2OWZiNjkyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTMzNWIzY2E1ODUzNGVjNzk5ZjVkZmUzNzM5NzRiZDcyMGFiOTdiZDIxYTgxYTMwYTRlMGE3ZDc0YjhhNGE1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGNjNGE3ZDFjYzc5NmFiYTNlNDY3MjMzMjdmNTE3ZTlmODExOTgyZDI1MGYwNzAyOTg2ZTRiNTc2NGFkOTU4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDU2ZDczY2Q0MmIwZjBjMTM1NWMwY2VmMDU5MzY4YTViZmNiYzEwNTM5OGExMGYxOTc2NmFhNWI1YjE3YjE0NiJ9"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_jlarc.py#L231-L234",
+          "version": "repo-lines-v1:sha256:19a5b1ad09997f2677e02b37c81c1b35c6bd695d679b1332ee66a4eb9671aa56:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDNmZTljOTNmMmE0YTMxOWY1ZmQ4NTMyNmE4MTc1OGI0YWNlNWI4MTUyOTZkNmIxYWNhY2VhMGJhZTgwZjk3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjMwZDVmZDBhNDNjMDZlYzJlYjM0ODE3YzkzODE4N2QyNWZmNjc1M2E3ZmUzM2JmNTU3NzljNDVkYjUwMDRkMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjhkNzRlOTE2NGUyNzRlZGQ2OWM0NWMwYTIwNTM5ZjU1YzNkMGYxM2MxMzA3ZmFkYjBlMDg0MzhmZmI2YTk3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTkzMDE5ZjliMTU0NjMxODgzMjhkZmZjZTQzYTgxNjMwZDQwNmQ5M2JlMTI0ZTVjOTFlOTU2NDIzMzk4NWQwMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6eb0745e0f6c4fb48fae8d96a63ccc7d",
+      "statement": "The reporting period runs from January 1 of the year, inclusive, to the following January 1, exclusive, in the current Django timezone; a request is in scope if received before the period end and either still open or closed on or after the period start.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/jlarc.py#L299-L305",
+          "version": "repo-lines-v1:sha256:69679dcf35cf37894aeba2b9c8450b890fc19e1482eae1b65d501cf46c159aaf:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzA3ZDAxYWE5MzY5MDNlZjYzZjczMjVmNmQzODQ5MGUyYzczZDcxMTczOGUwODI3YTY5YTRjZTIxZmY1NWE5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTI0Y2ZhMjQ1YzA2MThmZjlhM2NmZDNiOTExMWY4ZGNjYTBmOGU5MTU2NjM4N2M0YjA2YzhjNDMzNDY3NjU2YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDQ0MzkzOWU5MDU3MmM4MjY0MDU4M2M3ZDk2YzdiOWJmMDU0ZTc0YjMxNWNmNTAwYjE4ZDY3Zjc3MTA1MTE4NCJ9"
+        },
+        {
+          "resource": "repo://apps/records/jlarc.py#L354-L372",
+          "version": "repo-lines-v1:sha256:50cf365304f60c37df005803b37b6e3bfe83e94045237d23262d1b1d40cac776:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NjhlODVkNzIzNzFlNTI2YzY2ZmFkMzhmM2E4YWIyNGM3MzE2ZmMxMjk4YmFmNjUyOWEwNTBjNTg0M2IyMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyYjZhOTU0MDZmMmFiOGY1MDIyODhhOTVhMTg3MDE1NDkzNjllZjMxNGFhYzI4NjI4ZjQwZWM1MDAyNTk1ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzM2VkMWVhMDIxZjZlMThmMGIyN2VmZDQwZjg1OGNkMzhkZmNlNzQyZTVmMGJiOWNiODVkYTc4MjlhZDhhYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmYWVlZDM3OGM0YmE1NzY3OGJjMDc2ODNhYmVkMTcxZjU4NDk3N2QzZmMyYmJlMWYwMzk5MTUzMDdkNDZkNTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b06caa0fd17c4443bfb5e762c8fb93d1",
+      "statement": "Requests with status CLOSED_DUPLICATE are excluded from the JLARC request set so that a merged duplicate is counted once through its case of record.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/jlarc.py#L358-L368",
+          "version": "repo-lines-v1:sha256:649cf123c7773a4fc3b09de22421ddd91aae08bc1e51d1a8c810da5b7c17e660:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYmE1NjJjOTA3ZjQzNzE0YTFhY2UwZjFjNTk1M2YwMTg0MzQ0OTBkZWNjNDBhNmU0ODAxNGZhZTRjNjRjZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxN2M2N2FhNjYwYjU2NDQ1Y2RmM2QyNmNiY2I0ZTM0NTA0NzlmNDA2OWY1N2Q4YmE3ZTY5NmY1N2ZiNzQxODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1OTIzMmRjYWM2OWJkMzE3MmQ1MWY2NjZmOWRhMzkyMWNhZGM4M2ZkMDQ5NjA0NmUxYmUyZjUwMmNiMjkzNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0YWJkNzA2ZTc3ZjZkMzQzNGQ0YTAzODlmYjJhZDY5NTdjN2VjMThiODY3Yjg1OWJmNzgxNGYzYTdlNDRmYjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cb3e1994f3b94643b746dbb3fa53d267",
+      "statement": "The report contains a baseline block and fifteen metrics keyed '1' through '15', covering five-business-day closures, estimates beyond the statutory due date, disposition days, clarifications, denials, abandonments, requester type, fulfillment format, scanning, staff time, fulfillment cost, claims, litigation cost, records-management cost, and recovered expenses.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/jlarc.py#L400-L470",
+          "version": "repo-lines-v1:sha256:d5ae17c4f79d3257713970f865710e2e259ada71fd101b901e0f74d5e7b084ac:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2NDUwN2QzYTQ3NGYzNjczNGYyOWE0NzVlYjQ5ODBmY2ExNTZhMzFlYjM2MzVhMDRkNzAyM2JhNzExMTYzMDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzZmU4YTU0NjRiMzlmYTk0M2VkYzYyZjQzMTYxN2E4MTMzYTdjM2Q4MWNlZjEwMDE4Y2ExYTI3ODdhZTk5YTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4MWZkNjc1OTRkOTBiNzEzODYzODliMzliNjQ0Mjg5NmJjYzljOWQxNzgyNWIyODhlMzE3Y2E2Njc3ZTMxYjQifQ"
+        },
+        {
+          "resource": "repo://apps/records/jlarc.py#L515-L600",
+          "version": "repo-lines-v1:sha256:9ef25e542c5fb2b443632b2ea4d8c73b254d514fc552ec2784d20674c039c30c:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNjZiYThiZjhiMGY3OGU2N2Q1YTkwMTMxYWY5MDMzNmEwMDg4YmZiNDNmN2ViOTljMzdjYzY3MjM0MzgzOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNDg5MjAxOWE3ZGUyOGNmMDcwYWU4MzE5Y2ZmMTllNzczNGE0NmQzMDEwNDYwNWIwMzU1YWFkMmQ4MjgzZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4MmNiYWRmNjkxNjNiNWE3YThiMzI5MjJiODlkODUwNWU4Njk0ZTI2ZDNjMTI0NjE1MzVjMzQxNzQyMjc4ZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3ODM0YjdmZTU3ZTk3Nzg4MmUwNzU1ZTdjMDI5NzcwZmQ0ZjBkYzJiYTQ3NmIwNzFiNWY0Yjk3MjY2ZDEwZjIifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_jlarc.py#L231-L310",
+          "version": "repo-lines-v1:sha256:62710ad19b421c9dc588328737581b80dfd6e6bb8812b1d9d576e457f38182d6:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzZmU5YzkzZjJhNGEzMTlmNWZkODUzMjZhODE3NThiNGFjZTViODE1Mjk2ZDZiMWFjYWNlYTBiYWU4MGY5NzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2NDQ5M2I3NmU5NDZiZjFhNjJiMGIxOWEyN2MyZmZiN2YyOGExNmQ5ZDQ0OWQwOTI0YWNmNGUwNTFlNWNhNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4ZDc0ZTkxNjRlMjc0ZWRkNjljNDVjMGEyMDUzOWY1NWMzZDBmMTNjMTMwN2ZhZGIwZTA4NDM4ZmZiNmE5NzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3ODBkYmYzMGZlMDBjY2FjZTBlNDcwYTM5NWE5NWNkOWI0MGU1YmM1ZWY4MDlhYmE3NzVhMjE2MzJlYjA5OTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_dd20940063764aa0ba2db856bdfce97d",
+      "statement": "A denial in full counts only requests with DENIED status, while partially denied or redacted requests are counted from withheld record items or live redactions; a CLOSED_NO_RECORDS closure is not counted as a denial.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/jlarc.py#L445-L470",
+          "version": "repo-lines-v1:sha256:7f703d9f03f47a610bdf01a93a9b32226df3be2d8f3750c5d58c3799e9f837e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwYjNjNGY4ZGJjMDU3ZTI4OWEwMDc4OTQ2ZjljMmZjZTEwNThhNGZkZmEwMDExZjBjNzM5MjJjOWJjY2NkYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2NDUwN2QzYTQ3NGYzNjczNGYyOWE0NzVlYjQ5ODBmY2ExNTZhMzFlYjM2MzVhMDRkNzAyM2JhNzExMTYzMDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiYWVlNTczODAxMDM1Yjg2YmNhOGFiNjBjOTg1OTIzNjA4YjVhN2VmY2QxMDJhMjk0OWNhNzJiZTI1M2JiNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4MWZkNjc1OTRkOTBiNzEzODYzODliMzliNjQ0Mjg5NmJjYzljOWQxNzgyNWIyODhlMzE3Y2E2Njc3ZTMxYjQifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_jlarc.py#L339-L360",
+          "version": "repo-lines-v1:sha256:e94d4c0b3318dd7cb98ecf035ac693c5d9ff5a992c71726577cd58e6764e2634:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzNzQ4NTIxMWViNWE2NTk0NmRlMGJiMzQxZTQ0NzM2YjhiNDc4MTkwMzQxMzlkZTJlY2UyMDllMTI4ZGQwOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YWE4NTBjNWFjYTI0Y2NiNDE0MDU4NjIwNjMyNzlkMTM0YWMxNjljZTUyMzg3NDM1ZDI0MTA5ZjQ0Mzc4NDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhNmUwMWE2ODZlNzU5OWM0ZGRmMDFkOTlhMmI2NGVjNWQyZDlmZDhkY2FiMDEzNGQyMzYwMGVjYzgwNTAxNTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwNmRkOTFkZmUzNDk2Y2VmZWMwOTZkNTc0OWQxMmI3N2U3YmJiNDY4MTBiMzRhMzQyMDJmZDQ2MWY5MDg1NTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d5e83038dad49dd90ae126a99d6b707",
+      "statement": "A closed request is placed in a fulfillment-format bucket from its current classification, else from its no-fulfillment closure status, else from a released installment (electronic); anything else is listed as unclassified and named in a quality warning.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/jlarc.py#L470-L495",
+          "version": "repo-lines-v1:sha256:501965a10269e065c99f275e8abec343840e2f315e5444e43dcc1f9f54351466:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2NDUwN2QzYTQ3NGYzNjczNGYyOWE0NzVlYjQ5ODBmY2ExNTZhMzFlYjM2MzVhMDRkNzAyM2JhNzExMTYzMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5ZTM4MGQxNTMxNGY4ZmIxYWVmYmMzY2U4OTQyMTk0OGIzMGI5NzMyMTMwZDJmMDE2NjZmYTFhOTMyMzMxMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0NmVjZjU2NmRmYTU3ODk0OTdjYmVhNGM3OGUwOGI4OGE3NDBkMTFjZTQyYjA1OTUyNWQ4YjdlMTg2NDhjNTkifQ"
+        },
+        {
+          "resource": "repo://apps/records/jlarc.py#L588-L600",
+          "version": "repo-lines-v1:sha256:647d5cbcbf7f55b864298db5a9118b4e30740b369d6aa186aff90fd20167af0d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkMzRhOWRmNzc5Yjk1NjZiMDRhZDJiOWU2Y2RkZTNiMWQ1ZTZjMWE4YzhiOTdhYjdjMjhhN2IxM2EzM2JkNmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNDg5MjAxOWE3ZGUyOGNmMDcwYWU4MzE5Y2ZmMTllNzczNGE0NmQzMDEwNDYwNWIwMzU1YWFkMmQ4MjgzZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlZmRiYjQwNzI0ZDBiZWQ0MjYwZmU5ZDdkM2M5ZDNlZWI1MTcxNTEwZjIwNjljMTgzY2U5ZGMyMzJkNGVjMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3ODM0YjdmZTU3ZTk3Nzg4MmUwNzU1ZTdjMDI5NzcwZmQ0ZjBkYzJiYTQ3NmIwNzFiNWY0Yjk3MjY2ZDEwZjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2a2b81f486aa4d969b81bc8ceb6373fd",
+      "statement": "Quality warnings name closed requests with unclassified fulfillment format, partial customized-service payments needing manual allocation, and closed requests missing production or withholding descriptions for the request log.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/jlarc.py#L588-L625",
+          "version": "repo-lines-v1:sha256:aa122cc619da6e2aa945ab8a24ca161458de7a5916c0e73bb4fa113479fe8232:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkMzRhOWRmNzc5Yjk1NjZiMDRhZDJiOWU2Y2RkZTNiMWQ1ZTZjMWE4YzhiOTdhYjdjMjhhN2IxM2EzM2JkNmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlZmRiYjQwNzI0ZDBiZWQ0MjYwZmU5ZDdkM2M5ZDNlZWI1MTcxNTEwZjIwNjljMTgzY2U5ZGMyMzJkNGVjMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhZWZmZDYwYWI4MmM1NDBjMTI4ZTFhMjNhNGFhMzdjYWNmZmQ2ZDUzMjhkZTc5NTEwYWZhNmRiNzFlODc0N2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_23ea78e4cc394eb28ccfbfcfcc88b390",
+      "statement": "Classification and supplement writes are append-only revisions: each write sets revision to the previous maximum plus one, links supersedes to the prior row, and the current row is the one with no superseded_by.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/jlarc.py#L112-L170",
+          "version": "repo-lines-v1:sha256:cb4431b76d55f2d94323d9c000e0d664305b98ca62973f6c7dbee8b4034b666f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1ZWVlYTYyYTYxM2YwYTM3MDNlZjVjODhkNzUwOTExNGFjNjQwM2FjMTIxNTY0ODU5OWZiNjkxMjU4ODkxYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmOTU4MzYxMzhkNGM0ZDA4NDNjMDBhZDdlOWU5ZjIzNTY0MWI3MzBmNjc0NWQxOWZkOTMxNGY1NTA5YzAwOTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2MGQ1ZjU1NTFiN2M1ZDU4MmM2ZDMwYTNkM2I3NzU2Zjk5YzQyY2E3NTg2ZTUzMmU0ZWVhODQ2ZjE3MWI3OWIifQ"
+        },
+        {
+          "resource": "repo://apps/records/jlarc.py#L197-L280",
+          "version": "repo-lines-v1:sha256:930c5cb33084f1aa8a5c3a154c46f915325ec6e448369635210543a554e1bc03:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiYzQ3ZjVkNjQ5OGJhMWYwNGUwNWVmYWZhNTczYTRkZTE0ZWE1ZjZmZTFiOTA1YTc3MTNiNjE1ODk1NzQzOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNTZmZDlhMjIwZmRiYWYzNGI4NGM3MjQ4YzM5MzJmNzYzNjIwM2QzZjU0NjQwODRmMDkxNGFkYzgyNWZlYWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5Y2VhZmRiNTNiZmYxMmNmMWFhMDVjN2RhOWZkNGU1OGFmMWY4MWYzNWIxNDliODkxNDYxMjI0ZjY0ODMzOGQifQ"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L2371-L2430",
+          "version": "repo-lines-v1:sha256:59f8e38546bd6049924307312fe82e6329b7b6f8c92babc1144cdaad745cdac8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ODk0NWZhMThjZDhmZmVjODAyYzI1MmJkYjIwODQ1ZmQ3ZWRiMGU0YzUyNGRkZGM2NjU2Mzk4ZjZjOGRmNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZDQxNDliZGI5MTNmZDA5YjgyODZiZGQwZTlhMDdhMTVkYzBhMjBiOGFhMjExY2I0NmIxM2NkZjI2MmQyNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2MmVkOTA2ZmE3NWFkODNiNjNhOGJhNGQ2N2JkOWM2OTNhOWVmZmJiZTU5OTYxOGU2NDY3YzcxZmVjNjEwYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3MmYyMmQzZWJiOTljYTQwMjk1NmFlYzhjMmVlYjZhYTA5MmRlMDU2ZGEwOTMzNWJiNjc0Nzg1YzRiZTVkZDQifQ"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L2440-L2510",
+          "version": "repo-lines-v1:sha256:c5fb4ae296b1fd11c2e9ecb7ae9c6d6d48c16e9b64ba1a7fecfa359548e396df:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMDhiNWFiYWNhMmFhZGZhZmJjZWFiZWRkM2ZmZTRlNzY0Y2Q5YTdjMWZjOTI2YWMwZWJjOWZhZjZmNjdiZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzMzAyN2JmNTYyZGExNjllMTQxOTIzOTdmZTgzYTRkYjE0ZmJkZTQ3YjFlYWFiNGNiZjM5YjdmYjcxMDQ0NjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhY2MxNmZlYWZlZTlmY2NmMzg2ZjAzN2NkZjIxYzIyNTZlN2E3Mjk5OTUxNDhiN2E5ZjRlMjcxMDE1ZWQ0OWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0MzNmOTI5MTY4YzYyYTM3ZTMwNjFmYjFiYjZlYjk1OGI3NDkxZGQ4ZmQ2NGYzM2M5OTlkZjJkNGExMjgyMTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2ce5416af27347a6bce520fce992fe50",
+      "statement": "The JLARC request-metric and annual-supplement tables are protected from mutation by database triggers created in migration 0025, and both carry a unique (request or reporting_year, revision) constraint; the supplement also enforces a reporting year of 2017 or later and nonnegative costs by check constraint.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/migrations/0025_jlarcannualsupplement_jlarcrequestmetrics.py#L16-L40",
+          "version": "repo-lines-v1:sha256:d94cf2f743d4257fab6d809f1c9f9f07dcf18bec36c3fa68b132c96f2302d077:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlNzY3NzQyZDZlOTc2YmQzOTAzYTUyYjhjYjQzNmQwMTJkMzBmMDI0M2I3MTQwNzhhOWY1YWMyNzUyYzU1MjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDMyZTk2NGQwOTMyMzUxZTVkMTg1MjY5MjgxYjE3MWEzYTA5YjA4YjI4NmU2NjFlYTQ3MDMyM2M4MmViNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5OGIwNjNkOWI0N2U2NTM3OTYyNTU3MmNjZTE5NzY2OWQ1NzY3ZTEyYzE4YmUwNzU2NTJiOGNkOTgxY2U4ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzZTVmNjAyNDI3ZjRhOTU5OWYxZTRkZWJkOTFmODk0NGY0N2I2ZDY2YjYyNmUxMWIxOWFmMzJkNGFhN2MxMmYifQ"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L2482-L2505",
+          "version": "repo-lines-v1:sha256:9a2674c3059ccd7138274ab9cef4c7e51980bddb6805b07bf4f2571c0e653e48:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4ZmFmZGFmM2Y0YzEyNWZmZmEwZWQ2ODk2YzEwZmFhODkzMDAwN2YzYTRkNzBkYzZiMzU1NDA4MTdmMDI3MWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5MjFiZTJjZjFlODMwN2U1YTQxMGEyZWY5MDM5MGUwZGVkYjQzMWIzMTc3NmFlMWY2ZDZhMTk2ZTIwNDFiOTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyZmQzOTViNjEwODU5NDU5NGY2ZWM1YTE5MDBiMWZiMzNmNGFkOTYwYWM1MDRiNzFkMmI1YTc2MmI5NTRkZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1NGVlNzRlYjE0OTA5YTE3ZjRkNWZkZGYyNmNhYWM5NWY3MjAyZTIwYTA1NWYyYTdlNDFkNTg2YzkzNDJjZTAifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_jlarc.py#L81-L110",
+          "version": "repo-lines-v1:sha256:e1fad284ff9b5de6ac1c647b66918bdaaaec85e5ecb1f079c3497780a4331fb5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5YTZlMmY1ODgzNWMzMDA1OTAyYjAwOWRlMDBjMDA3NWE0MDM4MTcwNTgwMGI0OTgxZGI4NmUwYTVkNzRkNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiZTc0MzA5YzdkODIxYjI3Mzk3MjI3YzA0MTA5NTczNmUzOWQ4MzRhYzY4YjFlMmE5YzY3YzBlYzgzMGU1ZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhNzFhYmIwMmE3OWJlYzM2MWMyMWVhNDRmN2MyMmIzNTE1ZmY1NTZkMmUxMGQyOGFlNWI2MDBmZWJjZTAyOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyMzlkMmI1NGE0MTEyZDU3MTZmZjExOWI2ZmFkOTg0NGY5YWRmZWU2MTJmNGUzNjllN2E5MjY0Njk4NWZlMjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b5fce43190a2441aa6029358e63c9c27",
+      "statement": "Supplement input validation requires claims_by_type to total exactly the number of claims filed when provided, requires claims_by_exemption not to exceed claims filed, and requires money fields to be nonnegative finite amounts rounded to cents.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/jlarc.py#L162-L196",
+          "version": "repo-lines-v1:sha256:9369503e6bb3e8c8d6f6842ad9937d03df8fdf54ad34072643918475407835f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMWZmZWNlYjZhYWJmMDZhNTAwMzRmNTdhM2I4NjM0NDg1OGEwOTdhYzA3ZjFkNWExYWNiZDU5NWRjMjViZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MmZhMDUyOTkxYzBkMzM4ZDQ4ZDU3NDQ0YzA3YTQ1YjA4NzA5NmJmM2VkMGI2ZDcyOGMzODVjZDcxZjRjY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhMzhjYTgwZmQ4OGYwMDI0OTYwZDViOTI1YTE5YjY5MDU4MzFjNDEzYzIzYjRhMmJjMmZiZjBjMjE4YzZmM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxNzA2MmJhNjZhNjdjMTE0YjQxZDYxMDlhMTMyNTQwYjc3OGQ3ZDcxNWQ0ZDgxNTRjZWE5ZGRmM2U2MDYxYzQifQ"
+        },
+        {
+          "resource": "repo://apps/records/jlarc.py#L214-L236",
+          "version": "repo-lines-v1:sha256:f2574b063298a0d00b4cbd82a06889667846c1127d689a788e8cef52862f236d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkMWU3MjY0YjgxYmRmNGQ2MzczZWJjOWI3M2M4NGI1OWYyNmI4NzJhYjA1YmY0OTUxOWU1MzAxOGE4MjU4NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiZDE3YzY3YWE0NmQzN2I4MWQ4ZmZlMDM3MDU1ZjU3ZTVhMDliMjYwMTExZjllZWRhOTJhMTQwODA0ZWExZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwZTY2ZmU3ZmU2MTMwMDZmZDcyYTI4YWQ3ODkyZjlhZjE2ODRmYjYxNjIwM2Q1MThjMzg0MTU5ODY1MTU1OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyMDUzMmE4YzQ3ZmMwNWI5ZWJjNWZiZjhiNGYxN2RkMDBmMzVhZTE1MDUyMjdjMzcwYmY1MzA2NDc0ZjUxOGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c4658de20c4a4b29883db658335c41f2",
+      "statement": "Each classification or supplement write appends an audit row (jlarc.request_classified or jlarc.supplement_recorded), and the supplement audit row records the fulfillment-cost total and claim count with the methodology note as its reason.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/jlarc.py#L166-L180",
+          "version": "repo-lines-v1:sha256:e2f9013c73cf0eb190ab61797019684b3b632eeab65581be78e3e4a3166b0840:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlODIwMTVlMzBjNzFlMTliYjc3ZjgzYzU1MzUwMDVjZDZlZjg2OTliNjA5YzIyYzBkZWZiMGQ2OTJlNjlhM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwODk5MDZkZmNlZTBkMDBmNGY0ZGEwZGU3MWNmYzU1MTliNDc2MTExMjE1OWRlNzNjMmQxMTNjOGY1Yzk4ZTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZDE1ODEwNzU4M2M4ZDkzN2YzM2NiYmFmMGRiNTBjMzQ5Zjg0NjkzYmQwZTdmYTA1Y2I4ZWFmZDM3NmE4NmIifQ"
+        },
+        {
+          "resource": "repo://apps/records/jlarc.py#L270-L286",
+          "version": "repo-lines-v1:sha256:cabee08d61898d2267b9571f468f3e0847693439f7df1f2227979491876f24cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMzc1MWJkODM4NWZmMTdhYmI3NjU3MWQzNDdlMjRmZjFmZTZlMTI5ZjU1MTllMmQ4ZmIzMmUxNTIxYWZjNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NDlhM2YyYzRlOTNhYTY1NTU1MjE5OTg2OTk1OGU1ODc3OGFlOTk3MGY3YzAxYTU3MjgzYzZkNGExNTY3NGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmZjQ3MWNiYWQxNGY0YjhhNGE3ODk0NmMxZWRhMWY1YTM0MDM4ZDgwYmQ5YjY2N2VmOWNmMGM3Njk2YTE0OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiNWUyZTUyNjdlMDkzODc1MmMyOTUyOWJlNTEzM2VkZTg2YThkYWYyZjM2YmJiODA5NDdlZWM5ZTkwMzgwMzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_11e93228b39c4c42af8cedc24c9e821f",
+      "statement": "The JLARC worksheet's data_sha256 is a SHA-256 digest of the sorted JSON core content (year, period, guidance, supplement reference, baseline, metrics, warnings, and request log), while generated_at is stamped outside the digested content.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/jlarc.py#L700-L730",
+          "version": "repo-lines-v1:sha256:cf7e6097a03437271df6c373b1f3f65e1770c2b25012ee58fd13ceb1c408f481:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0MDAzNTczNzY2M2I5MzUyMzdiMTQyYWNhNmFiODJjMjM5YWJmZmUyN2NkZDQ5OWI1MWVjZjA0ODhlMGJkZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3NzY1ZDQzMmYyYTI4OTY3ZmExYTJiNmMwOTZiZWE5NTkxYzY3YzRkMjYxNThmY2RkY2JiNDUzZGNmMjBkOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9ae708c9c2a140f5bf5961be4b006a9a",
+      "statement": "Classification does not collect new requester identity: it records only requester_type, fulfillment format, scanning flag, descriptions, and reason, with requester_type defaulting to unknown; the request log, however, copies the requester's name and email from the existing case record.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/jlarc.py#L121-L150",
+          "version": "repo-lines-v1:sha256:74f4f713b50f36d573e468bf5e75857e7807a9478d8b52b158f25b9414ace06c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0MWM4MWIxNWVkMmNiNzBiNDRiNzY0OWIyYjNjYWU4MWU5M2JjNGQ2ZjViMzU0OTA4MjA0ZmJjNzQzNTJmMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4MDIxYjdmNzlkMzRmNGViOGM1YTg3YjMxNWQyMmUxNWY0YjlkZTdhNTdiOTFmNGFlN2MwMjZkOWQyMTMzNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyZDlhYTZmMDg5OTdiZWYwZGVhNGUzNzg1OGFhY2NhYzljOTQxM2IxMGNiZmNhNDllZmZiYmZhMGZlMzU1YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0ZTE1YjA3NmE4Njk3NDMxMGQwN2MxMzk4M2YxNGNmOWI4MzI1MDI2OTAzMzI1YzhjN2Y0YzQ4MDVlYmY1OWIifQ"
+        },
+        {
+          "resource": "repo://apps/records/jlarc.py#L640-L660",
+          "version": "repo-lines-v1:sha256:da81f2197c2af7cc2f67a90fe03ac059ef5e762d77c5aa9489aedd054335e477:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlMGMyOTM3ZTZhNGMxOGZiMzk3ZTAzMWZjNzVlOWI2MWNiMGY4ZTZlNWMzODA5Yzg2YjA1MDU5Y2I5ZmJhMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkZGMwZGMzZTI4NTAxNzkxYWMzZjQxMzQ1MmRmM2U4YjhhOGU1YzcyNTIyNTIyMjY3M2VkYjI4MWJmNWU0MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2Nzg4NTlhZmU2NzY3M2IyZDgwNWM2MWUyZjhiYTBmZjVjZTk0ZGViZmExOTNkYmVlNGE1ZmIzZDk0ZGRhNjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4OWFhYTc1ZDhlN2IzNDg3MDdhZGQ1MDAyYmIyYWMwNDIwYWVjN2NmOTYxZGI2M2RjMjQ1YWFiMjY2MjlkNGMifQ"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L2371-L2400",
+          "version": "repo-lines-v1:sha256:50579ae90d56bb5dba5514eae13aa0ae702facbe7a6e6bda736a716e68824062:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ODk0NWZhMThjZDhmZmVjODAyYzI1MmJkYjIwODQ1ZmQ3ZWRiMGU0YzUyNGRkZGM2NjU2Mzk4ZjZjOGRmNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MmY0MjMxZDAzOGUzYWM1ZDNjYTA1MzFkYjA1ZTcwMzMwOGYxMTgyYzZjMDQ1MjEwN2Y4ZjNjYTg4Yzc2NjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2MmVkOTA2ZmE3NWFkODNiNjNhOGJhNGQ2N2JkOWM2OTNhOWVmZmJiZTU5OTYxOGU2NDY3YzcxZmVjNjEwYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmZGRmZDI5Yjg5MDQ1MjY2MDliZDlhOGVhNjU2NGVlNzk1Yjk0YTg5ZTMyYjgwZWRjZTgxODA3NTYzN2U2N2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d3542a7316804922827be18c9fcba357",
+      "statement": "Retrieve and CSV export are allowed for records officer, reviewer, and admin roles, while supplement recording is limited to records officers; the classification endpoint is also limited to records officers.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/jlarc.py#L112-L125",
+          "version": "repo-lines-v1:sha256:0267028b0408d68789b951605cdcaefaa70492acca345296cf32354792bf1079:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwOGZlYzA2ZDNhOTI5MjE1NmY2ZjQ0OWM1NDQ4NTcxNjEyMTFkMzM4NTJjNTRmMDk1YWY4ZjY4NTRmZDgzZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1NTJlYmFkZGZmN2U5MzJiY2RhMWU2MjI4MTAxOTYwNGY2ZGE2MTI1NmViYTk3Mzg0NTM4ZmE0OTA3NDM1MzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5MTMyZTI2YzI4OTdmMjM1OGIxMGM3ZjA1ZWZlNWQ5NzExMzhjM2M1OGQ4ODJmMGRjMjUwZDkzNGRiM2Y5ZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyYTc1Yzk4MTI4MzQ2NTBiOGZmMzkzZTdmNTBjNzE4NDlmODc3YzJmNDQ2ODk0NWFmMzhjNzNkZDgxN2JlMjMifQ"
+        },
+        {
+          "resource": "repo://apps/api/resources/requests.py#L1590-L1594",
+          "version": "repo-lines-v1:sha256:aad977685693a1772586944d93f7fbd843881b56202ac750eef177e0fe60148c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQ4NDdiYzZjYmE5OTMwNjY1NjhjYmMwY2I1OTE0YWFlNzAxNTdjNzA0MGQxOTk1NTc5MjA5ZTVkMWRkNTY5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTcxOGI0ZTJmNTMzZDU1NzAwYzNlMzQ5OWYwODc4NzhkMzIxODhiYzQzNGE5NTYwOThlYWViZDA3ZTU1MDIzZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzViOTdmYmNhNDE1NTcwMDljNDAwZDlkMjA3NDU2YmFiODg2YjQwZDU4MzQxZWUzNTRjMzc0MTg0MDQ2MzEzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGZkODI1ZjlmMzIzZWIxNGFjYWE0NjFhMTlmOTgyZjU1NWY2Mzc5ZTQ3N2Q0NmFkMjAyZDFkNDEyM2I3ZmUzMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a33c5231d0954180a173d1f7cffe6ee7",
+      "statement": "The CSV export is served with Cache-Control no-store, private and contains baseline, metric fields, the data digest, and quality warnings, but not the request log.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/jlarc.py#L163-L203",
+          "version": "repo-lines-v1:sha256:3b93e36f16aeeccf3737aa581a012bad0fad79d990b1cd74333a44f52140fd1c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzOWU2ZDQ5NDA5MDI1NzhjYzIyNmI5YTExYmYzZjEwY2FlMjVhMTllMzVmNjk5OGU4Y2I5OWViY2QyNjgzOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZGY3MDFlNTU0MjRkMTAzZmVlYzc4ZjJiMzcxNTdmYWI1NjUyN2E0ZTEzNGZhODRmZmM2ZTNmMjQzYjQxZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f9e5177925547ccacef8eaa8751c6d8",
+      "statement": "The JLARC capabilities are classified: classification and supplement recording are human_confirmation with risk high, and the report and CSV export are human_external_transfer, so nothing is submitted automatically to JLARC.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/capabilities.py#L1582-L1625",
+          "version": "repo-lines-v1:sha256:79779e23c4fb7b9a7677c165839d15113364e71cd7d697576d704d95bb2f1253:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MTE1MGFlMGNhNWQ3ODcxMDMxNGE0OGUyYzMwMDdhN2RjYjExNDljZTAxNWQzMmEyZDk4Yjg2ODk3NTVhZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiMzllMTZkY2I1YTAyODlmMTQ0MGJiMGNmOGQ1MmRiZTU4MWQyYWI2N2IzNmIzNDQwZWRmZjRmMWRmOGFlNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmZjEwMGY0OTY5NjUxYjRjMGMxZmUwN2E0MWVjOGUzYmFkNTJlYzhlMjYzY2Y2NTA2ZDQ1NzE0YTA3ZDg5ZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4YmEzZGY3NDJlNzJkYWQ5YWMxNzY4MzFjZDBiNmE4YTMyM2EwZDAyNGJmOGJkYzQyNDIzNjU4MzljNjVjYmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_76dcf5cafe9049dbb0fdccf4b3707765",
+      "statement": "The request serializer's jlarc_metrics field exposes only the current, non-superseded classification snapshot for a case.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py#L660-L670",
+          "version": "repo-lines-v1:sha256:15080d9f1e5032415a399416bbce5aaab2ded294db07378b80bc4b761f3ecf14:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmMGU0NWU4ZDA1YjhjYmQ0NDFjMDVlZGMxM2MzMWNjNDZmYzMzYTNhYjU3YTU3N2VmZmI1MjkxYmM0NjUzZTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4NzBhNTUzMmQ0M2Y2NzZiMGUyODYwNjI0MGNmYmZlZDhkOTYzNTU1M2Q4MmUzZGQ4Zjk4ZjhlNWNkNGI5OGIifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:8053df34a8807eb3c23297ef7701932406b52be2545befbbfbf9fc7dac633bfd",
+  "claims": [
+    {
+      "id": "claim_8aa4588035814a5abc13b0cafac3bddd",
+      "statement": "Proposing a decision batch changes nothing except the new DecisionBatch row and its decision_batch.proposed audit entry; no record, request, or collection state changes at proposal time.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/decision_batches.py#L159-L183",
+          "version": "repo-lines-v1:sha256:b5bce923bc1672ee5f56234b1595ef1e7ccb7a4f022d6b99eb6d19962ac1e3f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiMTYzMTIwYjFmMWUyMmJhOWMxMGI0NDMzYTZiZDJiZDZkNzlhY2E0ODIyMGUzY2VhMjc1YjFkYTNmNTcyMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZjkzMDgzYzE5NzEyMWI5ODI3MDBiYThhZmFiZDE3MjJjZjFkM2U3NDA0NTA5ZTgwZWZhMjcyNDdmNjJmMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzNzc4NjE5YmFhZjA0OWQ0MGRlYmM5Njg3Yjg3ZGI2MzkyMzEyYzY3YmM0MTkyZmRkYTRhOTY3ZTVmMDQ1NGMifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_decision_batches.py",
+          "version": "repo-file-v1:sha256:d8a152902ccd54db9033a288f3823b847bd54ea454732d35f6bf57e01cb145f5"
+        }
+      ]
+    },
+    {
+      "id": "claim_d295b40101e542bc90fbfc462d5f8ff2",
+      "statement": "Only a person's approval runs a kind's service: approve_decision_batch executes the batch's service as the approving actor, and the staff API returns a 403 human_approval_required handoff instead of approving when the caller is an attributed token.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/handoffs.py",
+          "version": "repo-file-v1:sha256:d761947697e7120b242c6dd27d7c6fc81bfcca6e01a027abd3e450430be0ce6c"
+        },
+        {
+          "resource": "repo://apps/api/resources/decision_batches.py#L167-L195",
+          "version": "repo-lines-v1:sha256:f01c66032fce8ecae49dd07a158f8edae5024a2bb4d25e793745d15c4db94996:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzE2MDFhOTk2NDU3YTU3NjE0N2FiZGU4NjFkYzY2NDIxNWNlNjQ0ZDg5YTNhNmU3MGJlNzBkMWM0N2Q4N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliOTc2ZWY0MWZmYjliZWY5NjAyMDA5MTRiNjZjNDNkYmYxMGQ5ZDg5ZDlhNjhkYmJmYTk1M2JkYzA0NmJkZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzYzVmYTE0ODhkOWFiODM3OGU2ZjJjMjlkZDVlNzIyYmY2YmQzNjIyZjg3NDUwOTJhYTgxYmQ1MDUyODMyMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0ZDMxZjM4ZWRmZTdiOGNlOWNhN2YwNDZjOGQ0ODFmOTQ4NzQ3OWMwNDhlYjE0Yjc4NzY2ZjY2Y2ZiYTJiNjkifQ"
+        },
+        {
+          "resource": "repo://apps/records/decision_batches.py#L253-L270",
+          "version": "repo-lines-v1:sha256:935e44e2df1c1d2d3ff96a0688eed6a3edf7551e80f8e3feefb0804e33dbdc30:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzOTEyYTBhOTY3NWQ4YmFmM2QwYjQxNjAxYTk0MGFlNTVmNmY5ZjUzOTIzZTU0OGY5YjUxYTc3NWQxYzExMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzOGYzMzg4NDA3NGM3ZDQ5NmI0ZjQ3Mzk1NjU5NzMzYjU0ZDY2NTkzNzVhMzg2YTQyNjE3YzAwMmVmZmIzZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzNWMzMWJkYmEyYzZiZDUyMzRmYjA3OWViMDgwMjgyZTFkYTk4OGEzZjA1ODNjMGM0OGVhNDgwODRjNGU5ZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzOTllMzY2YjExMTEyNGMwNmE0YWE0MzliNTQwMWE4OTVkNDJlMjU3MDdhNGQ0MzcxNzhmYzU5NjU4ZTRhZGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c45234ac502e4dcd96f4cf4c8b7ed402",
+      "statement": "No MCP tool approves or rejects a decision batch; the hosted MCP server exposes exactly five gated draft or proposal tools, and the fifth, psd_prr_decision_batch_propose, proposes a DecisionBatch that only a person approves in the staff UI.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+        },
+        {
+          "resource": "repo://integrations/mcp/tools.py",
+          "version": "repo-file-v1:sha256:5c2c7142492e6213610386c9bdce2a9536e91bc0a3fe7917e36435a0472413f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_b1720484776a4c3bbb1affd9aa6908fe",
+      "statement": "The MCP propose tool requires an attributed personal token, and its result reports that the proposal is not applied and that a human gate is required.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_mcp_decision_batch_tools.py#L80-L103",
+          "version": "repo-lines-v1:sha256:74055ad22614f7bcf0b323e4c7ac6986c839e1ed4e6fac0a21a763f76cabc150:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1ZjVlYjQ2NDUwMmVlZDY0YTVkMmNlNzVmNmY3ODI1YTcyM2U3MGU4ZjU4OTZiNWZiNGQ4NzYyZWJiZTlhNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxZjMxMWM1NWM2ZGUwOGM4YTQ4MjI2ZDg2NDk0YWU1NTllNTJiMzlkZDExNTc2MmM1YWIwODQ5OGM4YWY4ZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyZjQwNjhhN2RmNzQyZWRhN2E1YjE1YjE1YmRjNTNiNTMwMjlmYWI3ZGEzN2Q3ZGU1Y2U1YmJkMjkzMDlmZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxODg4NGJjYjc1M2I4OWU2Mzg0ZWIyNThjNzc3YTc0ZThkMDM2NDAzYWYxN2ZkZjVhNjcxM2Q2YTA0N2M0NWUifQ"
+        },
+        {
+          "resource": "repo://integrations/mcp/tools.py#L437-L470",
+          "version": "repo-lines-v1:sha256:f5fee1febaabfe1eeeefa020a4b1b4f30ed47acc503de3d390161f6728ce84a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNjViMTA5N2RlMzNkYTcyOTJiMmUyZmVmYzU0Yjg3MGQyNWU1ZmIxZjBkYjE4NTIwNDlmODgxMDBlY2IxNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYWFkOTk5NDllNjAxMzRlZTY5MGQxMWEyODFmYjIxOWU5OWFiMDE1MWE0MjA3MjY5OWYxMjEzNzMyMGM3YWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxNWJiNTg4MzNlNTAwZDQxOGE1MGQyOWFjZTkyYTc2MDE3OGQ1Yzc1YzZjMzFiZTJmNWE0MTk4ZGRlMjUzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhNDEyZjlhNGUwNWZlMzc3OGE3MWM0YzU5NmJhNGZiMTc0N2U1NmJmNmRlODNiYzhmOTE4Y2I4MmZmMDAzZjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5df5c498ec4747ca9b83e3c18433e337",
+      "statement": "Proposal and decision rows are append-only: DecisionBatch and DecisionBatchDecision use the append-only model mixin, and each batch has at most one decision because the decision is a one-to-one row.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/models.py#L3708-L3760",
+          "version": "repo-lines-v1:sha256:da217ba0a4dc653c873cef119f9cf896658335e156fdc250b49d07f288481e7c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhNGMxNDkyNjE4MzA2ZTFmZGIyNDlhZmE2NDg3YzlmNGE3ZjkwYjkzZWNkZDExYWFiZWUxOWE1ODhmYmNjYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0N2Q1MTc5MmNiMWNlNWM5OTFjODFiYzY1NGE5YzQyOWRlYTU4ZmU3OWM1N2MzMjVhNTQwZWNhYjM0OTExYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4ZTk3OWFmZjYzNjAwY2RhMzQ5NmMyMzU0MDNmMmEyZTE0Y2JhZWUzYWJjNzc4ZDU0MThjZjRjNDNhM2UwZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MmZiZDUyZjU0MjUzYTU4MWNhZmE3ZjM1YjhmNGFkMjQzYTM5Mjg3ZTdlNDZjOThlNmMwYTdiMmE1YTg5MTQifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_decision_batches.py",
+          "version": "repo-file-v1:sha256:d8a152902ccd54db9033a288f3823b847bd54ea454732d35f6bf57e01cb145f5"
+        }
+      ]
+    },
+    {
+      "id": "claim_7efeb1b943dd4522b0a57398a496bf12",
+      "statement": "A batch is decided at most once: approval and rejection both check for an existing decision, and the decision write runs under a row lock (select_for_update) inside a transaction, so a second decision is refused.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/decision_batches.py#L225-L250",
+          "version": "repo-lines-v1:sha256:af5d4df69c37fdc1279e8b9f2e20ba9c951cb7724e3c80b27dd9a1559c1838ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1NmQyODU1YmNmZjkyOGU4ZWU5OGU4MjVlZDk5YjljOGY1YzJhNTJkN2I4MDc3Zjg3Y2ZjZWI4MWM5OGY1ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5YjhiOTYxNzI5NTIzZTYyZjY4NzI5ZjQ3NTRmNDRjYmI4ZDQ4NWIxYWNhNWNhZDFkNDlmMzZhNjJhOWQwMDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0NTY0MTJhMGZiNTA1ZTA4ODY1YzM5MjFmOTk1MmZlNDc3Y2FmMWRlYWJhMjYwMTZjYmI2MzFkOTA4MjI2OTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhMDViYzBlMDMzNDM1ODFiOGI1ZDczYzgxZTRjZDBlYzljNjhjMmFlNjlmMjJhYTk4M2Y0Y2U4YTllOGVkNDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_086d265595fd4487a61bd25422a97428",
+      "statement": "A refused underlying service leaves the batch proposed with no decision row: a PermissionDenied from the service is converted to a ValidationError inside the approval transaction, which rolls back the executor's effects. The scope_and_collect kind is the exception, since its services commit and dispatch a worker and so run outside the outer transaction.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/decision_batches.py#L253-L270",
+          "version": "repo-lines-v1:sha256:935e44e2df1c1d2d3ff96a0688eed6a3edf7551e80f8e3feefb0804e33dbdc30:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzOTEyYTBhOTY3NWQ4YmFmM2QwYjQxNjAxYTk0MGFlNTVmNmY5ZjUzOTIzZTU0OGY5YjUxYTc3NWQxYzExMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzOGYzMzg4NDA3NGM3ZDQ5NmI0ZjQ3Mzk1NjU5NzMzYjU0ZDY2NTkzNzVhMzg2YTQyNjE3YzAwMmVmZmIzZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzNWMzMWJkYmEyYzZiZDUyMzRmYjA3OWViMDgwMjgyZTFkYTk4OGEzZjA1ODNjMGM0OGVhNDgwODRjNGU5ZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzOTllMzY2YjExMTEyNGMwNmE0YWE0MzliNTQwMWE4OTVkNDJlMjU3MDdhNGQ0MzcxNzhmYzU5NjU4ZTRhZGIifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_decision_batches.py",
+          "version": "repo-file-v1:sha256:d8a152902ccd54db9033a288f3823b847bd54ea454732d35f6bf57e01cb145f5"
+        }
+      ]
+    },
+    {
+      "id": "claim_269b93de82034275b5a158b11f266fb9",
+      "statement": "Proposing and approving are both role-gated per kind by _KIND_ROLES: review and redaction_group need Reviewer or Records Officer, while supersede, scope_and_collect, and intake_label need Records Officer; the proposer and the approver each must hold the kind's role.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/decision_batches.py#L245-L251",
+          "version": "repo-lines-v1:sha256:6694455ebc48e740bef319f1231be4a9c8ddd69cb78e4d870d575e63fe69b1ed:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODNhNDM3ZGE1ZWZkYjU3MWU0ZDU5NTZlY2M4ZWZlZDA1ZjhkYmUyM2QxOTgyNjUyZWNjYWExOGViMjhlOTdmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTM1YzMxYmRiYTJjNmJkNTIzNGZiMDc5ZWIwODAyODJlMWRhOTg4YTNmMDU4M2MwYzQ4ZWE0ODA4NGM0ZTlmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzRlYjZiNDlkZDRkYmIzOTE2NWQyNWFlODQxZGMxZDliN2EwYWQxNmY0YzhhMzE2ZmMwNWNjZjQ1ZWViYWQxMSJ9"
+        },
+        {
+          "resource": "repo://apps/records/decision_batches.py#L46-L69",
+          "version": "repo-lines-v1:sha256:ebb07350d7969be8728b67d05803ef7c1ab581df358fa22ad054694297582a5f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxYWNmODBiOWE4OGQyMDZjYmFhMTljZjA2NDAwNDgzMTIxZTVmZDk4Nzk2ZThlN2NkZmE5M2M3YzBhYTQ2OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2MGYwZTMzMDhjYmY2OWYzMTUyOWQ4MmNiMzBmNDQwMmY3MDk2YTQwMDlhZTIwZWFhYTYyM2I5MWRiYjI2NTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExMmFiYjk1MTFkZjZkNTdhYzEyYzg0N2E4ZGMxM2NhMmQxMjExMjczYzc2OWU4OTBkNTFhOTE5NDk5NDdlZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3NTM1MjEwYjY1NmFlZTkxNWU5YTMyNjE4NjViOTY5ZWY0YjVlZDhlNWFiZGNkNDA4YzE4M2JjOWI4Y2ZkNzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_85fb2fd717f845f28abdbd2189b3a9b0",
+      "statement": "Each of the five batch kinds (review, supersede, scope_and_collect, redaction_group, intake_label) has a payload validator in _VALIDATORS and an approval branch in _execute that calls an existing owning service rather than new logic.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/decision_batches.py#L151-L156",
+          "version": "repo-lines-v1:sha256:f8a0c3ff30b066c028a97add0b259aab1d17b8cbfded986c3aa83c2cc9be2b26:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjA3NjM2ZWYzYTJjODRiNzMyZmNjNjM2MjExNDQwYjVlM2VlN2U1MWE2ZjUxNDFlZGNmMmE4OTczZWU1MGYxMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGNmYWE1NzhlNTBmNDlmMjc1ZTg0NDEwNGRhZGJhZDdhMTQ0ZjcxMzE5YjAxNmNlZmI2YzhiZmVlNjRmYjZkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWI0ZTNlNTFmNTc2NzNkYThkNTQwYzA4NzNlNmM4OWRhMzY3OTYzNGE2ZjcxMTNhNjczYTY5NTA2NjFkODZlNSJ9"
+        },
+        {
+          "resource": "repo://apps/records/decision_batches.py#L185-L222",
+          "version": "repo-lines-v1:sha256:a05eef7384f0181b135fcfe10f5e7002705fe988dd5b900b077920cc66ef66fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNWVkYjBmNWMzYjVlNmFkMjBjNjVhZjQ0YjVlOWFjOTVhMmU5NzNiYWY4OTBiZTFlZGJkZGQ0MjJhZTJjNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZTFjZDkzNzdmOTBkNjgyMzM3ZDAyZDdjMGNmY2JlNDQ0ZmM5YWRjYjE1YjgyM2JhNDRjMTE2NDM2Zjk5YjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzNWMzMWJkYmEyYzZiZDUyMzRmYjA3OWViMDgwMjgyZTFkYTk4OGEzZjA1ODNjMGM0OGVhNDgwODRjNGU5ZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5MjhjYzBkNzBkOGE0ZjQ5M2I5ODhjZDZjZTRmZDFkZDdlNGQ4MTk1MzE3ZTgxMGI5ZmVlZDU5OTY0N2UxNzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_adc8b680fcc74fed830359664f44227f",
+      "statement": "Only the duplicate_of and non_request intake labels can be proposed as a batch; other labels are refused with guidance to record them as intake feedback, and neither state-changing label sends requester correspondence.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/decision_batches.py",
+          "version": "repo-file-v1:sha256:e0501e5158e14e8dc21f726439c204460dc83f5a65c3ddab52275f5720e95e03"
+        }
+      ]
+    },
+    {
+      "id": "claim_ca2aa255d41849f7a9c63384d16df280",
+      "statement": "Approving a redaction_group batch only opens the sampled check through create_redaction_batch; it accepts no proposal, and the reviewer's sample judgments decide the group.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/decision_batches.py#L210-L215",
+          "version": "repo-lines-v1:sha256:63446e5848e282f44dca66b68aff01daf56f5f7813e40cd7c876cd443d5ba3a9:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOThmOTNiNmJlMzUwMTYyY2ZjOTI0ZDQ1ODg5MTY3YzU5MzA4Y2NmOTZjZWJhYTQzYTBlNzVjNzc4MjU4YzBmMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzVkMmYxNDljODZlZjZhODNhNTMwZWI2NzMxNzkxYzEyNzZmODdmMDRmNDZmNDQxMDFmMTljODdlZmMwNTljZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTFjYjFkYzZkYjU3MDZlMGNkOGExNjM2Nzk5N2U5YTg4ODY0Y2U0YjU2ZjFlM2NiNmQ0Yzc3ZGY3NTMxM2M1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmVjYzg3ZDc0YTlmZGQ2MTk2Y2NiZDk0YzZmMTk1OGI3NjRiODQ1ODIwMDdmMDJmZmM4OTk3YTlhNjFlYzhhZiJ9"
+        },
+        {
+          "resource": "repo://apps/records/redaction_batches.py#L1-L25",
+          "version": "repo-lines-v1:sha256:3a5d6c2a9954a13955ca852ea9970a43222039cc6f517e61434d7c76a93dc4d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyOGUzMTIyZWI5YjEwOWVkMGMxZWYyMTYwYzk5ZDdiMmYwM2FkOGNmOTY5Yjg5ZTk2ZDA1YTg1MThiNGU5OGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1MWI4MjA2NGRhODY3YTdmNjk5NzI1M2Q0NjY4YjIzYzNiMzYyZjk2NTE2NTQ1NDFlZmU2Y2Y0ZjdjZTJkNjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b5a7f3f4e5d248129cfeac690d10eea7",
+      "statement": "Review batches in this module are ordinary bulk review decisions over records and are distinct from the trust-ladder ReviewBatch sampled-approval flow.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/decision_batches.py#L185-L192",
+          "version": "repo-lines-v1:sha256:361fc727037d6175f7c32c50d7566643f0349ca80e191c787fc330121c34bebe:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M1ZWRiMGY1YzNiNWU2YWQyMGM2NWFmNDRiNWU5YWM5NWEyZTk3M2JhZjg5MGJlMWVkYmRkZDQyMmFlMmM1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTNjYTY0ODhiNTdjOGUzOGQ5YTdhODE0MmVlYWIzMjYwNTk3ZTAwYTY5YmNlNTFlZjIyNTBhMTQ5NTMxNmQzNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTM1YzMxYmRiYTJjNmJkNTIzNGZiMDc5ZWIwODAyODJlMWRhOTg4YTNmMDU4M2MwYzQ4ZWE0ODA4NGM0ZTlmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTY1NTNiODgxOTM3MjA5NjE0NjAwMTE3YmJkZjBkZWY1ODA5MjI5MWVlYmYxZDNhMWYzNjJjNzA1NWYxZjRmMSJ9"
+        },
+        {
+          "resource": "repo://apps/records/review_batches.py#L1-L25",
+          "version": "repo-lines-v1:sha256:f2e82da5526d37495c2a8fad66f2d96ba33f409a26ceb4ee2bfd151d68a75a9f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4MjFjZGFhYWU1MTkwNjVmOThjZjkzMTMyMGM2OGVjZTg5ODA3YzUwNWZhM2U5ODQ4N2YxZGJmNDFmNTQwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxZjg5MGZmMjM3Y2ZlZDcyMmMwMjBiODRlOGM3YzhlZjAwYTE2MzA1MzBlZGM2ZTQxZGYxMTYzMzBiNmI5YWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyZmJhM2Y0ZWM3ZWQxMjU4Mjg5ZTY0YTY3MmMwMjE3MDdmODgyZTlmMjQ3ZDk3ZGExY2NkYzU1ODg4ZDFiMmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d66dd838e84843609ae1612af4cde9c1",
+      "statement": "The staff API limits a caller's visible batches to the kinds whose role gates the caller satisfies, so a reviewer does not list intake-label or supersede batches.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/decision_batches.py#L118-L140",
+          "version": "repo-lines-v1:sha256:9d7a07da8fc5123dd45738ace37f780da6c63cd3b8fc97ff45f185cf6aba7121:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMGY4YjJjOWEwN2JjNWZiZDM3MDYxODZlODBhOGIwZjk4M2U5ZTQ1YWZhMWZiZjIxZDg0OTgyYTZmN2M0Y2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlYTVkOGQ4YWMwMzY4YTU4YWY0OWVjOWZmNmQzYTg1YjJjOTUxNzVlNWE2MGVkYzkzYWIyODk4MDc3NjdiZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlYjE5NmMzZTEzOGU0MDU1NDAyNzQ3ZDUzMTU4MTA1YWFiZTM2NWM4NGMzMGMxOTAxYjQ1M2U5NDZhZjYwYWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmYjg1MGYxZDdlY2U5NjFlNjczZWFkYjc5YmFiYTU5Yjc0ZGZjZWU1MDAxOWU0OGMzMGRmNTIxZjQzMDE0OTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_569785a854db4b2e931cbde7f744361f",
+      "statement": "Validation limits apply before a batch is stored: evidence summaries must be non-empty and at most 4,000 characters, a rejection reason needs at least 10 characters, and a supersede reason needs at least 20 characters.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/collection_supersession.py#L32-L32",
+          "version": "repo-lines-v1:sha256:78a435519c9cb08146f440953f66adbc374f3551813a2abe1db94b21bdd97a9d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzhhNDM1NTE5YzljYjA4MTQ2ZjQ0MDk1M2Y2NmFkYmMzNzRmMzU1MTgxM2EyYWJlMWRiOTRiMjFiZGQ5N2E5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzhhNDM1NTE5YzljYjA4MTQ2ZjQ0MDk1M2Y2NmFkYmMzNzRmMzU1MTgxM2EyYWJlMWRiOTRiMjFiZGQ5N2E5ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzA1NzI5MTdkNTc3ZTg5OGQ4Y2U3YWEyZWFmNTljZTc3MjI2ODcwNzZmN2VkOGMyZWVkNDRhOWE1MGUzZmJmZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzBjZTNmMjRhYjQ3YzJmNWE5ZDMzN2YzNzdlZDg1NzNmYTU2NTg0MDc2NDAyZjFhZjA1NGEzZGVkNjE5NDYyZiJ9"
+        },
+        {
+          "resource": "repo://apps/records/decision_batches.py#L159-L170",
+          "version": "repo-lines-v1:sha256:b377db4a01bc2248282f24608788134b63eab210f737059dd05afcfb6d2ade19:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiMTYzMTIwYjFmMWUyMmJhOWMxMGI0NDMzYTZiZDJiZDZkNzlhY2E0ODIyMGUzY2VhMjc1YjFkYTNmNTcyMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0MWNkNmM4MDdjZTU5N2NmNjVlM2Y3ZTY1ZTRiYzQ2ZGE0MjI5ZmU0ODYwMjcyNmUwYTgyMmM0YWZkNjUyZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZjkzMDgzYzE5NzEyMWI5ODI3MDBiYThhZmFiZDE3MjJjZjFkM2U3NDA0NTA5ZTgwZWZhMjcyNDdmNjJmMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2MTIxZjNhYjhkNzEzOGM4ZmZmMjk4YjE1YTA2OWFjYjg4MmM1NjQxZjgyNDA5MGZmZGY2NjU0NmU2OTdjMjQifQ"
+        },
+        {
+          "resource": "repo://apps/records/decision_batches.py#L273-L279",
+          "version": "repo-lines-v1:sha256:c46152b6a564d262e8872c3da399eb9d0165ad4db0256b912e9d7d69044250f7:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDljYWQzNzdhOTg0MmNhZDNiZGQ2MDg3ZWY1NTIxMGZjYTE2ZWJhOTNjMzBjYWI0ZjBmNTk5OGIwMzBiMDU3MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmE0YjRhZGE5MjU1N2MwNmRmOGIwM2Q3MTk1NDc3NjNkNzQ1MDYwNmQ5ZTU1NDZkMzM0ZmZkZGJhMzVjNDY1ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzViZGVjYjljODUzZTVjMzY0MzY0ZjUzNWU1MGU2ODI0NGVlYmI5OGZmZTBjZGE2NTc2NzZkZTQ4MjgwY2IzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_712c4567745e4047a2b4226d66eac8e4",
+      "statement": "The Decisions queue at /decisions is visible only to records_officer and reviewer roles, and each batch is decided by one Approve or one Reject action with a reason of at least 10 characters, so repeated work is a single bulk decision rather than a per-record draft step.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+        },
+        {
+          "resource": "repo://frontend/src/nav.ts#L107-L107",
+          "version": "repo-lines-v1:sha256:dd119a8c035d664b2fe49eedf52a2f9898d08820f87f03ae986bbcabba0a5e67:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQxMTlhOGMwMzVkNjY0YjJmZTQ5ZWVkZjUyYTJmOTg5OGQwODgyMGY4N2YwM2FlOTg2YmJjYWJiYTBhNWU2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQxMTlhOGMwMzVkNjY0YjJmZTQ5ZWVkZjUyYTJmOTg5OGQwODgyMGY4N2YwM2FlOTg2YmJjYWJiYTBhNWU2NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzhkZjI2ZTg0Mjk5ZjBlMTEzMzcyMmYwNmExZDA5MGIwZjc4YTRkN2RiNzI4YTUwNDM3NDI2YTZjZGM4ODY0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWM0NTlkYmNiYzhmZjQ1YmZmMWM2ZTBmMGJkNGUzZjEzMmU5ZjMyZDMwMjQzMjAwY2JmNGYwYmUxNjc0OTEzNiJ9"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Decisions.tsx",
+          "version": "repo-file-v1:sha256:0bd1ceac07f353eb71040dc0d996b9429daf3ae19277ad20808e08728f036d31"
+        }
+      ]
+    },
+    {
+      "id": "claim_2558316a88f8457f89d20abd64b5c16d",
+      "statement": "Staff UI rule 6 requires repeated work to be a single bulk action; decision batches are that mechanism for agent-proposed repeated decisions, with the person approving the whole set.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+        }
+      ]
+    },
+    {
+      "id": "claim_17a0d235f9954ca389f75f0c666954e8",
+      "statement": "Records filenames are withheld from the MCP propose result and batch reads, so agent-facing outputs do not echo student-identifying filenames.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_mcp_decision_batch_tools.py#L80-L136",
+          "version": "repo-lines-v1:sha256:9ff1fed5c4f95929df920f12726f3af6e26d04c2a6dda8567d42f5f04c085aa2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1ZjVlYjQ2NDUwMmVlZDY0YTVkMmNlNzVmNmY3ODI1YTcyM2U3MGU4ZjU4OTZiNWZiNGQ4NzYyZWJiZTlhNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4Y2MxMjMyMTU4OGVjNDZmNDU2MDFkMTk5ZDdlZDEzMzVjZTc4OGY2OTBjZjFmODk4MjcwZjNlOTVmNTcwZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyZjQwNjhhN2RmNzQyZWRhN2E1YjE1YjE1YmRjNTNiNTMwMjlmYWI3ZGEzN2Q3ZGU1Y2U1YmJkMjkzMDlmZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:daf02d0e51860b09c3e430e990cfbfe13468093ea8265e976cbf0a58eb6ad5bc",
+  "claims": [
+    {
+      "id": "claim_80b0f2dc7f2840109dd639af665c6466",
+      "statement": "The application backup runs from a systemd timer, `prr-app-backup@prod.timer`, daily at 09:30 UTC with up to 15 minutes of randomized delay, and it is persistent so a missed run starts after boot.",
+      "evidence": [
+        {
+          "resource": "repo://infra/aws/prr-app-backup%40.timer",
+          "version": "repo-file-v1:sha256:3e385737ec014b84228f11efa374fa68ba0e8b8f197b6ebb8b8557f484e66540"
+        }
+      ]
+    },
+    {
+      "id": "claim_c55bba7e437f4e3fb9f9c6542d0ffb1e",
+      "statement": "Each backup run is a single atomic-by-convention prefix `app-backups/YYYY/MM/DD/<backup-id>/` containing `audit.jsonl.gz`, `database.dump`, and `manifest.json`; the manifest is uploaded last and is the commit marker, so a prefix without manifest.json is incomplete and must never be restored.",
+      "evidence": [
+        {
+          "resource": "repo://docs/backups.md",
+          "version": "repo-file-v1:sha256:dcea8dced57cb589a708cd56ad2074f5ff3ac67dc54b0882227fda88b7f48fdf"
+        },
+        {
+          "resource": "repo://infra/aws/run-app-backup.sh",
+          "version": "repo-file-v1:sha256:69d6c3457c4ba5ecb57b811dab195c4ecb882dd1c7d271f6a37c393bd742b6d3"
+        }
+      ]
+    },
+    {
+      "id": "claim_15c9c437537f41b190e5d25df975f4dd",
+      "statement": "The backup job holds a local flock on the state directory, so a concurrent run exits with an error and does not create a second backup.",
+      "evidence": [
+        {
+          "resource": "repo://infra/aws/run-app-backup.sh",
+          "version": "repo-file-v1:sha256:69d6c3457c4ba5ecb57b811dab195c4ecb882dd1c7d271f6a37c393bd742b6d3"
+        }
+      ]
+    },
+    {
+      "id": "claim_f1a0ea377b2841e892f0e34954ff0248",
+      "statement": "The backup export runs inside the running web and database containers: the audit ledger comes from `manage.py export_audit_log` in the web container and the PostgreSQL custom-format dump from `pg_dump` in the database container, and the job requires exactly one running container per service.",
+      "evidence": [
+        {
+          "resource": "repo://infra/aws/run-app-backup.sh",
+          "version": "repo-file-v1:sha256:69d6c3457c4ba5ecb57b811dab195c4ecb882dd1c7d271f6a37c393bd742b6d3"
+        }
+      ]
+    },
+    {
+      "id": "claim_3df514b7850a4c8f86fb165dcd064640",
+      "statement": "Before the manifest is created, the backup job requires that the running web, worker, and beat containers share one image and records that image ID in the manifest, tying each backup to the release that produced it.",
+      "evidence": [
+        {
+          "resource": "repo://infra/aws/backup_manifest.py",
+          "version": "repo-file-v1:sha256:ae873a59b71127a5096129fff15a88267e484d4814c636dfc3c84de154257ea2"
+        },
+        {
+          "resource": "repo://infra/aws/run-app-backup.sh",
+          "version": "repo-file-v1:sha256:69d6c3457c4ba5ecb57b811dab195c4ecb882dd1c7d271f6a37c393bd742b6d3"
+        }
+      ]
+    },
+    {
+      "id": "claim_453eeda8514c43f1ad91bfc874e7eb11",
+      "statement": "The database dump must pass `pg_restore --list` before the backup proceeds, and the audit export is a gzip JSON Lines file whose row IDs must be positive and strictly increasing; the manifest records the row count and maximum ID as the audit boundary.",
+      "evidence": [
+        {
+          "resource": "repo://infra/aws/backup_manifest.py",
+          "version": "repo-file-v1:sha256:ae873a59b71127a5096129fff15a88267e484d4814c636dfc3c84de154257ea2"
+        },
+        {
+          "resource": "repo://infra/aws/run-app-backup.sh",
+          "version": "repo-file-v1:sha256:69d6c3457c4ba5ecb57b811dab195c4ecb882dd1c7d271f6a37c393bd742b6d3"
+        }
+      ]
+    },
+    {
+      "id": "claim_bbae6723028f40e38478aa33cc420e84",
+      "statement": "Manifest verification re-checks the exact manifest schema, the canonical UTC timestamp, the bucket name derived from the environment, the S3 prefix derived from the backup identity, each file's size, content type, and SHA-256, and that the audit export matches its recorded boundary.",
+      "evidence": [
+        {
+          "resource": "repo://infra/aws/backup_manifest.py",
+          "version": "repo-file-v1:sha256:ae873a59b71127a5096129fff15a88267e484d4814c636dfc3c84de154257ea2"
+        }
+      ]
+    },
+    {
+      "id": "claim_5d28385d968548a7a164c1867e196565",
+      "statement": "Each backup upload requires `If-None-Match: *`, an S3 SHA-256 checksum, and AES256 server-side encryption, so an existing object cannot be overwritten.",
+      "evidence": [
+        {
+          "resource": "repo://infra/aws/run-app-backup.sh",
+          "version": "repo-file-v1:sha256:69d6c3457c4ba5ecb57b811dab195c4ecb882dd1c7d271f6a37c393bd742b6d3"
+        }
+      ]
+    },
+    {
+      "id": "claim_9feca2f03a1644aea0f42c0ceefe941e",
+      "statement": "The runtime role can only add objects under the backup prefix: its policy allows s3:PutObject conditioned on if-none-match and AES256 encryption, with no list, read, overwrite-by-policy, or delete permission on the backup bucket, and no lifecycle deletion rule is configured.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L396-L408",
+          "version": "repo-lines-v1:sha256:d1f840c35a414d90735896dcf6ffb26c85914e7310ad3f84555a5247dec6a061:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4ODM5YzBhNjdhY2Q0ODQ3ZmE2YzJiNWFhOWM5MDJkNmQxYTM2NjhmMWQxMGFmYTNhMjEzOGMzNmMzMzA4NGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0NDUzZmExNDM5ZmQ4NzEyNGVlM2EwODBhNGU4MGZjZDc3Yzc3ZWE5YzA1NWM2ODkxMTFkOWZjNmU1MTBhOTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3adb68fa765143e9bc26f787fdd6ea50",
+      "statement": "Each completed backup publishes AppBackupSuccess=1 to the PSD401/PRR namespace with an Environment dimension, and a failed run publishes 0 when the AWS CLI is available; the CDK alarm `app-backup-missing-or-failed` breaches when the daily value is below 1 and when daily data is missing.",
+      "evidence": [
+        {
+          "resource": "repo://infra/aws/run-app-backup.sh",
+          "version": "repo-file-v1:sha256:69d6c3457c4ba5ecb57b811dab195c4ecb882dd1c7d271f6a37c393bd742b6d3"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1645-L1670",
+          "version": "repo-lines-v1:sha256:1a5391322a9936798b39323656bc49e1f9a208defc9272fc1fca3634de165fc2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlYzBhYTcyMThiMTUwMDFiOTIxNDIwZTQyMTE1MDQ4OTkwOTJlODQ2Yzc0ZDNkYzI0ZjQ0NmY5NDQ5NGExZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwZWQ5YTEwZDA5YzFlN2RhODdhMDlmN2Q5ODFmOWU5MWJiMmYyOWUyMzFkZjZlZDNkMDc1NzBkZmZlNWNhNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxMzBiNzhiMjVmYWZkMTQzNzc5YWM0YmY5OTA5MzY3ZDUxZTliZWMwZmMyZjBiNzAxZmYxMGJkYzg2MTM4MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzYzU5ZmJkNTdjMzk0MjhjNDE0YmEwN2MwZWNlNTllOTMxZjY0YzgxZDY5ZDAxNWMyYjUzODRmNmE0N2ZlMWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d11a340ea33444a6aa02a2acf737a649",
+      "statement": "Local backup artifacts are created in a mode-700 work directory under the state directory and removed on exit; the only retained local artifact is last-success.json, a copy of the manifest with no secrets.",
+      "evidence": [
+        {
+          "resource": "repo://infra/aws/run-app-backup.sh",
+          "version": "repo-file-v1:sha256:69d6c3457c4ba5ecb57b811dab195c4ecb882dd1c7d271f6a37c393bd742b6d3"
+        }
+      ]
+    },
+    {
+      "id": "claim_8d2cd83f528949b0a1eaac6f16324811",
+      "statement": "In the production release script, the application backup runs through `run_application_backup` with a 600-second timeout; if it does not complete, the release fails with application_backup_unavailable before `release_manage migrate --noinput` runs.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1154-L1158",
+          "version": "repo-lines-v1:sha256:f165d4bace52d47bf90e0791d74d0f04ca60e135a89e92702b94e16cfaf5b043:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTg5M2I3YWZmN2U2N2IxMDc4ZDY3MmE3NDM4MDcwMTU3NjgwMzU5OTE5MmJiYmY3Y2ZhOGMxNWJiMjgyZWY2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDU2YmUxZGJiM2QxMTNkYTFhZDllNmVhMWMyOTRlMmU3N2NmYjRmZjlmMjMwN2QyYWNkZjczNmUxNWU2MDhjYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGQ4YzIyNDllZmNhNmQ4NDhiN2UzNDlhM2IzNzdlOWJlNzAwODllNWNlYjlhMzkzODlmNDk0ZDU3ZDkxMTZlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzhhZjI5N2IzYmU1NTM5NmVhMGU5M2ZmZTM2NTkyMzJjYmZlMDhlZTQxZjFkOTUyMWJmMTdjMjkwYzljMGY1YiJ9"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1195-L1198",
+          "version": "repo-lines-v1:sha256:d7dd4885163ef3d4e44c7ad5c9a3847861229408f65b4692da4ec1becf4a3772:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMzMmY1Mjk1ODQ0NzJjNmVmNzU2NDE0MTQ5YmRhMTE5Y2VlNGVhODMwMmZhMjMzYTk0ZDRmN2NjYmUxZDZkNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmYyMzRlOWRlNzg3NjA2NjI3MDA1NDNmZDA3MjBjMTNiNmVlYWJjN2VlNGJmZjQzMGM2YmFiYTEyMjNmNjc0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTgwZjgyOWEzMzNjMjZmZGVmMjFkNWM5NzE4MWViZjc0Yzg3YmQwMzgzMDAyZWQwYmFkNThlOWFhMjkwN2ZkMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWQ4NzM2MTFkYWI5YzFhMmIxMWFlY2RkNGM3OWFiNTY1NjdjNTgwYzU2NmEyYzNhMGI2NWJiZDExNzBkMDE3NCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_869c53fd81204d4bb121e67e0232e7f2",
+      "statement": "On a cold start, the release script brings up the database, Redis, and ClamAV and starts web, worker, and beat with Gmail and scheduled work disabled before taking the backup, so the backup is still taken before the migration.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1172-L1193",
+          "version": "repo-lines-v1:sha256:72f6fcb86a464a7c57f09e81853bdb0c18a38543df4442f05cefa64eb7932d4e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNDQwZjNhN2E0NWQ2MmQzY2E0M2ZhYjkyNTA1YTc0Mzk3NmU1YTliMWZlOWE3MGY2NWZjMTMwMzk3NjBiZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhMzViMjk1ZTFhOTBjZWI3MDI3OTgxNmUyNDQzZTNhZjU4ZmVlY2M4OWIyZDk3YmU5YTViZmM0YTc2NWM2MTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2NTU2MmFmN2NhOTg5MWMyZjM5NDEyMDM5MzM3YTJiYzcxZTU2M2M3Yjc4MWRlODY2ZDEyZThhNjIxOWQ1YjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkOTM0YWNhOTM0ZGI0YmJiNGY4NzJkMjczZTZhZmNjMzlhZGJiOTgxOGY2ZGJlNmU4MDcyMzY3NmVmMDZhMGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_93ee865a34c24339a40700267cda8210",
+      "statement": "The release script enforces backup-before-migration but does not check restore-drill evidence, pending migrations, or migration digests before migrating; no drill gate exists in the stack or application code outside tests and documentation.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1195-L1198",
+          "version": "repo-lines-v1:sha256:d7dd4885163ef3d4e44c7ad5c9a3847861229408f65b4692da4ec1becf4a3772:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMzMmY1Mjk1ODQ0NzJjNmVmNzU2NDE0MTQ5YmRhMTE5Y2VlNGVhODMwMmZhMjMzYTk0ZDRmN2NjYmUxZDZkNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmYyMzRlOWRlNzg3NjA2NjI3MDA1NDNmZDA3MjBjMTNiNmVlYWJjN2VlNGJmZjQzMGM2YmFiYTEyMjNmNjc0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTgwZjgyOWEzMzNjMjZmZGVmMjFkNWM5NzE4MWViZjc0Yzg3YmQwMzgzMDAyZWQwYmFkNThlOWFhMjkwN2ZkMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWQ4NzM2MTFkYWI5YzFhMmIxMWFlY2RkNGM3OWFiNTY1NjdjNTgwYzU2NmEyYzNhMGI2NWJiZDExNzBkMDE3NCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5729e85ae0fa4dc1a3da9223e3c81329",
+      "statement": "The restore verifier first runs the manifest verification, then restores database.dump into an ephemeral postgres:16 container started with --network none using pg_restore --exit-on-error, fails if the restored django_migrations table is empty, and compares the restored audit_auditlog count and maximum ID with the manifest's audit boundary.",
+      "evidence": [
+        {
+          "resource": "repo://infra/aws/verify-app-backup-restore.sh",
+          "version": "repo-file-v1:sha256:b4bf4b3bf1ea277f631dc24e121c6b7a400c335a885b48f3211d3e6a892c58fa"
+        }
+      ]
+    },
+    {
+      "id": "claim_846d2d64c9174e219f44e289a9b452e3",
+      "statement": "The restore verifier removes its disposable PostgreSQL container on success or failure and never connects to an application database.",
+      "evidence": [
+        {
+          "resource": "repo://infra/aws/verify-app-backup-restore.sh",
+          "version": "repo-file-v1:sha256:b4bf4b3bf1ea277f631dc24e121c6b7a400c335a885b48f3211d3e6a892c58fa"
+        }
+      ]
+    },
+    {
+      "id": "claim_3a326c6ec6734725b13837b58b92ea30",
+      "statement": "The installer copies the backup helper, backup script, verifier, and units into root-owned locations, enables the backup timer, and immediately runs one backup; it does not read application secrets, and production has already been installed.",
+      "evidence": [
+        {
+          "resource": "repo://infra/aws/install-app-backup.sh",
+          "version": "repo-file-v1:sha256:236bb448726a380eeecc33779b8dc730f1d0ec2b7cfdcfe6b83ff1c71cb1505e"
+        }
+      ]
+    },
+    {
+      "id": "claim_e1d13da77c7b4edd8672e5bb101ac784",
+      "statement": "The host disk-usage reporter is read-only: it reads the root mount's usage with df and publishes RootDiskUsedPercent, and CDK's root-disk-filling alarm breaches at 80% for two periods, with missing data also breaching.",
+      "evidence": [
+        {
+          "resource": "repo://infra/aws/report-disk-usage.sh",
+          "version": "repo-file-v1:sha256:ba43d6b7001ccd39a3da935000b993dc55682f2e1a3e9143aa16d52aed03252d"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1680-L1702",
+          "version": "repo-lines-v1:sha256:b05343b20cd892b9db2cef908e64f3836d4c287e26dba7c49c4ff802af340afa:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMWE0ZTc3Mzc5N2NkNDdiOTAxYWJmNjMxY2RhNTE0ODM5MGIxNTQ1ODU3OTc3ZDc3YTQyZDY1ODM1NTFiYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMWE0ZTc3Mzc5N2NkNDdiOTAxYWJmNjMxY2RhNTE0ODM5MGIxNTQ1ODU3OTc3ZDc3YTQyZDY1ODM1NTFiYjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5Yjc5ZjcwNGE5MzU0MTg4MWM2MGEyZjQxMTkzZjFlMWFhMjZmZWE5NDkwZWU5MjJlYzM2MzFiYTA0ZGQ4YmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjODQ0ODM2OWM0Yzg3N2IyMDZmZmY0YjEyNWViZGJmMjdkNmIxN2MxZGVhNzZkZDlhYjVjODY5NDYyNjM1YzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_21798d3d4a0745c995ae0f08ad9eec98",
+      "statement": "The application backup test module covers manifest creation and tamper rejection, the backup script's Docker routing and atomic upload behavior, the networkless restore drill mechanics, the systemd unit hardening, the installer, and CI ShellCheck coverage of the backup scripts; it does not cover the disk reporter.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L683-L685",
+          "version": "repo-lines-v1:sha256:98e07699df3fa3a4ea2d13438ca1b2ea559b38e4045a3af98e7c5884be656ae3:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDU0Y2JhYzhiMTZmMDM1ZjI2MjgyODBkYmJkMGIyMTEyZmU2ZDVlODc1ZjU4ZDVhY2RmMTRhNzdhN2ZlNmMwNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmY1YTc0NmIzZGNjY2JhODUxZjBmZDVhYzE5N2EzZmUyMjI2MzdmOTI3MDRmNjM2Y2M5ZDY2ZjE5NDFjOGU4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzgyYzVhNjJkMjBiMDBmMjFiNjNmMDQ0OTFjYjhkM2QwZDEzMDU0NjA3YmRjNjc4YzliZTYyOTg5MmIxYmQzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmU0MGRlM2QwMTNiYTJlZDQxNmE2OTc4ZGM2MGNkM2ZkOTUwOGZhNzMxYWE5MTIxY2Q2OGY5MWE4ZTg0M2FlNiJ9"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_backup_system.py",
+          "version": "repo-file-v1:sha256:399f69e60c64e90a57d2019df2e81f2a92d8cf785d90c925219a44fdfca2806f"
+        }
+      ]
+    },
+    {
+      "id": "claim_009b06ee724d4590ae11c89e8b79ebb4",
+      "statement": "The CDK test suite asserts that the backup gate precedes the migration on both warm and cold paths, that the runtime role can only append to the backup bucket, and that the disk reporter's command, timer, and metric are installed.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts",
+          "version": "repo-file-v1:sha256:bb04bddb70a693890752ee4b73b53c0a2f8e49b48ae3e47bfc7e8712793e7e81"
+        }
+      ]
+    },
+    {
+      "id": "claim_69768527d6e545318b16f9ee26ecb60d",
+      "statement": "The AWS Data Lifecycle Manager policy takes a daily encrypted EBS snapshot of tagged instances and retains 14; it is whole-host disaster recovery and is separate from the application backup and from records retention.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1636-L1652",
+          "version": "repo-lines-v1:sha256:e2ccb7e42866afb6d606d31893f15bcf7325316e4d2c350cd3800bc7331949f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNzA4Nzc1ZDc5NWUzOWViNGU0ZmRjYzdjODdlYWE4MDAxMTdhZTBkZDc0MzIzNzlmOWQ0ZmNlZDAzMWU0ODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NzhlMjUwM2I4Y2YzN2EwNmY3ZDZmMGEzYTZiNmZlMzU2OTFmYmNhYjUwYjg3NzVjYWI2ZmFiYzcxYzU5MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5NWRkYmQ0YTg5ZWVkZDY0ZWJkOTQ2ZDY5M2EwY2E2YzU5ZjhjZGE3Yzg2NjI4ODZkN2ZhZTFhODM5N2NhYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0MTYyMGQyMDk4ZTM5YzgzMDE5Y2YzODA2MmI1OWNkNDk0NzE0ZmM0ODA4MmUyMTU2YWZiNzExY2FlNTNmYjAifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:f6533c273a25bd3327c4d02e5e3838a55e425a34647cf9da875f762aa1baf476",
+  "claims": [
+    {
+      "id": "claim_efdc9ef62d6d4a5fa5a37f579f961bf4",
+      "statement": "Editable correspondence message templates fall into two families: structured kinds (MANAGED_TEMPLATE_KINDS, every kind whose TemplateSpec has a builtin_version) render the requester message from a token-only template plus validated structured inputs, while free-form kinds (general, responsive-records notice, closure, denial) are human-authored and their template is only a drafting starting point that never becomes the legal snapshot.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L1-L27",
+          "version": "repo-lines-v1:sha256:e5967824a956e3e311557b96e85f41de441605c7bec945531a7b616b93333c29:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxYjlmODRiMTFkNDI1ODUwZWViNTI5MDE2NjVlMjM3ZjdhOTY0N2U5YjAzOTdmNWMwMTYxNGM2MTY1ZWRkZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwYzBjZWQ2NGFkMmJlOGI3MmRlNTUxMDIxNjliZmU3YWFjZTc4ZDJlN2Y2NTVmN2M2NDVmMGMxMGY4ODY1YWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmMmU5YjQ0YTRmY2JjZjkxYjI4YTRlMzFlZDE0YmYzZDkxNWRhNTg0OTU5MjMzNmE4N2U2NTc0M2ZjOGIwNzkifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L1375-L1404",
+          "version": "repo-lines-v1:sha256:2dfecc7d841a8ce6b24c94a83a83e9f3dcf5107adc667e307993534251603992:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwODhiNzI4MDQ2ZWQ5ZGY0MTI2NDJlZmJjNTY2ZGQwZDlkZjQwNzRkYmJkMDJkZTcyZjAwMDZhMTI1NmYwNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjMzEzZjYwNzQ3N2IwZWQzNjQ3ZmU3MjVhMzUzMGI4NjM4ZmM1ZjBhMzQ1ZWM4M2UzOTVhNmU4NDY0ZDQ0MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyYTVmNGI4OTg1ZDY4YmQ5NmY2NDg5YTQzMzlkNjZlZWRiZjZmNDFhMzg2MTM4NmQ5NjJhOTE3YjBlNzc4Y2IifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L719-L730",
+          "version": "repo-lines-v1:sha256:3b867d0d03312a3118defe8c1d43225c20a37f57d0b8b5a974558bda53631fc3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmMDdkYjRmODVmNWU5NzY1NTk2NzJmYWQzZmE3NWY2NGI0NThhOGEwZGY3MDk0MDNkMTBlMjI2NTUwOTU0NDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5YmE0ODRkYjBkYTBjMTRmNWZlMDkzMmYwMGU3NGUwZjczMjA1ZTMzZTZkNDM3NTc1MTExYmUyMjg4NDJlMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1MjNmYzgzYTM0N2NhODI1ZjlmM2FmYWEyNzI5OWEzZjU3ZjFjM2NkNDIwYWQyNWM0NWU5M2Q3ODUwYjk2YzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_826a99a877334d8dbf8eb9a2679597fe",
+      "statement": "Built-in template versions are source files at templates/correspondence/<identifier>/v<n>.txt, allowlisted as (identifier, version) pairs in the TEMPLATES registry in apps/correspondence/rendering.py, and render_versioned_template refuses any pair outside that allowlist; legal-language changes are made by adding a new version rather than rewriting the text used by an existing approved snapshot.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L217-L270",
+          "version": "repo-lines-v1:sha256:d84cb2d3be2f140a6cd9a739f18a979495704dae9edd14b6bb391ac69d333e26:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4NmE0MGZiZGE4Mzg2MTUxMjJiY2IwZjE4ZTk2OTY5NDYyNTRhYzdjOTcxMTE4N2ZlNjE2ZmIzODA0NjJhZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4YjkwNDhmM2Q4YzEwZTJiMzIxNWFlYTk4ZDcwNmM2MmQ1Zjc1NzE0ZGJiYmNkNzExNDI0YzFlN2M3N2Q5OWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZjkzMDgzYzE5NzEyMWI5ODI3MDBiYThhZmFiZDE3MjJjZjFkM2U3NDA0NTA5ZTgwZWZhMjcyNDdmNjJmMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2Nzc0NzkzNTk0YWU1MDNmZWQyMGQyMGU4ZDRmYTA5YjkwOGQ2ODY0YWVmZTY2MTY4NjQyMDVmNDk3MTc5YTYifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/rendering.py",
+          "version": "repo-file-v1:sha256:cf8cf2b41c1f5554f3d66e295dddfecded149de110d62226e4501c6e0aedcaa2"
+        },
+        {
+          "resource": "repo://docs/correspondence.md",
+          "version": "repo-file-v1:sha256:a4f6db2d83cef92f8069b09829e4d75d8e5aa1d43b4ff153b4adf90027079da5"
+        }
+      ]
+    },
+    {
+      "id": "claim_b5e26d043d264feca6c3e1a0dc7462f6",
+      "statement": "The built-in TemplateSpec default is derived at import time from the version file by renaming each Django expression to a safe token, and the derivation fails closed with ImproperlyConfigured if template logic or a template field without an allowed token remains, so a new field in a source template cannot be accepted until send time.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L150-L216",
+          "version": "repo-lines-v1:sha256:b35e64b10015b7ad278a7076f324d0da8a3754739d4c12ee9dea9f61e365c5c4:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmMTIzZTZiMzAzNmZiOTIwYTk3ZTdiMTc4ODllYmFhMWNlMTdhYzA3MDY4NmVmZmRmYzIxOGUyYjA1N2IwNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmZmM4N2I5Yzg1NTUxYjVmOGNiOGMyODhlZmFlYzQ3NWZmYjU5ZTBjNTlhZWVlYTVjZjRiNTBmOWYwYWJmZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyZjI1OTBjMGI5YWM2MmE1ZGNjNjE4YTM0ODRkMGJlNzRhYzYxODI2YjI2OGQ0OGUzMGJkYjE5Y2U5ZjE2YWYifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L217-L270",
+          "version": "repo-lines-v1:sha256:d84cb2d3be2f140a6cd9a739f18a979495704dae9edd14b6bb391ac69d333e26:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4NmE0MGZiZGE4Mzg2MTUxMjJiY2IwZjE4ZTk2OTY5NDYyNTRhYzdjOTcxMTE4N2ZlNjE2ZmIzODA0NjJhZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4YjkwNDhmM2Q4YzEwZTJiMzIxNWFlYTk4ZDcwNmM2MmQ1Zjc1NzE0ZGJiYmNkNzExNDI0YzFlN2M3N2Q5OWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZjkzMDgzYzE5NzEyMWI5ODI3MDBiYThhZmFiZDE3MjJjZjFkM2U3NDA0NTA5ZTgwZWZhMjcyNDdmNjJmMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2Nzc0NzkzNTk0YWU1MDNmZWQyMGQyMGU4ZDRmYTA5YjkwOGQ2ODY0YWVmZTY2MTY4NjQyMDVmNDk3MTc5YTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a36886ed8b514f9fb3d8f2ff4ac6f0d7",
+      "statement": "Managed template versions are AutomaticMessageTemplate database rows with an integer template_version counted per kind and name: creating a draft assigns one more than the current maximum under a row lock, and a correspondence snapshot built from an activated row records the reference managed:<uuid> while built-in snapshots record the identifier and numeric version.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L1312-L1341",
+          "version": "repo-lines-v1:sha256:65142cc3b96a68a619a6f39009cf61a6b21bea780e4fd8c6f5b6d424ff82985f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjYzlkYzExNDFiZDAzZDJhNmJiMmE2OGRkODZmYzc4N2NhNDVkMDBlNTg5ODIzMzA5M2Y2OTYwYTY1NjFjZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNzNlODA5Y2JhNmQ1MTM5ZjYwMDY4OTE5ZjEwYzM4MDc3Y2ZmMzcyZjVmNjZiN2YyYTRmMmU2YTk0ZDg5MTAifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/models.py#L1063-L1100",
+          "version": "repo-lines-v1:sha256:f75e3db728e360d657d167bce670b9367891fb47b09093e545c8265f7d0df2c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhMzNjNTQ3ZTA5NzI2OGQzY2E2ZTg3MmZkYTkxMjI0NWY2NGUyNGU4OTE4NGUxMWY1NzA5OWI5YzA2MDljMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3ZDk2OTBkY2NjMjQwODI2ZTU2YWVmYWIxY2M3NGMwMTM4NGQ3NmQ0NGNhNGQwZGQ1ZDAxODBiMmMwZDU0YmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNDEyZTM2NjhlMThhYWRlNmJkYjZhYWVkNWZlYWZkNTA2NDQ2ZTk1MmFmZTJlYjUyN2IzMTg5OTY5OWYxMTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwYTM2Njg3NjM4MDRlNDI5YWMwMzQ3MzdiOTQ5NmJjOTkzNDNjNWMxYjE5NDQ2YWFiOWNhODdkMGUzZmY3MjEifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/services.py#L837-L891",
+          "version": "repo-lines-v1:sha256:18d223eb2be0a8ca9a496b61582fcd918c3efd553fdc3b43e607a4f3ea0b04c8:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3ZGI4MmJkOTNmMGVlM2VjNjk4MjE5MzY5OWZkOTlmNDcwNzgxNDczYjY3NzVkN2EzODU2NDY3OWY2OGUwYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyM2ZjNzcyY2JiZWViYjg5OWNiOWE4ZGRhYjNjOTI5Y2MwZGYzNWE4MTRlOTVmMzJhMmUwNjRhNDRlYTc1MTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f55f186edafc49c5864ff61fbd168486",
+      "statement": "Draft editing requires the caller's expected revision to match the row and the row to be a draft, and activation requires an explicit confirmation, a current expected revision, a draft state, and a reason of at least ten characters; activation retires the previous active row for the same kind and name in the same transaction and writes an automatic_template.activated audit event recording the replaced template's id.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/services.py#L894-L953",
+          "version": "repo-lines-v1:sha256:59ae1c78a20328728a4c88d1d711ea1f79012fce3db3f0b1e46417616e6cf9e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlNWJiNTU1YzFiODRlNWUzZGE0MTBmNjcxMGFmZTY3ZGRlMDAzYWZiYmVjNTBlZTEzYjcxYTY1NzkxNGNmZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0ZDM0ZDYxYzFjZWY4MmU2ZGY4MWVmNTZhOTMxZTBmMzM3NDFiZmE4ODVmMGJkMmE4NWYzMmZjZWNiY2M2ZjUifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/services.py#L955-L1032",
+          "version": "repo-lines-v1:sha256:15953dcd87a485e5fdf27cb73f158f9017e8cc08ec99126be462f6d236ecc776:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjYWIwOWUzZWU3NzQ3Y2VmNDY5NDJkYWRjMDkyMmUxMDkwMWMxZmRlZWRiY2VlZTJlNmEwOWJjMTBjNDI0MTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmOWY1MGZkYzBkNzliYTczMjM0YTc1ZDE4MzBjMTQ2OTM0MGE3OTU1NGZiZTgyNjk1YzQxYTZhYjYwYWMyNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1ZmU2MWFmZmIzY2I3ZjA5MWM0YjBlYWM5ZGU3MzYwODI4N2JjZWMxNGMxNGRhZTIxZGRmMWFmYWFhN2IwZTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_18c0b793ff174ecb9dad6bf72d78789c",
+      "statement": "Activated template content is immutable: the fields in AutomaticMessageTemplate.IMMUTABLE_AFTER_ACTIVATION (kind, name, version, subject and body, change reason, creator, guardrail overrides and reason) cannot change once a version is active or retired, the queryset update and bulk_update methods enforce this despite bypassing save(), and template versions cannot be deleted.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/models.py#L1001-L1060",
+          "version": "repo-lines-v1:sha256:57dc25fa2ed31c2497e33738f1b26a4c71da4f117c297601853e5f013b82f479:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1ZmVlZTJiNTllN2ZhYjU3OGRmMDMyZDc0ZjM5MzcxNWRlN2IxMDZiYTM2ZDgzZmQ1NTU2YjhlYTY3YWY3ZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4ZGQzMTQ4OTA0ZGI4NGJlODVhYjBmNzI2YzY0ZGI3MDgwNmI5ZjJjMmFkZDQ4Nzg3ZWJmZGE4YjVjZDJiMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmNWI5NmQ4M2ZlNzJiMWY1MGFmNTBmZTJhNDdkMDljNDkwMjAzNDU1YzE1NTNhYzQ4MTMwNTEyZjIwY2ZkMDcifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/models.py#L1063-L1160",
+          "version": "repo-lines-v1:sha256:f889e3ec7f2e3ee05068a2d99c9eb1148d33e12885dd6303485ab389fb8fb810:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhMzNjNTQ3ZTA5NzI2OGQzY2E2ZTg3MmZkYTkxMjI0NWY2NGUyNGU4OTE4NGUxMWY1NzA5OWI5YzA2MDljMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlNDM3ZWVhNmM5YWMzYmI5YTQ2NDM2NjNlOGEzZDlmNzg1N2YxNTExMjk1ZmQ5OTVmM2QyNDdkZDVkNDQxYTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNDEyZTM2NjhlMThhYWRlNmJkYjZhYWVkNWZlYWZkNTA2NDQ2ZTk1MmFmZTJlYjUyN2IzMTg5OTY5OWYxMTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlYzRhYWQ5OTRlMmNjY2VhYjkwNGFiNWI5NWM5OTFiOGNmZTIwNjEyMDI4YjgxMTkxMTNmNDQ4Y2UyZWVkYmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_695a8a496b2047f2bb53cb4ef64c4c78",
+      "statement": "Only general correspondence and denial kinds may hold several named templates; a database check constraint rejects a name on any other kind, names are canonicalized so that case alone does not create a second template, and a database partial unique constraint allows at most one active version per kind and lower-cased name.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L1255-L1283",
+          "version": "repo-lines-v1:sha256:911ab4cb1a9d6547d40a39ac2591f3dc37a500355481e84b9a7224f4f3fc895e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYWE4YTYyYjdlODRlNGM0MTIyMzJjYTVmNjg5Y2Y3M2FkM2ZmNzEyMjE3YjZiN2IxMjFkYmRhZDNlYjhjZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyZmI2ZDc4MDMxNzkzYjFlZjUwMjg4MTYwN2I2YjYwNzM4Nzk3ZWVhMjI2MjZhOTk3YjdlZGYyYjZhYzY2YzgifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/models.py#L1063-L1215",
+          "version": "repo-lines-v1:sha256:b62f0c67b64c06e64f711b44f76aa17caf2f5f021ed32fd3b16b438904593c44:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYTMzYzU0N2UwOTcyNjhkM2NhNmU4NzJmZGE5MTIyNDVmNjRlMjRlODkxODRlMTFmNTcwOTliOWMwNjA5YzM5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmMGQ5ZjczNGJlNWFhMDM5MzVjNDk5YjcxNDExMzU1Y2VmYWMyYTJiZjU3OTg5ZTEyNDZkMzVhNzM1MmM3ZTlhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjQxMmUzNjY4ZTE4YWFkZTZiZGI2YWFlZDVmZWFmZDUwNjQ0NmU5NTJhZmUyZWI1MjdiMzE4OTk2OTlmMTE2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlMTZiNzkzZWJhNGU3ZGU3OGZjYzVjN2RmNjQwMmExMWNkMjg1MDk2ZDI5NzAyMWExZWRiOGJhODI5MDBiYmYyIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_f381674efe3440a490f47067453dcd59",
+      "statement": "Template source is validated by token and syntax rules declared per TemplateSpec: validate_template_syntax rejects any {{ token }} outside the kind's allowed tokens and any leftover Django template syntax, every subject must contain the request number token, and a template cannot change request state.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L1-L27",
+          "version": "repo-lines-v1:sha256:e5967824a956e3e311557b96e85f41de441605c7bec945531a7b616b93333c29:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxYjlmODRiMTFkNDI1ODUwZWViNTI5MDE2NjVlMjM3ZjdhOTY0N2U5YjAzOTdmNWMwMTYxNGM2MTY1ZWRkZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwYzBjZWQ2NGFkMmJlOGI3MmRlNTUxMDIxNjliZmU3YWFjZTc4ZDJlN2Y2NTVmN2M2NDVmMGMxMGY4ODY1YWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmMmU5YjQ0YTRmY2JjZjkxYjI4YTRlMzFlZDE0YmYzZDkxNWRhNTg0OTU5MjMzNmE4N2U2NTc0M2ZjOGIwNzkifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L893-L924",
+          "version": "repo-lines-v1:sha256:0c0af068609020a324ba28a3babc637879310252a7e912a634e17a12bfd8aa15:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkMWQ1N2NiOTZhZjVlZTdjYTBlMGM0NDIyNGVlYTgwZDA3NzdhZmU4YWE0OTBhZGQ2OThjYTM5MGU0NTlkZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1Y2RmY2ExZTE4M2NiZjgxMjFkNDQwMTI3YTQ1MDkzODZjY2FjMmI3NmRmNjMxN2RiOWZhNjFlYjIzYjg4ZDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0d1f2457d1f140cca82200671d6bf72a",
+      "statement": "Content guardrails are warnings rather than refusals: template_guardrail_warnings reports missing required tokens, a subject without the request number, and missing required phrases, each with a stated requester consequence, and a template tripping one is refused with GuardrailOverrideRequired until the actor confirms with a reason of at least 15 characters, which the API returns as HTTP 409 with code guardrail_override_required and may_override true.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/automatic_message_templates.py",
+          "version": "repo-file-v1:sha256:5499b54f837087176f7bb92061ec81790c29c1d0c57dca4652942ee6aaeed6b4"
+        },
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L926-L968",
+          "version": "repo-lines-v1:sha256:5ea5ed5aeac120314b391a3326712b72686563f3db4375f1808ea4bded0bf59c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYTViMjkxMTRmNjNmODIwNDZkMjI4ZGFkYzYyMzc4YjA4MzU3YTI3OTljMjY2MGM5NDQ4NzljMTIzZWI3ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3MGZiMDcxMWRlM2Y1MWVkMTQwNTMxZTdlNzdhYzkyZjJjYTU1YTNhNDk3NDg0MzFjZTIwMzkzNTAzZDJjNTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzZWQyNWRmYTdhY2YyM2Q4YTQ5ZDJiNjhiMjI3NzhiN2ZiNmQzMzJjNDc1NTM5YTgxZjA2YjczZGJkOTUwNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4N2FiNDIyOGQzMzhjYzIxNWY0MDM0NTQ1ODcyN2Q2OTRhYzE2NmY3MzQ2ZWRmZmNkNGQ1NTlkZTJlNzgwODMifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/guardrails.py#L1-L117",
+          "version": "repo-lines-v1:sha256:abd6b3ac998cb9af460b2702de4cc1b78e9357021faaa55cacb4ddcf964539e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NjQzMWVlYjY4ZGQ4NWQ1OTYyZWM0Yjc1OTM4YTJlYzFiYmU4NDFmNDJiMmQ5ZDQxM2MwY2M5NDA2NTcxZGU5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4ZmVkYjAwMDNkYmNjMDkyMTI0OWE2YWJiNTllM2RjZDk1ZjYxZDZlY2MyODkwNjA5ODFmMjdmM2ZmZTg3ODNjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_e42d88598a7849dabb5d7672fc086e7d",
+      "statement": "Only a Records Officer or Application Admin may override a template guardrail (OVERRIDE_ROLES); other actors get GuardrailNotOverridable, and an unknown token or unbalanced template syntax is never overridable because it cannot render at all.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L893-L913",
+          "version": "repo-lines-v1:sha256:ded30dcb42f906add4bee2c401a25c5a8e27827b4d668b5ff9cc2ad84523de17:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkMWQ1N2NiOTZhZjVlZTdjYTBlMGM0NDIyNGVlYTgwZDA3NzdhZmU4YWE0OTBhZGQ2OThjYTM5MGU0NTlkZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlN2VlYzhmODRkOWQ4MTI1NWNmOGMzZjE5YThiOTA4YzgwN2UwY2NiY2Q4NWRiYzIzNDk4YzY5YTQwMGQzMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5OGI3NDlhYmVmYjk5OGEwMjA0YjFmNWQ1ZDViZGU0ODdiZWNjOTJhYTY3MTc4OTRlMWNkZjBkNDE4OTY1MTgifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/guardrails.py#L1-L117",
+          "version": "repo-lines-v1:sha256:abd6b3ac998cb9af460b2702de4cc1b78e9357021faaa55cacb4ddcf964539e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NjQzMWVlYjY4ZGQ4NWQ1OTYyZWM0Yjc1OTM4YTJlYzFiYmU4NDFmNDJiMmQ5ZDQxM2MwY2M5NDA2NTcxZGU5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4ZmVkYjAwMDNkYmNjMDkyMTI0OWE2YWJiNTllM2RjZDk1ZjYxZDZlY2MyODkwNjA5ODFmMjdmM2ZmZTg3ODNjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_1154711e77d7481dae97b65c45b10aa7",
+      "statement": "Creating, editing, and activating an automatic-message template require a current human Records Officer identity, checked under row lock before the guardrail policy runs, so a staff member without the Records Officer role, including an Application Admin without it, cannot write or override a template.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/identity.py#L92-L94",
+          "version": "repo-lines-v1:sha256:731306ae863072c6d162c9aa3b81965147f17d296bccadbcb099e3d14f4ff51d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDA4NGExNjg5ZmE1MmVhMTYwZTE3YjdmOWEyOTYwMDgwYTkzMDBjMTY1N2I2MGM1NDg4NTUwNzA1NWIzOTIzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzZkNjBkZGJhMmQ0YjRkZTQ3M2EyNThjOTdjNGVjYmUwZDlhOWNkN2FiM2Q4NDMxZWFhMzU4NDU2MDA0OWUzMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjkxOWRiMzIzODMyNjY3YTJlZjFiODlmMjgzYTQwMjc4YzljZDlmMGY0ZTEwODA1NGUwOTdiNGExZTA3NDE1MyJ9"
+        },
+        {
+          "resource": "repo://apps/correspondence/authorization.py",
+          "version": "repo-file-v1:sha256:de4de35dec8576f2a65a21e41cc37bb451103a9eb7c5d540c7cdf00c9e523796"
+        },
+        {
+          "resource": "repo://apps/correspondence/services.py#L405-L440",
+          "version": "repo-lines-v1:sha256:193e4c60b84b07d1476e899d2a12fd139490264a302a102dca7eb065f5cf139b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkYmE3YjhkNzVjNjllYTdjNDhlYTFjM2NmYWY5ZWFmNDkyNGRjNTE4ZDE4ODZiYzUwN2I4ZjdlYTk4OTQ0N2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkZWFjZjVlNTlhMzAwZTFjOTFkNDVjMjNkNjY4YTU0NTUxYmMxMTU5OTEwNjFmODlkODkxYmZmMzg5Y2M4MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNDhiNzViZDkzNzBkZWE1Njc0YWM1YTg3ZGVlZWEyNWM0ODNmMjNlYzk0NjY0ZWM3M2UwODk2Y2FmNWQyNjIifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/services.py#L837-L870",
+          "version": "repo-lines-v1:sha256:722e3f6838a9a4906703e56a712826fe683f5ceea57aa5895d6cc21b5017d1fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3ZGI4MmJkOTNmMGVlM2VjNjk4MjE5MzY5OWZkOTlmNDcwNzgxNDczYjY3NzVkN2EzODU2NDY3OWY2OGUwYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjM2ZiMzc4MTFlYmUzNTdmYWU5MGM1NDU0MjE4Njg3NDU5ZTNjNTNmZGM1NDQyMzMwNzBiMzU2NjBkNjNmNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjMzZhMzQ3ZWY4YmM2NjliYjEwNTMyZjNhN2Q3NzA4ZTJkNzI1OGIyODdmN2Q3MDcyMDYzNmMwYTc4Y2Y1YzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_89438396951046d08207c2ed7d4beb18",
+      "statement": "Activation re-validates template syntax only: content guardrails are resolved and stored on the row when the draft is written, while render_source at drafting time re-checks syntax and the required-values rule but does not re-apply content guardrails, and a stored version that no longer satisfies the current syntax rules fails with a message telling the officer that a Records Officer must publish a corrected version.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L1225-L1252",
+          "version": "repo-lines-v1:sha256:5ef8a714b481c572e37ed100a35374c2e683741ad3003899b59fa62c33fd1cdf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4NjU3MWI2NWY0MThkOGJmZjc4N2Q1Yzg2ODQ2MzVlOTI3MDY1NGUwODI2NmY1NWE0ODViYzk5NWYzMDU0ODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlN2MzZWVmMWEyOGQyYmFkY2IzY2QxYjM2NWFmZTIxM2E1NmQ5ODRiNzMzODczNmRjYzgzNmFlNTM5OGRkYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4NWNkMjUyNTQ4ZGFmM2EwMTNhNTFkYTgwMWRjMzQ2YWZhNWY3ZTU1M2Y4YTZmZDAxOWQ5MjU1OGUwYTY5MjUifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L1343-L1373",
+          "version": "repo-lines-v1:sha256:7c57d2025c458c4ffea21c5014251f9873eb68b837ead455635d28fac859a892:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3NTg1ZWJlODA2MjI1ZDE3MmEwYTc2OTA1NWQ0OTM1ZDEzOTFkYjVkNDkzYmU2YTJmNzE4NzI0MzkzOTg1ZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3MjhiNTZlMjMyY2M4MzE4OGE4NWJkYzgwOTMxMmRkNjQ5OTkzYmYwN2Q0MGQwODZiNjI0ZDNmNmQyOTlmN2EifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/services.py#L955-L1000",
+          "version": "repo-lines-v1:sha256:a30fbd13f81230983e0353de8099b79cee668cec32b0d5310dbf58489782c421:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjYWIwOWUzZWU3NzQ3Y2VmNDY5NDJkYWRjMDkyMmUxMDkwMWMxZmRlZWRiY2VlZTJlNmEwOWJjMTBjNDI0MTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzYTM3Y2I0ZGRmMzcyNWJiOTE3NWUyZTcxMmNkYzkwYzVlNWM4OWNjY2FkYTY4YzhlMGExZDBjZGY5ZGY3ZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkYmRmOGQxZTQzMDNlZTBmMGVjZjE1N2EzZjlmOWMzOGQ2ODgyNTQ2MmY5MTMxMTVjM2FiZThhOTU4MWVhMTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9fd49de1c61b4f55a6f58d5f96dad3c3",
+      "statement": "Required-value tokens are enforced at render time for both built-in and managed text: a render whose mandatory content resolves empty is refused, while conditional paragraphs may render empty.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L1201-L1222",
+          "version": "repo-lines-v1:sha256:59acce680760bc99454c38a3f299368834659d157064501c669280cff00c7454:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3MjU4ZmZkMjJjYTM2NDlmM2I2OTk2YTJhMWFhZmU2MTRjMGFhNjIwMDc2ZDExYWI1NWNlODkwYWM0MjkyYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMjc1NDExNjM2ZDg0NDU3NWRiZjZiOWI0MTVmOTk2M2I5ZWJkMTBhY2JmMmZiMTgyZGRhYjUwYWIyZjg5OWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkNzE4MTM2ZWI0ODFkMjM5MmY2ODYyMjY2Yjk5ZWIwNWQ4YmYyZTg4YjBkN2FjMGQ3MmI5MTYwODY3MmYzMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3NzUwMjc1YWJhZmI1MWY2ZGZjZTM0OWRhZmNjMDE4NjA5MTQ2MzNhMjA1ZTQ3YTI3M2MyYjM5Yjg2YTgwNGMifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L1312-L1331",
+          "version": "repo-lines-v1:sha256:5f646d16f153742528c58066d00da336b15a81eaae94acce6a8309db47a56a5e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjYzlkYzExNDFiZDAzZDJhNmJiMmE2OGRkODZmYzc4N2NhNDVkMDBlNTg5ODIzMzA5M2Y2OTYwYTY1NjFjZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2NDk1MDU4MjEwNzhkOTE2ZjcwYTQzMDNhYjg5YjQxYzUzMmU5MGM0NmRlYzMzZWYwMWFmNzA3OWYzNDE2ZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2NDU4NTRkMGMwNzFlNWI5MjU3MDY0NjFkNTIzYWUyY2RiY2FhZWEzMjQyYTg5MTI2YTBlODY0MDE4NjM2ZGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9e3e06cb66d04994a619b599786614d4",
+      "statement": "The check_message_templates command reviews every non-draft activated template against the current spec, reporting a template as broken when current syntax rules reject it or when a current guardrail warning is not among the codes the row acknowledged, raises CommandError when any are broken, and does not block delivery because a published template always renders.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/management/commands/check_message_templates.py#L1-L134",
+          "version": "repo-lines-v1:sha256:421e629d7bc543d1dfe65ff12ed606d72905e343cbf83f9b80a926d08fa6e5c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYTgyYjIxZjM4NTQzNDBlMTk4MjdhNmZjZTYxZjc5N2JlZjE4MDgzYzE0M2IyOTc5ZjIzM2VlMjBiZDVhZDBhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1NTAzMmU5NjRkMDkzMjM1MWU1ZDE4NTI2OTI4MWIxNzFhM2EwOWIwOGIyODZlNjYxZWE0NzAzMjNjODJlYjRkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://apps/correspondence/tests/test_acknowledgment_wording.py#L155-L230",
+          "version": "repo-lines-v1:sha256:1338cab3257783d984fe2f9aff26e0c962e300dc74ca0b30b5f736c751d78d22:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2YTcxNTI1NzJlZTg0ZjEwOTA2Yzc0YjlmMmE5MjQzNGRkYWIwZTNjNDI4MTNiMDRlNTk3ZWZjZWM5NTFiMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDMyZTk2NGQwOTMyMzUxZTVkMTg1MjY5MjgxYjE3MWEzYTA5YjA4YjI4NmU2NjFlYTQ3MDMyM2M4MmViNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2OWU1ODhiNTJiNWVlMDZiM2E0YjlmNTlmYzQ5Y2NiMDMzZDY2YTZhZDY5ZWZiYTRkMDhlYjYyNDM5MzUzNzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2MTU0NjZiY2QxMzRjNDhjMTNjM2Y1OTFhMDQzN2NhYTA1M2MwNDNhOGI3NmIyZjdmYzU3NGYzMzg5YmM1NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cc773d7190ba426e8f186da33909cd93",
+      "statement": "The repository documentation requires correspondence templates to carry a COUNSEL REVIEW REQUIRED marker, and the built-in version files carry a header comment saying counsel review is required before production use in fifteen of the seventeen version files (installment_notice v2 and v3 do not); no code path records a counsel review, and the activation model has no counsel-review field.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/models.py#L1063-L1100",
+          "version": "repo-lines-v1:sha256:f75e3db728e360d657d167bce670b9367891fb47b09093e545c8265f7d0df2c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhMzNjNTQ3ZTA5NzI2OGQzY2E2ZTg3MmZkYTkxMjI0NWY2NGUyNGU4OTE4NGUxMWY1NzA5OWI5YzA2MDljMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3ZDk2OTBkY2NjMjQwODI2ZTU2YWVmYWIxY2M3NGMwMTM4NGQ3NmQ0NGNhNGQwZGQ1ZDAxODBiMmMwZDU0YmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNDEyZTM2NjhlMThhYWRlNmJkYjZhYWVkNWZlYWZkNTA2NDQ2ZTk1MmFmZTJlYjUyN2IzMTg5OTY5OWYxMTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwYTM2Njg3NjM4MDRlNDI5YWMwMzQ3MzdiOTQ5NmJjOTkzNDNjNWMxYjE5NDQ2YWFiOWNhODdkMGUzZmY3MjEifQ"
+        },
+        {
+          "resource": "repo://docs/architecture.md#L221-L233",
+          "version": "repo-lines-v1:sha256:ad4f62fc9afaeed49e2d961f4d783366920e2096890c104b8eab9f6bb85b8b5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3ZmI4OGVkOTMyNWM4ODAzZGM1M2UyNDlhNjRiYjA1NDQzMDQ2YWNmYjU4ZDFjM2NhZWUyZWQ4Yjc0ZGExNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhYzM1MGU0NjIyNzlkZGJlNmI3NTBhMGQ2MzZlZDBlODFiZjdjOTE3NDJhZDkxZGQ5ODIxMzBhNWE2ZmQxNDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMTVlODI5MDUwMGMwMjNlZDNjZmIzMGExMTI1MGU5ZTdlYWU5YjBkOGIzNTNmYzIyM2QxZTU4MTBmMjhjZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3MGYwY2YwZWZlOTg4NDBiOTAxZmZkOWYxODE0ZTUxOGRlZWM0MThjNGQyMTE0MjI4YTg0YmNlNjkwMjU4ZGYifQ"
+        },
+        {
+          "resource": "repo://docs/roadmap-usability.md#L170-L180",
+          "version": "repo-lines-v1:sha256:6c7d8a638d8cb3126935ada3586b57000ff9ca9d3dce419f4b97e3acfcf6d831:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiMDc2Zjc1YmMyNjcxODI1ZjU4NmNiMWY0YTAxYWQ5MTU0ZWQ0YTE5MTE4YjE1YjQ5YzUyMGVhN2Q2ZWZlNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MTkxZDc0MTQzMjlkMmYxOWJiNjI2Y2ZkYzhhMWJmNGU0Njc1NmVjNGRkYWJjYWZlMGIwOGU5MGFlNTk4ZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyYmRjNmZkODVkZDE0ZjBmMmEyZGI0N2ZhMzZkMjhiZjVhZmVkZGE5NjcwMGYxOTg4NmNlZjA4YzllMWY1NzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxZjk3M2IzODM1NjI1MWZhOWQ3MDc0ZGE1MmIxNTljYjcwNzU1MjZlZDZmNzQ3ZWFkNTQ1ZGVkOTI5MTMzNDEifQ"
+        },
+        {
+          "resource": "repo://templates/correspondence/acknowledgment/v2.txt#L1-L1",
+          "version": "repo-lines-v1:sha256:7c4ecaf84b596a26f8d987364208926e69b8b0a0d8e7a73eab6c955beeae0c02:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2M0ZWNhZjg0YjU5NmEyNmY4ZDk4NzM2NDIwODkyNmU2OWI4YjBhMGQ4ZTdhNzNlYWI2Yzk1NWJlZWFlMGMwMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2M0ZWNhZjg0YjU5NmEyNmY4ZDk4NzM2NDIwODkyNmU2OWI4YjBhMGQ4ZTdhNzNlYWI2Yzk1NWJlZWFlMGMwMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDI1OWU1YzEzMWIzYjZkYTczMGJjOWZiZDg4MzE2ZjA1YTA5MTkxYTRmMzM0ZGYwZWRkZWQ0YTIyYmJkN2EzZiJ9"
+        },
+        {
+          "resource": "repo://templates/correspondence/installment_notice/v3.txt#L1-L1",
+          "version": "repo-lines-v1:sha256:b562923c0c910ddba071edc869d56c48151796275d99dbe95411d42fe6143176:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjU2MjkyM2MwYzkxMGRkYmEwNzFlZGM4NjlkNTZjNDgxNTE3OTYyNzVkOTlkYmU5NTQxMWQ0MmZlNjE0MzE3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjU2MjkyM2MwYzkxMGRkYmEwNzFlZGM4NjlkNTZjNDgxNTE3OTYyNzVkOTlkYmU5NTQxMWQ0MmZlNjE0MzE3NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWM4YTcyMWYwMWQxNTIxMDk3ZjNhNzcwZTgwMWZmYmNlYmFjZWI4ZTk3YWZmM2E3ZGE3NDdjOGVjNjViMDE3MSJ9"
+        },
+        {
+          "resource": "repo://templates/correspondence/scope_clarification/v1.txt#L1-L1",
+          "version": "repo-lines-v1:sha256:7e23c9b367872ab118105fd34f24e4500b89689cc93e4537d0e274039cf1be4b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2UyM2M5YjM2Nzg3MmFiMTE4MTA1ZmQzNGYyNGU0NTAwYjg5Njg5Y2M5M2U0NTM3ZDBlMjc0MDM5Y2YxYmU0YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2UyM2M5YjM2Nzg3MmFiMTE4MTA1ZmQzNGYyNGU0NTAwYjg5Njg5Y2M5M2U0NTM3ZDBlMjc0MDM5Y2YxYmU0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTI0NjA0MTIwZjc2NjJmZDM2Y2RjZDdlMDdjNDUyNTM5ZmU5Yzc2YWEyMzVjMTFkMGVmZDY2Y2Y4NjhjNGU3ZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_52ddd6ea6f3e44d7bf906a807eb9b679",
+      "statement": "The staff API at /api/staff/automatic-message-templates/ lets workflow staff list, retrieve, and preview templates while only the Records Officer may create, update, or activate them, and the capabilities registry marks create, update, and activate as human_confirmation actions so an agent cannot publish wording on its own.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/capabilities.py#L971-L1020",
+          "version": "repo-lines-v1:sha256:5f563529236eebeee263309583f5727506298d5ed89778d46b071c2990803831:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViZTM0NWJhNjdjZGE3YjA3OTJhNTYwOGUxMWQyOTk1ZDE3MzVmNTk0MTIxODA3OWEzNGI0ODQ2NjI3ZmJhNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3NTkwZDA4ZTQ0MmMwMjJmZTE4YWRmN2VmNTBhYTEyMWY5M2UzMjRlMTVlNjVmMTkyMzcwNDllMjliNzBlZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1NmQwNGQwYjI3ZjA3NTFjNTY3N2NiZjcyNTAwY2RjMTAyMjI0YmU5ODcwZjUwYmIwM2NlYjgzYmU3N2Y5OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwN2MxZGJhOTlhNTA2NjBjYTlmMDIxNjhiMzljNGUzN2U0NGY1NzBiMTYxNWNkNmE4ZWRlZTQ1ODJmNjQ0ZTEifQ"
+        },
+        {
+          "resource": "repo://apps/api/resources/automatic_message_templates.py",
+          "version": "repo-file-v1:sha256:5499b54f837087176f7bb92061ec81790c29c1d0c57dca4652942ee6aaeed6b4"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f1c617440594c4bbaceaacdd4564f71",
+      "statement": "Preview renders the stored template source against a PII-free sample context through render_source, and the free-form starting point is served by GET /api/staff/correspondence/template-prefill/, which calls render_prefill and returns a suggestion that the officer edits before the correspondence snapshot is built from the submitted text.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/automatic_message_templates.py",
+          "version": "repo-file-v1:sha256:5499b54f837087176f7bb92061ec81790c29c1d0c57dca4652942ee6aaeed6b4"
+        },
+        {
+          "resource": "repo://apps/api/resources/correspondence.py#L1978-L1995",
+          "version": "repo-lines-v1:sha256:b591f29a7322d316f223b2394281783e5cf13f6ad1651e3c05b5a0f0f8b43ea5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMjEzYzg2YjUyYzc1OGY4OThlM2ZiMTY5ZGVlZGU2YTYwZmIwMTRhOWE5MWIzNmQ1MGM4YmEwOTgyNTY3ODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1N2RhOTQyMjc5ZGVlMzk4NTk3MmZiZWFlNGI5NjM2MjZlZWRiMzcyZWUzMWZlNDY4NWJjNmExZGNlZWE0NWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxY2NhNWU5ZDg2ZWQyYjBmZDQxNjVjNzE3OWYzNDEyZDk0ZTAyZWYzNGFmYThhMDA2ZWU2MjBkZmNjZGU3NzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0NjA3M2E5Y2FjMmMxYWVjOWUwOGZhMjM0MjAyZGYxYzI4ZGU1MWFhNjhjYzBlNzU0NzIzM2JhMWIxZjM3YzkifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L1375-L1404",
+          "version": "repo-lines-v1:sha256:2dfecc7d841a8ce6b24c94a83a83e9f3dcf5107adc667e307993534251603992:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwODhiNzI4MDQ2ZWQ5ZGY0MTI2NDJlZmJjNTY2ZGQwZDlkZjQwNzRkYmJkMDJkZTcyZjAwMDZhMTI1NmYwNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjMzEzZjYwNzQ3N2IwZWQzNjQ3ZmU3MjVhMzUzMGI4NjM4ZmM1ZjBhMzQ1ZWM4M2UzOTVhNmU4NDY0ZDQ0MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyYTVmNGI4OTg1ZDY4YmQ5NmY2NDg5YTQzMzlkNjZlZWRiZjZmNDFhMzg2MTM4NmQ5NjJhOTE3YjBlNzc4Y2IifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

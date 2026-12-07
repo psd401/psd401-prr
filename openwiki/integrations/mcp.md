@@ -3,7 +3,33 @@ type: Integration
 title: MCP Server
 description: MCP access to the PSD401 PRR staff API for LLM clients. Standalone stdio server exposes eight read-only tools; the hosted /mcp endpoint adds attributed reads of one request's records, clusters, AI advisories, and decision batches, plus five personal-token draft and proposal tools that never approve, send, decide, or change legal state.
 tags: [integration, mcp, agent, llm, read-only]
-timestamp: 2026-10-07T22:37:58-07:00
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-c96dbeec456f2fbed400ccb0
+    resource: repo://apps/api/tests/test_integration_identities.py
+  - id: openwiki-source-fde0daea0bbfc387d2aa6a12
+    resource: repo://apps/api/tests/test_mcp_tool_contract.py
+  - id: openwiki-source-8b1ac56b51a52ff96459d415
+    resource: repo://apps/api/tests/test_mcp_write_tools.py
+  - id: openwiki-source-4a32d55d851a78c30f32bffc
+    resource: repo://apps/records/service_identities.py
+  - id: openwiki-source-20713fce194f995d2ab37bac
+    resource: repo://docs/agentic-integration.md
+  - id: openwiki-source-dcaf88e74f4edde4b525f0b9
+    resource: repo://docs/compliance-rules.md
+  - id: openwiki-source-4dfffceb48cab543949ebbd4
+    resource: repo://integrations/mcp/client.py
+  - id: openwiki-source-a66ef17a20ad1f89bfa9db10
+    resource: repo://integrations/mcp/hosted.py
+  - id: openwiki-source-46739b00d1843a9bb8ce055d
+    resource: repo://integrations/mcp/server.py
+  - id: openwiki-source-ff1924affe0fcfa99a5aae4b
+    resource: repo://integrations/mcp/tools.py
+  - id: openwiki-source-1dc440f1c32e4b1aa3404861
+    resource: repo://server.json
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
 # MCP Server
@@ -12,57 +38,88 @@ MCP access to the PSD401 PRR staff API for LLM clients such as Claude Code and
 Claude Desktop. There are two transports, and they differ in what they can do:
 
 - **Standalone stdio** (`integrations/mcp/server.py`): read-only, for local and
-  server-side automation under a nonstaff identity.
+  server-side automation under the shared nonstaff read identity.
 - **Hosted streamable HTTP** at `/mcp` (`integrations/mcp/hosted.py`, mounted in
-  `config/asgi.py`): the same reads, plus attributed reads of records, clusters,
-  advisories, and decision batches, and five personal-token tools that create drafts,
-  return proposals, or propose a [decision batch](../domain/decision-batches.md) for a
-  person to approve. It rejects the shared read-only identity.
+  `config/asgi.py`): the same eight reads, plus four attributed reads of records,
+  clusters, advisories, and decision batches, and five gated tools. Those five create
+  drafts, return proposals, or propose a [decision batch](../domain/decision-batches.md)
+  for a person to approve. Every gated tool refuses the shared read identity.
 
 Both transports are facades over the staff REST API. No MCP tool holds a rule
-of its own. The capability contract that maps these tools to REST primitives is
-in [agent-parity.md](../architecture/agent-parity.md).
+of its own: the REST API stays the only authorization and serialization boundary.
+The capability contract that maps these tools to REST primitives is in
+[agent-parity.md](../architecture/agent-parity.md).
 
 ## Architecture
 
+The stdio server and the hosted route share one tool registry in `tools.py`. Only the
+hosted route registers the write-capable set, and each transport supplies its own
+`PRRClient`.
+
+```mermaid
+sequenceDiagram
+    participant Agent as MCP client
+    participant Stdio as stdio server
+    participant Hosted as hosted MCP route
+    participant Rest as Staff REST API
+    Agent->>Stdio: shared read tool call
+    Stdio->>Rest: GET with configured token
+    Agent->>Hosted: request with Token header
+    Hosted->>Rest: list_capabilities probe, in process
+    Rest-->>Hosted: 2xx or refusal
+    Agent->>Hosted: gated tool call
+    Hosted->>Rest: POST with caller personal token
+    Rest-->>Agent: draft or proposal, never a legal effect
 ```
-┌─────────────────┐    stdio     ┌──────────────────┐    HTTP GET    ┌─────────────────┐
-│ Claude Code     │ ──────────▶ │ server.py        │ ──────────────▶│ Django API      │
-│ (MCP client)    │              │ (FastMCP)        │                │ /api/staff/*    │
-└─────────────────┘              └──────────────────┘                └─────────────────┘
-                                       │
-                                       ▼
-                                 ┌──────────────────┐
-                                 │ client.py        │
-                                 │ (PRRClient)      │
-                                 │ No MCP import    │
-                                 └──────────────────┘
-```
+
+The sequence shows both transports. Stdio only issues GET calls. Hosted authenticates
+each request with a probe before any tool runs, and gated tools POST with the caller's
+own token.
 
 ### Separation of Concerns
 
-- **`client.py`** — Pure HTTP client, no MCP dependency, loads in Django venv
-- **`tools.py`** — FastMCP tool registry shared by both transports; `create_mcp_server()`
-  registers the hosted reads and write tools only when `include_write_tools=True` (hosted)
-- **`server.py`** — standalone stdio entrypoint, runs via `uv run` standalone
-- **`hosted.py`** — `DjangoPRRClient` and `create_hosted_mcp()`, with the
-  `StaffTokenAuthenticationMiddleware` that authenticates the `/mcp` route
-
-This separation allows `client.py` to be used outside the MCP context (e.g.,
-in Django tests) while `server.py` can run independently with its own
-dependency tree via PEP 723 inline metadata.
+- **`client.py`**: pure HTTP client (`PRRClient`) with no MCP dependency. It loads in the
+  Django venv, so Django tests can use it directly.
+- **`tools.py`**: the FastMCP tool registry shared by both transports. `create_mcp_server()`
+  always registers the eight shared reads, and registers the hosted reads and the five
+  gated tools only when `include_write_tools=True`.
+- **`server.py`**: the standalone stdio entrypoint. It runs through `uv run` with PEP 723
+  inline metadata, so it has its own dependency tree.
+- **`hosted.py`**: `DjangoPRRClient`, `create_hosted_mcp()`, the stateless HTTP app, and
+  `StaffTokenAuthenticationMiddleware`, which guards the `/mcp` route.
 
 Source: [`integrations/mcp/`](../../integrations/mcp/)
+
+*Caption: request flow for the two transports. Stdio is read-only by registration; hosted
+authenticates each request before any tool runs.*
+
+## Identities
+
+Identities are described by role only.
+
+- **Shared read identity**: a dedicated nonstaff service account with an unusable password,
+  no group membership, and exactly one direct permission, `records.read_staff_api`. An
+  exact-scope check enforces this. It is provisioned with `manage.py provision_mcp_readonly`
+  and is never a staff credential.
+- **Attributed personal token**: a staff member's personal access token (`prr_pat_…`,
+  issued from the staff application). Its actions are attributed to that person in the
+  audit trail, and it is the only identity the gated tools accept.
+
+Hosted reads of records, clusters, advisories, and decision batches are limited to the
+reviewer and Records Officer roles. See [integration identities](../architecture/integration-identities.md)
+and [personal access tokens](../architecture/personal-access-tokens.md) for the lifecycle.
 
 ## Environment Variables
 
 | Variable | Required | Purpose |
 |----------|----------|---------|
 | `PRR_BASE_URL` | Yes | Django app base URL (e.g., `https://prr.psd401.net`) |
-| `PRR_API_TOKEN` | Yes | Read-only MCP service token |
+| `PRR_API_TOKEN` | Yes | Token for the stdio server: the shared read identity or a personal token |
 
-Provision a dedicated nonstaff identity with
-`manage.py provision_mcp_readonly <identity-name>`. Never reuse a staff credential.
+`server.py` exits with an error when either variable is unset. A personal token in
+`PRR_API_TOKEN` does not unlock the gated tools on stdio, because stdio never registers
+them. Never reuse a staff credential as the shared read identity, and never put a token in
+source, `server.json`, or `.env.example`.
 
 ## Running the Server
 
@@ -98,9 +155,12 @@ description, or annotation fails until the pin is regenerated on purpose.
 | `psd_prr_audit_log_search` | `search_audit_log` | `GET /api/staff/audit-log/` | Append-only audit log |
 | `psd_prr_capabilities_list` | `list_capabilities` | `GET /api/staff/capabilities/` | GUI/agent parity contract and policy |
 
-The **hosted-only tools** require an attributed personal token (`prr_pat_…`).
-The shared nonstaff identity is rejected before any REST call. Each one creates or
-returns something for a human to act on, and none executes a legal action.
+The **hosted-only reads** are four tools that a reviewer or Records Officer token can
+call. They are not served on stdio.
+
+The **five gated tools** require an attributed personal token (`prr_pat_…`). The shared
+read identity is rejected before any REST call. Each one creates or returns something for a
+human to act on, and none executes a legal action.
 
 | Wire tool name | Client method | Behavior | Human handoff |
 |------|------|----------|---------------|
@@ -109,10 +169,19 @@ returns something for a human to act on, and none executes a legal action.
 | `psd_prr_collection_task_notes_propose` | `update_collection_task_notes` | Reads the task and returns current and proposed instructions | The normal PATCH is performed by a human |
 | `psd_prr_exemption_citations_suggest` | `suggest_exemption_citations` | Validates active candidate citations for one record item and returns a proposal | A reviewer confirms; nothing is attached or withheld |
 | `psd_prr_decision_batch_propose` | `propose_decision_batch` | Stores a proposed batch of one of five kinds (review, supersede, scope and collect, redaction group, intake label) with its evidence and changes nothing else | A person with the kind's role approves or rejects it in the Decisions queue; see [decision batches](../domain/decision-batches.md) |
+
+The four **hosted-only reads** are:
+
+| Wire tool name | Client method | Behavior | Limit |
+|------|------|----------|---------------|
 | `psd_prr_decision_batch_get` | `get_decision_batch` | Reads one decision batch by id, or lists batches filtered by request number and state, with the proposer, records by id, and any decision | A read only |
 | `psd_prr_record_items_list` | `list_record_items` | Lists one request's records, 50 per page, with id, custodian, sender domain, review state, redaction count, tags, and the standing AI suggestion. Rows omit record text, filenames, addresses, and model rationale | A read only, for choosing records to propose; requires a reviewer or Records Officer token |
 | `psd_prr_record_clusters_list` | `list_record_clusters` | Groups one request's records by thread, sender, or tag, giving each cluster's size, majority AI suggestion, and record ids | A read only; requires a reviewer or Records Officer token |
 | `psd_prr_advisories_get` | `get_advisories` | Returns the latest responsiveness suggestion and redaction candidates for one record, without the model rationale or record text | A suggestion for a person; requires a reviewer or Records Officer token |
+
+Hosted reads of records, clusters, advisories, and decision batches have no client-side
+personal-token check. Their reviewer and Records Officer restriction is declared in the tool
+contract and the staff API role policy, and the shared read identity does not hold those roles.
 
 ### Tool Parameters
 
@@ -129,27 +198,36 @@ psd_prr_clarification_letter_draft(request_number="PRR-2026-0012", clarification
 ## Read-Only Enforcement
 
 The standalone stdio server is **read-only by construction**. It registers only
-the eight shared read tools, and its dedicated nonstaff credential carries only
-`records.read_staff_api`. Hosted `/mcp` adds the gated tools above. The
+the eight shared read tools, and every method it reaches is a GET on `PRRClient`.
+Hosted `/mcp` adds the four hosted reads and the five gated tools. The
 draft tools POST to the staff draft endpoints. The proposal tools only read and return a
 proposal, except `psd_prr_decision_batch_propose`, which stores a proposal row for a person
-to decide. The five write and proposal tools require an attributed personal token, and the
-hosted reads of records, clusters, advisories, and decision batches are limited to reviewer
-and Records Officer roles. No hosted tool
-approves, queues, sends, applies an estimate, attaches a citation, resolves a
-clarification, denies a request, excludes a camera, or approves or rejects a decision batch.
+to decide. The five gated tools require an attributed personal token. The hosted reads of
+records, clusters, advisories, and decision batches are limited to reviewer and Records
+Officer roles. No hosted tool approves, queues, sends, applies an estimate, attaches a
+citation, resolves a clarification, denies a request, excludes a camera, or approves or
+rejects a decision batch.
+
+The gated tools carry `readOnlyHint: false` on purpose. A gateway can then route them through
+an approval flow instead of auto-approving them. Their `destructiveHint` is false, because the
+worst outcome is an editable draft or a stored proposal that a Records Officer discards.
 
 ### Transport Security
 
 The client enforces secure transport:
 
-- **HTTPS required** for remote base URLs (rejects `http://` for non-localhost)
-- **HTTP allowed only for loopback** development (`http://127.0.0.1:8000`)
-- **No authentication redirect following** — `allow_redirects=False` on all requests
+- **HTTPS required** for remote base URLs. Credentials, queries, and fragments in the base URL are refused.
+- **HTTP allowed only for loopback** development (`http://127.0.0.1:8000`, `localhost`)
+- **No authentication redirect following**: `allow_redirects=False` on all requests, and any 3xx
+  response raises an error
 
 These rules prevent credential-leaking redirects and ensure tokens are never
-sent over plaintext to remote hosts. Transport validation occurs before the
+sent over plaintext to remote hosts. Transport validation runs before the
 authenticated session is created.
+
+The hosted route adds DNS-rebinding protection through `TransportSecuritySettings`, built from
+Django's `ALLOWED_HOSTS`. Its HTTP app is stateless streamable HTTP with JSON responses, so it
+can run on multiple workers.
 
 Source: [`integrations/mcp/client.py`](../../integrations/mcp/client.py)
 
@@ -166,11 +244,17 @@ Agents must not be able to perform statutory actions programmatically.
 - Standalone stdio: the token belongs to a nonstaff, unusable-password service
   identity (`manage.py provision_mcp_readonly`), which has only
   `records.read_staff_api` and cannot mutate staff resources
-- Hosted `/mcp`: the token must be an active attributed personal token
-  (`prr_pat_…`, issued from the staff application). Its actions are attributed
-  to that person in the audit trail. The shared read-only identity is refused.
+- Hosted `/mcp`: `StaffTokenAuthenticationMiddleware` rejects a request that lacks a `Token`
+  scheme header with `401`. For every other request, it probes the staff API with
+  `list_capabilities` before the MCP handshake. A staff-API refusal returns `401`, and a server
+  error or probe failure returns `503`. The probe means the shared read identity passes the
+  hosted gate for the shared reads, and only the five gated tools and the hosted-read roles
+  refuse it.
 - The personal-token format and lifecycle are described in
   [agent-parity.md](../architecture/agent-parity.md#tokens-and-identities)
+
+Gated tools with a personal token are attributed to that person. The hosted client
+also forwards the caller's `Authorization` header to the staff API and never logs it.
 
 ## Testing
 
@@ -211,8 +295,11 @@ Tests verify:
 
 ## Related Concepts
 
-- [../domain/requests.md](../domain/requests.md) — Request lifecycle and data model
-- [../domain/correspondence.md](../domain/correspondence.md) — Correspondence domain, which hosts the draft tools' outputs
-- [cli.md](cli.md) — Terminal client that exposes the same staff capabilities with the same human handoffs
-- [../architecture/overview.md](../architecture/overview.md) — API architecture
-- [../architecture/agent-parity.md](../architecture/agent-parity.md) — Capability catalog that maps each MCP tool to its REST primitive
+- [../domain/requests.md](../domain/requests.md): Request lifecycle and data model
+- [../domain/correspondence.md](../domain/correspondence.md): Correspondence domain, which hosts the draft tools' outputs
+- [cli.md](cli.md): Terminal client that exposes the same staff capabilities with the same human handoffs
+- [../architecture/overview.md](../architecture/overview.md): API architecture
+- [../architecture/agent-parity.md](../architecture/agent-parity.md): Capability catalog that maps each MCP tool to its REST primitive
+- [../architecture/integration-identities.md](../architecture/integration-identities.md): Provisioning and exact scope for the shared read identity
+- [../architecture/personal-access-tokens.md](../architecture/personal-access-tokens.md): Personal token issuance, rotation, and attribution
+</content>
