@@ -23,7 +23,7 @@ from apps.configuration import runtime
 
 from .exemption_logs import current_exemption_log_manifest_sha256
 from .fees import assert_deposit_gate_clear
-from .models import FeeDepositGate, Installment, RecordItem
+from .models import FeeDepositGate, Installment, RecordItem, RequestStatus
 from .services import CLOSED_STATUSES, _require_current_records_officer
 from .storage import (
     READ_CHUNK_SIZE,
@@ -399,13 +399,17 @@ def release_installment(
             "A revoked installment cannot be released again; create a new "
             "installment for these records."
         )
-    # A closed case may renew an expired link to records it already
-    # released (CIO decision 2026-12-07): that re-offers the same package and
-    # releases nothing new. Anything else, a first release included, still
-    # needs an open case.
-    renewing_expired_link = installment.released_at is not None and (
-        installment.download_expires_at is None
-        or installment.download_expires_at <= timezone.now()
+    # A case closed as fulfilled may renew an expired link to records it
+    # already released (CIO decision 2026-12-07): that re-offers the same
+    # package and releases nothing new. Anything else, a first release or
+    # any other closure included, still needs an open case.
+    renewing_expired_link = (
+        installment.request.status == RequestStatus.FULFILLED
+        and installment.released_at is not None
+        and (
+            installment.download_expires_at is None
+            or installment.download_expires_at <= timezone.now()
+        )
     )
     if (
         installment.request.status in CLOSED_STATUSES

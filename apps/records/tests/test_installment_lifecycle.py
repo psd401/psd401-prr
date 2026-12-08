@@ -1228,3 +1228,45 @@ class ClosedCaseLinkRenewalTests(_InstallmentTestCase):
             correspondence_services.queue_approved(
                 approved, actor=self.officer, expected_version=approved.version,
             )
+
+    def test_a_case_closed_another_way_still_refuses_renewal(self):
+        released, _first_url = self._released_then_closed()
+        PublicRecordsRequest.objects.filter(pk=self.prr.pk).update(
+            status=RequestStatus.CLOSED_WITHDRAWN,
+        )
+        with self.assertRaisesMessage(ValidationError, "reopen it before releasing"):
+            release_installment_and_send_notice(
+                released.pk, actor=self.officer, is_final=True,
+            )
+
+    def test_a_notice_drafted_before_closure_does_not_go_out_after_it(self):
+        from apps.correspondence import services as correspondence_services
+
+        payload = b"%PDF-1.7 left over"
+        item = self.make_item("left-over.pdf")
+        RecordItem.objects.filter(pk=item.pk).update(
+            sha256=hashlib.sha256(payload).hexdigest(),
+            content_length=len(payload),
+        )
+        installment = create_installment(
+            self.prr.number, actor=self.officer, item_ids=[item.pk],
+        )
+        client = FakeObjectClient({f"records/{self.prr.id}/left-over.pdf": payload})
+        prepare_installment(installment.pk, actor=self.officer, _client=client)
+        # A first release whose notice is approved but never queued...
+        from apps.records.production import release_installment_with_notice
+        _released, _url, draft = release_installment_with_notice(
+            installment.pk, actor=self.officer, is_final=True,
+        )
+        approved = correspondence_services.approve_draft(
+            draft, actor=self.officer, expected_version=draft.version,
+        )
+        # ...then the case closes as fulfilled.
+        PublicRecordsRequest.objects.filter(pk=self.prr.pk).update(
+            status=RequestStatus.FULFILLED,
+            closed_at=timezone.now() + timedelta(seconds=1),
+        )
+        with self.assertRaisesMessage(ValidationError, "after the request is closed"):
+            correspondence_services.queue_approved(
+                approved, actor=self.officer, expected_version=approved.version,
+            )

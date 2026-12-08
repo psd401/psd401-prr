@@ -322,12 +322,22 @@ SYSTEM_PREPARED_DRAFT_KINDS = frozenset(
 def _closed_case_permits(correspondence) -> bool:
     """Whether this message may still go out on a closed request.
 
-    Only an installment notice for records the case already released, on an
-    installment that is not revoked: renewing an expired link re-offers the
-    same package after a case closed as fulfilled (CIO decision 2026-12-07).
-    Every other kind of requester mail stays refused once a case closes.
+    Only the notice for a renewed link: renewing an expired link re-offers
+    records already released after a case closed as fulfilled (CIO decision
+    2026-12-07). So the case must be closed as fulfilled, the notice must be
+    an installment notice drafted after the case closed (a renewal is always
+    drafted then; a first-release notice left over from before closure is
+    not), and its installment must be released and not revoked. Every other
+    message stays refused once a case closes.
     """
     if correspondence.kind != Correspondence.Kind.INSTALLMENT_NOTICE:
+        return False
+    prr = correspondence.request
+    if (
+        prr.status != RequestStatus.FULFILLED
+        or prr.closed_at is None
+        or correspondence.created_at <= prr.closed_at
+    ):
         return False
     installment_id = (correspondence.draft_metadata or {}).get("installment_id")
     if isinstance(installment_id, bool) or not isinstance(installment_id, int):
