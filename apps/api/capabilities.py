@@ -1853,7 +1853,7 @@ CAPABILITIES = (
     ),
     _capability(
         "installments.release_and_send",
-        "Release one verified package and deliver its requester notice as a single accountable Records Officer action.",
+        "Release one verified package, or reopen an expired one with a new link, and deliver its requester notice as a single accountable Records Officer action.",
         "POST",
         "/api/staff/installments/{id}/release-and-send/",
         ["/requests/:number/release"],

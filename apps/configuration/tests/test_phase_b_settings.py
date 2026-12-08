@@ -73,7 +73,7 @@ class BoundedValueTests(_SaveTestCase):
         ("PRR_PERSONAL_TOKEN_MAX_LIFETIME_DAYS", 0, 366),
         ("PRR_PERSONAL_TOKEN_MAX_ACTIVE", 0, 26),
         ("PRR_PERSONAL_TOKEN_LAST_USED_WINDOW_SECONDS", -1, 3601),
-        ("PRR_INSTALLMENT_DOWNLOAD_LIFETIME_DAYS", 0, 31),
+        ("PRR_INSTALLMENT_DOWNLOAD_LIFETIME_DAYS", 0, 61),
         ("PRR_INSTALLMENT_ACCESS_CODE_MIN_LENGTH", 5, 65),
         ("PRR_INSTALLMENT_MAX_ITEMS", 0, 50001),
         ("PRR_GOOGLE_GROUP_RECHECK_SECONDS", 59, 86401),
@@ -111,6 +111,21 @@ class BoundedValueTests(_SaveTestCase):
             self._set("PRR_AI_TIMEOUT_SECONDS", True)
         with self.assertRaises(ValidationError):
             self._set("PRR_AI_TIMEOUT_SECONDS", "30")
+
+
+class InstallmentLinkLifetimeTests(_SaveTestCase):
+    """A requester's release link stays open 30-60 days (Hagel, 2026-12-07).
+
+    The old 7-day default expired a sent release within a week."""
+
+    KEY = "PRR_INSTALLMENT_DOWNLOAD_LIFETIME_DAYS"
+
+    def test_a_link_stays_open_sixty_days_unless_the_district_sets_another(self):
+        self.assertEqual(runtime.get(self.KEY), 60)
+
+    def test_the_district_may_keep_a_link_open_sixty_days(self):
+        self._set(self.KEY, 60)
+        self.assertEqual(runtime.get(self.KEY), 60)
 
 
 class ShapedValueTests(_SaveTestCase):
@@ -275,7 +290,7 @@ class ReplyAddressRuleTests(_SaveTestCase):
                     self._set("PRR_CORRESPONDENCE_REPLY_LOCAL_PART", value)
 
     def test_any_accepted_pair_forms_a_deliverable_tokenised_address(self):  # no-assert: validate_email raises on a bad address
-        # No cross-setting rule is needed: each part's own type already
+        # Format only: each part's own type already
         # guarantees the combination. 27 + "+" + a 36-character token is the
         # 64-character local-part limit, and a domain must end in a real TLD.
         local = values.coerce(
@@ -297,6 +312,8 @@ class ReplyAddressRuleTests(_SaveTestCase):
                     self._set("PRR_CORRESPONDENCE_REPLY_DOMAIN", value)
 
     def test_a_valid_pair_is_accepted_and_read_back(self):
+        # The pair must name the district mailbox, so move the mailbox first.
+        self._set("PRR_GMAIL_MAILBOX", "records@psd401.org")
         self._set("PRR_CORRESPONDENCE_REPLY_LOCAL_PART", "records")
         self._set("PRR_CORRESPONDENCE_REPLY_DOMAIN", "psd401.org")
         self.assertEqual(
@@ -304,6 +321,61 @@ class ReplyAddressRuleTests(_SaveTestCase):
         )
         self.assertEqual(
             runtime.get("PRR_CORRESPONDENCE_REPLY_DOMAIN"), "psd401.org"
+        )
+
+
+class ReplyAddressMatchesMailboxTests(_SaveTestCase):
+    """A reply address must reach the one mailbox the application reads.
+
+    A requester's reply goes to ``<local>+<token>@<domain>``. Gmail delivers
+    that plus-address to ``<local>@<domain>``, so the pair has to name the
+    district mailbox exactly. A domain with no mail server bounces every
+    reply; another local part strands it in a mailbox nobody polls.
+    """
+
+    def test_a_domain_other_than_the_mailbox_domain_is_refused(self):
+        with self.assertRaises(ValidationError) as caught:
+            self._set("PRR_CORRESPONDENCE_REPLY_DOMAIN", "prr.psd401.net")
+        self.assertIn("publicrecords@psd401.net", " ".join(caught.exception.messages))
+        self.assertEqual(runtime.get("PRR_CORRESPONDENCE_REPLY_DOMAIN"), "psd401.net")
+
+    def test_a_local_part_other_than_the_mailbox_local_part_is_refused(self):
+        with self.assertRaises(ValidationError) as caught:
+            self._set("PRR_CORRESPONDENCE_REPLY_LOCAL_PART", "records")
+        self.assertIn("publicrecords@psd401.net", " ".join(caught.exception.messages))
+        self.assertEqual(
+            runtime.get("PRR_CORRESPONDENCE_REPLY_LOCAL_PART"), "publicrecords"
+        )
+
+    def test_each_part_is_judged_alone_so_a_wrong_pair_can_be_repaired(self):
+        # Production held records@prr.psd401.net, wrong in both parts. Each
+        # save checks only the part it changes, so fixing one part first is
+        # not refused for the other part still being wrong.
+        AppSetting.objects.create(
+            key="PRR_CORRESPONDENCE_REPLY_LOCAL_PART", value="records"
+        )
+        AppSetting.objects.create(
+            key="PRR_CORRESPONDENCE_REPLY_DOMAIN", value="prr.psd401.net"
+        )
+        cache.clear()
+        self._set("PRR_CORRESPONDENCE_REPLY_DOMAIN", "psd401.net")
+        self._set("PRR_CORRESPONDENCE_REPLY_LOCAL_PART", "publicrecords")
+        self.assertEqual(runtime.get("PRR_CORRESPONDENCE_REPLY_DOMAIN"), "psd401.net")
+        self.assertEqual(
+            runtime.get("PRR_CORRESPONDENCE_REPLY_LOCAL_PART"), "publicrecords"
+        )
+
+    def test_the_match_ignores_case(self):
+        self._set("PRR_GMAIL_MAILBOX", "PublicRecords@PSD401.net")
+        self._set("PRR_CORRESPONDENCE_REPLY_DOMAIN", "PSD401.NET")
+        self._set("PRR_CORRESPONDENCE_REPLY_LOCAL_PART", "PUBLICRECORDS")
+        self.assertEqual(
+            runtime.get("PRR_CORRESPONDENCE_REPLY_LOCAL_PART"), "PUBLICRECORDS"
+        )
+        # A domain is stored lower-cased; the row shows the save was accepted.
+        self.assertEqual(
+            AppSetting.objects.get(key="PRR_CORRESPONDENCE_REPLY_DOMAIN").value,
+            "psd401.net",
         )
 
 
