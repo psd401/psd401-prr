@@ -432,6 +432,24 @@ class InstallmentProductionTests(TestCase):
             1,
         )
 
+    @override_settings(PORTAL_BASE_URL="https://prr.psd401.net")
+    def test_the_row_says_whether_the_release_was_announced_as_final(self):
+        # Reopening an expired link sends a new notice; the Releases tab
+        # starts it from what the requester was first told, so a final
+        # installment is not reannounced as one with more to come.
+        from apps.api.resources.records_misc import InstallmentSerializer
+
+        self.assertIsNone(
+            InstallmentSerializer(self.installment).data["released_as_final"]
+        )
+        client = FakeObjectClient({self.item.storage_key: self.payload})
+        prepare_installment(self.installment.pk, actor=self.officer, _client=client)
+        released, _url, _notice = release_installment_with_notice(
+            self.installment.pk, actor=self.officer, is_final=True,
+        )
+
+        self.assertIs(InstallmentSerializer(released).data["released_as_final"], True)
+
     @override_settings(
         PORTAL_BASE_URL="https://prr.psd401.net",
         PRR_INSTALLMENT_DOWNLOAD_LIFETIME_DAYS=7,
