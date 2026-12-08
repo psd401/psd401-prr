@@ -1384,6 +1384,7 @@ def create_installment_notice_draft(
     installment,
     is_final: bool,
     actor,
+    _renewing_on_closed_case: bool = False,
 ) -> Correspondence:
     """Draft one installment notice from the installment itself.
 
@@ -1391,9 +1392,19 @@ def create_installment_notice_draft(
     the composer was one transcription error away from sending a requester to
     somewhere that was not this installment -- or to somewhere that was not
     the District at all.
+
+    On a closed case the only notice that may be drafted is the one for an
+    expired link just renewed (``release_installment_with_notice`` passes
+    ``_renewing_on_closed_case``); that keeps ``_closed_case_permits`` to
+    renewals alone.
     """
     if installment.request_id != prr.pk:
         raise ValidationError("The installment must belong to this request.")
+    if prr.status in CLOSED_STATUSES and not _renewing_on_closed_case:
+        raise ValidationError(
+            "This request is closed; an installment notice is drafted on a "
+            "closed case only when an expired link is renewed."
+        )
     metadata = _validated_installment_release_snapshot(
         installment,
         is_final=is_final,

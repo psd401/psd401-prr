@@ -568,6 +568,11 @@ def release_installment_with_notice(
         installment=installment,
         is_final=is_final,
         actor=actor,
+        # release_installment lets a closed case through only to renew an
+        # expired link, so reaching here on a closed case means a renewal.
+        _renewing_on_closed_case=(
+            installment.request.status in CLOSED_STATUSES
+        ),
     )
     audit(
         "installment.notice_drafted",

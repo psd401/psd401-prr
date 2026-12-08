@@ -1270,3 +1270,17 @@ class ClosedCaseLinkRenewalTests(_InstallmentTestCase):
             correspondence_services.queue_approved(
                 approved, actor=self.officer, expected_version=approved.version,
             )
+
+    def test_a_notice_for_a_still_open_link_cannot_be_drafted_after_closure(self):
+        from apps.correspondence import services as correspondence_services
+
+        released, _first_url = self._released_then_closed()
+        Installment.objects.filter(pk=released.pk).update(
+            download_expires_at=timezone.now() + timedelta(days=30),
+        )
+        released.refresh_from_db()
+        self.prr.refresh_from_db()
+        with self.assertRaisesMessage(ValidationError, "only when an expired link is renewed"):
+            correspondence_services.create_installment_notice_draft(
+                self.prr, installment=released, is_final=True, actor=self.officer,
+            )
