@@ -73,7 +73,7 @@ class BoundedValueTests(_SaveTestCase):
         ("PRR_PERSONAL_TOKEN_MAX_LIFETIME_DAYS", 0, 366),
         ("PRR_PERSONAL_TOKEN_MAX_ACTIVE", 0, 26),
         ("PRR_PERSONAL_TOKEN_LAST_USED_WINDOW_SECONDS", -1, 3601),
-        ("PRR_INSTALLMENT_DOWNLOAD_LIFETIME_DAYS", 0, 31),
+        ("PRR_INSTALLMENT_DOWNLOAD_LIFETIME_DAYS", 0, 61),
         ("PRR_INSTALLMENT_ACCESS_CODE_MIN_LENGTH", 5, 65),
         ("PRR_INSTALLMENT_MAX_ITEMS", 0, 50001),
         ("PRR_GOOGLE_GROUP_RECHECK_SECONDS", 59, 86401),
@@ -111,6 +111,21 @@ class BoundedValueTests(_SaveTestCase):
             self._set("PRR_AI_TIMEOUT_SECONDS", True)
         with self.assertRaises(ValidationError):
             self._set("PRR_AI_TIMEOUT_SECONDS", "30")
+
+
+class InstallmentLinkLifetimeTests(_SaveTestCase):
+    """A requester's release link stays open 30-60 days (Hagel, 2026-12-07).
+
+    The old 7-day default expired a sent release within a week."""
+
+    KEY = "PRR_INSTALLMENT_DOWNLOAD_LIFETIME_DAYS"
+
+    def test_a_link_stays_open_sixty_days_unless_the_district_sets_another(self):
+        self.assertEqual(runtime.get(self.KEY), 60)
+
+    def test_the_district_may_keep_a_link_open_sixty_days(self):
+        self._set(self.KEY, 60)
+        self.assertEqual(runtime.get(self.KEY), 60)
 
 
 class ShapedValueTests(_SaveTestCase):
