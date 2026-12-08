@@ -172,6 +172,35 @@ def _check_relations(spec, resolve) -> None:
             raise ValidationError(relation.message)
 
 
+#: The reply-address part each key holds, indexed into ``local@domain``.
+_REPLY_ADDRESS_PARTS = {
+    "PRR_CORRESPONDENCE_REPLY_LOCAL_PART": 0,
+    "PRR_CORRESPONDENCE_REPLY_DOMAIN": 1,
+}
+
+
+def _check_reply_address(key, resolve) -> None:
+    """Refuse a reply-address part that does not name the district mailbox.
+
+    Requesters reply to ``<local>+<token>@<domain>``, which mail delivers to
+    ``<local>@<domain>``. Only the district mailbox is polled, so any other
+    pair bounces (a domain with no mail server) or strands the reply
+    unread. Only the part being saved is judged, so a pair wrong in both
+    halves can still be repaired one save at a time.
+    """
+    index = _REPLY_ADDRESS_PARTS.get(key)
+    if index is None:
+        return
+    mailbox = resolve("PRR_GMAIL_MAILBOX")
+    expected = mailbox.rsplit("@", 1)[index]
+    if str(resolve(key)).casefold() != expected.casefold():
+        raise ValidationError(
+            f"{spec_for(key).label} must be {expected!r}, so requester "
+            f"replies reach the district mailbox {mailbox}. To use another "
+            "address, change the District mailbox first."
+        )
+
+
 def enable_blocker(key: str) -> str | None:
     """Why ``key`` could not be turned on right now, or None if it could.
 
@@ -241,6 +270,7 @@ def set_value(
     # a value: a combined ceiling dropping below its per-item ceiling is as
     # broken as the reverse.
     _check_relations(spec, resolve)
+    _check_reply_address(key, resolve)
     _check_no_lockout(key, resolve=resolve, resolve_secret=_secret_resolver())
 
     if row is None:

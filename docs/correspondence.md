@@ -723,8 +723,14 @@ policy.
   deterministic application-generated Message-IDs.
 - `PRR_CORRESPONDENCE_REPLY_LOCAL_PART` is the safe base local part for reply
   routing (default `publicrecords`).
-- `PRR_CORRESPONDENCE_REPLY_DOMAIN` is the domain that receives tagged replies;
-  it defaults to the Message-ID domain.
+- `PRR_CORRESPONDENCE_REPLY_DOMAIN` is the domain that receives tagged replies
+  (default `psd401.net`). It is not the Message-ID domain: `prr.psd401.net`
+  has no MX record, so replies sent there bounce.
+- Together the two must name the District mailbox (`PRR_GMAIL_MAILBOX`), the
+  only mailbox the poller reads. Settings refuses a local part or domain that
+  differs from the mailbox's, case ignored, and judges only the part being
+  saved so a wrong pair can be repaired one save at a time. To move replies to
+  another mailbox, change the District mailbox first.
 - `PRR_ENVIRONMENT` is a non-secret 1-64 character deployment label included in
   opaque queue events.
 - `PRR_CORRESPONDENCE_OUTBOUND_ENABLED` is a strict boolean that defaults to
