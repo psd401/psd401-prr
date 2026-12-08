@@ -179,26 +179,37 @@ _REPLY_ADDRESS_PARTS = {
 }
 
 
-def _check_reply_address(key, resolve) -> None:
-    """Refuse a reply-address part that does not name the district mailbox.
+REPLY_ADDRESS_KEYS = tuple(_REPLY_ADDRESS_PARTS)
+
+
+def reply_address_blocker(key, resolve=None) -> str | None:
+    """Why ``key``'s reply-address part does not name the district mailbox.
 
     Requesters reply to ``<local>+<token>@<domain>``, which mail delivers to
     ``<local>@<domain>``. Only the district mailbox is polled, so any other
     pair bounces (a domain with no mail server) or strands the reply
-    unread. Only the part being saved is judged, so a pair wrong in both
-    halves can still be repaired one save at a time.
+    unread. Only the one part is judged, so a pair wrong in both halves can
+    still be repaired one save at a time. None for any other key.
     """
     index = _REPLY_ADDRESS_PARTS.get(key)
     if index is None:
-        return
-    mailbox = resolve("PRR_GMAIL_MAILBOX")
+        return None
+    resolve = resolve or _resolver()
+    mailbox = str(resolve("PRR_GMAIL_MAILBOX"))
     expected = mailbox.rsplit("@", 1)[index]
-    if str(resolve(key)).casefold() != expected.casefold():
-        raise ValidationError(
-            f"{spec_for(key).label} must be {expected!r}, so requester "
-            f"replies reach the district mailbox {mailbox}. To use another "
-            "address, change the District mailbox first."
-        )
+    if str(resolve(key)).casefold() == expected.casefold():
+        return None
+    return (
+        f"{spec_for(key).label} must be {expected!r}, so requester replies "
+        f"reach the district mailbox {mailbox}. To use another address, "
+        "change the District mailbox first."
+    )
+
+
+def _check_reply_address(key, resolve) -> None:
+    problem = reply_address_blocker(key, resolve)
+    if problem:
+        raise ValidationError(problem)
 
 
 def enable_blocker(key: str) -> str | None:

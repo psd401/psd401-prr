@@ -372,6 +372,11 @@ class ReplyAddressMatchesMailboxTests(_SaveTestCase):
         self.assertEqual(
             runtime.get("PRR_CORRESPONDENCE_REPLY_LOCAL_PART"), "PUBLICRECORDS"
         )
+        # A domain is stored lower-cased; the row shows the save was accepted.
+        self.assertEqual(
+            AppSetting.objects.get(key="PRR_CORRESPONDENCE_REPLY_DOMAIN").value,
+            "psd401.net",
+        )
 
 
 class RestartFreeTests(_SaveTestCase):
