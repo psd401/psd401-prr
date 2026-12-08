@@ -36,7 +36,7 @@ const shared = {
   // doubles that during a reload, alongside Postgres and the application.
   instanceType: "t3a.large",
   volumeSizeGiB: 50,
-  // The district technology alerts mailbox (Hagel, 2026-10-13).
+  // The district technology alerts mailbox (the CIO, 2026-10-13).
   alarmEmails: ["techalerts@psd401.net"],
 } as const;
 

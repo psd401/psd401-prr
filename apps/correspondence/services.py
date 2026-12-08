@@ -319,6 +319,37 @@ SYSTEM_PREPARED_DRAFT_KINDS = frozenset(
     }
 )
 
+def _closed_case_permits(correspondence) -> bool:
+    """Whether this message may still go out on a closed request.
+
+    Only the notice for a renewed link: renewing an expired link re-offers
+    records already released after a case closed as fulfilled (CIO decision
+    2026-12-07). So the case must be closed as fulfilled, the notice must be
+    an installment notice drafted after the case closed (a renewal is always
+    drafted then; a first-release notice left over from before closure is
+    not), and its installment must be released and not revoked. Every other
+    message stays refused once a case closes.
+    """
+    if correspondence.kind != Correspondence.Kind.INSTALLMENT_NOTICE:
+        return False
+    prr = correspondence.request
+    if (
+        prr.status != RequestStatus.FULFILLED
+        or prr.closed_at is None
+        or correspondence.created_at <= prr.closed_at
+    ):
+        return False
+    installment_id = (correspondence.draft_metadata or {}).get("installment_id")
+    if isinstance(installment_id, bool) or not isinstance(installment_id, int):
+        return False
+    return Installment.objects.filter(
+        pk=installment_id,
+        request_id=correspondence.request_id,
+        released_at__isnull=False,
+        revoked_at__isnull=True,
+    ).exists()
+
+
 REQUEST_LIFECYCLE_EFFECT_KINDS = frozenset(
     {
         Correspondence.Kind.ACKNOWLEDGMENT,
@@ -1353,6 +1384,7 @@ def create_installment_notice_draft(
     installment,
     is_final: bool,
     actor,
+    _renewing_on_closed_case: bool = False,
 ) -> Correspondence:
     """Draft one installment notice from the installment itself.
 
@@ -1360,9 +1392,19 @@ def create_installment_notice_draft(
     the composer was one transcription error away from sending a requester to
     somewhere that was not this installment -- or to somewhere that was not
     the District at all.
+
+    On a closed case the only notice that may be drafted is the one for an
+    expired link just renewed (``release_installment_with_notice`` passes
+    ``_renewing_on_closed_case``); that keeps ``_closed_case_permits`` to
+    renewals alone.
     """
     if installment.request_id != prr.pk:
         raise ValidationError("The installment must belong to this request.")
+    if prr.status in CLOSED_STATUSES and not _renewing_on_closed_case:
+        raise ValidationError(
+            "This request is closed; an installment notice is drafted on a "
+            "closed case only when an expired link is renewed."
+        )
     metadata = _validated_installment_release_snapshot(
         installment,
         is_final=is_final,
@@ -3516,7 +3558,7 @@ def _queue_approved(
     _check_version(correspondence, expected_version)
     if correspondence.status != Correspondence.Status.APPROVED:
         raise ValidationError("Only approved correspondence may be queued.")
-    if prr.status in CLOSED_STATUSES:
+    if prr.status in CLOSED_STATUSES and not _closed_case_permits(correspondence):
         raise ValidationError(
             "Correspondence cannot be queued after the request is closed."
         )
@@ -4009,7 +4051,10 @@ def retry_delivery(
         _require_automated_outbound_enabled()
     actor = _require_records_officer(actor)
     _check_version(delivery, expected_version)
-    if correspondence.request.status in CLOSED_STATUSES:
+    if (
+        correspondence.request.status in CLOSED_STATUSES
+        and not _closed_case_permits(correspondence)
+    ):
         raise ValidationError(
             "Correspondence cannot be retried after the request is closed."
         )
@@ -4904,6 +4949,7 @@ def claim_delivery(
     if (
         correspondence.request.status in CLOSED_STATUSES
         and delivery.status == CorrespondenceDelivery.Status.PENDING
+        and not _closed_case_permits(correspondence)
     ):
         raise DeliveryNotClaimable(delivery.status)
     if (
