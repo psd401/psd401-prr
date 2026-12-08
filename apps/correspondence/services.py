@@ -319,6 +319,27 @@ SYSTEM_PREPARED_DRAFT_KINDS = frozenset(
     }
 )
 
+def _closed_case_permits(correspondence) -> bool:
+    """Whether this message may still go out on a closed request.
+
+    Only an installment notice for records the case already released, on an
+    installment that is not revoked: renewing an expired link re-offers the
+    same package after a case closed as fulfilled (CIO decision 2026-12-07).
+    Every other kind of requester mail stays refused once a case closes.
+    """
+    if correspondence.kind != Correspondence.Kind.INSTALLMENT_NOTICE:
+        return False
+    installment_id = (correspondence.draft_metadata or {}).get("installment_id")
+    if isinstance(installment_id, bool) or not isinstance(installment_id, int):
+        return False
+    return Installment.objects.filter(
+        pk=installment_id,
+        request_id=correspondence.request_id,
+        released_at__isnull=False,
+        revoked_at__isnull=True,
+    ).exists()
+
+
 REQUEST_LIFECYCLE_EFFECT_KINDS = frozenset(
     {
         Correspondence.Kind.ACKNOWLEDGMENT,
@@ -3516,7 +3537,7 @@ def _queue_approved(
     _check_version(correspondence, expected_version)
     if correspondence.status != Correspondence.Status.APPROVED:
         raise ValidationError("Only approved correspondence may be queued.")
-    if prr.status in CLOSED_STATUSES:
+    if prr.status in CLOSED_STATUSES and not _closed_case_permits(correspondence):
         raise ValidationError(
             "Correspondence cannot be queued after the request is closed."
         )
@@ -4009,7 +4030,10 @@ def retry_delivery(
         _require_automated_outbound_enabled()
     actor = _require_records_officer(actor)
     _check_version(delivery, expected_version)
-    if correspondence.request.status in CLOSED_STATUSES:
+    if (
+        correspondence.request.status in CLOSED_STATUSES
+        and not _closed_case_permits(correspondence)
+    ):
         raise ValidationError(
             "Correspondence cannot be retried after the request is closed."
         )
@@ -4904,6 +4928,7 @@ def claim_delivery(
     if (
         correspondence.request.status in CLOSED_STATUSES
         and delivery.status == CorrespondenceDelivery.Status.PENDING
+        and not _closed_case_permits(correspondence)
     ):
         raise DeliveryNotClaimable(delivery.status)
     if (

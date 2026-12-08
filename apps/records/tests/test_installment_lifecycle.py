@@ -1117,3 +1117,114 @@ class ReleaseAndSendEdgeTests(_InstallmentTestCase):
                 self.prr.number, actor=self.officer, item_ids=[item.pk],
             )
         self.assertFalse(Installment.objects.exists())
+
+
+@override_settings(
+    OBJECT_STORE={"bucket": "records"},
+    PORTAL_BASE_URL="https://prr.psd401.net",
+    PRR_CORRESPONDENCE_OUTBOUND_ENABLED=True,
+    PRA_OFFICER_EMAIL="records@psd401.net",
+)
+class ClosedCaseLinkRenewalTests(_InstallmentTestCase):
+    """An expired link renews on a closed case without reopening it (2026-12-07).
+
+    A case is usually closed as fulfilled once its records go out, so the
+    link expires after closure. Renewing re-offers records already
+    released; it releases nothing new, and the case stays closed.
+    """
+
+    def _released_then_closed(self):
+        payload = b"%PDF-1.7 vendor list"
+        item = self.make_item("vendors.pdf")
+        RecordItem.objects.filter(pk=item.pk).update(
+            sha256=hashlib.sha256(payload).hexdigest(),
+            content_length=len(payload),
+        )
+        installment = create_installment(
+            self.prr.number, actor=self.officer, item_ids=[item.pk],
+        )
+        client = FakeObjectClient({f"records/{self.prr.id}/vendors.pdf": payload})
+        prepare_installment(installment.pk, actor=self.officer, _client=client)
+        released, first_url, _notice = release_installment_and_send_notice(
+            installment.pk, actor=self.officer, is_final=True,
+        )
+        PublicRecordsRequest.objects.filter(pk=self.prr.pk).update(
+            status=RequestStatus.FULFILLED, closed_at=timezone.now(),
+        )
+        Installment.objects.filter(pk=released.pk).update(
+            download_expires_at=timezone.now() - timedelta(seconds=1),
+        )
+        return released, first_url
+
+    def test_an_expired_link_on_a_closed_case_renews_and_its_notice_sends(self):
+        from apps.correspondence import services as correspondence_services
+        from apps.correspondence import transport
+
+        released, first_url = self._released_then_closed()
+
+        renewed, new_url, notice = release_installment_and_send_notice(
+            released.pk, actor=self.officer, is_final=True,
+        )
+
+        self.assertNotEqual(new_url, first_url)
+        self.assertGreater(renewed.download_expires_at, timezone.now())
+        self.assertEqual(notice.status, Correspondence.Status.QUEUED)
+        self.assertEqual(notice.approved_metadata["download_url"], new_url)
+        # The mail worker can pick it up and record it sent.
+        delivery = CorrespondenceDelivery.objects.get(correspondence=notice)
+        integration = transport.system_transport_principal()
+        claim = correspondence_services.claim_delivery(delivery, actor=integration)
+        correspondence_services.report_delivery_result(
+            delivery,
+            actor=integration,
+            attempt_id=claim.attempt.id,
+            outcome="sent",
+            provider_message_id="gmail-renewal",
+            provider_thread_id="gmail-thread-renewal",
+            provider_timestamp=timezone.now(),
+            provider_metadata={"http_status": 200},
+        )
+        notice.refresh_from_db()
+        self.assertEqual(notice.status, Correspondence.Status.SENT)
+        # The case stays closed.
+        self.prr.refresh_from_db()
+        self.assertEqual(self.prr.status, RequestStatus.FULFILLED)
+
+    def test_a_closed_case_still_refuses_a_first_release(self):
+        item = self.make_item("unreleased.pdf")
+        installment = create_installment(
+            self.prr.number, actor=self.officer, item_ids=[item.pk],
+        )
+        PublicRecordsRequest.objects.filter(pk=self.prr.pk).update(
+            status=RequestStatus.FULFILLED, closed_at=timezone.now(),
+        )
+        with self.assertRaisesMessage(ValidationError, "reopen it before releasing"):
+            release_installment(installment.pk, actor=self.officer)
+
+    def test_a_closed_case_still_refuses_other_requester_mail(self):
+        from apps.correspondence import services as correspondence_services
+        from apps.correspondence.models import CorrespondenceRecipient
+
+        draft = correspondence_services.create_authored_draft(
+            self.prr,
+            kind=Correspondence.Kind.GENERAL,
+            subject="Follow-up",
+            body="A general follow-up.",
+            actor=self.officer,
+            recipients=[{
+                "recipient_type": CorrespondenceRecipient.RecipientType.TO,
+                "email": "requester@example.org",
+                "display_name": "Requester",
+                "requester": self.prr.requester,
+            }],
+        )
+        approved = correspondence_services.approve_draft(
+            draft, actor=self.officer, expected_version=draft.version,
+        )
+        PublicRecordsRequest.objects.filter(pk=self.prr.pk).update(
+            status=RequestStatus.FULFILLED, closed_at=timezone.now(),
+        )
+        with self.assertRaisesMessage(ValidationError, "after the request is closed"):
+            correspondence_services.queue_approved(
+                approved, actor=self.officer, expected_version=approved.version,
+            )

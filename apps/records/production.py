@@ -399,7 +399,13 @@ def release_installment(
             "A revoked installment cannot be released again; create a new "
             "installment for these records."
         )
-    if installment.request.status in CLOSED_STATUSES:
+    # A closed case may renew an expired link to records it already
+    # released (CIO decision 2026-12-07): that re-offers the same package and
+    # releases nothing new. A first release still needs an open case.
+    if (
+        installment.request.status in CLOSED_STATUSES
+        and installment.released_at is None
+    ):
         raise ValidationError(
             "This request is closed; reopen it before releasing records."
         )
