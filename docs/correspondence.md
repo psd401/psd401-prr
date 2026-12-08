@@ -700,7 +700,11 @@ request back to gathering.
 A request cannot close while any delivery is pending, claimed, awaiting
 reconciliation, retryable, or failed; an officer must first resolve or cancel
 the unsent correspondence. Closed requests cannot be reopened by the lifecycle
-service, cannot queue/retry/claim a new send, and a stale successful
+service, cannot queue/retry/claim a new send (one exception: on a case closed
+as fulfilled, the installment notice for a renewed download link -- drafted
+after the case closed, for a released and unrevoked installment whose link had
+expired -- may queue, retry, and be claimed; CIO decision 2026-12-07), and a
+stale successful
 clarification/acknowledgment/estimate/denial callback rolls back rather than
 leaving a closed timestamp beside a contradictory communication state.
 
