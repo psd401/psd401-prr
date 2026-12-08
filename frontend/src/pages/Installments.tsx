@@ -86,6 +86,7 @@ interface Installment {
   fee_paid_at: string | null
   released_at: string | null
   download_expires_at: string | null
+  released_as_final?: boolean | null
   item_count: number
   package_prepared_at: string | null
   package_prepared_by_username: string | null
@@ -950,7 +951,10 @@ export function Installments({
                               release.reset()
                               setReleasedLink('')
                               setReleasedNoticeId('')
-                              setIsFinal(false)
+                              // Start from what the requester was told, so a
+                              // final installment is not reannounced as one
+                              // with more to come.
+                              setIsFinal(r.released_as_final === true)
                               setReleasing(r)
                             }}
                           >
