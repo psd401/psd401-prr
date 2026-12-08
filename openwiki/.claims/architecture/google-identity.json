@@ -1,0 +1,360 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:d71d8cdee5bf061e48b4940d14a81838e6b1d21596e18baf8ba1bb428ac60f8f",
+  "claims": [
+    {
+      "id": "claim_9e296e5be5ee486197e7bf507a0648fb",
+      "statement": "In Google mode, staff sign in through a direct Google Workspace OIDC authorization-code flow; the password backend answers only in local mode or while break-glass password sign-in is enabled.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/auth_backends.py",
+          "version": "repo-file-v1:sha256:b2cc43152480efd8879ad6d0c64b90272a64b59fe423c66c5b66447c766cd330"
+        },
+        {
+          "resource": "repo://apps/api/oidc.py",
+          "version": "repo-file-v1:sha256:b7f09038d94a319607cb62abbf3531ce60d9087db5f89f6861f72601e4fe44c3"
+        }
+      ]
+    },
+    {
+      "id": "claim_402f6f48a2d74def9a3dc42e113be011",
+      "statement": "The OIDC backend rejects an ID token unless its issuer is a Google accounts issuer, the configured client ID is in the audience, and the authorized presenter (azp) equals the client ID.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/oidc.py",
+          "version": "repo-file-v1:sha256:b7f09038d94a319607cb62abbf3531ce60d9087db5f89f6861f72601e4fe44c3"
+        }
+      ]
+    },
+    {
+      "id": "claim_2fa3b14627cd4938a995fae73c6c9468",
+      "statement": "Sign-in requires a verified email, a subject, and a hosted-domain claim equal to the configured Workspace sign-in domain; otherwise the sign-in is refused.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/identity.py",
+          "version": "repo-file-v1:sha256:c48704418490afaa4df4820e4f0c20163408880f92cd4c38469bf1c447b3f87f"
+        }
+      ]
+    },
+    {
+      "id": "claim_01e73677ec7949f5a1a0ab7b0847fa80",
+      "statement": "The immutable Google sub claim is the identity key (unique on StaffIdentity); email is never used to identify a person, and an existing local account is linked to a Google subject only after a one-use administrator link approval, with two or more email matches refused.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/identity.py",
+          "version": "repo-file-v1:sha256:c48704418490afaa4df4820e4f0c20163408880f92cd4c38469bf1c447b3f87f"
+        },
+        {
+          "resource": "repo://apps/api/models.py",
+          "version": "repo-file-v1:sha256:9e90f1c7ce77768c3f41dfed1723a4e1be526a394f72ae184692d5fe32c62539"
+        }
+      ]
+    },
+    {
+      "id": "claim_797ad46919d14356b34ed413d9be55bc",
+      "statement": "Google users are provisioned just in time with an unusable password and staff flag only when the resolved role set is non-empty and the account is active; provisioning replaces the managed role groups with the resolved roles and writes an identity.google_login audit row.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/identity.py",
+          "version": "repo-file-v1:sha256:c48704418490afaa4df4820e4f0c20163408880f92cd4c38469bf1c447b3f87f"
+        }
+      ]
+    },
+    {
+      "id": "claim_0987a93441254850bdac8ff3a6eb7cac",
+      "statement": "The application defines five stable staff roles (Records Officer, Intake Clerk, Department Liaison, Reviewer, Application Admin), and Intake Clerk is excluded from the general workflow role set WORKFLOW_STAFF_ROLES.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/identity.py",
+          "version": "repo-file-v1:sha256:c48704418490afaa4df4820e4f0c20163408880f92cd4c38469bf1c447b3f87f"
+        },
+        {
+          "resource": "repo://apps/api/models.py",
+          "version": "repo-file-v1:sha256:9e90f1c7ce77768c3f41dfed1723a4e1be526a394f72ae184692d5fe32c62539"
+        }
+      ]
+    },
+    {
+      "id": "claim_9d28572d3acd4a1181f556f9e2cac99c",
+      "statement": "Each GoogleGroupRoleMapping ties one Workspace group to one role, restricted to the PRR_GOOGLE_GROUP_ALLOWED_DOMAINS setting and unique per role and group pair, so one group may map to several roles while each role still needs its own audited mapping row.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/models.py",
+          "version": "repo-file-v1:sha256:9e90f1c7ce77768c3f41dfed1723a4e1be526a394f72ae184692d5fe32c62539"
+        },
+        {
+          "resource": "repo://apps/api/resources/identity_config.py",
+          "version": "repo-file-v1:sha256:2b5a94a9e0cd79edc48edcbc78571b743d8b9769ea6fdbaf661b779c95fc3ffe"
+        }
+      ]
+    },
+    {
+      "id": "claim_4f0a2f56e5c14c15b5cc8f2c40056e14",
+      "statement": "Group-derived roles come from a keyless, read-only directory lookup that checks only whether the named user is a direct member of each active configured group via Cloud Identity groups lookup and memberships lookup; a 404 means not a member, and other directory errors raise GoogleDirectoryUnavailable without enumerating members.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/identity.py",
+          "version": "repo-file-v1:sha256:c48704418490afaa4df4820e4f0c20163408880f92cd4c38469bf1c447b3f87f"
+        }
+      ]
+    },
+    {
+      "id": "claim_87c9755a0a90468e8870564855cbfc4e",
+      "statement": "Managed role groups are derived state: each refresh replaces the user's managed role groups with the freshly resolved set and audits a roles-changed event when the set differs.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/identity.py",
+          "version": "repo-file-v1:sha256:c48704418490afaa4df4820e4f0c20163408880f92cd4c38469bf1c447b3f87f"
+        }
+      ]
+    },
+    {
+      "id": "claim_e79d7a4164d344b6812891b8d80a774d",
+      "statement": "Direct role grants (DirectStaffRoleGrant) name one exact Workspace address and role, require a reason of at least 20 characters, are audited, union with group-derived roles, never subtract them, and are read without calling any Google API.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/identity.py",
+          "version": "repo-file-v1:sha256:c48704418490afaa4df4820e4f0c20163408880f92cd4c38469bf1c447b3f87f"
+        },
+        {
+          "resource": "repo://apps/api/models.py",
+          "version": "repo-file-v1:sha256:9e90f1c7ce77768c3f41dfed1723a4e1be526a394f72ae184692d5fe32c62539"
+        },
+        {
+          "resource": "repo://apps/api/resources/identity_config.py",
+          "version": "repo-file-v1:sha256:2b5a94a9e0cd79edc48edcbc78571b743d8b9769ea6fdbaf661b779c95fc3ffe"
+        }
+      ]
+    },
+    {
+      "id": "claim_5a7abbb5fcc04a438eb6a26ab8f196e2",
+      "statement": "Deactivating a direct grant removes its role at the holder's next authorization refresh, the same as losing group membership.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/identity.py",
+          "version": "repo-file-v1:sha256:c48704418490afaa4df4820e4f0c20163408880f92cd4c38469bf1c447b3f87f"
+        },
+        {
+          "resource": "repo://apps/api/models.py",
+          "version": "repo-file-v1:sha256:9e90f1c7ce77768c3f41dfed1723a4e1be526a394f72ae184692d5fe32c62539"
+        }
+      ]
+    },
+    {
+      "id": "claim_f7e9a7f75afa4759a18f2a0767112041",
+      "statement": "The last-admin guard counts both active Application Admin group mappings and active Application Admin direct grants under row locks, and refuses deactivating, changing, or deleting the last active one from either source.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/identity_config.py",
+          "version": "repo-file-v1:sha256:2b5a94a9e0cd79edc48edcbc78571b743d8b9769ea6fdbaf661b779c95fc3ffe"
+        }
+      ]
+    },
+    {
+      "id": "claim_3c9d68bc9a01454aa95ef2393d06cb02",
+      "statement": "Creating or changing a mapping or grant that assigns the Records Officer role requires the acting user to hold Records Officer authority; Application Admin manages configuration but cannot approve, queue, or transition legal correspondence.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/identity_config.py",
+          "version": "repo-file-v1:sha256:2b5a94a9e0cd79edc48edcbc78571b743d8b9769ea6fdbaf661b779c95fc3ffe"
+        },
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+        }
+      ]
+    },
+    {
+      "id": "claim_e94555d1f91e476eaed99b73f4b9f5b6",
+      "statement": "The StaffOIDC revalidation middleware re-resolves a Google user's roles when the last check is older than PRR_GOOGLE_GROUP_RECHECK_SECONDS; an empty result revokes the user's sessions and returns 403.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/middleware.py",
+          "version": "repo-file-v1:sha256:b5816b262435e1709b163348bc4155fa8742cc061347abd2a28c45169e8d3e0f"
+        }
+      ]
+    },
+    {
+      "id": "claim_4de2edcc00774c9689787cb5856da312",
+      "statement": "The DRF permission layer applies the same due-check to API and token-authenticated staff calls, so an attributed personal token cannot outlive a group removal.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/permissions.py",
+          "version": "repo-file-v1:sha256:40bd0ba13207df028287c1ad4712fbba37c466e7a01a6b0ecc259aa31fe2b488"
+        }
+      ]
+    },
+    {
+      "id": "claim_4d0d221d6e4a4e96841d68e815577633",
+      "statement": "When the directory is unavailable and the last successful membership check is older than PRR_GOOGLE_GROUP_MAX_STALE_SECONDS, the session is ended with a 503 instead of trusting stale roles; the registry requires max staleness not to be shorter than the recheck interval.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/middleware.py",
+          "version": "repo-file-v1:sha256:b5816b262435e1709b163348bc4155fa8742cc061347abd2a28c45169e8d3e0f"
+        },
+        {
+          "resource": "repo://apps/configuration/registry.py",
+          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+        }
+      ]
+    },
+    {
+      "id": "claim_0cc29302282d4611bdfdebee322eb86f",
+      "statement": "A holder of a direct grant keeps access when the directory is unreachable and continues on grants alone, so an outage can narrow their roles but never widen them.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/identity.py",
+          "version": "repo-file-v1:sha256:c48704418490afaa4df4820e4f0c20163408880f92cd4c38469bf1c447b3f87f"
+        }
+      ]
+    },
+    {
+      "id": "claim_4554f7f7625f478dbef83298a9857b9d",
+      "statement": "Every mapping or grant change expires Google authorizations: it clears the last-check timestamp of every Google identity and deletes other Google principals' sessions, while the acting administrator's own session is kept.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/identity.py",
+          "version": "repo-file-v1:sha256:c48704418490afaa4df4820e4f0c20163408880f92cd4c38469bf1c447b3f87f"
+        },
+        {
+          "resource": "repo://apps/api/resources/identity_config.py",
+          "version": "repo-file-v1:sha256:2b5a94a9e0cd79edc48edcbc78571b743d8b9769ea6fdbaf661b779c95fc3ffe"
+        }
+      ]
+    },
+    {
+      "id": "claim_8acb8a8be7674685913667398c66078c",
+      "statement": "Human-only workflow actions re-read the actor and lock the user and group-membership rows in the same transaction; lock_authorized_staff in the work queue and require_current_human_staff in correspondence refuse unless the actor is still active staff holding the required role.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/authorization.py",
+          "version": "repo-file-v1:sha256:de4de35dec8576f2a65a21e41cc37bb451103a9eb7c5d540c7cdf00c9e523796"
+        },
+        {
+          "resource": "repo://apps/work_queue/authorization.py",
+          "version": "repo-file-v1:sha256:bdd085bc072b18ceaf1a69bf14675607f29f38429623feec48f686c36d0d7022"
+        },
+        {
+          "resource": "repo://apps/work_queue/services.py",
+          "version": "repo-file-v1:sha256:6421c2bce23f9b4f536cfd89d0584a14b227e5eb9cb926ff441aebaff1d3cf41"
+        }
+      ]
+    },
+    {
+      "id": "claim_d35acd4de10c442ba3d149646c4178ef",
+      "statement": "Liaison-only users are limited to cases with an assigned collection task or an assigned collection or correspondence-draft work item; users who also hold Records Officer are not narrowed.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/case_scope.py",
+          "version": "repo-file-v1:sha256:f7604f092771d31c48cee0e8ba992197fea78421acf5579db4157fd25134e23e"
+        }
+      ]
+    },
+    {
+      "id": "claim_de950b23cbab4eb59d4d55ef6807df62",
+      "statement": "Sign-in and group-lookup settings are registry-managed application settings read at runtime, including PRR_AUTH_MODE defaulting to google, a write-only client secret, the sign-in domain, and the recheck and staleness intervals, so they change without a redeploy.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/registry.py",
+          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+        },
+        {
+          "resource": "repo://apps/configuration/runtime.py",
+          "version": "repo-file-v1:sha256:5a4b1b56509d7841666882e497ef0468084d42caf1a5927cddca3d26d692c662"
+        }
+      ]
+    },
+    {
+      "id": "claim_cce2ec693f6047fb88ff8be9716807a1",
+      "statement": "Any change to a sign-in key, in either direction, is refused if it would leave no Application Admin able to sign in through local mode, Google mode, or the break-glass route.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/signin.py",
+          "version": "repo-file-v1:sha256:1bdb893d07257a227b446a6fbe25a1d73b276af7c9eb0142dc0dec2f7d2c57b6"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f6b9c78667048f8b81303f303bd4e4d",
+      "statement": "The break-glass Django admin route returns 404 for every /admin/ path while PRR_ENABLE_ADMIN is off, and password sign-in while Google is the mode requires PRR_BREAK_GLASS_PASSWORD_AUTH; both read the settings store and fail closed if it cannot be read.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/auth_backends.py",
+          "version": "repo-file-v1:sha256:b2cc43152480efd8879ad6d0c64b90272a64b59fe423c66c5b66447c766cd330"
+        },
+        {
+          "resource": "repo://apps/api/middleware.py",
+          "version": "repo-file-v1:sha256:b5816b262435e1709b163348bc4155fa8742cc061347abd2a28c45169e8d3e0f"
+        },
+        {
+          "resource": "repo://apps/configuration/registry.py",
+          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+        }
+      ]
+    },
+    {
+      "id": "claim_5088e068499542cdb6b82752ddbd5457",
+      "statement": "Local development mode grants implicit roles from PRR_LOCAL_IMPLICIT_STAFF_ROLES only to users with no managed group roles, and production rejects local mode.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/identity.py",
+          "version": "repo-file-v1:sha256:c48704418490afaa4df4820e4f0c20163408880f92cd4c38469bf1c447b3f87f"
+        },
+        {
+          "resource": "repo://config/settings.py",
+          "version": "repo-file-v1:sha256:bc56b6d99e73ee60ff47ed9dff2498cdaadde4e78cbbd242efdfdbab98de0e9f"
+        },
+        {
+          "resource": "repo://docs/security.md",
+          "version": "repo-file-v1:sha256:12dfbc08ed2af05b4759212964257e6601fa96b130943644649ab9869224317a"
+        }
+      ]
+    },
+    {
+      "id": "claim_f032d554579d446a9a5a372626cd04fb",
+      "statement": "The group reader is a dedicated service account federated only from the production AWS runtime through Workload Identity; no private key is created, no domain-wide delegation is configured, and the token-creator binding is granted to the Gmail and Vault identities but not the group reader.",
+      "evidence": [
+        {
+          "resource": "repo://docs/compliance-rules.md",
+          "version": "repo-file-v1:sha256:fab003774b283de5794ec1d268aa1ad87f561f31d6535ae240fdee4e28e41dee"
+        },
+        {
+          "resource": "repo://infra/terraform/google-identity/main.tf",
+          "version": "repo-file-v1:sha256:24fdef7906641b9d0fb1f9991a3bc68b4054ebf36f80e05c7889a7f1ed0fc7ee"
+        }
+      ]
+    },
+    {
+      "id": "claim_aefb3641e6e34e4dbd9858c52557edb7",
+      "statement": "The group reader requests only the Cloud Identity groups read-only scope; it loads the configured credential file when set and otherwise uses the container's default identity, and saving its credential setting runs a live directory check whose result is recorded.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/identity.py",
+          "version": "repo-file-v1:sha256:c48704418490afaa4df4820e4f0c20163408880f92cd4c38469bf1c447b3f87f"
+        },
+        {
+          "resource": "repo://apps/configuration/verification.py",
+          "version": "repo-file-v1:sha256:57a1af5ee3d685c4d84ac522a079f5d946635132ac92fdd9a68171d4f0cd62fb"
+        }
+      ]
+    },
+    {
+      "id": "claim_679450a129d349e98e96216f53947364",
+      "statement": "Per the security model, the Workspace Groups Reader role is granted to the group reader once so that new mappings need no per-group Google Admin work, and that role's compensating controls are the exact workload-identity trust, no key, read-only scope, configured-group-only calls, and fail-closed sessions.",
+      "evidence": [
+        {
+          "resource": "repo://docs/compliance-rules.md",
+          "version": "repo-file-v1:sha256:fab003774b283de5794ec1d268aa1ad87f561f31d6535ae240fdee4e28e41dee"
+        },
+        {
+          "resource": "repo://docs/security.md",
+          "version": "repo-file-v1:sha256:12dfbc08ed2af05b4759212964257e6601fa96b130943644649ab9869224317a"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

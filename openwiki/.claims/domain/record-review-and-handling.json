@@ -1,0 +1,328 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:1862f8541f22bcab6fc64d5693f44bf21e3354914c56d5679ed6a08b9dfad372",
+  "claims": [
+    {
+      "id": "claim_f6dc0b422a7b43e1ac4ae785da22d404",
+      "statement": "handling_for classifies a record by its normalized media type first: application/pdf is PREVIEW; the convertible media-type set (Office, text, CSV, HTML, XML, JSON, RFC822 email, Outlook) and any image/ type is CONVERT; video/ and audio/ prefixes are MEDIA. Only when the media type matches none of these, including generic application/octet-stream, does the filename extension decide, and an unrecognized extension yields OPAQUE.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/handling.py",
+          "version": "repo-file-v1:sha256:1d92103173878ee02fb971bd7ab937abdf658281a4950c91c6ca0dcf7b24f3dc"
+        }
+      ]
+    },
+    {
+      "id": "claim_18f2882aef7548388f6558d6d5fa6600",
+      "statement": "Handling is derived on every read rather than stored: handling_for_item applies the same classification to a RecordItem's content_type and original_filename, and the record-item serializer returns handling, handling_label, and handling_detail computed from it.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/records_misc.py",
+          "version": "repo-file-v1:sha256:37f54daa48be4d84ffdf4e3d454d112c003eff39858631626beb5470872135b0"
+        },
+        {
+          "resource": "repo://apps/records/handling.py",
+          "version": "repo-file-v1:sha256:1d92103173878ee02fb971bd7ab937abdf658281a4950c91c6ca0dcf7b24f3dc"
+        }
+      ]
+    },
+    {
+      "id": "claim_035aba541d1f4370988c3a8d17b317a4",
+      "statement": "build_derivative returns immediately when a record already has a READY derivative, so retrying conversion cannot create a second reading copy. PREVIEW records are recorded with no derivative, MEDIA and OPAQUE records are recorded as UNSUPPORTED with a stated reason, and CONVERT records larger than PRR_DERIVATIVE_MAX_SOURCE_BYTES are UNSUPPORTED before any conversion starts.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/derivatives.py",
+          "version": "repo-file-v1:sha256:6539738bd4b6216686e099bd8dee4c0107ecdfd5300414d2b51d83b521534e43"
+        }
+      ]
+    },
+    {
+      "id": "claim_e2d89c91191b4c21a684b1a40b261258",
+      "statement": "A rendition is stored as a new immutable object with its own key, digest, and length, and the original record's storage key, digest, and length are never replaced; the original remains what an unredacted release delivers.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/derivatives.py",
+          "version": "repo-file-v1:sha256:6539738bd4b6216686e099bd8dee4c0107ecdfd5300414d2b51d83b521534e43"
+        }
+      ]
+    },
+    {
+      "id": "claim_eff2ad5eb95b48e28eb780bed6edb688",
+      "statement": "A DerivativeError with permanent set to true records UNSUPPORTED, while a transient one (missing converter binary, converter timeout) records FAILED. A renderer exception or an empty render also records FAILED, so a failed conversion stays visibly unreviewable rather than appearing as an empty document.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/derivatives.py",
+          "version": "repo-file-v1:sha256:6539738bd4b6216686e099bd8dee4c0107ecdfd5300414d2b51d83b521534e43"
+        }
+      ]
+    },
+    {
+      "id": "claim_407b95736e31485f9922c1235c4c0633",
+      "statement": "Office conversion runs headless LibreOffice on an explicit suffix allowlist, under a wall-clock timeout (PRR_OFFICE_CONVERTER_TIMEOUT_SECONDS), with its own HOME and a per-run UserInstallation profile so concurrent conversions do not share a profile. Outlook .msg is declined with instructions rather than rendered, because no parser is installed.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/derivatives.py",
+          "version": "repo-file-v1:sha256:6539738bd4b6216686e099bd8dee4c0107ecdfd5300414d2b51d83b521534e43"
+        }
+      ]
+    },
+    {
+      "id": "claim_0e7b0c88438444558f76b2d6f462ab02",
+      "statement": "Derivative creation is queued, not inline: scanned or uploaded CONVERT records are set to PENDING and build_record_derivative is enqueued, Vault ingest schedules the same call on transaction commit, and build_pending_record_derivatives runs every ten minutes with a limit of 25 to retry CONVERT records in NONE, PENDING, or FAILED states that lack a derivative storage key. UNSUPPORTED records are not retried.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/scanned_records.py",
+          "version": "repo-file-v1:sha256:31ee35aae1342589ee1913832632194cff3d7c3e291554f437c2a4621fbf04cf"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+        },
+        {
+          "resource": "repo://apps/records/vault_ingest.py",
+          "version": "repo-file-v1:sha256:26bcbd5a7e0726968075cd0cad741af312c21bbfff845ca69d43d22c59909916"
+        },
+        {
+          "resource": "repo://config/celery.py",
+          "version": "repo-file-v1:sha256:77abf0271b24d1cbf9b5bdd96b635c5089993acea6c52250f3154f683c6a77fc"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d25bebf106c469882519525e8df7a56",
+      "statement": "The preview path is raster-only and verified: a record is previewable when it has a READY derivative or is already a PDF within PRR_RECORD_PREVIEW_MAX_BYTES; preview pages render to PNG from the verified stored object (rendition when ready, original otherwise), and each page render is audited.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/preview.py",
+          "version": "repo-file-v1:sha256:0f6bed018cbdc0ae420b70f5b36d1ad14b1332155202317068ea0b7c99c7d525"
+        }
+      ]
+    },
+    {
+      "id": "claim_3b854cdfa61e4f98b924d7c67e61395d",
+      "statement": "Every Redaction and MediaRedaction carries a non-nullable ExemptionCitation foreign key with on_delete PROTECT, so a redaction cannot exist without an exemption citation; the RCW 42.56.210(3) exemption and withholding log is generated from these rows and withheld-record bases.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/exemption_logs.py",
+          "version": "repo-file-v1:sha256:59cac670f54a3d7193b7941740e3f98dad5071d54cc1e56219c140dc133cfc9c"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L1712-L1745",
+          "version": "repo-lines-v1:sha256:44a6df6b625d5a2af6ca5903a63e6439336b89a37835d95d4a2055f9306ff795:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkZTIwNjI4YmFkZWY5MmVkZmExNmExNDgxMjU5ZTIzMTA4NTI5MmI1MTY3MDFiZWM1Mjk0YmJlYmM0N2NlMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZDZkYmI0NmY3ODcyNmI2OGE5NWMwYTNkMjJiYzgxYWFhZDQ3M2FhMDNmYjZmNzk0ZDk5OGQzZTEwMzRkMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyMzUzNTZiMjNhODk0ZjgwYjNkZmZjOTQzNzc3MjFmZDc4YWRiYmNlNGNiY2Y1ZGY3MzNkOWNhNGQ2MTMyZDAifQ"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L3136-L3200",
+          "version": "repo-lines-v1:sha256:c9cde972d5ee781736b4f31a09ae614146a2ebe7a974b0698ad28ad0dafc0307:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyNDI3OTQ3MDEyNTQ4NDhmMjQ0NTNjMjcxMTgxYTc3M2Y3MjM3ZjY3MmM2NDVkYTRlZTJhMjgxZWUzYjdkMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMjk2Y2Y3YjEwNTNiYWZhMTEzMTVmYWYyYmIxNzE0YTkzZDhkNzczNGY5YjQxMWNmZjA1N2JmNWJjZjE4NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlMjQ3YjA1ZTZjOWVmZTYxOTcyZjhkMDlmYTY3MTY1NjJkNDk5YTg4ODM3Y2U3OTdlNTYyZjllMTgyZTc2OGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1NDY3ODVhN2FmMWExZjM0ODI3ZmM5ODgxY2U0ZWFhMGNlODZkMzNiYTY2NjcwNmE2OWIzNjk3YzY5ZmE2MDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b7c2358392094ccfb7c9a54a48713a20",
+      "statement": "create_redaction requires the record to be a human-confirmed responsive record and requires an active ExemptionCitation, validates a finite coordinate box and an existing page of the retained PDF, and saves the redaction. Creating a redaction clears any second review and redacted artifact on the record.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/review.py",
+          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+        }
+      ]
+    },
+    {
+      "id": "claim_7196a91024b64c02b496bf9fb547abb4",
+      "statement": "void_redaction keeps the redaction row, its voider, and its reason, and requires a substantive reason of at least ten characters; voiding also clears the second review and the redacted artifact on the record.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/review.py",
+          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+        }
+      ]
+    },
+    {
+      "id": "claim_293708c4bc3947f69a7d0d6d706a0882",
+      "statement": "RecordItem.second_review_required is true for a withheld record whose withholding exemption or any withholding basis requires second review, and for any record with an active redaction citing an exemption that requires second review. approve_second_review refuses a record with no first review and refuses when the second reviewer is the first reviewer.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/models.py#L1227-L1244",
+          "version": "repo-lines-v1:sha256:c57e6701067ac8ced73053b99a6d93c8fc1871bf1b8af5b062bc348b4160a1c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZDAwY2YyNzA5NjRkNDRhMTNkZmFjODc1MmIwOWZjYzQzNWIwZjE5YjMxNmFiY2Y4MWE3YWE2NGJiMTIyZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZGMxZThkMmRlN2I0NDJkNTczZTdhNWMzMzU0N2FjYzk4NTlhMzc1ODRlZGY0NzZjNTNkYzU0MTZkNzkxYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjZmIyZTgzYTNmYjQ3ZDFhYTlhNWQzODRiYzdmYWI4YjI2NzRhZWRiZTc0YmNhNGEwN2ViZmE1Y2U0OGI5YjkifQ"
+        },
+        {
+          "resource": "repo://apps/records/review.py",
+          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+        }
+      ]
+    },
+    {
+      "id": "claim_73625b2463ba409890338308e055614a",
+      "statement": "render_redacted_record refuses without an active redaction and refuses while a required second review is missing; when the active redaction manifest digest is unchanged it returns the existing render, otherwise it burns the redactions into a new immutable PDF and records the manifest digest.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/review.py",
+          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+        }
+      ]
+    },
+    {
+      "id": "claim_cadb6f11b664490d925984e5d95e9180",
+      "statement": "Burn-in rasterizes each page: each active redaction is applied as a black fill annotation, the redactions are applied to the page, and the page is rendered to an image inserted into a new PDF, so the burned-in copy carries no text layer from the redacted page.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/review.py",
+          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+        }
+      ]
+    },
+    {
+      "id": "claim_da56a3dea3a04502a942fd65f7193987",
+      "statement": "Every human review decision (plain review, bulk review, undo) clears the record's second review and its redacted artifact, and every decision stores a ReviewDecision holding the AI suggestion standing at decision time.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/review.py",
+          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+        }
+      ]
+    },
+    {
+      "id": "claim_90f0a890211149de822c99936869d52b",
+      "statement": "bulk_review_records is all-or-nothing over at most 200 records and covers only responsive and non-responsive outcomes; it refuses the whole action, naming the records, when any selected record is withheld, duplicate, or superseded, and refuses a non-responsive outcome when a selected record has active redactions.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/review.py",
+          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+        }
+      ]
+    },
+    {
+      "id": "claim_5b9828e246a44399b989e66bc03c1e22",
+      "statement": "A filter-driven bulk decision is a two-step flow: bulk_review_selection returns a count and a digest of eligible IDs, and bulk_review_confirmed_selection locks the matched rows, re-splits them, and refuses the write with a selection_changed error (HTTP 409) unless the confirmed count and digest still match, so nothing is written when the matched set changed.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/records_misc.py",
+          "version": "repo-file-v1:sha256:37f54daa48be4d84ffdf4e3d454d112c003eff39858631626beb5470872135b0"
+        },
+        {
+          "resource": "repo://apps/records/review.py",
+          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+        }
+      ]
+    },
+    {
+      "id": "claim_8641b1759f794b408e2edd05c621c748",
+      "statement": "A filter decision never overturns withheld, duplicate, or superseded records and counts records already in the requested state or with an active redaction (for non-responsive) as excluded rather than changing them; each changed record gets its own record.reviewed audit row and one record.bulk_reviewed row records the filter with only a search digest.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/records_misc.py",
+          "version": "repo-file-v1:sha256:37f54daa48be4d84ffdf4e3d454d112c003eff39858631626beb5470872135b0"
+        },
+        {
+          "resource": "repo://apps/records/review.py",
+          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+        }
+      ]
+    },
+    {
+      "id": "claim_770af2dce8f84879aec7848b22db5023",
+      "statement": "undo_review reverts only the actor's own latest decision and refuses to undo any decision involving withheld, any record with active redactions, or an earlier decision by another reviewer; an undo to unreviewed clears the derived artifacts and stores a new none decision so agreement stops counting the undone decision.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/review.py",
+          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+        }
+      ]
+    },
+    {
+      "id": "claim_abc175724e974f44bbd8ece3671d79b4",
+      "statement": "Redaction proposal groups are accepted only in PRR_TRUST_REDACTION_MODE batch: create_redaction_batch draws a random sample of PRR_TRUST_BATCH_SAMPLE_SIZE proposals sharing one exemption and pattern and decides nothing; a proposal already covered by a blocked batch cannot be resampled.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/models.py#L3516-L3565",
+          "version": "repo-lines-v1:sha256:802c46d8a41e07e0cd82e116183211ded5b33aaf29b8304015d0d359c37f131b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxZDQwNjdiNWUzODA5NTZhYzQ2NzU5OTQzMWQ2MmZjZmRjOGZhODkzMzViZjU3YjlmMmUyODY2NjkyNWRkMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyNWZhNTA4MTFmNmZhNWE0YTA3MjBkYjUwYjc5YWY3YTg1OWY1YjkwNGZmZTA4Mzg5NDUzM2EwNWExMGQ2M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiNTFjZjQ5ZTYzZGNhMjlmYjkxNjVlNjRiNTc2N2Q0ZWM4NWZmNDU2NDQ0NTdhNTExZjYyMjJiM2EyYWE4YjUifQ"
+        },
+        {
+          "resource": "repo://apps/records/redaction_batches.py",
+          "version": "repo-file-v1:sha256:78d39a8478ff3c4aad653d45d0a21c186d5b065160f49740b6522c899ea15395"
+        }
+      ]
+    },
+    {
+      "id": "claim_534be68a3768450fb9797d0335a4d508",
+      "statement": "decide_redaction_batch requires a judgment for every sampled proposal and no others, requires a reason of at least ten characters for each rejection, and accepts proposals only through accept_redaction_proposal, which creates redactions with each proposal's own exemption citation. If every sampled proposal is accepted the rest are accepted; any sampled rejection blocks the batch and leaves the rest pending for one-at-a-time review.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/redaction_batches.py",
+          "version": "repo-file-v1:sha256:78d39a8478ff3c4aad653d45d0a21c186d5b065160f49740b6522c899ea15395"
+        }
+      ]
+    },
+    {
+      "id": "claim_951caa20728849bc9d6ca8eef75e7a29",
+      "statement": "build_ready_redacted_records renders the redacted PDF for each responsive record with active redactions, skips records awaiting required second review, counts records that cannot be rendered without stopping the run, and writes one redaction.ready_records_built audit row even when a storage error ends the run early.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/redaction_batches.py",
+          "version": "repo-file-v1:sha256:78d39a8478ff3c4aad653d45d0a21c186d5b065160f49740b6522c899ea15395"
+        }
+      ]
+    },
+    {
+      "id": "claim_65892bf78ac24902a9af39e02e9be924",
+      "statement": "Opaque-record dispositions are allowed only for records whose handling is OPAQUE, require a named authenticated actor, one of three bases (opened_elsewhere, described_by_custodian, not_inspectable), reasoning of at least 80 characters, an outcome of responsive, non_responsive, or withheld (withholding requires an exemption), and at most one disposition per record.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/models.py#L3245-L3292",
+          "version": "repo-lines-v1:sha256:4395e3ce8e607253f9bbf2d519d8cb16a079ff8ce89753c1128677bb3e7aea72:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyNDg5YjUwNWQwNGRlZmM0ZGUwOTZhODdjM2Y1OTczZjU1N2Y5MTk2NDk2MjY4ZTVjMGM5ZmQ1YzlhM2JjMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzOTNjNmY4ZTRlODYxMWEwZTA0NzY4YjY2NTNiNmFlNDBmNDczMmE0MThmODU4OTZlOWZhYWFiMDc1OGRkZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5MTI4OTU3NTNjNjdhYTcxZjQ4NDQ1Mzc5ODBkZGE3YTRjMzEyMDFlZmVlZjdiODg5ZjM2ZTE1MjdjYjllNTMifQ"
+        },
+        {
+          "resource": "repo://apps/records/opaque_review.py",
+          "version": "repo-file-v1:sha256:54966458d09e3d763cdd83bbed16e826ed060dbefc8f92bb4d9845c0aec4a588"
+        }
+      ]
+    },
+    {
+      "id": "claim_87b4c35cc27a45e28f384eedbf37c8e9",
+      "statement": "Audio and video redaction is marked by a human per interval with an exemption citation and one treatment; create_media_redaction validates the interval, the normalized region, and the citation, and refuses records that are not audio or video. Face or object detection is deliberately absent.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/media_review.py",
+          "version": "repo-file-v1:sha256:ca3523962fcae67aa1bb47b7815527047a1f74923f8942a540b0ea470f736d07"
+        }
+      ]
+    },
+    {
+      "id": "claim_256d8fe133254b51b45ca7206e26da55",
+      "statement": "render_media_redactions re-encodes the media with ffmpeg (libx264 and aac) rather than stream-copying, refuses records that are not media, not responsive, with no active marks, or with a mark past the end, stores the released copy as a new object with its own digest, and records a manifest digest of the source digest and applied redactions; the original object is not modified.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/media_review.py",
+          "version": "repo-file-v1:sha256:ca3523962fcae67aa1bb47b7815527047a1f74923f8942a540b0ea470f736d07"
+        }
+      ]
+    },
+    {
+      "id": "claim_56008b63e1e846cb841f81089ae646ca",
+      "statement": "readable_text produces a cleaned reading copy of extracted text without writing back to RecordItem.ocr_text, and the text endpoint caps output at READABLE_TEXT_LIMIT (200,000 characters) and writes a record.text_viewed audit entry on each read.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_record_review.py",
+          "version": "repo-file-v1:sha256:fb6b6157aa22ad5229ab1bc9f6afadc4172fcacf9cffae40ea3183419dff25db"
+        },
+        {
+          "resource": "repo://apps/records/readable.py",
+          "version": "repo-file-v1:sha256:0cbafa8d4cb64057a73ea6df9cd1f4be0de954f0f1217369d91b2f6c9187e9b6"
+        }
+      ]
+    },
+    {
+      "id": "claim_2faba3880cb04085a4eb36a2a15bdc9f",
+      "statement": "Cluster groupings read stored facts only and never change review state, tags, or suggestions; the thread grouping links In-Reply-To to Message-ID within the record set, and a mailing list outranks the sender domain as the sender key.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/clusters.py",
+          "version": "repo-file-v1:sha256:411c73a640340bed81aec728076ac1396fa6b49fb2d235127e5b243251157168"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

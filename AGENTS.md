@@ -169,7 +169,7 @@ prerequisites. No dev environment (`dev-prr.psd401.net`, decommissioned 2026-10-
 
 ## Staff UI rules
 
-The staff app has one user: the Records Officer doing the work. Hagel set these
+The staff app has one user: the Records Officer doing the work. The CIO set these
 on 2026-11-23 after an evening of broken, unreachable, and confusing screens.
 
 1. **Plain words.** Name screens, tabs, and buttons the way the officer says them
@@ -185,7 +185,7 @@ on 2026-11-23 after an evening of broken, unreachable, and confusing screens.
    rows, there is a bulk action that finishes the job (send and close), not a
    draft step to click through.
 7. **Sensible defaults.** Lists open on open items; closed is a filter. Do not ask
-   Hagel questions whose answer is obvious.
+   the CIO questions whose answer is obvious.
 8. **Use it before calling it done.** Click through the change in a browser
    against production-like data (Postgres, real roles). Passing tests alone are
    not evidence a screen works.

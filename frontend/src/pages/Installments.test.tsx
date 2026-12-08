@@ -907,3 +907,67 @@ it('says which ready records an open partial installment leaves out', async () =
   )).toBeInTheDocument()
   expect(within(steps).getByRole('button', { name: 'Build package' })).toBeInTheDocument()
 })
+
+it('reopens an expired download with a new link and a new notice', async () => {
+  const expired = {
+    ...row,
+    package_prepared_at: '2026-08-02T19:30:00Z',
+    released_at: '2026-08-02T20:00:00Z',
+    download_expires_at: '2026-08-09T20:00:00Z',
+    contents_locked: true,
+    released_as_final: true,
+  }
+  const newUrl = (
+    'https://prr.psd401.net/requests/PRR-2026-0042/'
+    + 'installments/1/download/new-token/'
+  )
+  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+    if (String(input) === '/api/staff/installments/7/release-and-send/') {
+      return response({
+        ...expired,
+        download_expires_at: '2027-02-05T20:00:00Z',
+        download_url: newUrl,
+        correspondence_id: '22222222-2222-4222-8222-222222222222',
+        correspondence_status: 'queued',
+      })
+    }
+    return listFor(input, [expired])
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  const user = userEvent.setup()
+  renderPage(['records_officer'], 'PRR-2026-0042')
+
+  const requestRow = await installmentRow()
+  await user.click(within(requestRow).getByRole('button', { name: 'Reopen download' }))
+  const dialog = screen.getByRole('dialog', { name: 'Reopen download' })
+  expect(within(dialog).getByText(/new link/i)).toBeInTheDocument()
+  // The requester was told this was the final installment; the new notice
+  // must not say more are coming.
+  expect(within(dialog).getByRole('checkbox')).toBeChecked()
+  await user.click(within(dialog).getByRole('button', { name: 'Reopen and send' }))
+
+  expect(await screen.findByDisplayValue(newUrl)).toBeInTheDocument()
+  expect(fetchMock).toHaveBeenCalledWith(
+    '/api/staff/installments/7/release-and-send/',
+    expect.objectContaining({
+      method: 'POST',
+      body: JSON.stringify({ is_final: true }),
+    }),
+  )
+})
+
+it('offers no reopen while a released download is still open', async () => {
+  const open = {
+    ...row,
+    package_prepared_at: '2026-08-02T19:30:00Z',
+    released_at: '2026-08-02T20:00:00Z',
+    download_expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+    contents_locked: true,
+  }
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => listFor(input, [open])))
+  renderPage(['records_officer'], 'PRR-2026-0042')
+
+  const requestRow = await installmentRow()
+  expect(within(requestRow).getByRole('button', { name: 'Revoke download' })).toBeInTheDocument()
+  expect(within(requestRow).queryByRole('button', { name: 'Reopen download' })).not.toBeInTheDocument()
+})

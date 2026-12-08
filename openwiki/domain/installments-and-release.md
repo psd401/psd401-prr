@@ -3,6 +3,29 @@ type: Domain Concept
 title: Installments and Release
 description: How a PRR case's responsive records are grouped into requester installments, packaged with an exemption log, fee-gated, released behind an expiring requester link, and announced by notice. Covers membership rules, the one-step "Build package" action, the release-and-send action, revocation, optional access codes, and the requester download pages.
 tags: [domain, public-records, release, installments, requester-delivery]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-7186cedf8dd9a024723fe541
+    resource: repo://apps/api/capabilities.py
+  - id: openwiki-source-7efdb9e2f96e6e99985ca1d1
+    resource: repo://apps/api/resources/records_misc.py
+  - id: openwiki-source-e73f4e4fd07287b2307be245
+    resource: repo://apps/api/resources/requests.py
+  - id: openwiki-source-6f43a274fe7cc9d633a5e738
+    resource: repo://apps/records/exemption_logs.py
+  - id: openwiki-source-3e39676975e3cadac586b48c
+    resource: repo://apps/records/installments.py
+  - id: openwiki-source-9b93360d133b764caeadad6b
+    resource: repo://apps/records/production.py
+  - id: openwiki-source-6b8c3ba108225314f8e7be98
+    resource: repo://apps/records/release_package.py
+  - id: openwiki-source-1eb289ef94aee5ab87d552bc
+    resource: repo://apps/records/requester_downloads.py
+  - id: openwiki-source-6e5cc5c998d16614ca557fc4
+    resource: repo://apps/records/scanned_records.py
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
 # Installments and Release
@@ -39,6 +62,14 @@ stateDiagram-v2
 - **Membership** (`set_installment_items`) replaces the full set in one action, and only
   while no package has been prepared and the installment is unreleased. Revoking an
   installment frees its records so they can be packaged into a replacement.
+- **What may be selected.** Only release-ready items qualify. An item must be reviewed by a
+  named reviewer, must have its second review when a heightened-review citation requires
+  one, and any active redaction must have a rendered redacted artifact. The SQL filter in
+  `release_ready_record_items` mirrors the packaging rules in `production.py`. Those rules
+  are the authority. Record bytes reach that set only through the scanned path: a file is
+  written to quarantine, ClamAV gives a verdict on the exact bytes, and only a clean file is
+  copied to an immutable `records/` key before its row exists (`apps/records/scanned_records.py`).
+  A `RecordItem` therefore never points at unscanned bytes.
 - **Exemption log** (`apps/records/exemption_logs.py`, `generate_exemption_log`) is required
   before packaging when an installment holds withheld or redacted items. It is a generated,
   immutable PDF keyed to the installment's manifest. If the manifest changes afterward, the
@@ -49,9 +80,13 @@ stateDiagram-v2
   preparer, and time. A repeat on an unchanged installment returns the existing package;
   a changed one is refused.
 - **Release** (`release_installment`, `apps/records/production.py`) requires a verified
-  package, a paid fee when one is assessed, and an open request. It sets a fresh
-  `download_token` and a `download_expires_at`. Releasing an already-released installment
-  does not re-deliver records; it renews the link only once the old one has expired.
+  package, a paid fee when one is assessed, and an open request. It re-checks the package
+  against the current legal evidence before it activates anything. The deposit gate is
+  checked only on the first release. It sets a fresh `download_token` and a
+  `download_expires_at`. Releasing an already-released installment does not re-deliver
+  records. While the link is still live, a repeat returns the same link. Once it has
+  expired, a renewal issues a new token and a new expiry, and only the notice-release path
+  (`release_installment_with_notice`) may do that. A direct call on an expired link is refused.
 - **Notice** (`release_installment_with_notice`) drafts an `installment_notice` correspondence
   in the same transaction as the release. An existing notice with a different release
   snapshot blocks the call.
@@ -104,7 +139,9 @@ stay separate actions, described next.
 ## The one-action release
 
 `release_installment_and_send_notice` (`apps/records/installments.py`) is the Releases-tab
-action. It runs release and notice drafting in one transaction, then approves and sends the
+action, labelled "Release and send". The staff endpoint is `release-and-send` on
+`InstallmentViewSet`; it returns HTTP 409 with `code: installment_notice_unsent` when the
+release committed but the notice did not send. It runs release and notice drafting in one transaction, then approves and sends the
 notice after that commits. If sending fails, the release stands. The code writes an
 `installment.release_notice_unsent` audit entry and raises `InstallmentNoticeUnsent`, so the
 caller can tell a release that happened with an unsent notice from one that never happened.
@@ -136,10 +173,11 @@ Installment fees are computed by `apps/records/fees.py`, not by this module.
 `assess_installment_fee` and `record_fee_payment` write append-only `FeeAssessment` and
 `FeePayment` rows that point at the installment. Two gates connect fees to delivery:
 
-- `prepare_installment` and `release_installment` call `assert_deposit_gate_clear`, so an
-  open deposit gate blocks production work.
+- `prepare_installment` calls `assert_deposit_gate_clear`, and so does the first release of an
+  installment (not a renewal). An open production deposit gate therefore blocks production work
+  and the first delivery.
 - `release_installment` requires `fee_paid_at` when the installment carries a nonzero
-  `fee_amount`.
+  `fee_amount`. The requester download is also gated on that payment (`_is_released`).
 
 The fee schedule, the waiver floor, the ten-percent deposit cap, and the unpaid-fee
 watchdog are covered in [fees and deposits](fees-and-deposits.md).
@@ -167,11 +205,15 @@ same response. A revoked or expired installment gets an explicit unavailable pag
 package is streamed, the bytes are read back and checked against the stored size and SHA-256.
 A failed check is audited as `installment.download_blocked` and nothing is served.
 
-When an access code is set, the package view reads it from a POST only. A wrong code is
-audited as `installment.download_code_rejected`. Codes are stored as hashes. Requester
-downloads are limited by three per-address and per-installment throttles defined in
-`apps/records/throttles.py`. Those limits protect the guess surface and are not an
-authorization mechanism.
+When an access code is set, the package view reads it from a POST only. A plain GET gets the
+form with HTTP 403 and records no rejection. A wrong code is audited as
+`installment.download_code_rejected` and answered with the same form and HTTP 403, without
+saying whether the code was wrong or never set. Codes are stored as hashes. Officers set
+codes with a minimum length from `PRR_INSTALLMENT_ACCESS_CODE_MIN_LENGTH`, a 128-character
+maximum, and a rejection for a single repeated or straight sequential run of characters.
+Requester downloads are limited by three throttles defined in `apps/records/throttles.py`: a
+per-address download throttle, and for code guesses a per-address and a per-installment
+throttle. Those limits protect the guess surface and are not an authorization mechanism.
 
 Possession of the token is the only authority on these pages. Staff authorization is not
 involved, and the pages disclose nothing the token holder could not already infer.
@@ -236,7 +278,8 @@ capability entry.
 Focused tests:
 
 - `apps/records/tests/test_installment_lifecycle.py`: create, membership, revoke, access codes,
-  and the release-and-send path. Its `ReleasePathEndToEndTests` class runs the full flow.
+  and the release-and-send path. Its `ReleasePathEndToEndTests` class runs the full flow, and
+  `ReleaseAndSendEdgeTests` covers the unsent-notice case.
 - `apps/records/tests/test_installment_production.py`: package contents and manifest, retries,
   and release renewal.
 - `apps/records/tests/test_installment_downloads.py`: requester page and package delivery,

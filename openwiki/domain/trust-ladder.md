@@ -9,6 +9,39 @@ openwiki:
   source_paths: [apps/records/review_batches.py, apps/records/redaction_batches.py, apps/records/intake_trust.py, apps/api/resources/review_batches.py, apps/api/resources/redaction_batches.py, apps/records/models.py, apps/configuration/registry.py, apps/records/advisory_ai.py, frontend/src/case/BatchReview.tsx, frontend/src/case/RedactionProposals.tsx]
   symbols: [ReviewBatch, RedactionBatch, IntakeAutoApplication, create_cluster_batch, create_discard_batch, decide_batch, discard_candidates, policy, ReviewBatchViewSet, proposal_groups, create_redaction_batch, decide_redaction_batch, build_ready_redacted_records, RedactionBatchViewSet, auto_apply_intake_label, AUTO_LABEL_SETTINGS, auto_close_non_request]
   test_paths: [apps/records/tests/test_review_batches.py, apps/records/tests/test_redaction_batches.py, apps/records/tests/test_intake_trust.py, apps/records/tests/test_compliance.py, frontend/src/case/BatchReview.test.tsx, frontend/src/case/RedactionProposals.test.tsx]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-0cf5999d2fbd2a2d539c3b3e
+    resource: repo://apps/api/resources/review_batches.py
+  - id: openwiki-source-e64a6fa5c900a6dc9bacea2b
+    resource: repo://apps/configuration/registry.py
+  - id: openwiki-source-a076f7a2a2aa9cd04138bd1d
+    resource: repo://apps/records/advisory_ai.py
+  - id: openwiki-source-763e3df6e5bc8102980d976a
+    resource: repo://apps/records/decision_batches.py
+  - id: openwiki-source-980a5b2bd9e31a9ef9cb2584
+    resource: repo://apps/records/intake_trust.py
+  - id: openwiki-source-5e3c835dac3925cc1adf696d
+    resource: repo://apps/records/migrations/0055_review_batches.py
+  - id: openwiki-source-852c95854b1a353a4176cbe4
+    resource: repo://apps/records/models.py
+  - id: openwiki-source-991c3302a730642b75f8f610
+    resource: repo://apps/records/notifications.py
+  - id: openwiki-source-681b66eadfaeccdbbe8c820e
+    resource: repo://apps/records/redaction_batches.py
+  - id: openwiki-source-81470391be7801c8ed7eeb35
+    resource: repo://apps/records/review_batches.py
+  - id: openwiki-source-98b0e8f9032016477ac08945
+    resource: repo://apps/records/review.py
+  - id: openwiki-source-523e968c38ffb7bfe320c53c
+    resource: repo://apps/records/services.py
+  - id: openwiki-source-542c7f7cebf1632e06816af5
+    resource: repo://apps/records/tests/test_compliance.py
+  - id: openwiki-source-c819f754c6992857ed053017
+    resource: repo://apps/records/tests/test_intake_trust.py
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
 # Trust Ladder: Sampled Batch Review
@@ -169,6 +202,12 @@ mode setting (`AUTO_LABEL_SETTINGS`). Every other label, such as a merge, follow
 request, or new request, stays with an officer or an approved
 [decision batch](decision-batches.md).
 
+The automatic path never denies a request and never sends a requester-facing letter. Its only
+outcome is the non-request closure (`closed_non_request`); the status transition refuses any other
+destination when no human actor is given. This follows Rule 6 of the
+[compliance rules](../../docs/compliance-rules.md), which limits automated requester-facing messages to
+the safety-net acknowledgment and the non-statutory submission receipt.
+
 `advisory_ai.execute_advisory_run` calls `intake_trust.auto_apply_intake_label(run.pk)` when an
 intake-classification run completes. The function returns without acting unless every condition holds:
 
@@ -254,7 +293,7 @@ decision the panel invalidates the record, facet, cluster, and trust-policy quer
   and second review are unchanged.
 - **Only spam and non-request close without a person, and only in `auto`.** No other intake label
   has an automatic path, and a closure is refused unless the case is still `received` and was created
-  from email. The closure never sends mail to the requester.
+  from email. The closure never sends mail to the requester, and the ladder never denies a request.
 
 ## Behavior test matrix
 

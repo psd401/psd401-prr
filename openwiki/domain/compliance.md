@@ -1,29 +1,98 @@
 ---
 type: Domain
-title: Compliance Guarantees
-description: Compliance guarantees of the PSD401 PRR system enforced by schema, services, and AST-guarded tests - the RCW 42.56.520 deadline engine, exemption citations, append-only audit history, the human-only statutory actions, and the safety-net asymmetry.
-tags: [domain, compliance, rcw-42-56, ferpa, deadline-engine]
-timestamp: 2026-10-07T22:37:58-07:00
+title: Compliance Rules and Statutory Guards
+description: The RCW 42.56 and FERPA compliance model of the PSD401 PRR system - the thirteen enforced rules in docs/compliance-rules.md and AGENTS.md, the RCW 42.56.520 deadline engine, exemption citations, append-only audit history, the human-only statutory actions, and the AST and test guards that verify them.
+tags: [domain, compliance, rcw-42-56, ferpa, deadline-engine, audit-trail, ast-guards]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
+  - id: openwiki-source-6e69b31a01dafa7279e9417b
+    resource: repo://apps/api/resources/audit.py
+  - id: openwiki-source-55c6548f910ab312caeacb43
+    resource: repo://apps/api/tests/test_audit.py
+  - id: openwiki-source-98f4512b0ae38e87cadb1e50
+    resource: repo://apps/api/tests/test_exemptions.py
+  - id: openwiki-source-6cbcfee02a6ba9d04c62e810
+    resource: repo://apps/api/tests/test_hosted_mcp.py
+  - id: openwiki-source-5548c90c5fde3e1724d5e3ea
+    resource: repo://apps/append_only.py
+  - id: openwiki-source-ed88df3860643694c1cd5dfe
+    resource: repo://apps/audit/migrations/0002_auditlog_append_only_trigger.py
+  - id: openwiki-source-291c91095c57c25514d2dacd
+    resource: repo://apps/audit/models.py
+  - id: openwiki-source-c088ae5f8a5c945721124905
+    resource: repo://apps/records/deadlines.py
+  - id: openwiki-source-dafa38c288eaf26f5b6f3d9b
+    resource: repo://apps/records/estimate_letters.py
+  - id: openwiki-source-6f43a274fe7cc9d633a5e738
+    resource: repo://apps/records/exemption_logs.py
+  - id: openwiki-source-9cde8014bf351a86ed416256
+    resource: repo://apps/records/migrations/0010_prevent_used_exemption_citation_rewrites.py
+  - id: openwiki-source-1bb0c066521eb2fdc84b9e6d
+    resource: repo://apps/records/migrations/0013_redaction_records_redaction_page_number_positive.py
+  - id: openwiki-source-852c95854b1a353a4176cbe4
+    resource: repo://apps/records/models.py
+  - id: openwiki-source-523e968c38ffb7bfe320c53c
+    resource: repo://apps/records/services.py
+  - id: openwiki-source-fe6c5afe26a9289aec9f536b
+    resource: repo://apps/records/tasks.py
+  - id: openwiki-source-542c7f7cebf1632e06816af5
+    resource: repo://apps/records/tests/test_compliance.py
+  - id: openwiki-source-3393990aa94241495aba679b
+    resource: repo://apps/records/tests/test_deadlines_properties.py
+  - id: openwiki-source-d76fd15b8159182bd661cb19
+    resource: repo://apps/records/tests/test_feature_audit_regressions.py
+  - id: openwiki-source-0e01b138a9407a30a5648a20
+    resource: repo://apps/records/tests/test_public_intake.py
+  - id: openwiki-source-2ec205c58941db7b43afb1f9
+    resource: repo://apps/records/triage.py
+  - id: openwiki-source-dcaf88e74f4edde4b525f0b9
+    resource: repo://docs/compliance-rules.md
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
-# Compliance Guarantees
+# Compliance Rules and Statutory Guards
 
 Compliance is the product. Deadline math, exemption handling, and the audit
 trail are legal artifacts, enforced at the database level and by tests. The
-rules below apply to `public_records` matters. Each rule states which matter
-kinds it covers, as [matter-kinds.md](matter-kinds.md) requires. The thirteen
-non-negotiable rules that `AGENTS.md` indexes are written in full in
-[`docs/compliance-rules.md`](../../docs/compliance-rules.md); this page explains how
-the code enforces them.
+thirteen non-negotiable rules are written in full in
+[`docs/compliance-rules.md`](../../docs/compliance-rules.md), and
+[`AGENTS.md`](../../AGENTS.md) carries a one-line index of them. Rule numbers are
+stable and cited from code, tests, and ADRs; they are never renumbered. This page
+explains which rule the code enforces, how, and which guard verifies it. The rules
+apply to `public_records` matters unless a rule says otherwise, and every statutory
+query, watchdog, or letter kind must state which matter kinds it applies to, as
+[matter-kinds.md](matter-kinds.md) requires.
 
-`AGENTS.md` is kept as a short map and must keep each rule's operative prohibition.
-No single test pins the whole file any more: the earlier AGENTS.md line-ceiling and
-rule-anchor test (`test_agent_context_files`) is no longer in the repository. The
-checks that remain are narrower. `apps/api/tests/test_hosted_mcp.py`
-(`test_source_docs_do_not_describe_the_whole_mcp_surface_as_readonly`) asserts the
-hosted-MCP wording that rule 11 and `docs/compliance-rules.md` must keep, and
-`apps/records/tests/test_compliance.py` (`test_no_automated_path_exists`) guards the
-human-only rule. After you edit `AGENTS.md` or the rules document, run
+## The thirteen rules
+
+| Rule | What it enforces | Verification anchor |
+|---|---|---|
+| 1 | Django owns compliance and its own transport edges: deadline math, request state, exemptions, redactions, intake, Gmail send and poll, and the audit trail live in this codebase; no external automation platform sits in a requester path. | Unit tests across `apps/`; [`docs/compliance-rules.md`](../../docs/compliance-rules.md) |
+| 2 | Every status change goes through `services.transition()`, which writes the status event, handles clarification tolling, recomputes the deadline, and audit-logs. | `apps/records/services.py` `transition()` |
+| 3 | Every redaction or withholding requires an `ExemptionCitation` foreign key; the RCW 42.56.210(3) exemption log is generated from those rows. | `Redaction.exemption` (non-null, `PROTECT`); `apps/records/exemption_logs.py` |
+| 4 | `AuditLog` and `StatusEvent` are append-only, with no update or delete path. | `AppendOnlyModelMixin`, database triggers |
+| 5 | Requester PII is minimized; intake requires only an email and a description. | `test_serializer_requires_only_email_and_description` |
+| 6 | Only two automated requester-facing paths exist: the day-5 safety-net acknowledgment and the non-statutory submission receipt. The interpretation-and-estimate letter and the informational scope letter are system-drafted, never automated, and only a person sends them. | `test_no_automated_path_exists`, `receipt-ast-guard`, `scope-ast-guard`, `scope-letter-ast-guard`, `estimate-letter-ast-guard` |
+| 7 | Footage is auto-held always and never auto-denied; camera exclusion is human-only; release is automatic and runs through one task. | `apps/records/triage.py`, `test_no_automated_path_exists`, footage tests |
+| 8 | The system registry routes collection: each matching system opens a manual collection task, and urgent-hold systems also fire a preservation notice. | `RecordSystem`, `triage.route_to_systems` |
+| 9 | `request.description` is never edited after intake; clarifications are new status events; duplicate case numbers merge only through `services.merge_requests()`. | `test_request_description_cannot_change_after_intake`, `test_database_rejects_request_description_rewrite` |
+| 10 | GUI and agent parity: every staff-UI outcome has an agent-accessible atomic REST primitive registered in `apps/api/capabilities.py`. Parity never weakens rules 6 or 7. | Capability catalog and frontend API scan tests |
+| 11 | Every integration fails closed and uses least privilege. The public form is the only anonymous write; hosted MCP exposes five attributed draft or proposal tools; the unattended Vault actions are limited to counts and the scoped automatic collection. | `test_hosted_mcp.py`, `count-export-ast-guard`, `automatic-collection-ast-guard` |
+| 12 | Google group authorization stays keyless and read-only: a group-reader service account with named-user membership lookups, no private key, no domain-wide delegation, and no reuse of the Vault identity. A direct role grant only adds roles. | [`docs/compliance-rules.md`](../../docs/compliance-rules.md) rule 12; role-grant tests |
+| 13 | A case's `matter_kind` decides which law it answers to. It is fixed at intake, immutable in the ORM and the database, and cases governed by different law never merge. | `test_matter_kinds.py`, [ADR 0004](../../docs/decisions/0004-matter-kinds.md) |
+
+The rule text in `docs/compliance-rules.md` is authoritative. `AGENTS.md` must keep
+each rule's operative prohibition. The hosted-MCP test
+(`apps/api/tests/test_hosted_mcp.py`,
+`test_source_docs_do_not_describe_the_whole_mcp_surface_as_readonly`) pins the
+wording of rule 11 in the source documents. The human-only rule is guarded by
+`test_no_automated_path_exists` in
+[`apps/records/tests/test_compliance.py`](../../apps/records/tests/test_compliance.py).
+After editing `AGENTS.md` or the rules document, run
 `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_hosted_mcp apps.records.tests.test_compliance --settings=config.test_settings`.
 
 ## Guarantee table
@@ -32,14 +101,28 @@ human-only rule. After you edit `AGENTS.md` or the rules document, run
 |---|---|---|
 | 5-business-day response clock (RCW 42.56.520) | WA holidays, district closures, after-hours rollover, counting from the day after receipt | [`deadlines.py`](../../apps/records/deadlines.py) |
 | Single lifecycle path | All transitions via `services.transition()` | [`services.py`](../../apps/records/services.py) |
-| Every redaction cites an exemption | `Redaction.exemption` is a non-nullable FK | [`models.py`](../../apps/records/models.py) |
-| Append-only audit and status history | No update or delete paths for `AuditLog`, `StatusEvent`, and other append-only models | [`apps/audit/`](../../apps/audit/), [`apps/append_only.py`](../../apps/append_only.py) |
+| Every redaction cites an exemption | `Redaction.exemption` is a non-nullable `PROTECT` foreign key | [`models.py`](../../apps/records/models.py) |
+| Append-only audit and status history | No update or delete paths for `AuditLog`, `StatusEvent`, and other append-only models; database triggers | [`apps/audit/`](../../apps/audit/), [`apps/append_only.py`](../../apps/append_only.py) |
 | Human-only statutory actions | AST-guarded tests over the letter and task modules | [`test_compliance.py`](../../apps/records/tests/test_compliance.py) |
 | Footage: auto-hold always, auto-deny never | Triage holds cameras; denial drafts require a human | [`triage.py`](../../apps/records/triage.py) |
 | Matter kind fixed at intake | ORM and database immutability | [`models.py`](../../apps/records/models.py), [matter-kinds.md](matter-kinds.md) |
 | Requester PII minimized | Email and description required; name, phone, and address optional | [`intake.py`](../../apps/records/intake.py), [`public_views.py`](../../apps/records/public_views.py) |
 | Intake attachments secured | Quarantine, content hash, ClamAV scan; clean downloads limited to Records Officers with short-lived URLs | [`attachments.py`](../../apps/records/attachments.py), [`intake_attachments.py`](../../apps/api/resources/intake_attachments.py) |
 | Request text immutable | `description` is never edited after intake | [`services.py`](../../apps/records/services.py) |
+
+## Status changes: `services.transition()`
+
+Rule 2 makes `transition()` the only lifecycle path. It locks the request row,
+refuses any move out of a closed status, and requires a timezone-aware timestamp.
+For a transition out of `CLARIFICATION` on a `public_records` matter, it adds the
+business days paused since the clarification to `tolled_business_days` and
+recomputes the statutory due date (RCW 42.56.520(2)). It requires a confirmed
+correspondence delivery for correspondence-driven statuses, and it requires a named
+actor for closures other than denial. The one exception is the system closure
+passed as `_system_closure_note`, which may only close a case as non-request (see
+the [intake trust ladder](trust-ladder.md#automatic-intake-closure)). The function
+then writes the `StatusEvent`, the audit row `request.status_changed`, and, on a
+closing status, schedules footage release after commit.
 
 ## Deadline engine
 
@@ -51,11 +134,19 @@ Applies to `public_records` matters only (`deadlines.py` and
 
 Source: [`apps/records/deadlines.py`](../../apps/records/deadlines.py)
 
-1. **WA holiday calendar**, including Juneteenth from 2021.
-2. **District closures** from the app-managed `DISTRICT_HOLIDAYS` setting
-   (see [configuration.md](../architecture/configuration.md)).
-3. **After-hours rollover**: receipts after close of business roll to the next day.
+1. **WA state holidays** (RCW 1.16.050), computed through the `holidays` package for
+   the year and the following year.
+2. **District closures** read per computation from the app-managed `DISTRICT_HOLIDAYS`
+   setting (see [configuration.md](../architecture/configuration.md)), so a closure an
+   administrator adds changes the next deadline computed.
+3. **After-hours rollover**: receipts at or after 17:00 Pacific, or on a non-business
+   day, roll to the next business day. Wall-clock reads go through
+   `timezone.localtime()`.
 4. **Counting rule**: days are counted starting the day after receipt (RCW 1.12.040).
+
+The FERPA access window is a separate computation. A `ferpa_parent` matter gets 45
+calendar days (34 CFR 99.10(b)) with no weekend, holiday, rollover, or tolling
+machinery, so that logic shares nothing with the RCW clock.
 
 ### Verification
 
@@ -82,12 +173,13 @@ a first response is delivered. See
 
 ## Exemption taxonomy
 
-Run `manage.py seed_exemptions` to seed the RCW 42.56 and FERPA exemption
-categories. Every `Redaction` requires a non-nullable `exemption` FK to an
-`ExemptionCitation`, which lets the RCW 42.56.210(3) withholding log be
-generated from database rows. Exemption proposals from advisory AI must
-select an active citation and still need a named human to accept them
-([advisory-ai.md](advisory-ai.md)).
+Rule 3 makes the exemption citation a precondition of every withholding. Run
+`manage.py seed_exemptions` to seed the RCW 42.56 and FERPA exemption categories.
+Every `Redaction` requires a non-nullable `exemption` foreign key to an
+`ExemptionCitation` with `on_delete=PROTECT`, so a citation in use cannot be deleted
+out from under a redaction, and the RCW 42.56.210(3) withholding log is generated
+from those rows. Exemption proposals from advisory AI must select an active citation
+and still need a named human to accept them ([advisory-ai.md](advisory-ai.md)).
 
 Staff maintain the taxonomy through `ExemptionViewSet` in
 [`apps/api/resources/exemptions.py`](../../apps/api/resources/exemptions.py).
@@ -99,8 +191,9 @@ then on its meaning is frozen: the citation text, short name, description, and
 second-review flag cannot change, and the row cannot be deleted. Deactivating a
 citation (`active`) remains available and is audited, and changed wording requires a
 replacement citation. The API serializer, the model `save()`, the queryset `update()`
-path, and the database itself (which raises an integrity error for a bare queryset
-rewrite) each refuse the rewrite, so no single layer carries the rule. Focused tests in `apps/api/tests/test_exemptions.py`:
+path, and the database itself (a migration-created trigger that raises an integrity
+error for a bare queryset rewrite) each refuse the rewrite, so no single layer carries
+the rule. Focused tests in `apps/api/tests/test_exemptions.py`:
 `test_used_citation_meaning_cannot_be_rewritten_through_api`,
 `test_used_citation_meaning_cannot_be_rewritten_through_model_save`,
 `test_database_rejects_bare_queryset_rewrite_of_used_citation`,
@@ -109,8 +202,9 @@ rewrite) each refuse the rewrite, so no single layer carries the rule. Focused t
 
 ## Human-only actions and AST guards
 
-Certain statutory actions must never run automatically. The test suite enforces
-this by parsing the source of the letter and task modules for calls.
+Rule 6 and the other human-only rules hold because certain statutory actions have no
+automated caller. The test suite enforces this by parsing the source of the letter
+and task modules for calls.
 
 | Function or action | Guard | Reason |
 |---|---|---|
@@ -127,9 +221,12 @@ this by parsing the source of the letter and task modules for calls.
 
 The main enforcement test is `test_no_automated_path_exists` in
 [`apps/records/tests/test_compliance.py`](../../apps/records/tests/test_compliance.py).
-The same file holds the companion guards (`fee-ast-guard`,
-`matter-kind-ast-guard`, and `case-title-ast-guard`) and the three guards above, which
-apply to unattended Vault actions and the intake closure.
+It forbids background tasks from calling the estimate-revision, camera-exclusion,
+closure, fee, FERPA-verification, and duplicate-folding entry points by name, and
+it pins the receipt and scope-letter drafting paths to calls that cannot approve,
+send, or change state. The same file holds the companion guards (`fee-ast-guard`,
+`matter-kind-ast-guard`, and `case-title-ast-guard`) and the guards above for
+unattended Vault actions and intake closure.
 
 Staff and token actors reach `exclude-camera` through
 `apps/api/handoffs.py`, which returns `human_approval_required` to token callers
@@ -143,6 +240,14 @@ acknowledgment safety net** (`tasks.auto_acknowledge_safety_net`). Its switch,
 it with a written reason, and the change takes effect without a redeploy.
 Turning it off means no automatic day-5 acknowledgment, and a late
 acknowledgment is strict liability under RCW 42.56.520.
+
+The task reads the switch with `raise_on_store_error=True`, so an unreadable settings
+store fails the run instead of reading as "off": a silent skip on the due date would
+be a late acknowledgment. It queues only for `public_records` requests that still
+await a first response and whose due date has arrived, and it skips terminal statuses.
+Queueing is not delivery. The request stays `RECEIVED`, `acknowledgment_sent_at` stays
+empty, and no estimate is written until the provider's success callback applies the
+legal effect.
 
 Late acknowledgment is strict liability, so it may be automated. Automated
 estimate-kicking is a penalty aggravator, so it may not be. Never invert this.
@@ -162,7 +267,8 @@ The attestation is an `AdequateSearchAttestation` row, a legal artifact that the
 closure letter must match. `apps/correspondence/services.py` owns it:
 `create_no_records_closure_draft` writes the evidence and its draft, and
 `require_adequate_search_snapshot` revalidates the evidence whenever it is approved or
-delivered.
+delivered. The attestation model is append-only like the other evidentiary models
+(rule 4).
 
 | Determination | What it asserts | Extra requirement |
 |---|---|---|
@@ -206,27 +312,52 @@ Focused tests are in `apps/correspondence/tests/test_no_records_closure.py`. Its
 The no-records closure wording is versioned in `correspondence` templates
 (see [requester correspondence](correspondence.md#template-registry)).
 
+## Footage release windows
+
+Rule 7 makes release automatic but limited to one task. `tasks.release_due_footage_preservations`
+runs hourly and after every transition into a closed status, and it is the only caller of
+`triage.release_preservation()`. The release time depends on the closure:
+
+| Closure | Released |
+| --- | --- |
+| Fulfilled, withdrawn, duplicate, non-request | At closing (`closed_at`) |
+| Denied, no records, abandoned | One year after closing (`PRA_SUIT_WINDOW`, RCW 42.56.550(6)) |
+
+A request with no closing time is never released on a guess, and a reopened request
+keeps its hold until it closes again. A request reopened after its release gets a
+timeline entry telling staff to re-preserve by hand any footage it covers. Each release
+runs in its own transaction, so one failure does not stop the rest. Release and
+exclusion mark each bookmark `RELEASE_FAILED` until Aware confirms the delete, so a
+refused delete or a crash stays retryable. The footage details are in
+[footage.md](footage.md).
+
 ## Audit trail
 
-- **`StatusEvent`**: immutable timeline entries, one per status change.
-- **`AuditLog`**: general audit log with no update or delete paths. The
-  read-only audit API is in `apps/api/resources/audit.py`. The model's `AppendOnlyModelMixin` and
-  queryset guards (`apps/append_only.py`) reject in-application rewrites. Migration
+Rule 4 has three layers: an application mixin, queryset guards, and database triggers.
+
+- **`StatusEvent`**: immutable timeline entries, one per status change. Its model is
+  `AppendOnlyModelMixin`, and migration `0013` adds database triggers that reject
+  `UPDATE` and `DELETE` on `records_statusevent`.
+- **`AuditLog`**: general audit log with no update or delete paths. The model uses
+  `AppendOnlyModelMixin` and `AppendOnlyManager` from `apps/append_only.py`, which
+  reject instance rewrites, deletion, queryset `update`, `bulk_update`, `update_conflicts`
+  bulk creation, and queryset `delete`. Migration
   `apps/audit/migrations/0002_auditlog_append_only_trigger.py` adds a PostgreSQL trigger on
-  `audit_auditlog` that rejects `UPDATE` and `DELETE`. SQLite gets only an update trigger, used by
-  tests. `manage.py export_audit_log` streams the whole ledger as canonical JSON Lines, and the
-  [application backup](../operations/backups.md) writes that export as its independent audit copy.
-- **Staff read path.** `AuditLogViewSet` in `apps/api/resources/audit.py` is a read-only viewset
-  at `/api/staff/audit-log/`. Its `allowed_roles` are Records Officer and Admin, which is the
-  same set as the Audit log item in `OVERSIGHT_NAV` (`frontend/src/nav.ts`). The Oversight
+  `audit_auditlog` that rejects `UPDATE` and `DELETE`. The SQLite test schema gets only an
+  update trigger, because its flush uses `DELETE`. `manage.py export_audit_log` streams the
+  whole ledger as canonical JSON Lines, and the [application backup](../operations/backups.md)
+  writes that export as its independent audit copy.
+- **Staff read path.** `AuditLogViewSet` in `apps/api/resources/audit.py` is a
+  `ReadOnlyModelViewSet` with `allowed_roles` of Records Officer and Admin. The Oversight
   screen (`frontend/src/pages/Audit.tsx`, route `/oversight/audit`) reads this endpoint and
-  never writes to it. Results are newest first, with counted keyset pagination. Callers follow
-  `next` as an opaque link, and a legacy `page` parameter is refused with 404. The filters are
-  `action` and `target` (case-insensitive contains) and `since` (a date). Write verbs are
-  refused with 405, as `test_write_methods_rejected` checks for POST and PUT. Focused tests are
-  in `apps/api/tests/test_audit.py`: `test_list_orders_newest_first`, `test_pagination_is_stable_when_new_rows_arrive_and_timestamps_tie`,
-  `test_filter_by_action_icontains`, and `test_write_methods_rejected`.
-- **IP and actor tracking**: actions are logged with actor and target.
+  never writes to it. Results are newest first, with counted keyset pagination, and the
+  `action` and `target` filters are case-insensitive contains matches while `since` filters
+  by date. Write verbs are refused with 405, as `test_write_methods_rejected` checks in
+  `apps/api/tests/test_audit.py`. Other focused tests there are `test_list_orders_newest_first`,
+  `test_pagination_is_stable_when_new_rows_arrive_and_timestamps_tie`, and
+  `test_filter_by_action_icontains`.
+- **Actor and target tracking**: actions are logged with the actor, the target, and the
+  client IP where one is known.
 - **Corrections** are new append-only rows, not edits. This also applies to
   `CaseNote`, `InitialResponseAttestation`, and `FerpaIdentityVerification`.
 
@@ -245,4 +376,6 @@ exposure.
 - [matter-kinds.md](matter-kinds.md): which law a matter answers to
 - [footage.md](footage.md): camera footage preservation-first policy
 - [correspondence.md](correspondence.md): letter kinds and send gates
+- [initial-response.md](initial-response.md): the five-day response plan
+- [../operations/testing.md](../operations/testing.md): how the guards run in the suite
 - [../architecture/overview.md](../architecture/overview.md): architecture

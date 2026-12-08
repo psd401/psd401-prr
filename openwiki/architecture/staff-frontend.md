@@ -1,20 +1,64 @@
 ---
 type: Architecture
 title: Staff Frontend Shell, Routing, and API Client
-description: How the React and Vite staff workspace is routed, guarded by role, wired to the Django staff API, and served by Django. Read before adding a screen, changing a route or navigation role, or altering the frontend API client.
-tags: [architecture, frontend, routing, react, access-control]
+description: How the React and Vite staff workspace is organized, routed, and guarded by role, how it reaches the Django staff API, and which staff UI rules govern its screens. Read before adding a screen, changing a route or navigation role, changing the frontend API client, or changing how a list or bulk action behaves.
+tags: [architecture, frontend, routing, react, access-control, staff-ui]
 openwiki:
   roles: [architecture, integration]
-  change_kinds: [route, navigation, frontend-api-client]
-  source_paths: [frontend/src/App.tsx, frontend/src/nav.ts, frontend/src/api/client.ts, frontend/src/today.ts, frontend/src/pages/Today.tsx, frontend/src/pages/AgentAccess.tsx, frontend/src/pages/Reporting.tsx, frontend/src/pages/Registry.tsx, frontend/src/pages/WorkItem.tsx, frontend/src/pages/Tasks.tsx, frontend/src/case/CaseWorkspace.tsx, frontend/src/case/AiFirstPass.tsx, frontend/src/case/CollectionCards.tsx, frontend/src/layout/AppLayout.tsx, frontend/src/caseStatus.ts, frontend/src/work.ts, frontend/src/statutory.ts, frontend/src/vaultQuery.ts, frontend/src/scopeCountNotice.ts, frontend/src/caseSort.ts, frontend/src/queueCounts.tsx, frontend/src/messages/MessageWorkspace.tsx, frontend/src/messages/boundedInfiniteCache.ts, frontend/src/theme.ts, frontend/src/main.tsx, frontend/src/ui/ThemePicker.tsx, frontend/src/index.css, frontend/src/nexus/SOURCE.txt, frontend/vite.config.ts, frontend/package.json, apps/api/spa.py, apps/api/resources/correspondence.py, apps/api/resources/work_items.py]
-  symbols: [App, StaffApp, AuthorizedRoute, routeIsAuthorized, defaultLanding, PRIMARY_NAV, LINKED_ROUTES, CONFIGURATION_NAV, OVERSIGHT_NAV, Today, nextStep, dueLabel, CASE_TAB_ROLES, STAGE_ROLES, LEGACY_CASE_TABS, caseTabPath, stageLabel, CaseWorkspace, StageRail, api, ApiError, index, MessageWorkspace, invalidateBoundedInfiniteQueries, markBoundedInfiniteQueriesStale, thread_messages, statusLabel, statusTone, isTerminalStatus, CASE_STATUS_CHOICES, WorkItemDetail, DISPOSITION_LABELS, THEMES, resolveTheme, applyTheme, startTheme, ThemePicker]
-  test_paths: [frontend/src/App.test.tsx, frontend/src/AppAuthorizedRoutes.test.tsx, frontend/src/nav.test.ts, frontend/src/pages/Today.test.tsx, frontend/src/pages/AgentAccess.test.tsx, frontend/src/layout/AppLayout.test.tsx, frontend/src/case/CaseWorkspace.test.tsx, frontend/src/vaultQuery.test.ts, frontend/src/scopeCountNotice.test.ts, frontend/src/caseSort.test.ts, frontend/src/queueCounts.test.tsx, frontend/src/messages/MessageWorkspace.test.tsx, frontend/src/messages/boundedInfiniteCache.test.ts, frontend/src/pages/RequestDetail.test.tsx, frontend/src/pages/Inbox.test.tsx, frontend/src/theme.test.ts, frontend/src/nexus-foundation.test.ts, frontend/src/ui/TrustFooter.test.tsx]
+  change_kinds: [route, navigation, frontend-api-client, staff-ui]
+  source_paths: [frontend/src/App.tsx, frontend/src/nav.ts, frontend/src/api/client.ts, frontend/src/today.ts, frontend/src/pages/Today.tsx, frontend/src/pages/Requests.tsx, frontend/src/pages/Email.tsx, frontend/src/pages/Review.tsx, frontend/src/pages/SectionIndex.tsx, frontend/src/pages/AgentAccess.tsx, frontend/src/pages/Reporting.tsx, frontend/src/pages/Registry.tsx, frontend/src/pages/WorkItem.tsx, frontend/src/pages/Tasks.tsx, frontend/src/case/CaseWorkspace.tsx, frontend/src/case/AiFirstPass.tsx, frontend/src/case/CollectionCards.tsx, frontend/src/case/LegacyScopedRoutes.tsx, frontend/src/layout/AppLayout.tsx, frontend/src/caseStatus.ts, frontend/src/work.ts, frontend/src/statutory.ts, frontend/src/vaultQuery.ts, frontend/src/scopeCountNotice.ts, frontend/src/caseSort.ts, frontend/src/queueCounts.tsx, frontend/src/messages/MessageWorkspace.tsx, frontend/src/messages/boundedInfiniteCache.ts, frontend/src/theme.ts, frontend/src/main.tsx, frontend/src/ui/ThemePicker.tsx, frontend/src/index.css, frontend/src/nexus/SOURCE.txt, frontend/vite.config.ts, frontend/package.json, apps/api/spa.py, apps/api/capabilities.py, apps/api/resources/correspondence.py, apps/api/resources/work_items.py, AGENTS.md]
+  symbols: [App, StaffApp, AuthorizedRoute, routeIsAuthorized, defaultLanding, PRIMARY_NAV, LINKED_ROUTES, CONFIGURATION_NAV, OVERSIGHT_NAV, Today, nextStep, dueLabel, Requests, BatchNoticeBar, FOCUS_OPTIONS, Email, CASE_TAB_ROLES, STAGE_ROLES, LEGACY_CASE_TABS, caseTabPath, stageLabel, CaseWorkspace, StageRail, api, ApiError, index, MessageWorkspace, invalidateBoundedInfiniteQueries, markBoundedInfiniteQueriesStale, thread_messages, statusLabel, statusTone, isTerminalStatus, CASE_STATUS_CHOICES, WorkItemDetail, DISPOSITION_LABELS, THEMES, resolveTheme, applyTheme, startTheme, ThemePicker, LegacyInboxRedirect, LegacyCorrespondenceRedirect]
+  test_paths: [frontend/src/App.test.tsx, frontend/src/AppAuthorizedRoutes.test.tsx, frontend/src/nav.test.ts, frontend/src/pages/Today.test.tsx, frontend/src/pages/Requests.test.tsx, frontend/src/pages/Email.test.tsx, frontend/src/pages/AgentAccess.test.tsx, frontend/src/layout/AppLayout.test.tsx, frontend/src/case/CaseWorkspace.test.tsx, frontend/src/case/LegacyScopedRoutes.test.tsx, frontend/src/vaultQuery.test.ts, frontend/src/scopeCountNotice.test.ts, frontend/src/caseSort.test.ts, frontend/src/queueCounts.test.tsx, frontend/src/messages/MessageWorkspace.test.tsx, frontend/src/messages/boundedInfiniteCache.test.ts, frontend/src/pages/RequestDetail.test.tsx, frontend/src/theme.test.ts, frontend/src/nexus-foundation.test.ts, frontend/src/ui/TrustFooter.test.tsx, apps/api/tests/test_agent_capabilities.py]
   invariants:
     - Route and navigation roles are a client-side convenience; every API endpoint enforces its own role check.
     - Compliance logic stays in Django; the SPA only renders and submits.
+    - Every staff outcome the UI performs has a registered REST primitive in apps/api/capabilities.py, and test_agent_capabilities fails on drift.
     - Non-GET API calls send the Django CSRF token from the csrftoken cookie.
     - Every role-restricted case segment (stage or side view) is listed in CASE_TAB_ROLES and enforced by routeIsAuthorized and CaseWorkspace.
   validation_commands: ["cd frontend && bun run test", "cd frontend && bun run lint"]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
+  - id: openwiki-source-7186cedf8dd9a024723fe541
+    resource: repo://apps/api/capabilities.py
+  - id: openwiki-source-ba3c81a46e6c8fd90f3636c8
+    resource: repo://apps/api/resources/correspondence.py
+  - id: openwiki-source-00ca77f306aacfaea18f724e
+    resource: repo://apps/api/spa.py
+  - id: openwiki-source-98da614756cb2d54679c495f
+    resource: repo://apps/api/tests/test_agent_capabilities.py
+  - id: openwiki-source-e1203af9dfebfe1b0264745d
+    resource: repo://frontend/src/api/client.ts
+  - id: openwiki-source-454c9bcdde0b77b35e0fc994
+    resource: repo://frontend/src/App.tsx
+  - id: openwiki-source-d894a339defba7171d9cf2f4
+    resource: repo://frontend/src/case/CaseWorkspace.test.tsx
+  - id: openwiki-source-1612a5a12c539fd5aa06ef6e
+    resource: repo://frontend/src/case/CaseWorkspace.tsx
+  - id: openwiki-source-2448717977d1c53c8e885247
+    resource: repo://frontend/src/case/LegacyScopedRoutes.tsx
+  - id: openwiki-source-0611e296e56be5a11b4098c8
+    resource: repo://frontend/src/nav.test.ts
+  - id: openwiki-source-07bbd86ea5bb5a1bc5f59fde
+    resource: repo://frontend/src/nav.ts
+  - id: openwiki-source-c73fa76414480d8472940bc5
+    resource: repo://frontend/src/pages/Email.tsx
+  - id: openwiki-source-160e8d5fa73076587399e45f
+    resource: repo://frontend/src/pages/Requests.tsx
+  - id: openwiki-source-90295a5be58632405f401b8c
+    resource: repo://frontend/src/pages/SectionIndex.tsx
+  - id: openwiki-source-6572acf876ddbfb26dcf27a6
+    resource: repo://frontend/src/pages/Today.tsx
+  - id: openwiki-source-85f39709cae120e0211b7670
+    resource: repo://frontend/src/theme.ts
+  - id: openwiki-source-eb9e1e5675ed46649d213ddb
+    resource: repo://frontend/src/today.ts
+  - id: openwiki-source-378e3cf05ab0d05d335c68d5
+    resource: repo://frontend/vite.config.ts
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
 # Staff Frontend Shell, Routing, and API Client
@@ -22,9 +66,49 @@ openwiki:
 The staff workspace is a React 19 and TypeScript single-page app in `frontend/`, built
 with Vite and styled with Tailwind. It owns screens, not legal decisions. Requests,
 deadlines, exemptions, and audit records are enforced by the Django staff API that
-the app calls ([agent parity](agent-parity.md) lists the operations). Read this page
-before adding a screen, changing which roles see a route, or changing how the browser
-calls the API. Domain behavior belongs in the owning domain page.
+the app calls. Every outcome an officer can reach on a screen is also a REST primitive
+that agents can call ([agent parity](agent-parity.md)). The main user is the
+`records_officer` role, and the screens are written for that person's daily work.
+
+Read this page before adding a screen, changing which roles see a route, changing how
+the browser calls the API, or changing how a list or bulk action behaves. Domain
+behavior belongs in the owning domain page.
+
+## Staff UI rules
+
+[`AGENTS.md`](../../AGENTS.md) sets eight staff UI rules for every screen. They were set
+after a session of broken and confusing screens, and they are the test a screen change
+must pass:
+
+1. **Plain words.** Screens, tabs, and buttons use the words the officer says aloud. The
+   menu reads "Today", "Requests", "Email", "New request", and "Settings" (`PRIMARY_NAV`
+   in `frontend/src/nav.ts`). No invented terms.
+2. **Everything is reachable.** Every staff page is in the menu or linked from a page
+   that is. There are no URL-only screens. Review, Decisions, and the Oversight index are
+   reached from Today or Settings. The Settings landing page lists configuration and the
+   Reports cards for Oversight, both built from the same registry
+   (`frontend/src/pages/SectionIndex.tsx`).
+3. **One place per job.** Mail that is not on a request lives on Email. Requests live on
+   Requests. A requester's replies live on that request's Messages tab, and the Email
+   subtitle says so. Old Inbox views redirect to these two pages instead of living on.
+4. **Counts match the rows.** Each Email tab's count comes from the work-item counts for
+   the queue that tab lists. On Requests, the officer's focus chips show a count only
+   while the view is open requests.
+5. **Every row can be acted on.** The Requests table offers row selection to the
+   `records_officer` role only, and other roles get no checkboxes, so no list mixes
+   selectable and unselectable rows. Email rows carry a "Work details" link that opens the
+   item, so a flagged or held row can always be read.
+6. **Repeated work is one action.** The Requests bulk notice bar drafts one notice for
+   many selected cases and then sends them. A denial can run both steps in one click. See
+   [Requests and Email](#requests-and-email).
+7. **Sensible defaults.** Lists open on open items. Requests opens on open requests, and
+   "All closed" or a single status is a filter. Today lists open cases, most urgent first.
+8. **Use it before calling it done.** A change is clicked through in a browser against
+   production-like data (Postgres, real roles). Passing tests alone are not evidence that a
+   screen works. This is a review rule, not something the code enforces.
+
+The parity rule that binds the UI to the API is stated under
+[GUI and agent parity](#gui-and-agent-parity).
 
 ## Two front doors
 
@@ -56,17 +140,18 @@ table allows it. The denial is for the screen only. The API still checks each ca
 
 ## Role-aware routes and navigation
 
-`frontend/src/nav.ts` is the single registry for the authenticated shell. It has three
-navigation lists, and `ROUTE_ROLES` is built from them:
+`frontend/src/nav.ts` is the single registry for the authenticated shell. Its navigation
+lists feed `ROUTE_ROLES`, the map that guards each path.
 
-| Registry | What it covers | Source |
-|---|---|---|
-| `PRIMARY_NAV` | Today (the home screen, see [Today](#today-the-home-screen)), New request (`/staff-intake`), and Settings (`/configuration`) | `nav.ts` |
-| `LINKED_ROUTES` | Routes reached from Today or Settings rather than the menu: Inbox, Review, Decisions (see [decision batches](../domain/decision-batches.md)), and the Oversight index | `nav.ts` (not exported) |
-| `CONFIGURATION_NAV` | Agent access, identity, registry, templates, exemptions, knowledge pack ([knowledge pack](../domain/knowledge-pack.md)), counsel domains, settings, message operations | `nav.ts` |
-| `OVERSIGHT_NAV` | JLARC reporting, audit log ([audit trail](../domain/compliance.md#audit-trail)), AI evaluation ([advisory model comparison](../domain/advisory-evaluation.md), Records Officer only), and AI agreement ([AI-human agreement](../domain/advisory-ai.md#ai-human-agreement), Records Officer only) | `nav.ts` |
+| Registry | What it covers |
+|---|---|
+| `PRIMARY_NAV` | Today (all workflow roles), Requests (workflow roles), Email (`records_officer` and `admin`, with badge counts for unmatched, unreadable, and bounced mail), New request (`/staff-intake`, `records_officer` and `intake_clerk`), and Settings (`/configuration`, every role) |
+| `LINKED_ROUTES` | Routes reached from Today or Settings rather than the menu: Review (`records_officer`, `reviewer`), Decisions (`records_officer`, `reviewer`; see [decision batches](../domain/decision-batches.md)), and the Oversight index |
+| `CONFIGURATION_NAV` | Agent access, identity and integrations, system registry, message templates, exemptions, knowledge pack ([knowledge pack](../domain/knowledge-pack.md)), district counsel domains, district settings, and message operations |
+| `OVERSIGHT_NAV` | JLARC reporting, audit log ([audit trail](../domain/compliance.md#audit-trail)), AI evaluation ([advisory model comparison](../domain/advisory-evaluation.md), `records_officer` only), and AI agreement ([AI-human agreement](../domain/advisory-ai.md#ai-human-agreement), `records_officer` only) |
 
 - `visibleNav(items, roles)` filters a list to the items that share a role with the user.
+  `AppLayout` builds the menu from `PRIMARY_NAV` this way.
 - `routeIsAuthorized(path, roles)` checks the path pattern (`/work/:id`,
   `/requests/:number`, or an exact registry path). A case path such as
   `/requests/<number>/<tab>` is checked against `CASE_TAB_ROLES`. An unknown tab is denied.
@@ -75,9 +160,9 @@ navigation lists, and `ROUTE_ROLES` is built from them:
   `/staff-intake`, and admins on `/configuration`. The `nav.test.ts` role table pins each
   case.
 
-Role names come from `StaffRole` in `frontend/src/api/auth.ts`. Current values are
-`records_officer`, `liaison`, `reviewer`, `intake_clerk`, and `admin`. Those names must match the
-server's roles. `nav.ts` says that API role policies remain authoritative.
+Role names come from `StaffRole` in `frontend/src/api/auth.ts`: `records_officer`,
+`intake_clerk`, `liaison`, `reviewer`, and `admin`. Those names must match the server's
+roles. `nav.ts` says that API role policies remain authoritative.
 
 ### Case stages and views
 
@@ -85,6 +170,7 @@ A case opens at `/requests/:number/:segment`. `CaseWorkspace` in
 `frontend/src/case/CaseWorkspace.tsx` accepts seven stage segments (`intake`, `scope`,
 `collect`, `review`, `redact`, `release`, `close`) and two side views (`messages`,
 `activity`). The stage rail that orders them is derived on the server
+<!-- openwiki: broken internal link [../domain/case-workspace.md#case-stage-rail] heading anchor "case-stage-rail" does not exist in "../domain/case-workspace.md". Fix the href or restore the target, then delete this comment. -->
 ([case stage rail](../domain/case-workspace.md#case-stage-rail)).
 
 - **Roles.** `CASE_TAB_ROLES` in `nav.ts` gives each segment its roles. Stage roles come
@@ -100,9 +186,9 @@ A case opens at `/requests/:number/:segment`. `CaseWorkspace` in
 - **What each stage mounts.** `TabContent` picks one stage's screens. Intake shows
   `RequestDetail` in overview mode, with the running log and the time-entries panel. Scope
   shows the scoping trail and the Vault count form. Collect shows `CollectionCards`,
-  Tasks, Preservations, and the upload panel. Review shows `ReviewFlight` by default, or
-  the record list with `?view=records`. `ReviewFlight` is the keyboard-first screen, limited
-  to Records Officers and Reviewers
+  Tasks, Preservations, and the upload panel. Review (`ReviewStage`) shows `ReviewFlight`
+  by default, or the record list with `?view=records`. Only Records Officers and Reviewers
+  get the one-by-one flight; other roles see the record list
   ([record review](../domain/record-review-and-handling.md#keyboard-review-in-the-case-review-tab)).
   Redact shows `RedactionProposals`, and Release shows `Installments`. Close shows the
   closure readiness card and the close-mode `RequestDetail`. Messages mounts
@@ -114,29 +200,71 @@ A case opens at `/requests/:number/:segment`. `CaseWorkspace` in
 Each stage's decision card shows its state and open count. Only the current or blocked
 stage asks for a call, and the card links to the evidence below it (`#stage-evidence`).
 
-### Retired URLs
+## Requests and Email
 
-`App.tsx` keeps redirects for retired paths so bookmarks still work. Examples:
-`/cases` and `/requests` go to `/inbox?view=cases`, `/my-work` to the personal
-queue in the Inbox, `/intake` to `/staff-intake`, `/registry` and other configuration
-paths to `/configuration/...`, and `/reporting` and `/audit` to `/oversight/...`.
-Pre-rail case tabs redirect to their stage. `LEGACY_CASE_TABS` maps `overview` to
-`intake`, `collection` to `collect`, `records` to `review`, and `releases` to `release`.
-`CaseWorkspace` keeps the query string, so `?view=records` still opens the record list.
-Legacy case-scoped correspondence URLs are handled by `LegacyScopedRoutes.tsx`. Its
-tests in `frontend/src/case/LegacyScopedRoutes.test.tsx` cover filter preservation and
-dropped filters.
+Mail and cases are split into two pages, so an officer does not search two lists for one
+job.
 
-### Today, the home screen
+**Requests** (`/requests`, `frontend/src/pages/Requests.tsx`) lists every request.
+
+- The default view is open requests. For a `records_officer` it calls
+  `/api/staff/requests/?queue=inbox`, which carries triage flags. Other roles and the
+  closed or all-status views use the plain `status` filter. "All closed", "Every status",
+  and one named status are the status choices.
+- Focus chips narrow the list. "All" and "Assigned to me" are for every workflow role.
+  "5-day response due", "New email", and "Unpaid fee" are officer only, and show open
+  counts from the shell's work-item counts. `?focus=mine` and `?focus=new_email` are the
+  links that older Inbox views redirect to.
+- Search matches case number, requester, or request text. Sorting is server-side through
+  `caseSort.ts`, and the list pages 50 rows at a time (`CASE_PAGE_SIZE`). A new filter
+  returns to page one.
+- Selection is for `records_officer` only. A selected request is sent with the bulk bar
+  only when it is on screen, so a selection under another filter, search, or page is
+  never acted on.
+
+`BatchNoticeBar` is the bulk action for officers, and it is deliberately two steps:
+
+```mermaid
+flowchart LR
+    S[Officer selects requests on Requests] --> D[Draft one notice per case: correspondence/batch/closure-drafts]
+    D --> R{Read the drafts}
+    R -->|Send the drafts| X[Second confirmation: correspondence/batch/approve-and-send]
+    R -->|Leave them as drafts| Z[Drafts stay on each case's Messages tab]
+    S -->|Deny and close, bot-request denial| Y[Draft and send in one click, each case closed as denied when its letter goes out]
+```
+
+The code comment gives the reason: a bulk send with no intermediate state could reach
+many requesters before anyone read the text, so each draft is rendered for its own case
+and a second confirmation is required. Non-payment closures cannot be drafted in bulk,
+because the amount owed differs per case. Rule 6 asks that bulk work finish the job, and
+the send step is the documented exception that keeps a human confirmation.
+
+**Email** (`/email`, `frontend/src/pages/Email.tsx`) holds mail that is not on a request yet.
+
+- Tabs: "No matching request" and "Couldn't be read" are for `records_officer` only, and
+  "Bounced" is for every workflow role. Each tab's chip shows its waiting count.
+- The first two tabs render `InboundCorrespondenceReview` for the `unmatched` or
+  `quarantined` queue. "Bounced" lists the `inbox_delivery_exceptions` work-item queue,
+  and the officer gets a link to the source case.
+- Non-officers see only the Bounced tab, so the default tab is the first one they can use.
+- Old `/inbox` mail views redirect to these tabs (see [retired URLs](#retired-urls)).
+
+The screens do not decide anything. Triage, matching, and send decisions are server
+actions that the screens call.
+
+## Today, the home screen
 
 `/today` is the default landing for workflow roles. `frontend/src/pages/Today.tsx`
 lists every open case, most urgent first, and gives each one next step.
 `frontend/src/today.ts` holds the presentation rules:
 
-- **Cases.** The list calls `GET /api/staff/requests/?status=open&ordering=due`. A search
-  box switches it to `?search=…&ordering=due`. Each row carries the `stage` object the
-  server computes for the case rail ([case stage rail](../domain/case-workspace.md#case-stage-rail)).
-  The ordering is the server's due-date sort (`CASE_ORDERINGS` in
+- **Cases.** The list calls `GET /api/staff/requests/?status=open&ordering=due&page_size=200`.
+  A search box switches it to `?search=…&ordering=due&page_size=200`. The client follows
+  `next` links, so the list is complete rather than cut at one page. Each row carries the
+  `stage` object the server computes for the case rail
+<!-- openwiki: broken internal link [../domain/case-workspace.md#case-stage-rail] heading anchor "case-stage-rail" does not exist in "../domain/case-workspace.md". Fix the href or restore the target, then delete this comment. -->
+  ([case stage rail](../domain/case-workspace.md#case-stage-rail)). The ordering is the
+  server's due-date sort (`CASE_ORDERINGS` in
   [`apps/api/resources/requests.py`](../../apps/api/resources/requests.py)).
 - **Next step.** `nextStep(row)` turns the current stage into one action and route.
   An intake case for a `public_records` matter offers "Send acknowledgment" in Messages,
@@ -147,15 +275,15 @@ lists every open case, most urgent first, and gives each one next step.
   (`pacificDateString` in `frontend/src/date.ts`): "3 days late", "Due tomorrow", or a
   calendar date. Deadline math itself stays in [compliance](../domain/compliance.md).
 - **Needs you.** Chips come from `GET /api/staff/work-items/counts/` (unmatched email,
-  quarantined email, delivery exceptions) and from the count of proposed decision batches
-  ([decision batches](../domain/decision-batches.md)). Each chip links into the Inbox
-  view or the Decisions queue ([work queue](../domain/work-queue.md)).
+  quarantined email, delivery exceptions), each linking to its Email tab, and from the
+  count of proposed decision batches, linking to `/decisions`. The work queue semantics are
+  in [work queue](../domain/work-queue.md).
 
 Today decides nothing. It reads server state and links to the stage that owns the next
 call. Focused test: `frontend/src/pages/Today.test.tsx`. Run
 `cd frontend && bun run test -- src/pages/Today.test.tsx`.
 
-### Screen map
+## Screen map
 
 Every route in `App.tsx` mounts one screen behind `guard(...)`. The owning domain page
 holds the rules that screen displays.
@@ -163,15 +291,19 @@ holds the rules that screen displays.
 | Route | Screen (`frontend/src/pages/` unless noted) | Owning page |
 |---|---|---|
 | `/today` | `Today.tsx` | this page, [case workspace](../domain/case-workspace.md) |
-| `/inbox`, `/work/:id` | `Inbox.tsx`, `WorkItem.tsx` | [work queue](../domain/work-queue.md) |
+| `/requests` | `Requests.tsx` | [case workspace](../domain/case-workspace.md), [requests](../domain/requests.md) |
+| `/requests/:number/:tab` | `case/CaseWorkspace.tsx` (stage tabs mount `Tasks.tsx`, `Installments.tsx`, `RecordItems.tsx`, `case/RedactWorkspace.tsx` for the Redact stage, and others) | [case workspace](../domain/case-workspace.md), [Redact stage](../domain/record-review-and-handling.md#the-redact-stage) |
+| `/work/:id` | `WorkItem.tsx` | [work queue](../domain/work-queue.md) |
+| `/email` | `Email.tsx` (tabs mount `InboundCorrespondenceReview`) | [correspondence](../domain/correspondence.md) |
 | `/review` | `Review.tsx` | [record review](../domain/record-review-and-handling.md) |
 | `/decisions` | `Decisions.tsx` | [decision batches](../domain/decision-batches.md) |
 | `/staff-intake` | `StaffIntake.tsx` | [requests](../domain/requests.md#intake-and-triage), [case workspace](../domain/case-workspace.md) |
-| `/requests/:number/:tab` | `case/CaseWorkspace.tsx` (stage tabs mount `Tasks.tsx`, `Installments.tsx`, `RecordItems.tsx`, `case/RedactWorkspace.tsx` for the Redact stage, and others) | [case workspace](../domain/case-workspace.md), [Redact stage](../domain/record-review-and-handling.md#the-redact-stage) |
+| `/oversight` | `SectionIndex.tsx` (`OversightIndex`) | this page |
 | `/oversight/reporting` | `Reporting.tsx` | [JLARC annual reporting](../domain/jlarc-reporting.md) |
 | `/oversight/audit` | `Audit.tsx` | [audit trail](../domain/compliance.md#audit-trail) |
 | `/oversight/ai-evaluation` | `AiEvaluation.tsx` | [advisory model comparison](../domain/advisory-evaluation.md) |
 | `/oversight/ai-agreement` | `AiAgreement.tsx` | [AI-human agreement](../domain/advisory-ai.md#ai-human-agreement) |
+| `/configuration` | `SectionIndex.tsx` (`ConfigurationIndex`) | [configuration](configuration.md) |
 | `/configuration/agent-access` | `AgentAccess.tsx` | [personal access tokens](personal-access-tokens.md) |
 | `/configuration/identity` | `IdentitySettings.tsx` | [Google identity](google-identity.md) |
 | `/configuration/registry` | `Registry.tsx` | [collection and Vault](../domain/collection-and-vault.md) |
@@ -185,6 +317,32 @@ holds the rules that screen displays.
 Retired paths redirect to these routes (see [retired URLs](#retired-urls)). The screen
 does not decide access. `ROUTE_ROLES` in `nav.ts` gates each one, and the API still checks
 every call.
+
+## Retired URLs
+
+`App.tsx` keeps redirects for retired paths so bookmarks still work. Each redirect goes to
+the screen that now does the job.
+
+- `/cases` goes to `/requests`, and `/my-work` goes to `/requests?focus=mine`.
+- `/inbox` goes through `LegacyInboxRedirect`. Mail views (`unmatched`, `quarantined`,
+  `delivery_exceptions`) go to the matching Email tab. Other views keep their meaning as a
+  Requests focus: `needs_attention`, `new`, and `received` become `new_email`;
+  `awaiting_statutory_response` becomes `response_due`; `fee_unpaid` and `personal` become
+  `fee_unpaid` and `mine`.
+- `/requests/:number` without a tab goes to the Intake stage, or to Messages when a message
+  id is given (`LegacyRequestRedirect`).
+- `/correspondence` goes through `LegacyCorrespondenceRedirect`, which chooses Email,
+  a request's Messages tab, Message operations, or Requests by role and by the legacy
+  filters.
+- Pre-rail case tabs redirect to their stage. `LEGACY_CASE_TABS` maps `overview` to
+  `intake`, `collection` to `collect`, `records` to `review`, and `releases` to `release`.
+  `CaseWorkspace` keeps the query string, so `?view=records` still opens the record list.
+- `/intake`, `/registry` and other configuration paths go to `/staff-intake` and
+  `/configuration/...`. `/reporting` and `/audit` go to `/oversight/...`.
+
+Legacy case-scoped correspondence URLs are tested in
+`frontend/src/case/LegacyScopedRoutes.test.tsx`, which covers filter preservation and
+dropped filters.
 
 ## Serving and build
 
@@ -237,7 +395,8 @@ Focused tests: `frontend/src/theme.test.ts` (resolution, persistence, and listen
 - `ApiError.messageFrom` prefers a `detail` string. Otherwise it joins field errors.
 - For a GET with a paginated `results` body, `api` follows `next` and combines the pages.
   It throws if the `next` chain loops. Pass `fetchAllPages: false` to fetch one page.
-  Screens that need a bounded first page use this option, such as the message workspace.
+  Screens that need a bounded first page use this option, such as the request list, the
+  Email bounced list, and the message workspace.
 
 ## Case message workspace
 
@@ -288,8 +447,8 @@ semantics are in [work queue](../domain/work-queue.md).
 
 | Module | What it mirrors | Invariant | Tests |
 |---|---|---|---|
-| `frontend/src/caseStatus.ts` | `RequestStatus` in `apps/records/models.py` | `statusLabel` and `statusTone` are the only label and colour source for a request status, so the case workspace, the Inbox, and the request detail agree. A closed case is neutral, a denial is red, and an unknown status falls back to neutral rather than active blue. `TERMINAL_STATUSES` is the no-work-owed set. See [requests](../domain/requests.md). | `pages/RequestDetail.test.tsx`, `pages/Inbox.test.tsx`, `case/CaseWorkspace.test.tsx` |
-| `frontend/src/statutory.ts` | The initial-response ladder in `apps/api/resources/requests.py` | Labels and tones name the outstanding step. A draft, an approval, or a queued message is never shown as a delivered response. `outstandingStatutoryStep()` returns no step for a terminal state or for the provider's `deliver` step. See [initial response](../domain/initial-response.md). | `CorrespondencePanel.test.tsx`, `RequestDetail.test.tsx`, `Inbox.test.tsx` |
+| `frontend/src/caseStatus.ts` | `RequestStatus` in `apps/records/models.py` | `statusLabel` and `statusTone` are the only label and colour source for a request status, so the case workspace, Requests, and the request detail agree. A closed case is neutral, a denial is red, and an unknown status falls back to neutral rather than active blue. `TERMINAL_STATUSES` is the no-work-owed set. See [requests](../domain/requests.md). | `pages/RequestDetail.test.tsx`, `pages/Requests.test.tsx`, `case/CaseWorkspace.test.tsx` |
+| `frontend/src/statutory.ts` | The initial-response ladder in `apps/api/resources/requests.py` | Labels and tones name the outstanding step. A draft, an approval, or a queued message is never shown as a delivered response. `outstandingStatutoryStep()` returns no step for a terminal state or for the provider's `deliver` step. See [initial response](../domain/initial-response.md). | `pages/CorrespondencePanel.test.tsx`, `pages/RequestDetail.test.tsx`, `pages/Requests.test.tsx` |
 | `frontend/src/vaultQuery.ts` | `vault_query_from_intent()` in `apps/records/vault_counts.py` | Required terms are AND-ed and alternatives form one OR group, so the Count button and the automatic count scope the same search. Both read `frontend/src/vaultQueryCases.json`. See [collection and Vault](../domain/collection-and-vault.md#query-construction). | `vaultQuery.test.ts`, `apps/records/tests/test_scope_conversation.py` (`VaultQueryFromIntentTests`) |
 | `frontend/src/vaultSources.ts` | `source_count_summary()` in `apps/records/vault_counts.py` and the Vault task kinds in `apps/records/models.py` | Each Google source (Gmail, Drive, Chat) reads as counting, as a number, or as not available with a plain reason. A source is never silently left out. A count from before Drive and Chat keeps the Gmail-only headline. `VaultSourceCounts.tsx` renders the rows on the request detail page, and `ScopingTrail.tsx` uses the same text. See [collection and Vault](../domain/collection-and-vault.md#count). | `vaultSources.test.ts`, `case/VaultSourceCounts.test.tsx`, `apps/records/tests/test_vault_source_counts.py` |
 | `frontend/src/scopeCountNotice.ts` | The latest Vault count from `apps/records/vault_counts.py` | Warns when a typed count differs from the latest complete count or while one is running. It never blocks sending. | `scopeCountNotice.test.ts` |
@@ -301,22 +460,54 @@ puts undated cases at the bottom either way. The `requester` sort is restricted 
 Officers on the server (`_IDENTITY_ORDERINGS`), and the screen must not assume that every
 role can use it.
 
+## GUI and agent parity
+
+Rule 10 in `AGENTS.md` makes parity mandatory: every staff-UI outcome needs an atomic REST
+primitive registered in `apps/api/capabilities.py` in the same change. A screen that does
+something no primitive can do is a defect, and so is a primitive with no screen unless it
+is a named exception.
+
+`apps/api/tests/test_agent_capabilities.py` enforces this from the frontend side:
+
+- `test_every_gui_api_operation_has_an_agent_capability` extracts every `/api/staff/`
+  operation the frontend calls and requires it to match a registered capability that names
+  a UI route. A new call without a registration fails the test.
+- `test_every_advertised_ui_route_is_served_by_the_staff_router` parses the `path=` values in
+  `App.tsx` and fails if a capability advertises a route the router does not serve. Agents
+  hand an officer that route, so a dead route would send them nowhere.
+- `test_case_ui_routes_name_a_stage_of_the_rail` checks that every case action points at one
+  of the seven stages or the Messages and Activity views.
+- `AGENT_ONLY_CAPABILITIES` lists the few named capabilities that intentionally have no
+  screen, such as approve-without-send and decision-batch proposal. Each entry must still be
+  registered and must have no UI route, so the list cannot rot silently.
+
+When you add a staff outcome, add its primitive to `capabilities.py` with its UI route, then
+run the test. The test is the enforcement point; this page only describes it.
+
 ## Change guidance
 
 - **New screen.** Add the page under `frontend/src/pages/`, mount it in `App.tsx` inside
   `guard(...)`, and add a `NavItem` with the roles to the right registry in `nav.ts`.
-  Add a row to the [screen map](#screen-map). Without the `ROUTE_ROLES` entry,
-  `routeIsAuthorized` denies the route. Update the
-  capability registry too ([agent parity](agent-parity.md), rule 10 in `AGENTS.md`).
+  If it is not in the menu, link it from a page that is. Add a row to the
+  [screen map](#screen-map). Without the `ROUTE_ROLES` entry, `routeIsAuthorized` denies
+  the route. Register the outcome's capability in `apps/api/capabilities.py` with its UI
+  route, which `test_agent_capabilities` checks ([GUI and agent parity](#gui-and-agent-parity)).
 - **Changed role for a screen.** Change it in `nav.ts` and in the server policy together.
   The server check is the only real control. Add tests for both the visible item and
   the denial.
 - **Retired URL.** Add a `<Navigate>` redirect in `App.tsx` rather than removing the route.
+  Point it at the screen that now does the job, as the [retired URLs](#retired-urls) do.
+- **List or bulk change.** Check it against rules 4 to 7 above: counts equal rows, every
+  row is actionable or none is, repeated work is one action, and lists open on open items.
 - **Focused checks.** `cd frontend && bun run test` runs all Vitest suites under
   `src/**/*.test.{ts,tsx}`. For one file, pass its path after `--`, for example
   `bun run test -- src/nav.test.ts`. Use `bun run lint` (`oxlint --deny-warnings`) and
   `bun run typecheck` (`tsc -b`) for static checks. `bun run build` also runs the
   type check and bundles the app, so run it when `dist/` must change for a server test.
+  The parity contract is checked from the repository root with
+  `PYTHON_DOTENV_DISABLED=1 uv run python manage.py test apps.api.tests.test_agent_capabilities --settings=config.test_settings`.
+- **Browser check.** Rule 8 is a required step, not a test: click the change through in a
+  browser against production-like data before calling it done.
 - **Scope boundary.** The full Playwright end-to-end run (`bun run test:e2e`) and the
   coverage run are conditional. Use them when a change alters a whole flow or the patch
   coverage gate ([testing and quality gates](../operations/testing.md)).
@@ -327,9 +518,5 @@ role can use it.
   agents must both use.
 - [Google identity](google-identity.md): the sign-in and role refresh that `useMe` reflects.
 - [Case workspace](../domain/case-workspace.md): the screens behind `/requests/:number/:tab`.
-- [Work queue](../domain/work-queue.md): the Inbox and work item screens.
-- [Configuration](configuration.md): the `PRR_AUTH_MODE` setting that `spa.py` reads.
-t `useMe` reflects.
-- [Case workspace](../domain/case-workspace.md): the screens behind `/requests/:number/:tab`.
-- [Work queue](../domain/work-queue.md): the Inbox and work item screens.
+- [Work queue](../domain/work-queue.md): the Email, Requests, and work item screens.
 - [Configuration](configuration.md): the `PRR_AUTH_MODE` setting that `spa.py` reads.

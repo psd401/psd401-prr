@@ -1,216 +1,365 @@
 ---
 type: Architecture
-title: System Architecture Overview
-description: PSD401 PRR system architecture including Django backend, React frontend, Postgres/Redis/MinIO infrastructure, and Google Workspace integration.
-tags: [architecture, infrastructure, technology-stack]
+title: System Overview and Layout
+description: Architecture map of the PSD401 Public Records Request system - the Django/DRF backend, React staff workspace, hosted MCP and CLI integrations, Celery workers, and Postgres, Redis, and object storage - with the owned-system boundaries, the config/ versus apps/configuration split, and the compliance architecture rules that bind them.
+tags: [architecture, overview, django, drf, react, celery, postgres, redis, object-storage, repository-layout]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-164e2da859b5277df81c7d94
+    resource: repo://.github/workflows/ci.yml
+  - id: openwiki-source-a78ed9464e29957910295121
+    resource: repo://apps/api/urls.py
+  - id: openwiki-source-5548c90c5fde3e1724d5e3ea
+    resource: repo://apps/append_only.py
+  - id: openwiki-source-291c91095c57c25514d2dacd
+    resource: repo://apps/audit/models.py
+  - id: openwiki-source-e64a6fa5c900a6dc9bacea2b
+    resource: repo://apps/configuration/registry.py
+  - id: openwiki-source-81ec69d3e1e6ed250a3faddf
+    resource: repo://apps/configuration/runtime.py
+  - id: openwiki-source-61576f862b5b74c070832d02
+    resource: repo://apps/configuration/services.py
+  - id: openwiki-source-a9b519e6225fa6a8b75ec5fb
+    resource: repo://apps/integrations/vault/client.py
+  - id: openwiki-source-c088ae5f8a5c945721124905
+    resource: repo://apps/records/deadlines.py
+  - id: openwiki-source-7716873e88a2e82da0a2d09f
+    resource: repo://apps/records/public_tokens.py
+  - id: openwiki-source-523e968c38ffb7bfe320c53c
+    resource: repo://apps/records/services.py
+  - id: openwiki-source-d5b4aa3a00fc56d9964fb9c0
+    resource: repo://apps/records/storage.py
+  - id: openwiki-source-3766cf143dbf24c541119a5c
+    resource: repo://apps/work_queue/models.py
+  - id: openwiki-source-291fd91742723172388ccd08
+    resource: repo://config/asgi.py
+  - id: openwiki-source-e199e2170ae23cac761c9ee6
+    resource: repo://config/celery.py
+  - id: openwiki-source-bf9bac7e12a1563c1167efb6
+    resource: repo://config/postgres_test_settings.py
+  - id: openwiki-source-9c5fc04f7e107f028c450dc9
+    resource: repo://config/settings.py
+  - id: openwiki-source-4118108a3dc3b6a1f7b979ce
+    resource: repo://config/test_settings.py
+  - id: openwiki-source-3f6d7888367d0b97e2d99251
+    resource: repo://config/urls.py
+  - id: openwiki-source-ae64f62c7d6c0748a465f0e3
+    resource: repo://docker-compose.minio.yml
+  - id: openwiki-source-b79fbbd921df689b4bbdc82f
+    resource: repo://docker-compose.yml
+  - id: openwiki-source-115b2dad781e2a2c5b5a980d
+    resource: repo://docs/architecture.md
+  - id: openwiki-source-dcaf88e74f4edde4b525f0b9
+    resource: repo://docs/compliance-rules.md
+  - id: openwiki-source-454c9bcdde0b77b35e0fc994
+    resource: repo://frontend/src/App.tsx
+  - id: openwiki-source-a66ef17a20ad1f89bfa9db10
+    resource: repo://integrations/mcp/hosted.py
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
-# System Architecture Overview
+# System Overview and Layout
 
-High-level architecture for the PSD401 Public Records Request System, a
-custom-built PRA request management system for Peninsula School District 401.
+The PSD401 Public Records Request (PRR) system manages Washington Public Records
+Act requests (RCW 42.56) and the student-records requests governed by FERPA for
+Peninsula School District 401. It is one Django backend with several front doors:
+an anonymous public intake form, a React staff workspace, hosted and standalone
+MCP servers for agents, and a token-authenticated CLI. Compliance logic lives in
+Django. The frontend and the agent surfaces render and call; they do not decide.
 
-## Architecture Diagram
+The authoritative layout for the repository is section 10 of
+[`docs/architecture.md`](../../docs/architecture.md). This page restates that
+layout as an architecture map and checks it against `apps/` and `config/`.
 
-```
-┌─────────────────┐     ┌──────────────────────────────────────┐
-│  Public Portal   │     │        Staff Application (SSO)        │
-│  (POST intake)   │     │  Dashboard · Case Mgmt · Redaction    │
-└───────┬─────────┘     └───────────────┬──────────────────────┘
-        │        HTTPS / REST+JSON       │
-┌───────▼────────────────────────────────▼──────────────────────┐
-│                     Core API (Django + DRF)                    │
-│  Request lifecycle · Deadline engine · Fee engine · Audit log  │
-└──┬───────────┬───────────────┬───────────────┬───────────────┘
-   │           │               │               │
-┌──▼───┐  ┌────▼─────┐  ┌──────▼───────┐  ┌────▼─────────────┐
-│ PG 16 │  │ Redis +  │  │ Object Store │  │ Google Workspace │
-│  DB   │  │ Celery   │  │ S3 / MinIO   │  │ Vault·Drive·Gmail│
-└───────┘  │ (timers, │  │ (records +   │  │ Admin SDK · SSO  │
-           │ exports) │  │ productions) │  └──────────────────┘
-           └──────────┘  └──────────────┘
-```
+## Architecture map
 
-## Public Request Intake
-
-- **Accessible submission form** at `/request` with CSRF protection, honeypot, and rate limiting
-- **Write-only endpoint** — `POST /api/public/requests/` accepts multipart form data
-- **No requester tracking route yet** — a future portal must use opaque magic-link authorization rather than a predictable request number
-
-## Staff Application
-
-- **React SPA** — staff workspace routes defined in `frontend/src/App.tsx`, including Identity Settings for Application Admins; the route guard, navigation roles, and API client are described in [staff frontend](staff-frontend.md)
-- **Session-authenticated** — Production uses Google OIDC with PKCE and exact callback URI; local mode uses Django session auth
-- **Token-authenticated** — narrowly scoped DRF tokens for agents/scripts
-- **Staff/scoped-read gated** — staff have normal access; the nonstaff MCP identity can use safe read methods only
-- **SSO implemented** — Direct Google OIDC with passwordless login, hosted domain verification, and role refresh through workspace groups
-
-## Technology Stack
-
-| Layer | Technology | Purpose |
-|-------|------------|---------|
-| Backend | Python 3.12 / Django 6.0 (`Django>=6.0.7,<6.1`) + DRF | Core API, admin, auth |
-| Frontend | React 19 + TypeScript + Vite | Staff workspace SPA |
-| Database | PostgreSQL 16 | Full-text search, JSONB |
-| Queue | Celery + Redis | Deadline timers, Vault polling |
-| Object Storage | MinIO (dev) / S3 (prod) | Records, productions, presigned downloads |
-| Email | Gmail API | Intake from the delegated intake mailbox, transactional out |
-| OCR | ocrmypdf (Phase 2) | Searchable scanned docs |
-| Auth | Google OIDC (staff), Token (agents) | Passwordless SSO for staff |
-
-## Django Applications
-
-### Core Apps
-
-| App | Purpose | Key Files |
-|-----|---------|-----------|
-| [`apps/records`](../../apps/records/) | Core PRA domain: requests, requesters, deadlines, triage, collection, review, advisory AI | `models.py`, `services.py`, `deadlines.py`, `triage.py`, `vault_*.py`, `advisory_ai.py` |
-| [`apps/correspondence`](../../apps/correspondence/) | Requester correspondence, Gmail transport, inbound mail | `services.py`, `inbound.py`, `gmail_sync.py`, `operations.py` |
-| [`apps/work_queue`](../../apps/work_queue/) | Current next-action ownership, separate from legal status | `models.py`, `services.py`, `source_reconciliation.py` |
-| [`apps/configuration`](../../apps/configuration/) | District-managed settings store, secrets, and sign-in guards | `registry.py`, `runtime.py`, `services.py` |
-| [`apps/api`](../../apps/api/) | Staff REST API, SPA serving, auth, agent capability contract | `auth.py`, `identity.py`, `capabilities.py`, `resources/*.py` |
-| [`apps/audit`](../../apps/audit/) | Append-only audit log | `models.py` |
-
-### Integration Apps
-
-| App | Purpose | Key Files |
-|-----|---------|-----------|
-| [`apps/integrations/vault`](../../apps/integrations/vault/) | Google Vault API client | `client.py` |
-| [`apps/integrations/avigilon`](../../apps/integrations/avigilon/) | Avigilon Alta camera hold API | `client.py` |
-| [`apps/integrations/gmail`](../../apps/integrations/gmail/) | Gmail API transport client | `client.py` |
-
-### Config
-
-| Module | Purpose |
-|--------|---------|
-| [`config/settings.py`](../../config/settings.py) | Django settings, DRF config, database; credentials, identity, and infrastructure addresses |
-| [`config/celery.py`](../../config/celery.py) | Celery beat schedule, periodic tasks ([background jobs](background-jobs.md)) |
-| [`config/urls.py`](../../config/urls.py) | URL routing |
-| [`config/asgi.py`](../../config/asgi.py) | ASGI composition: Django plus hosted `/mcp` ([MCP](../integrations/mcp.md)) |
-
-## Data Model (v1 Entities)
-
-### Core Domain
-
-- **PublicRecordsRequest** — Central request record. Its public number is prefixed by matter kind (`PRR-`, `LIT-`, `FER-`, then the year and sequence; see [matter kinds](../domain/matter-kinds.md))
-- **Requester** — Minimal-PII requester (email required)
-- **RequestStatus** — Lifecycle enum that includes clarification, installment, closed, and denied states alongside received through fulfilled. The full transition rules are in [requests](../domain/requests.md)
-- **StatusEvent** — Append-only lifecycle log
-
-### Collection & Review
-
-- **CollectionTask** — Search assignments (Vault or manual)
-- **RecordSystem** — District system registry with triage keywords
-- **RecordItem** — Responsive records in review queue
-- **Redaction** — Redaction regions with required exemption FK
-
-### Exemptions & Production
-
-- **ExemptionCitation** — RCW 42.56 / FERPA exemption taxonomy
-- **FootagePreservation** — Surveillance footage holds
-- **Installment** — Record productions to requester, packaged and released behind an expiring link ([installments and release](../domain/installments-and-release.md))
-- **EstimateRevision** — Deadline change audit trail
-
-See [domain/requests.md](../domain/requests.md) for the full data model.
-
-## Key Workflows
-
-### Intake → Acknowledge (Day 0–5)
-
-```
-portal/email → request created → dedupe check → officer assigned
-  → 5-day clock starts → templated acknowledgment
-  → clarification requests pause the clock (tolling)
+```mermaid
+flowchart TD
+    Public["Public intake at /request"]
+    Staff["Staff workspace React SPA"]
+    Agents["Hosted MCP and CLI clients"]
+    API["Django and DRF staff API apps/api"]
+    Domain["Records services and deadline engine apps/records"]
+    Corr["Correspondence apps/correspondence"]
+    WQ["Work queue apps/work_queue"]
+    Cfg["Configuration store apps/configuration"]
+    Audit["Audit log apps/audit"]
+    Integ["Integration clients apps/integrations"]
+    Worker["Celery worker and beat"]
+    PG["PostgreSQL 16"]
+    Redis["Redis broker"]
+    Obj["Object storage S3 or MinIO"]
+    Google["Google Workspace Gmail and Vault"]
+    Public --> API
+    Staff --> API
+    Agents --> API
+    API --> Domain
+    API --> Corr
+    Domain --> WQ
+    Domain --> Cfg
+    Domain --> Audit
+    Corr --> Audit
+    Corr --> Integ
+    Integ --> Google
+    Worker --> Domain
+    Worker --> Corr
+    Worker --> Redis
+    API --> PG
+    Domain --> PG
+    Domain --> Obj
 ```
 
-### Collect
+The diagram shows ownership and call direction. Public intake, the staff SPA,
+and agents all enter through the same Django application; background work runs
+in Celery workers that call the same domain services.
 
+## Owned systems
+
+The repository is organized into the owned systems below. Each owns its own
+state and rules; a change that crosses a boundary should go through the owner's
+service layer.
+
+| Owned system | Location | What it owns |
+|--------------|----------|--------------|
+| records | `apps/records/` | The request domain: `models.py`, the lifecycle in `services.py` (`transition()`), the RCW 42.56.520 business-day engine in `deadlines.py`, triage, Vault collection and ingest, review, redaction, production, installments, and the advisory AI proposals. Public intake is implemented here (`public_views.py`, `public_urls.py`, `intake.py`). |
+| api | `apps/api/` | The staff REST API under `/api/staff/`, session and personal-token authentication, sign-in routes, SPA serving, and the machine-readable capability contract in `capabilities.py`. |
+| audit | `apps/audit/` | The `AuditLog` model and the `audit()` helper, built on the append-only mixin in `apps/append_only.py`. |
+| configuration | `apps/configuration/` | The district-managed settings store: the typed registry, the single read path `runtime.get()`, and the audited write path `services.set_value()`. See [configuration](configuration.md). |
+| correspondence | `apps/correspondence/` | Requester correspondence: rendered letters, lease-controlled delivery jobs, the Gmail send and inbound poll tasks, MIME parsing, attachment scanning, and inbound matching. See [correspondence](../domain/correspondence.md). |
+| integrations | `apps/integrations/` (`gmail`, `vault`, `avigilon`) and top-level `integrations/` (`mcp`, `cli`) | Narrow clients for Gmail, Google Vault, and Avigilon Alta, plus the MCP facades and the CLI over the staff REST API. |
+| work_queue | `apps/work_queue/` | Who owns the next action on a case and the Inbox. It is kept separate from legal status. See [work queue](../domain/work-queue.md). |
+| frontend | `frontend/` | The React 19, TypeScript, and Vite staff workspace. It mirrors server rules for display only; compliance logic stays in Django. See [staff frontend](staff-frontend.md). |
+
+Shared helpers sit outside the owned apps: `apps/append_only.py` provides the
+append-only model mixin used by audit and status rows, and `apps/secure_files.py`
+holds the shared object-store client.
+
+## Config versus configuration
+
+Two places hold settings, and they do different jobs.
+
+- **`config/`** holds credentials, identity, infrastructure addresses, and the
+  bootstrap seed switches. `config/settings.py` reads secrets from the
+  environment, and on the deployed host `config/runtime_secrets.py` reads the
+  signing and settings-store keys from AWS Secrets Manager before any other
+  setting is read. The `PRR_*` switches still in `settings.py` are one-time
+  seeds: the settings store imports them on first start and then ignores them.
+  `config/celery.py` holds the beat schedule, and `config/urls.py` and
+  `config/asgi.py` hold routing and ASGI composition.
+- **`apps/configuration/`** holds every district-tunable value: on/off switches,
+  limits, rates, timeouts, domain and address lists, and the advisory model. A
+  registered key is read through `runtime.get(key)`, never through
+  `settings.PRR_*` and never through a module-level constant or a default
+  argument, because those are evaluated once at import. A value saved through
+  `services.set_value()` takes effect in web, worker, and beat without a
+  restart. Bounds are enforced when an Application Admin saves the value, not by
+  raising at process start.
+
+`services.set_value()` is the only write path. It re-verifies that the actor is
+an Application Admin inside the write, requires a substantive reason, rejects
+secret-typed keys (which have their own write-only path), and appends to the
+setting history and the audit log.
+
+## Entrypoints
+
+- **Public intake.** `POST /api/public/requests/` (wired by `config/urls.py`
+  through `apps/records/public_urls.py`) is the only anonymous application
+  operation. It is write-only and returns a request number, not a record. The
+  submission is handled by `submit_intake` in `apps/records/intake.py`.
+- **Staff API.** `config/urls.py` mounts `apps/api/urls.py` under
+  `/api/staff/`. A `DefaultRouter` auto-discovers every module in
+  `apps/api/resources/`, and each module exposes `register()`. Both sign-in
+  doors (local session and Google OIDC) are always routed; each refuses unless
+  the settings store says it is the mode in use, so a sign-in change does not
+  require a redeploy.
+- **Staff SPA.** `frontend/src/App.tsx` defines the routes. `/request` and
+  `/request/submitted` serve the public form and receipt; every other path falls
+  through to the guarded staff application. The configuration screens live under
+  `configuration/`, including `configuration/identity`.
+- **ASGI.** `config/asgi.py` composes Django with the hosted streamable HTTP MCP
+  endpoint at `/mcp`. The Starlette lifespan owns the MCP session manager, so
+  mounted app lifespans do not run.
+- **Background work.** `config/celery.py` defines the beat schedule. Examples:
+  the deadline watchdog runs hourly, Vault export polling every ten minutes,
+  inbound Gmail polling every minute, and the correspondence delivery and
+  attachment-recovery sweeps every minute. The mechanisms are described in
+  [background jobs](background-jobs.md).
+
+## Request status control flow
+
+Status changes are a single-door operation. Rule 2 names
+`apps/records/services.transition()` as the only path, and the service enforces
+the preconditions that depend on other systems.
+
+```mermaid
+sequenceDiagram
+    participant Caller as Staff or agent
+    participant View as API view
+    participant Svc as records transition
+    participant DB as PostgreSQL
+    participant Corr as Correspondence delivery check
+    Caller->>View: request a status change
+    View->>Svc: transition with actor and note
+    Svc->>DB: lock the request row
+    Svc->>Corr: confirm delivery for correspondence-driven status
+    Svc->>DB: set status and write StatusEvent and audit row
+    Svc-->>View: updated request
 ```
-officer reviews a Vault count (estimate only, no hold or export)
-  → officer confirms the collection on the reviewed scope
-  → Vault hold and export run; the export is ingested into record items
-  → department liaisons get manual collection tasks
-  → everything lands in review queue, deduplicated by content hash
-```
 
-See [collection-and-vault.md](../domain/collection-and-vault.md).
+Caption: a status change locks the request, confirms any correspondence it depends
+on, and records the event in the same transaction.
 
-### Review & Redact (Phase 2)
+Inside `transition()` (`apps/records/services.py`, around line 628) the function
+is `transaction.atomic` and selects the request row `FOR UPDATE`. It refuses to
+leave a closed status. It requires a confirmed correspondence delivery for
+statuses that are driven by correspondence, and it checks terminal closures
+through their own branch; the one closure without a human actor is the system
+auto-close of a non-request case. A
+separate reopen function in the same module is the only other code that assigns
+`status`, and it applies only to requests already closed. Lifecycle values and
+their transition rules are described in [requests](../domain/requests.md).
 
-```
-page-by-page review UI → mark responsive/non-responsive
-  → draw redactions → every redaction requires exemption citation
-  → second-reviewer gate for FERPA-flagged items → burn-in on production
-```
+## Correspondence and external transport
 
-Phase 2 is implemented in the repository: review and redaction, the Vault ingest
-pipeline, OCR, and integrity-checked object storage are in code. What remains is
-operational (credentials, approvals, rehearsals, and cutover), tracked in the Phase 2
-production handoff document (an operational document outside this wiki).
+Gmail is a mailbox transport, not a workflow engine. Rule 1 places Gmail send
+and poll inside Django's own Celery work, and no external automation platform
+sits in a request or requester-correspondence path. Django renders the message,
+holds the lease, reserves raw storage, parses MIME, scans attachments, matches
+conversations, and writes the audit row. Gmail carries bytes in and out.
 
-## Google Workspace Integration
+Rule 6 limits automated requester-facing messages to two paths: the day-5
+safety-net acknowledgment, which is the only automated statutory response, and
+a non-statutory submission receipt that cannot change status or satisfy the
+deadline. Scope-clarification and interpretation-and-estimate letters may be
+drafted by the system, but only a Records Officer approves and sends them.
 
-### Vault API
+Inbound raw messages and attachments are staged before any external write. A
+durable reservation records the generated key, byte count, and digest; each
+upload is a single bounded `PutObject`; and the processing lease is committed
+before each storage call. A recovery sweep removes only unadopted staging
+objects after a grace period and a database cross-check, and adopted raw
+messages are kept as evidence. The full storage contract is in
+[object storage and scanning](object-storage-and-scanning.md).
 
-The application impersonates a delegated Vault identity (`PRR_VAULT_IMPERSONATION_TARGET`;
-deployed access is keyless, see [aws-deployment.md](../operations/aws-deployment.md)) for:
+## Identity and access
 
-1. **Matters** — Created per request, reused if it exists
-2. **Counts** — An entire-organization or account-scoped count of Gmail, Drive, and Chat that creates a matter but no hold; Drive and Chat are counted by count-only exports that are deleted, never downloaded
-3. **Holds and exports** — Started from a reviewed, completed count, or, only with `PRR_TRUST_SCOPE_MODE=auto`, from a finished automatic scoping session's final count
-4. **Ingest** — Celery polls exports, downloads them to the object store, and converts messages into record items
+- **Staff sign-in.** In production, staff sign in with Google OIDC using PKCE
+  (`OIDC_USE_PKCE` in `config/settings.py`). Local development uses Django
+  session authentication. Workspace groups map to the Records Officer, Intake
+  Clerk, Department Liaison, Reviewer, and Application Admin roles through
+  audited runtime configuration. See [Google identity](google-identity.md).
+- **Group lookups.** Rule 12 keeps Google access keyless and read-only.
+  Application code performs named-user direct membership lookups against the
+  configured groups. There is no Admin SDK directory client and no Google Drive
+  API client in `apps/`; Drive and Chat content is reached only through Vault
+  exports.
+- **Agents and scripts.** Personal access tokens (`apps/api/access_tokens.py`)
+  attribute each call to a staff member. The standalone MCP client uses a
+  separate nonstaff identity that is read-only. Hosted MCP exposes a small set of
+  attributed draft and proposal tools; none approves, queues, or sends anything.
+  See [personal access tokens](personal-access-tokens.md) and
+  [integration identities](integration-identities.md).
+- **Anonymous surface.** Rule 11 allows exactly one anonymous application
+  operation, `POST /api/public/requests/`. Every other business or data API
+  requires an explicit identity, and each integration fails closed.
 
-Details are in [collection-and-vault.md](../domain/collection-and-vault.md).
+## Data stores
 
-### Gmail API
+| Store | Role | Where it is defined |
+|-------|------|---------------------|
+| PostgreSQL 16 | Primary database: request state, audit and status rows, configuration rows, and correspondence. Full-text search and JSONB are used. | `docker-compose.yml`, `config/settings.py`, and the CI service image |
+| Redis 8 | Celery broker for the worker and beat processes. | `docker-compose.yml` |
+| S3 in production, MinIO locally | Opaque record, production, exemption-log, Vault export, and derivative objects. Keys are generated under allowed prefixes such as `records/`, `productions/`, and `vault-exports/`, and stored bytes are checked against recorded digests (`ObjectIntegrityError`). | `apps/records/storage.py`, `infra/cdk`, `docker-compose.minio.yml` |
+| ClamAV | Scans uploaded and inbound attachments before they are downloadable. | `docker-compose.yml` |
 
-- **Inbound** — The minute-scheduled poller reads the intake mailbox and hands each message to the receiving pipeline ([correspondence](../domain/correspondence.md#gmail-transport))
-- **Outbound** — Approved correspondence, including acknowledgments, is sent through Gmail by a Celery worker ([correspondence](../domain/correspondence.md))
+Production runs on one EC2 host defined in `infra/cdk` (TypeScript CDK). The
+deployment shape is in [deployment](../operations/deployment.md) and
+[AWS deployment](../operations/aws-deployment.md).
 
-The repository has no Google Drive or Admin SDK integration. Staff roles come from
-Google groups and direct grants, not from directory lookups ([Google identity](google-identity.md)).
+## Time and deadline math
 
-## Security & Compliance
+`config/settings.py` sets `TIME_ZONE = "America/Los_Angeles"`, and Celery uses
+the same zone. Datetimes are stored as UTC-aware values. Close of business, the
+calendar day, and the business-day count are wall-clock concepts in Pacific
+time, so `apps/records/deadlines.py` converts with `localtime()` before it reads
+an hour or a date. The five-business-day RCW 42.56.520 window starts the day
+after receipt, excludes weekends and state and district holidays, and a
+request received after close of business is treated as received the next
+business day. Anyone changing deadline code should read that module's docstring
+first. Deadline rules are in [compliance](../domain/compliance.md).
 
-### Audit Trail
+## Architecture rules
 
-- **Append-only** — `AuditLog` and `StatusEvent` have no update/delete paths
-- **Attribution** — `audit()` records the action, target, and actor, plus the client IP when the caller supplies one (`apps/audit/models.py`)
+The thirteen compliance rules are indexed in `AGENTS.md` and written in full in
+[`docs/compliance-rules.md`](../../docs/compliance-rules.md). Rule numbers are
+stable and must not be renumbered. The rules that shape this architecture are:
 
-### Deadline Engine
+- **Rule 1.** Django owns compliance and its own transport edges: deadline math,
+  request state, exemptions, redactions, public intake, Gmail send and poll, and
+  the audit trail. No external automation platform sits in a request or
+  requester-correspondence path.
+- **Rule 2.** Status changes go only through `apps/records/services.transition()`.
+  `PublicRecordsRequest.status` is never set directly; the service writes the
+  StatusEvent, handles clarification tolling, and audit-logs the change.
+- **Rule 4.** `AuditLog` and `StatusEvent` have no update or delete code paths.
+- **Rule 6.** Automated requester-facing messages are limited to the two paths
+  above. Estimate revisions require a named human.
+- **Rule 10.** Every staff-UI outcome has a registered capability with a human
+  handoff where the rules require one (`apps/api/capabilities.py`).
+- **Rule 11.** Every integration fails closed and uses least privilege. Hosted
+  MCP's gated tools use attributed personal tokens, never the shared nonstaff
+  identity.
+- **Rule 12.** Google group authorization stays keyless and read-only.
+- **Rule 13.** A case's matter kind (`public_records`, `litigation_discovery`,
+  or `ferpa_parent`) decides which law governs it, and therefore its clock,
+  letters, and intake restrictions. See [matter kinds](../domain/matter-kinds.md).
 
-- **Business-day aware** — WA holidays, district closures
-- **After-hours rollover** — Receipts after close-of-business roll to next day
-- **Tolling** — Clarification requests pause the clock
-- **Watchdogs** — Escalating deadline notifications
+## Testing and runtime parity
 
-### Preservation
+- **Default suite.** `config/test_settings.py` runs the suite on SQLite in
+  memory with eager Celery, a locmem cache whose TTL is set to zero so each
+  test reads the store, and a fast password hasher. SQLite does not exercise
+  row locks or database uniqueness under concurrency.
+- **Race tests on PostgreSQL.** `config/postgres_test_settings.py` requires an
+  explicit `PRR_POSTGRES_TEST_DATABASE_URL` and is the settings module for real
+  row-lock and uniqueness race tests.
+- **Runtime.** The deployed application runs on PostgreSQL 16, and CI runs its
+  tests against `postgres:16`. Deadline and transition behavior should be checked
+  against Postgres when a change touches locking or the Pacific-time boundary.
 
-- **Auto-hold always** — Camera footage in retention window held immediately
-- **Auto-deny never** — No automated denial path; human attestation required
-- **Source-system holds** — Google Vault and Avigilon Alta preservation
+Focused tests that guard these boundaries include
+`apps/records/tests/test_services.py` (the transition path),
+`apps/records/tests/test_deadlines.py` (business-day and timezone math),
+`apps/records/tests/test_admin.py` (the admin surface's status and append-only
+guards), and `apps/api/tests/test_agent_capabilities.py` (the parity contract).
 
-## Related Documentation
+## Extension points
 
-- [architecture/google-identity.md](google-identity.md) — Google Workspace SSO and RBAC
-- [architecture/configuration.md](configuration.md) — District-managed settings store
-- [architecture/agent-parity.md](agent-parity.md) — GUI/agent capability contract and human handoffs
-- [domain/requests.md](../domain/requests.md) — Core request lifecycle
-- [domain/matter-kinds.md](../domain/matter-kinds.md) — Public records, litigation, and FERPA matters
-- [domain/work-queue.md](../domain/work-queue.md) — Next-action ownership and the Inbox
-- [domain/case-workspace.md](../domain/case-workspace.md) — Case notes, record uploads, and next response due
-- [domain/collection-and-vault.md](../domain/collection-and-vault.md) — Collection tasks, record systems, Vault
-- [domain/advisory-ai.md](../domain/advisory-ai.md) — Bounded AI proposals
-- [domain/knowledge-pack.md](../domain/knowledge-pack.md) — Officer-maintained knowledge the intent advisory reads
-- [domain/advisory-evaluation.md](../domain/advisory-evaluation.md) — Offline scoring of candidate advisory models
-- [domain/compliance.md](../domain/compliance.md) — Deadline engine, exemptions
-- [integrations/mcp.md](../integrations/mcp.md) — MCP server for agents
-- [domain/correspondence.md](../domain/correspondence.md) — Requester correspondence and Gmail transport
-- [domain/message-templates.md](../domain/message-templates.md) — District-editable, versioned wording for requester messages
-- [operations/deployment.md](../operations/deployment.md) — Local development and production deployment
-- [operations/backups.md](../operations/backups.md) — Application backup and restore
-- [integrations/cli.md](../integrations/cli.md) — Token-authenticated staff command-line client
-- [background-jobs.md](background-jobs.md) — Celery beat schedule, watchdogs, and staff alerts
-- [domain/nextrequest-migration.md](../domain/nextrequest-migration.md) — Legacy NextRequest import and cutover
-- [`docs/security.md`](../../docs/security.md) — Security model, attack surface, controls
-ty.md`](../../docs/security.md) — Security model, attack surface, controls
+- **New status or transition rule.** Change the lifecycle in
+  `apps/records/services.py` and its tests; never assign `status` elsewhere.
+- **New district-tunable value.** Add a typed entry to
+  `apps/configuration/registry.py` with its bounds and consequence text, read it
+  with `runtime.get()`, and add a cross-setting check to `prerequisites.py` if
+  it depends on another setting.
+- **New bootstrap credential or identity setting.** Add it to `config/` only
+  when it is a credential, identity, or infrastructure address.
+- **New staff outcome.** Register it in `apps/api/capabilities.py` and give it a
+  human handoff if the outcome is human-only (rule 10).
+- **New periodic job.** Add it to the beat schedule in `config/celery.py` and
+  keep it idempotent; see [background jobs](background-jobs.md).
+- **New integration.** Add a narrow client under `apps/integrations/`, keep its
+  credentials out of `settings.py`, and fail closed (rule 11).
+
+## Related pages
+
+- [Agent parity](agent-parity.md) - the capability contract and human handoffs
+- [Background jobs](background-jobs.md) - the Celery beat schedule and watchdogs
+- [Configuration](configuration.md) - the district-managed settings store
+- [Staff frontend](staff-frontend.md) - routes, guards, and the API client
+- [Google identity](google-identity.md) - Workspace SSO and role mapping
+- [Compliance](../domain/compliance.md) - deadline engine and enforced rules
+- [Requests](../domain/requests.md) - request lifecycle and transitions
+- [Correspondence](../domain/correspondence.md) - requester correspondence and Gmail transport
+- [MCP](../integrations/mcp.md) and [CLI](../integrations/cli.md) - agent and command-line surfaces

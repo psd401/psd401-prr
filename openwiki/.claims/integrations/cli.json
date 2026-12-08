@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:f89abc051a0352eada9f89de00dec2e6c3179db84a453acabf54c21431d270cb",
+  "claims": [
+    {
+      "id": "claim_ae9ae9dd48464ab09d800c49116e8c44",
+      "statement": "The staff CLI is a thin, single-file HTTP client: it reproduces no deadline, authorization, exemption, correspondence, or lifecycle rules, and Django validates and attributes every read and write to the personal-token holder.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_cli_client.py#L237-L290",
+          "version": "repo-lines-v1:sha256:7bd8948eab2f638ae9f2a022b6baf4c5c7230481a22c9d5f42780c2aee60f2da:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwNDEzMzVmYzcwZDUwNDEyMDFmOGNlOGM5YzRlOGM0ZjI4MTVkYmJkMjBkMzgwZjY4MWYyZjYyM2NjYmJmMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjYzZlMmM4MTc2ODRlN2FlNzkzNzA4ZjUxM2NmMmRkMWNjZjVjMWQwOWZhNzYwNzY3M2I0OTllNWUxOWI1ZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2Y2QyZjkxMzE4OWE5Mjg4OTU0ZDA0MWFjMTE1NGQxOGE5NGNkMjVjMmM5ZjkwZDI5YzJkMzg5NmExODBiMTIifQ"
+        },
+        {
+          "resource": "repo://integrations/cli/prr.py#L1-L20",
+          "version": "repo-lines-v1:sha256:5c1b01074380b0ceb35a1ee408b5019b1b15a4ef4236f51321668d573afc9b4b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzN2U4NmY3MDQzMWRlYjc2NTU3YTUwYzlkN2VjYjZmOTVkYzdlYjIzN2NhMGY2YzEzOTUyNGFiMDIyYTU3NWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4NGUxMzJjZjA4NWZmYjEwOWRkYTI2MjExNDE0NTMxZjYwNzg5MGZkM2Y2MWViMTNiM2UyOGU4N2Q4ZWQwMmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmY2RiNTZjMTRmNjg0MTNhYjAzYTE3NThlMjc0YzA2ZjFiODkyNjE4ZjY2ZDdlZWIzZWVkYmFmMTY3MGFlYTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d475f4e29a8148e59d224e565df60234",
+      "statement": "COMMAND_CAPABILITIES maps every CLI leaf command to a registered capability id, and the test suite asserts each mapped id exists in the capability catalog and is not execution policy human_only.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_cli_client.py#L61-L74",
+          "version": "repo-lines-v1:sha256:f71a88c1f4fdb136405635f4e5812c0b50c6a80f35ffc354bb0919de9673186b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyMzk4ZTQwZWJjNTdhNDJmZjFkMmEyODhjMjJjMDM5Zjc4NjUzNDQxNjc4MTZkZWI2NTgxNWU4YWVmODliZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxMDM0ODFjNTdkMGYwZGMwZjc2Y2QyY2M4YjM2MDRjNGU4Mjk2ZGE0MTIyYWRkMTllODE3NDVkYzdlMzMxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4ODA2MjhmM2JmNmQyNDM3OThiNWRkNzYxMTBhYmFkNWVkYTEwMGQ2NjIwMDhiM2Y2OTU3ODg0MDQ2NTEwOTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2MTNjZTAxNzg3MGRmOWVlN2JkNWQ4MDBiYTNlYjRhNGJmMzQ3Mzg1OWQyMDNkZDYzZmMyMTFmYTdkMGI0NmIifQ"
+        },
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_e1e49b8af33c4096bbc2c4c94d965100",
+      "statement": "The me command is the only CLI command outside the capability mapping; it calls /api/staff/auth/me, the catalog's documented auth exception.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/cli/README.md",
+          "version": "repo-file-v1:sha256:b16de76e8479a14f6c76434e443abef3c141406993a46dfc180c43172982d6a2"
+        },
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_bf9a05b4c79042b28b0883e257669e07",
+      "statement": "Time logging, task updates, and request transitions call the capability rows time_entries.create, collection_tasks.update, and requests.transition; requests.transition is registered as human_confirmation rather than direct.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/capabilities.py#L1921-L1921",
+          "version": "repo-lines-v1:sha256:9449dc98c76e118400013c8d52c1af05c1611ac05e3ea3e10ee4b6f7609a7520:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ0OWRjOThjNzZlMTE4NDAwMDEzYzhkNTJjMWFmMDVjMTYxMWFjMDVlM2VhM2UxMGVlNGI2Zjc2MDlhNzUyMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ0OWRjOThjNzZlMTE4NDAwMDEzYzhkNTJjMWFmMDVjMTYxMWFjMDVlM2VhM2UxMGVlNGI2Zjc2MDlhNzUyMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjllZjFlM2UwYTI4MDU0NzlhOWVmNGE1YmRhYzUwYTI4MmY2NmM1ZWNmM2YzMGFmMmFhMTI1M2NhZGE0NTNhZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmJmYTIzZjUyOWNkNDhiMDk1Y2RjNTYxMzExZDMxNDUyZGI3YjdiMmE5YmRjYzQwYzAyMGY2MGJkZDk0ODdjZiJ9"
+        },
+        {
+          "resource": "repo://apps/api/capabilities.py#L651-L663",
+          "version": "repo-lines-v1:sha256:c51b5f163bde4bd93022022655488d59e8669a620b83b955936275505ad6a399:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmMzM2MDc0MzU5ZjlmNzAyNTI2N2ZiOGViOTRlYzJmYTVjMWY1OTFlNzNhZDEyMzQxMTI3MzcwMTFiYWIzOTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0YjQ5ZDZhNWEwNTgyMzU0ZDYwNjY4ZTJiMzIzMWQyOTViNzc4NmIyODg2YmE2MWMwMzJkOWYyOWIyYTUzMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyMjJkNTk5N2UzYTA4MGU3ZTNkYjE2ZjVkMjI4Y2NhZDZiYmY4MmM4OGJiNzRjMjYzZTgxMTk4OThiZWEyN2UifQ"
+        },
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_e9aae35ede9e4331830bccd134ffa726",
+      "statement": "The CLI can create correspondence drafts for each supported kind, including the installment draft whose registered capability is human_confirmation and Records-Officer-only, but it has no command to approve, queue, or send correspondence; those are human-only operations outside the CLI.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/capabilities.py#L2389-L2398",
+          "version": "repo-lines-v1:sha256:18dce0dc32db3af50c706ad6da1596c84d1252d09d4fa242fd180fe59dbb4c82:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MTE1MGFlMGNhNWQ3ODcxMDMxNGE0OGUyYzMwMDdhN2RjYjExNDljZTAxNWQzMmEyZDk4Yjg2ODk3NTVhZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1M2FjNTY4NWJjOGM4ZjVmNzZkZmIxMTU1NTRjMGNlODJiM2Y2MjZmNTE5MGQxODdlZjZmZGVlNjkwMjVmYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiMTcwZDZiZmVjMTZkMjYzMjBkZmEyNmIzZGNmZTkzMjEzYzkzYjBiMTBiMTk5YmVkMjM4ZWQ3NmM4MGE5YTIifQ"
+        },
+        {
+          "resource": "repo://integrations/cli/README.md",
+          "version": "repo-file-v1:sha256:b16de76e8479a14f6c76434e443abef3c141406993a46dfc180c43172982d6a2"
+        },
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_2469644be88d4d959d7e2b6412dffe79",
+      "statement": "A request transition to denied is answered with a human-only handoff before any state change, so the CLI cannot deny a request; the server responds to the token caller instead of applying the transition.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_human_only_handoffs.py#L61-L72",
+          "version": "repo-lines-v1:sha256:c948c2a376eca0407b4fd2c0861fb2afd261065361fb97293c068feafd22f611:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5Yzc2YTZmZmY1OTljYjYyYjE0MmJiMDBiMmNiZThmZTg5NTA4YmU1YmU1M2M5ZGY0OTZkM2ViNWU3NGMzN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmZDA2MDUwZWUzNzRlOTNiZTMyNTRmY2Y2NTljNWNlMzdmODcwMjYwYjIzMzc3MjcxMzIwMGYyYTE1MWNjMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyYTYyODUzNjhhNDk5M2Q5YTE3ZDBjNDQ1MjZmYjg0NzMyYTQ2ZGI1NzM4YjAwNGY5ZDk5NWIwOWQ3OTU2ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0OTA0ZTliMDBjNDE2OWFjMzI0MWMwNDE2NGE2MTNmZWZkOWU4NGMxNTYyY2YxZWJkMzI0M2JlY2ViMjY0Y2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9cb850ba03814b95afc3daf41d79c5db",
+      "statement": "When the server returns code human_approval_required, the CLI raises HumanApprovalRequired and prints the capability id, action, required role, and staff UI route, then exits with status 2; ordinary expected failures exit with status 1.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_cli_client.py#L291-L310",
+          "version": "repo-lines-v1:sha256:80fdbecbe258cb930ff52b7eed368c43268dbbb9e6884d3c544e793694c3bf85:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2OWE4ZWFhNmVlODVmODBiY2MyNDMyYzYyZmFkZmQzZGFhMDc3ZmQ4Y2ZmOWIxNTY2MWU4YzAxMjAyNTdjZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0MzI0ZjRmODg0YTJjYWU0NjE0NTQ1OGQ2YmQ2OThkMzUzZTUzZDUyY2FmZjc0YTlhNjYxMDU4YTMxMGZkYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4NDVhZmE4YTFjMWNjOWI4YTJlMDBhZmRlODMyZmU4NWE2YjY5OTI0ZDZhZTBkNWE4ZThlNmEyMmQ5Mzc0MjIifQ"
+        },
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_a42367b735e54ce88619e391cd85808a",
+      "statement": "The staff UI route shown for a handoff is resolved live from the capability catalog's first ui_routes entry for that capability id, with route placeholders substituted, and falls back to the Agent Access page when the catalog cannot be read.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_608f6c9d953b48b6b19ebbe924dd9fad",
+      "statement": "Configuration is read from PRR_BASE_URL and PRR_API_TOKEN or the matching global flags; a missing value fails with exit status 1 before any network call, and a token containing whitespace is rejected locally.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_cli_client.py#L87-L101",
+          "version": "repo-lines-v1:sha256:52e733dd83ab89457dc070191309716d905770d37f65fba6c4f6fd2cf109a5fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyZjE4YjEyMDYyMjI2NzhhOTViYWY5NTYxNzQ5OWE1Y2ZkMTE4NjczMjIzYjlkNzcwNGU1ZmVmMDA4ZjVkMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0NThhMTM0MDFmZmRjMGU2ODQ4ODUwZWY5ZWExNzcwYTY5ZDgyYTUxMjgzOTFjN2JiNjlmZDRjYjI2NTQ2OGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3OWYwZWZhNjU4NGQ4ZDI2M2NjMWI0NjFmNmFhNTA5MzMwZWE5OTg4YzM1MWQ3NDhlM2RhZTY2NTgyNmQxNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwYmM4OGQ5ZGIwOGVhNWJkYzkwZWU2NmJlZThiNGY2YWNlNjVlNTlkNDFmMjM4OTI1MzFiMWI1OTNkMDJmMTEifQ"
+        },
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_315de74fa15b49e783551ff84acf4752",
+      "statement": "The base URL must use HTTPS without credentials, query, or fragment; plain HTTP is accepted only for localhost or a numeric loopback address, and the test suite asserts that non-loopback plain HTTP is refused without a network call.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_cli_client.py#L103-L120",
+          "version": "repo-lines-v1:sha256:68f4e8b71bd12fb792058abda3215b0f7fc53274f293bbe07bad4b1a1588eb61:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNTU4ZWFjZDk2MTY4YzcxZjc2MWM1NTcxYmY1NTg3MzI0Y2QxYzBjMDI2MzlkMjMyNjZmNmU1YjE3ZTVmMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlMzhiMjYzNjAwNWNkM2QyZDVlYmZlYzcwYWRkNzYzMTI5NTdhNDI4MTRmNjllYTExYTAxMGQ1NWI4NDRhOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4YjllOWMyNmMzZjJmYmE3NGVlYTQ2NjViNTM1OGQyYWJkMDhmZTY1YmVmNmVjNThmZmU3YjQxY2MzY2ExNjYifQ"
+        },
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_25835b09cc854f969d924ba545442d5d",
+      "statement": "Every CLI request disables redirect following and treats any 3xx response as an error, so authenticated requests are never forwarded to another location.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_84a4e1b302704bf0b17c047a85a132b2",
+      "statement": "The CLI does not persist the personal token to disk; it holds the credential only in the in-process requests session header for one invocation.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/cli/README.md",
+          "version": "repo-file-v1:sha256:b16de76e8479a14f6c76434e443abef3c141406993a46dfc180c43172982d6a2"
+        },
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_9fc570c213454e70a5d9efc6999fdab4",
+      "statement": "Expired, revoked, and invalid personal tokens produce distinct CLI errors, each directing the operator to the Agent Access page for a new or rotated token.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_cli_client.py#L311-L337",
+          "version": "repo-lines-v1:sha256:53c2c8e107014578fb71c07355781f0b8d295c1c37273900513e8afa5b9bb43e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMDI5YTgwNGMwNjYxODNhNmFmODVhMjI1YTI1MTEzZjI0YTA3NGFmNzJkMDM3YzFmNDViNTE4MGRjNThlZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMDc3YjZjMTdhZGE5ODU1ODY4OTczMjJkMzBiNjgzZWNmYzk5ZTZlMmVmZjUwZWIwZGMyMTYwNDQ1NmZmNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3YTcwOTY1OTQ3MWQwYmM0OGQ3NDViYWY5OTNhNjM2ZmU5YjI1OTY0OTczMDJmOWJjYmZlOTAzYTYxOGFlMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_f309adcbcc4e42249a4d478e4b7593b8",
+      "statement": "By default the CLI prints a human table; with --json it writes exactly one JSON value to stdout, and error payloads are written to stderr as JSON when --json is set.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_1dfedf060976454581d4db2c64193e01",
+      "statement": "audit search pages with an opaque keyset cursor copied from the previous next URL and passed back unchanged; the obsolete --page option is rejected by the CLI and the audit API refuses the legacy page number.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_audit.py#L128-L135",
+          "version": "repo-lines-v1:sha256:48007982c331559d990d650c913013561bb06e78e2a9c06e74a04f89f87dab24:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGM4Yzc1MTRmNTQ3M2U1YjYzMDdkNmNkOWZkNjI3Mjk0MDlmOTkzZjlhYmI4ZjA3ZTQ0ZjE2YmYyNzM4MjNlYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTNlOWVjMGFjMDgxYTdlYTA0ZjYwOTA0OTE4NDg5ZWUwYWYxOTE0MDdiODE3MmQwOWI1NGNkOTBmOTkwNmVlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDk5NjRhZjA4YzMwMTRjY2ZhMzU4ODMzOTBlZTI0YjYyNTIxZDMzYTU2OGE0M2U2MTllMjY1OWM0ZWRmYWU4MSJ9"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_cli_client.py#L76-L85",
+          "version": "repo-lines-v1:sha256:2b5a4b875bbe145bc4b4e1571578ee435bc66bbaca32ba8a7bcbb47de34972e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNjkyY2MwMWI1OGI3ZTkwNDgxZGU5NjNiZWUyZmQzMGFhM2RhODViMTJkMzczNDg3M2JmNzM5NWM3YmVmMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5OWI1NGQyOTJhNTQxMGQxZTY0Yjc4OWM4NmZlYWI2OTU3ZGFmNTUwNGE1ZjljMTM1ZTUxYzE3YjhhMGZlOTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiYjE4YWU1MWM2NDMyMGEzMjdhZGRiYzI3NmU2ODMyOTc1YTcxMjU5NzUxNjg5MjRhMmE0NTlhZGVhMTc4OTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmOTEyYjg1NTlkNjM4Yjk5MjEzOWIwMmJkN2U1ZTllY2JiZWUyMWNkZWY4YWI5MmE3YzZlY2M0ZWZmOGVhYmEifQ"
+        },
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_b4c662ce719a420795bd45c2816558d9",
+      "statement": "The CLI is verified against a live Django test server by the apps.api.tests.test_cli_client suite, covering configuration failures without network calls, JSON reads, attributed writes, cursor following, human-only handoffs, and token-expiry messages.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_cli_client.py#L1-L40",
+          "version": "repo-lines-v1:sha256:2ac82c7b53344cae9e7faa0c71bd0132dc4cb3617d8273b74e33a2812f73be19:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlNDNkODdiOWU0MjQzMDkxOGQ5MTE3ZTBlNTIzYzlhMTRmODE0YzYzNzBjYjNiNzZhN2YzMWIyMDM3NTg1MjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3MWYwNjI2NDQzMTA5MTJkNDY5OTljZjUwYzAxNWFmOGVhNjg0ZWVhNDkzOTc3ZGQxZWFlOGI3MmRkNTMxMDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1NGY5NTU2MGIyMjEyYmZiY2ZiZWQ0NWM3ZmFkM2UxZDRmMDM2MWUwNDUxYTYzYmM4NTk4ZGZhNDkyODUwODAifQ"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_cli_client.py#L165-L337",
+          "version": "repo-lines-v1:sha256:aa17d9f322bf2fade6c29e86c81cc70765d14f092d8593a161d628c8cc2cd642:eyJzZWxlY3RlZExpbmVDb3VudCI6MTczLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwODgyOWNmMDg1NzE2NjNiYWZmYzNhNDkzNTIwZTk0NjVjNmY3OTQ3OGNkNTk1NTM2N2ZhM2FhOGRmM2Y0ZTA0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3MDA3N2I2YzE3YWRhOTg1NTg2ODk3MzIyZDMwYjY4M2VjZmM5OWU2ZTJlZmY1MGViMGRjMjE2MDQ0NTZmZjVmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0YzMyOTk2MWM4NDBjNzlmZDIwZGU1NDgyMTZkMDdkMjk2ODliYjViNGQ2MDgxODI2YjE2MTk0OThmNmRlZGNlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_9f1c76d74f364358ae7bd3876f50464e",
+      "statement": "Server-side capability rules are guarded separately: test_agent_capabilities checks that every GUI API operation has an agent capability, and test_human_only_handoffs checks the handoff machinery, so a CLI change that depends on a new or altered capability row must also run those suites.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L164-L171",
+          "version": "repo-lines-v1:sha256:82e8e071e9f23b85ba9bca004fcd7fe02da19d7757db3726b26fd9d6aecfc7f8:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTU5Zjk2NGZjYTU1MThlMDIwODBhNGZjNzQ4MTE2ZTEzNWY4M2E5OTE3ZjdlYTA5YWRjYmE4YWI2Zjk5MzkzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmMyMzhjMzc3NWU5NGM0MzEzZWI3NGM1YzhhZGIzNWRlN2NiZGNmNzhkNGEwNTMzZjFjN2QzZTE0NzllZjYxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjI3MDUxMDZkMTk0MmQ2Y2Y1NzIwZTFhMTcyMGFmOGUzMTNhYWFjOTY3MGU1ZmI3MzkwNDVhYWZmY2ZiYTdlMSJ9"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_human_only_handoffs.py#L1-L20",
+          "version": "repo-lines-v1:sha256:7af91d0e8b7d5662d429bd2fa17a2c0a7e438e0c62af6c4fab89dd27b5b253f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiMjcwZTM0ZGUzOGQ5OWYwMzY0MDQzY2ExODA4OTgzZjQ5OGE5ZTM5NDMxMzMwNzE5MzE2NTczNDBiNWJjOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiMzUwZjEzMjkzMTEzYWVjNGNmNjM5YTY1NTAzY2FiY2MyNjgyY2QxOWEwNzRiMTExYmM3NTEzMjRkN2RmZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0NjE2N2ExNjY0NDQzY2JkYjY4MDhkMmE3ZDY1ZTE5MDQ4ZDA2NDI2NjIxMGJkMmZhM2Q3YTU4Yzg1MTFiYWMifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}
