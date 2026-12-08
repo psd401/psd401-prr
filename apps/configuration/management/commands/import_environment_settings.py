@@ -9,8 +9,9 @@ redeploy and an administrator's decision is never overwritten by a stale
 environment value.
 
 An imported value is preserved even when the Settings page would have
-refused it (a dependent on without its parent, or a switch on without its
-still-environment-managed prerequisite). Each one is logged as a warning so
+refused it (a dependent on without its parent, a switch on without its
+still-environment-managed prerequisite, or a reply address that does not
+name the district mailbox). Each one is logged as a warning so
 the drift is noticed on the deploy that created it.
 
 The value imported is whatever the deployment is *running*, resolved by
@@ -44,9 +45,11 @@ from apps.configuration.models import AppSecret, AppSetting
 from apps.configuration.registry import SETTINGS
 from apps.configuration.runtime import _bootstrap_secret, bootstrap_value
 from apps.configuration.services import (
+    REPLY_ADDRESS_KEYS,
     enable_blocker,
     import_environment_secret,
     import_environment_value,
+    reply_address_blocker,
 )
 
 logger = logging.getLogger("apps.configuration.import")
@@ -86,6 +89,7 @@ class Command(BaseCommand):
                 + "\n".join(refused)
             )
         imported_on = []
+        imported_reply = []
         imported = 0
         for key, value in pending.items():
             _row, created = import_environment_value(key, value)
@@ -93,6 +97,8 @@ class Command(BaseCommand):
                 imported += 1
                 if value is True:
                     imported_on.append(key)
+                if key in REPLY_ADDRESS_KEYS:
+                    imported_reply.append(key)
                 if verbosity >= 2:
                     self.stdout.write(f"Imported {key}={value}")
         for key, plaintext in pending_secrets.items():
@@ -108,6 +114,16 @@ class Command(BaseCommand):
             if blocker:
                 logger.warning(
                     "Imported %s=True, which the Settings page would refuse: %s",
+                    key,
+                    blocker,
+                )
+        # A reply address off the mailbox is preserved like any import, but
+        # every requester reply to it bounces or goes unread, so say so now.
+        for key in imported_reply:
+            blocker = reply_address_blocker(key)
+            if blocker:
+                logger.warning(
+                    "Imported %s, which the Settings page would refuse: %s",
                     key,
                     blocker,
                 )

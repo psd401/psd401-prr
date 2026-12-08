@@ -1070,7 +1070,9 @@ SETTINGS: tuple[SettingSpec, ...] = (
         consequence=(
             "The one mailbox the application sends from and reads. Changing "
             "it points the whole transport at a different mailbox: mail "
-            "already waiting in the old one is never polled again."
+            "already waiting in the old one is never polled again. Then "
+            "change the reply address local part and domain to match it, or "
+            "requester replies go to the old mailbox."
         ),
     ),
     SettingSpec(
