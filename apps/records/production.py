@@ -401,10 +401,15 @@ def release_installment(
         )
     # A closed case may renew an expired link to records it already
     # released (CIO decision 2026-12-07): that re-offers the same package and
-    # releases nothing new. A first release still needs an open case.
+    # releases nothing new. Anything else, a first release included, still
+    # needs an open case.
+    renewing_expired_link = installment.released_at is not None and (
+        installment.download_expires_at is None
+        or installment.download_expires_at <= timezone.now()
+    )
     if (
         installment.request.status in CLOSED_STATUSES
-        and installment.released_at is None
+        and not renewing_expired_link
     ):
         raise ValidationError(
             "This request is closed; reopen it before releasing records."
