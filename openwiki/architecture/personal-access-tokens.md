@@ -1,8 +1,8 @@
 ---
 type: Architecture
 title: Personal Access Tokens
-description: Named, expiring personal API tokens that let an attributed staff member's agent or script act under their own name - the prr_pat format and hash-at-rest storage, session-only issue, rotation and revocation, per-person and lifetime limits, token authentication failure codes, and how a token stops working when its owner loses staff role. Read before changing any token lifecycle, authentication path, or token limit.
-tags: [architecture, authentication, api-tokens, agent, security]
+description: Named, expiring personal API tokens that let an attributed staff member's agent, script, or CLI act under their own name - the prr_pat format and hash-at-rest storage, session-only lifecycle, rotation and revocation, per-person and lifetime limits, token authentication failure codes, how a token stops working when its owner loses staff role, and why the shared read-only MCP identity never serves gated tools. Read before changing any token lifecycle, authentication path, hosted MCP gating, or token limit.
+tags: [architecture, authentication, api-tokens, agent, mcp, security]
 openwiki:
   roles: [architecture, integration]
   change_kinds: [authentication, token-lifecycle, public-api]
@@ -16,18 +16,55 @@ openwiki:
     - "Rotation revokes the old token and issues a new one whose lifetime is the smaller of the original lifetime and the current maximum."
     - "The number of live tokens per person cannot exceed PRR_PERSONAL_TOKEN_MAX_ACTIVE, including under concurrent creates."
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_personal_api_tokens --settings=config.test_settings"]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-d70b2ac3979735196960ddf9
+    resource: repo://apps/api/access_tokens.py
+  - id: openwiki-source-77a8429b816c0dbad76aba0f
+    resource: repo://apps/api/authentication.py
+  - id: openwiki-source-ecd5d4d68eaad61a0402b5b8
+    resource: repo://apps/api/models.py
+  - id: openwiki-source-2ddae24ba68c6cd832ec9eba
+    resource: repo://apps/api/tests/test_cli_client.py
+  - id: openwiki-source-8b1ac56b51a52ff96459d415
+    resource: repo://apps/api/tests/test_mcp_write_tools.py
+  - id: openwiki-source-0960f6302df14b54acaa5c58
+    resource: repo://apps/api/tests/test_personal_api_tokens_concurrency.py
+  - id: openwiki-source-9c14b099163e64ab80ac4826
+    resource: repo://apps/api/tests/test_personal_api_tokens.py
+  - id: openwiki-source-76d4c681484d9de90ef06d84
+    resource: repo://apps/api/throttles.py
+  - id: openwiki-source-e64a6fa5c900a6dc9bacea2b
+    resource: repo://apps/configuration/registry.py
+  - id: openwiki-source-4a32d55d851a78c30f32bffc
+    resource: repo://apps/records/service_identities.py
+  - id: openwiki-source-7501e61db97f4591cd581692
+    resource: repo://docs/security.md
+  - id: openwiki-source-a1eff6990d3ab7678eb960d0
+    resource: repo://integrations/cli/prr.py
+  - id: openwiki-source-7e605b79e48da9e7d7c5f467
+    resource: repo://integrations/cli/README.md
+  - id: openwiki-source-4dfffceb48cab543949ebbd4
+    resource: repo://integrations/mcp/client.py
+  - id: openwiki-source-a66ef17a20ad1f89bfa9db10
+    resource: repo://integrations/mcp/hosted.py
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
 # Personal Access Tokens
 
 A personal access token (PAT) is the credential an attributed staff member gives an
-agent, script, or command-line session, so that its writes carry that person's name in
-the audit trail. [GUI and agent parity](agent-parity.md) decides which operations a token
-may reach. This page covers the token itself: how it is issued, stored, checked, and
-retired. The hosted MCP server acts as the attributed token holder
-([MCP](../integrations/mcp.md)), and the [staff command-line client](../integrations/cli.md)
-authenticates with the same tokens. Scoped service principals are a separate identity
-class, described in [integration identities](integration-identities.md).
+agent, script, hosted MCP client, or command-line session, so that its calls carry that
+person's name in the audit trail. [GUI and agent parity](agent-parity.md) decides which
+operations a token may reach. This page covers the token itself: how it is issued,
+stored, checked, retired, and kept out of the shared identity path. The hosted MCP server
+is an attributed token holder ([MCP](../integrations/mcp.md)), and the
+[staff command-line client](../integrations/cli.md) authenticates with the same tokens.
+Scoped service principals are a separate identity class, described in
+[integration identities](integration-identities.md), and the staff login that a token is
+ultimately tied to is described in [Google identity](google-identity.md).
 
 ## Format and storage
 
@@ -35,23 +72,24 @@ A presented token is `prr_pat_<prefix>_<secret>`. The prefix is 12 hex character
 `secrets.token_hex(6)`, and the secret is `secrets.token_urlsafe(32)`. The model
 `PersonalAccessToken` in [`apps/api/models.py`](../../apps/api/models.py) stores the
 owner, the name, a unique `prefix`, a unique `token_hash` (SHA-256 of the whole presented
-string), `expires_at`, `last_used_at`, and `revoked_at`. The raw secret is never stored.
-A partial unique constraint (`api_unique_live_pat_name_per_user`) prevents two live tokens
-with the same case-insensitive name for one person. Creation retries up to five times when
-a prefix collides.
+string), `expires_at`, `created_at`, `last_used_at`, and `revoked_at`. The raw secret is
+never stored, so a database read does not reveal a usable credential. Creation retries up
+to five times when a generated prefix collides.
+
+The format is a fail-closed parse contract. Authentication accepts only the `prr_pat_`
+marker, exactly twelve prefix characters, and a non-empty secret; anything else is
+`invalid_token`.
 
 ## Lifecycle
 
-The routes are in [`apps/api/urls.py`](../../apps/api/urls.py) under `/api/staff/auth/api-tokens/`.
-[`apps/api/access_tokens.py`](../../apps/api/access_tokens.py) implements them.
-
-Staff manage their own tokens on the Agent access screen at `/configuration/agent-access`
-(`frontend/src/pages/AgentAccess.tsx`, reachable by every staff role). It lists metadata,
-creates, rotates, and revokes through the routes above, and shows the presented secret
-once. The same screen reads the capability catalog from `/api/staff/capabilities/` to show
-which operations are direct, need human confirmation, or are human-only
-([agent parity](agent-parity.md#execution-policies)). The screen is a view over these
-rules. The server enforces the limits and the audit rows described below.
+The routes are in [`apps/api/urls.py`](../../apps/api/urls.py) under
+`/api/staff/auth/api-tokens/`, and [`apps/api/access_tokens.py`](../../apps/api/access_tokens.py)
+implements them. The Agent access screen (`frontend/src/pages/AgentAccess.tsx`, served at
+`/configuration/agent-access`) is a view over these routes: it lists metadata, performs the
+lifecycle calls, and shows a newly presented secret once. It also reads the capability
+catalog from `/api/staff/capabilities/` to show which operations are direct, need human
+confirmation, or are human-only ([agent parity](agent-parity.md#execution-policies)). The
+server enforces the limits, the role rules, and the audit rows; the screen does not.
 
 | Operation | Route | Capability id | Effect |
 |---|---|---|---|
@@ -70,28 +108,36 @@ stateDiagram-v2
 ```
 
 Caption: each row is one token. Rotation moves the old row to revoked and starts a new row.
+Revoked and expired rows are kept as audit history rather than deleted.
 
 Rules enforced by `access_tokens.py`:
 
 - **Limits.** Lifetime is bounded by `PRR_PERSONAL_TOKEN_MAX_LIFETIME_DAYS` (default 90),
   and the live-token count by `PRR_PERSONAL_TOKEN_MAX_ACTIVE` (default 5). Both are
   registry entries in [`registry.py`](../../apps/configuration/registry.py), read with
-  `runtime.get`. Creation rate is limited by `PersonalAccessTokenCreateThrottle` in
+  `runtime.get`. Lowering the active limit does not revoke tokens already issued. Creation
+  rate is limited by `PersonalAccessTokenCreateThrottle` in
   [`throttles.py`](../../apps/api/throttles.py), using `PRR_PERSONAL_TOKEN_CREATE_RATE`.
 - **Locking.** Create and rotate lock the owner row before counting live tokens, so
-  concurrent creates cannot exceed the limit.
-- **Duplicate names.** A second live token with the same name is a field error.
+  concurrent creates cannot exceed the limit. The PostgreSQL race test covers this.
+- **Duplicate names.** A second live token with the same case-insensitive name for one
+  person is a field error, enforced both in application code and by the partial unique
+  constraint `api_unique_live_pat_name_per_user`.
 - **Rotation.** A revoked token cannot be rotated. The replacement's lifetime is the smaller
   of the old token's lifetime (rounded up to whole days) and the current maximum. The old
-  token is revoked before the new one is created, and the capacity check excludes the token
-  being replaced, so rotating an expired token cannot bypass the limit.
+  token is revoked before the replacement is created, and the capacity check excludes the
+  token being replaced, so rotating an expired token cannot bypass the limit.
+- **Revocation.** Revoke marks the row and writes an audit entry only on the first call;
+  an already revoked row returns 204 without a second audit row.
 - **Audit.** `identity.personal_api_token_created`, `..._rotated` (with `replaced_prefix`),
-  and `..._revoked` record the name and prefix. The secret does not appear in the audit row.
+  and `..._revoked` record the name and prefix. The secret does not appear in the audit row
+  or in any list response.
 
 Token callers are not refused silently. `PersonalAccessTokenPermission` admits them so that
-each operation can call `human_only_handoff(...)` with `required_role="role_mapped_staff"`
-and return the explicit handoff. Session callers must pass the staff permission. The
-session path is protected by CSRF, which `test_session_mutations_require_csrf` covers.
+each lifecycle operation can call `human_only_handoff(...)` with
+`required_role="role_mapped_staff"` and return the explicit handoff. Session callers must
+pass the staff permission. Browser session writes are CSRF-protected, which
+`test_session_mutations_require_csrf` covers.
 
 ## Authentication
 
@@ -105,18 +151,80 @@ prefix and compares the hash with `hmac.compare_digest`. Then it checks, in orde
 3. The token has not expired. Otherwise the code is `token_expired`.
 4. The owner is active. Otherwise the code is `invalid_token`.
 
-`last_used_at` is written only when it is older than `PRR_PERSONAL_TOKEN_LAST_USED_WINDOW_SECONDS`
-(default 60), through a conditional update. That keeps a busy agent from writing on every call.
+The three distinct codes let a client tell an expired or revoked credential apart from a
+wrong one; the CLI maps them to a message that points the holder back to the Agent access
+screen. `last_used_at` is written only when it is older than
+`PRR_PERSONAL_TOKEN_LAST_USED_WINDOW_SECONDS` (default 60), through a conditional update, so
+a busy agent does not write on every call.
 
-A token does not outlive its owner's staff role. `test_personal_token_cannot_outlive_google_group_removal`
-shows that a token request triggers the owner's Google group lookup, and that a removed
-group membership returns 403. The group recheck is in the identity layer
-([Google identity](google-identity.md)).
+A token does not outlive its owner's staff role. Authorization is re-derived on each use:
+`test_personal_token_cannot_outlive_google_group_removal` shows that a token request
+triggers the owner's Google group lookup, and that a removed group membership returns 403.
+The group recheck itself lives in the identity layer ([Google identity](google-identity.md)).
 
 Migration history: the upgrade that retired the legacy staff tokens revokes them and keeps
 scoped service tokens, and the old plaintext self-service route is removed
 (`test_upgrade_revokes_legacy_staff_tokens_but_keeps_service_tokens`,
 `test_legacy_plaintext_self_service_route_is_removed`).
+
+## Hosted MCP and shared identities
+
+Rule 11 of the compliance rules divides MCP access in two. Hosted `/mcp` accepts either an
+attributed personal token or the separately provisioned read-only nonstaff identity. Only
+the attributed personal token may call the gated draft and proposal tools. The shared
+identity can read; it cannot take a gated action. This keeps every gated write tied to a
+named person.
+
+```mermaid
+sequenceDiagram
+    participant Client as MCP client
+    participant Edge as Hosted MCP middleware
+    participant API as Staff API (Django)
+    participant Tool as MCP tool
+    Client->>Edge: HTTP request with Authorization: Token
+    Edge->>API: list_capabilities preflight, same credential
+    alt credential accepted
+        API-->>Edge: 200
+        Edge->>Tool: MCP handshake and tool call
+        Tool->>API: staff REST primitive, same credential
+    else rejected or unreachable
+        API-->>Edge: 401, 403, or 5xx
+        Edge-->>Client: 401 Authentication required, or 503
+    end
+```
+
+Caption: the credential is validated by Django before any MCP handshake or tool runs, and
+the same credential is forwarded to each REST call so attribution and role checks stay
+with the caller.
+
+- **Preflight.** `StaffTokenAuthenticationMiddleware` in
+  [`integrations/mcp/hosted.py`](../../integrations/mcp/hosted.py) rejects requests whose
+  `Authorization` header is not a `Token` scheme with 401 before any Django work. It then
+  calls a safe read through the in-process Django stack. A staff-API rejection becomes 401,
+  and an authentication-service fault becomes 503. Both responses are `no-store`.
+- **Gated tools.** `PRRClient` in [`integrations/mcp/client.py`](../../integrations/mcp/client.py)
+  records whether the presented credential carries the `prr_pat_` marker. Each gated write
+  method first calls `_require_attributed_personal_token`, which raises a `PermissionError`
+  for any other credential. The stdio server registers only read methods, so the shared
+  identity has no write path there either.
+- **Shared identity.** The read-only MCP principal is provisioned by
+  [`apps/records/service_identities.py`](../../apps/records/service_identities.py) with the
+  single direct permission `records.read_staff_api`. Its row must be an exact match: not
+  staff, not superuser, no usable password, no groups, and no other direct permission.
+  Provisioning refuses to repurpose an account that does not meet that shape. Rotation
+  replaces only its DRF token.
+- **Human-only operations.** Approving, queueing, sending, and similar actions remain
+  human-only handoffs for both credential kinds ([MCP](../integrations/mcp.md)).
+
+Tests pin the boundary: `test_shared_readonly_identity_is_rejected_by_every_write_tool`
+calls each gated tool with the shared token and asserts every call errors without writing
+a correspondence or task note, and `test_missing_invalid_expired_and_revoked_tokens_fail_before_a_tool_runs`
+asserts the preflight rejects bad credentials before any tool executes.
+
+Secrets are kept out of the repository. Credential values are created at runtime and
+shown once; source, `.env` templates, logs, and query strings carry only placeholder forms
+such as `prr_pat_…` in documentation. `test_rejected_token_is_never_written_to_mcp_or_application_logs`
+guards the logging side.
 
 ## Change guidance
 
@@ -128,17 +236,18 @@ scoped service tokens, and the old plaintext self-service route is removed
 - **New token-reachable operation.** Register it in the capability catalog
   ([agent parity](agent-parity.md)). A human-only operation must call `human_only_handoff`
   before any effect.
+- **New gated MCP tool.** Route it through a client method that calls
+  `_require_attributed_personal_token`, and keep it out of the stdio registry. Extend the
+  shared-identity rejection test rather than relying on the client check alone.
 - **Focused tests.** `test_personal_api_tokens` covers lifecycle, authorization, and role
   revalidation. `test_personal_api_tokens_concurrency` covers the active limit under races.
   Run the concurrency lane only when you change the locking or the count. Use
-  `test_agent_capabilities` when you change the capability rows.
+  `test_agent_capabilities` when you change the capability rows, and `test_hosted_mcp` and
+  `test_mcp_write_tools` when you change the hosted gate.
 - **Screen confirmations.** `frontend/src/pages/CredentialConfirmations.test.tsx` holds the
-  regression checks for destructive credential actions. It asserts that rotating or revoking
-  a personal token asks for confirmation before any `DELETE` or rotate request, in the Agent
-  access screen (`frontend/src/pages/AgentAccess.tsx`). It also asserts that a one-time
-  integration token shown after issue in `frontend/src/pages/IdentitySettings.tsx` is not
-  dismissed by a backdrop click or Escape. The screen does not enforce the rule, so a change
-  that drops the confirmation is a UI regression only, and the API still authorizes the call.
-  Run `cd frontend && bun run test -- src/pages/CredentialConfirmations.test.tsx`.
+  regression checks for destructive credential actions, including confirmation before
+  rotating a personal token in the Agent access screen. The screen does not enforce the
+  rule, so a change that drops the confirmation is a UI regression only; the API still
+  authorizes the call. Run `cd frontend && bun run test -- src/pages/CredentialConfirmations.test.tsx`.
 - **Minimal validation.** `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_personal_api_tokens --settings=config.test_settings`.
   The concurrency label is `apps.api.tests.test_personal_api_tokens_concurrency`.

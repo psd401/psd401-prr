@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:4c7955440a9a32672d7042e18838070b730a9c4b8422e58a9b751b8a805a35dc",
+  "claims": [
+    {
+      "id": "claim_4a7cc989e5484d3eb215138ef178b768",
+      "statement": "Fee schedules are created only by activate_fee_schedule, which requires a current Records Officer, a counsel approval reference, and a formal adoption reference; statutory-default schedules may not exceed the STATUTORY_CAPS rate and flat-fee ceilings, actual-cost schedules require an actual-cost statement reference of at least eight characters, and a replacement schedule cannot take effect before the schedule it supersedes.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/fees.py",
+          "version": "repo-file-v1:sha256:8cea15b609a29480bd2c83d30623471d7e0c1fbe22cd389b680c2ec5958efda1"
+        }
+      ]
+    },
+    {
+      "id": "claim_729cf4fdaa5b4022bbd15faf78ee2b8d",
+      "statement": "Fee rates are not configured in apps/configuration; the operative per-page, per-file, electronic, and flat-fee rates are stored as columns of adopted FeeSchedule rows supplied to activate_fee_schedule, and the configuration registry contains no fee or deposit settings.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/registry.py",
+          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+        },
+        {
+          "resource": "repo://apps/records/fees.py",
+          "version": "repo-file-v1:sha256:8cea15b609a29480bd2c83d30623471d7e0c1fbe22cd389b680c2ec5958efda1"
+        }
+      ]
+    },
+    {
+      "id": "claim_dcc73d9b46bf40fc80dc12f92ddf6f68",
+      "statement": "current_fee_schedule returns the latest adopted schedule whose effective date has arrived, and assess_installment_fee accepts only that currently effective schedule.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/fees.py",
+          "version": "repo-file-v1:sha256:8cea15b609a29480bd2c83d30623471d7e0c1fbe22cd389b680c2ec5958efda1"
+        }
+      ]
+    },
+    {
+      "id": "claim_8e2adf119cc14cb79a7ae7b56724312c",
+      "statement": "Waiver floors are adopted with activate_fee_waiver_floor under a counsel reference; adopting a floor changes no existing assessment and waives nothing, and assessment_is_below_waiver_floor prompts only for a positive open assessment strictly below the adopted amount, with no prompt when no floor is adopted.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/fees.py",
+          "version": "repo-file-v1:sha256:8cea15b609a29480bd2c83d30623471d7e0c1fbe22cd389b680c2ec5958efda1"
+        }
+      ]
+    },
+    {
+      "id": "claim_11fcb8a1a32a45ee9574ed7cea7b0c19",
+      "statement": "assess_installment_fee appends a new immutable FeeAssessment revision computed from the adopted schedule's rates, refuses changes to a released installment or one with payment evidence, and on each revision updates the installment's fee_amount projection and clears fee_paid_at so the new revision is unpaid until payment is recorded.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/fees.py",
+          "version": "repo-file-v1:sha256:8cea15b609a29480bd2c83d30623471d7e0c1fbe22cd389b680c2ec5958efda1"
+        }
+      ]
+    },
+    {
+      "id": "claim_7df8be9b53b54cd088f6f0b4a97ef3d5",
+      "statement": "The flat-fee alternative in assess_installment_fee may begin only on the first installment and only when the schedule authorizes a flat fee and the itemized estimate equals or exceeds it; while it is active, later installments of the same request are assessed at zero gross and marked covered by the request flat fee.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/fees.py",
+          "version": "repo-file-v1:sha256:8cea15b609a29480bd2c83d30623471d7e0c1fbe22cd389b680c2ec5958efda1"
+        }
+      ]
+    },
+    {
+      "id": "claim_3ddbeb20ed0d4a169aa73864564b65e6",
+      "statement": "A customized-service charge in an assessment requires four substantive evidence references (explanation, expertise, requester notice, requester approval), customized-service evidence may not be recorded without the charge, a waiver may not exceed the calculated charge, and a non-zero waiver requires a substantive reason.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/fees.py",
+          "version": "repo-file-v1:sha256:8cea15b609a29480bd2c83d30623471d7e0c1fbe22cd389b680c2ec5958efda1"
+        }
+      ]
+    },
+    {
+      "id": "claim_c8ebce9319fa41a4be2661e0ca6d2eed",
+      "statement": "record_fee_payment appends FeePayment evidence against the current assessment, refuses non-positive payments, future receipt dates, and cumulative payments above the assessed amount, and sets fee_paid_at only when the cumulative total exactly equals the assessed amount.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/fees.py",
+          "version": "repo-file-v1:sha256:8cea15b609a29480bd2c83d30623471d7e0c1fbe22cd389b680c2ec5958efda1"
+        }
+      ]
+    },
+    {
+      "id": "claim_55f19769e46f4ba7ae1c233785cbcad5",
+      "statement": "A deposit gate holds one scope (collection or production) on one case; a gate is open only while neither satisfied_at nor lifted_at is set, open_deposit_gate and assert_deposit_gate_clear read that rule, and a production deposit does not hold collection work.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/fees.py",
+          "version": "repo-file-v1:sha256:8cea15b609a29480bd2c83d30623471d7e0c1fbe22cd389b680c2ec5958efda1"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_fees.py",
+          "version": "repo-file-v1:sha256:39793bdd18a8df25eb27f0a14d544f10ae7c021f3b1b9f1ca4e86444375644da"
+        }
+      ]
+    },
+    {
+      "id": "claim_0417c352f078473a936ffae1e4e69822",
+      "statement": "apply_deposit_gate refuses a closed request, a request with no adopted fee schedule, a deposit that is zero or exceeds ten percent of the estimated charge (the cap rounded down to the cent via DEPOSIT_PERCENT_CAP), a reason under ten characters, a request date in the future or before the public records request was received, and a second open gate for the same scope.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/fees.py",
+          "version": "repo-file-v1:sha256:8cea15b609a29480bd2c83d30623471d7e0c1fbe22cd389b680c2ec5958efda1"
+        }
+      ]
+    },
+    {
+      "id": "claim_263d235fbaa84cafa1a42017dbea0568",
+      "statement": "record_deposit_payment releases a gate only on a payment at least equal to the full deposit; a partial deposit leaves the gate open, and lift_deposit_gate releases held work without payment only on a named Records Officer's written reason of at least ten characters, with no automatic lift path in the code.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/fees.py",
+          "version": "repo-file-v1:sha256:8cea15b609a29480bd2c83d30623471d7e0c1fbe22cd389b680c2ec5958efda1"
+        }
+      ]
+    },
+    {
+      "id": "claim_7c70dbcd43694dda8baf52191c8fbc00",
+      "statement": "The FeeDepositGate table enforces its gate invariants in the database: positive amounts, an amount no greater than ten percent of the estimated total, complete payment or lift evidence, at most one resolution, and at most one open gate per request and scope.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/migrations/0045_feedepositgate_feewaiverfloor.py",
+          "version": "repo-file-v1:sha256:8d9e3f7c1cd124c8c37e5d0a433b5d28a347a8881897c38c7973415613eb0ee8"
+        }
+      ]
+    },
+    {
+      "id": "claim_620867ecc8484c1ead9e06baf3b5bba2",
+      "statement": "Production work is gated in prepare_installment, which asserts the production deposit gate before building a package, and in release_installment, which refuses release of an installment whose approved fee is not paid in full and asserts the production gate only on first release, not on replay or renewal of an already released installment.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/production.py",
+          "version": "repo-file-v1:sha256:309ed71f57f7eefa6d0ce058a1a96677da2d1dad7cf2886d802a65803b91a571"
+        }
+      ]
+    },
+    {
+      "id": "claim_99ba6afccf9a48eb88ab07536fb21a30",
+      "statement": "build_release_package refuses to build a release package while a production deposit gate is open, returning a deposit_required blocker that directs the officer to the Releases tab.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/release_package.py",
+          "version": "repo-file-v1:sha256:12763a7cd12ba2dbb73bb2c3e09ff52592583795673e7554e62330cf9ac5d5dc"
+        }
+      ]
+    },
+    {
+      "id": "claim_92fe630244c3449588b4a3b6132c577c",
+      "statement": "Vault collection is gated at three points: starting a collection asserts the collection deposit gate, a queued collection fails with deposit_gate_open if a collection deposit opened after queueing while leaving the preservation hold in place, and poll_vault_exports keeps a completed export from ingesting while a collection gate is open.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+        },
+        {
+          "resource": "repo://apps/records/vault_collections.py",
+          "version": "repo-file-v1:sha256:da8718de9f83433763186e7aad085c6bcea6b037a3965b5bee65590d4df7c923"
+        }
+      ]
+    },
+    {
+      "id": "claim_19e29f5d69534fda9d5260b816e46f10",
+      "statement": "The collection task API refuses a state change to RUNNING or COMPLETE while the collection deposit gate is open, and it shows non-Records-Officer users only a generic on-hold message rather than the fee terms.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/collection_tasks.py",
+          "version": "repo-file-v1:sha256:86fbbf0b762352026ee3eb0c3b6e723556919f85066e97bb4e061c40f2fd364d"
+        }
+      ]
+    },
+    {
+      "id": "claim_b49fca7bc42346bc8b972b18d986a723",
+      "statement": "The case stage model counts open deposit gates into the release stage, making release current and labeling it as waiting on the requester's deposit.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/stages.py",
+          "version": "repo-file-v1:sha256:c9ec7aa0c2d73cde5a68003a517578726b2d5e727a4af60342992e51fba3fe1d"
+        }
+      ]
+    },
+    {
+      "id": "claim_5b99936561e34c8399005d214e4ff879",
+      "statement": "unpaid_fee_attention_requests is a read-only selection of open, non-closed cases that have an unsatisfied, unlifted deposit gate requested at least 30 days earlier or an unpaid, unreleased installment assessment created at least 30 days earlier, and it closes, sends, and drafts nothing.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/fees.py",
+          "version": "repo-file-v1:sha256:8cea15b609a29480bd2c83d30623471d7e0c1fbe22cd389b680c2ec5958efda1"
+        }
+      ]
+    },
+    {
+      "id": "claim_c1d2045f05e249c49a77820008dd811b",
+      "statement": "The unpaid_fee_watchdog Celery task runs daily at 07:15 from config/celery.py, creates or reconciles one fee_unpaid work item per listed case, retires fee_unpaid work items on cases that no longer owe anything, and sends no letters and closes no cases.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+        },
+        {
+          "resource": "repo://apps/work_queue/source_reconciliation.py",
+          "version": "repo-file-v1:sha256:921447543847256ca809acb13300535301984bc2bd02270f02f478c3331baee1"
+        },
+        {
+          "resource": "repo://config/celery.py",
+          "version": "repo-file-v1:sha256:77abf0271b24d1cbf9b5bdd96b635c5089993acea6c52250f3154f683c6a77fc"
+        }
+      ]
+    },
+    {
+      "id": "claim_25c1c1ee454742549ba325b493c7206a",
+      "statement": "The fee_deposit_gates.lift capability is human_only, while applying a deposit gate, recording its payment, and activating a fee schedule or waiver floor are human_confirmation operations that require Records Officer authority.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/capabilities.py",
+          "version": "repo-file-v1:sha256:3082fc9e1b65f567882ff5c496bc5493205558045a3f3b25d7322db2fb236bfd"
+        }
+      ]
+    },
+    {
+      "id": "claim_928d7158c35d43579e43602f63cd9c31",
+      "statement": "The assess_installment_fee deposit-percent check compares against a literal ten rather than DEPOSIT_PERCENT_CAP, so the assessment-level cap and the gate-level cap are maintained as separate constants.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/fees.py",
+          "version": "repo-file-v1:sha256:8cea15b609a29480bd2c83d30623471d7e0c1fbe22cd389b680c2ec5958efda1"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

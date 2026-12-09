@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:29d88b480023ab00b6e43fbcebc433ed4e89ef4e92cc345fc55e4f36fae85323",
+  "claims": [
+    {
+      "id": "claim_d43f397ec6f54887a43a32787cde787c",
+      "statement": "The staff SPA mounts only public intake routes (/request and /request/submitted) outside the staff shell; every other path is handled by StaffApp, which shows a session spinner while useMe is pending, the Login screen on error or no user, and otherwise mounts a route only when routeIsAuthorized allows the path and the user's roles, showing a Not authorized screen otherwise.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:c8e3d2b1629c0cb638339c43cbad7a3c615bb8fdb49f4b37307b6511a49f14fa"
+        },
+        {
+          "resource": "repo://frontend/src/nav.ts",
+          "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
+        }
+      ]
+    },
+    {
+      "id": "claim_0f65a83801d94df6b148f4947e7835f7",
+      "statement": "frontend/src/nav.ts is the single client-side registry for the authenticated shell: PRIMARY_NAV, LINKED_ROUTES, CONFIGURATION_NAV, and OVERSIGHT_NAV feed the ROUTE_ROLES map, and routeIsAuthorized checks a path against that map, while case paths are checked against CASE_TAB_ROLES; an unknown case tab is denied. The server's role policy remains the only real access control.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:c8e3d2b1629c0cb638339c43cbad7a3c615bb8fdb49f4b37307b6511a49f14fa"
+        },
+        {
+          "resource": "repo://frontend/src/nav.ts",
+          "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
+        }
+      ]
+    },
+    {
+      "id": "claim_e1eed5ec226941718a98c78720411406",
+      "statement": "The primary menu has five items: Today and Requests for workflow roles, Email for records_officer and admin only (with badge counts for unmatched, unreadable, and bounced mail), New request for records_officer and intake_clerk, and Settings for every staff role; Review, Decisions, and the Oversight index are not in the menu and are reached from Today or Settings.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/nav.ts",
+          "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
+        },
+        {
+          "resource": "repo://frontend/src/pages/SectionIndex.tsx",
+          "version": "repo-file-v1:sha256:addc192599533612d12ee5b91e8ca8264a18d88e2200ac78ddaf632479f9c3b8"
+        }
+      ]
+    },
+    {
+      "id": "claim_a0d9f6adfb834f6396d6be6cd2f7ddbc",
+      "statement": "defaultLanding sends workflow roles other than admin to /today, intake clerks to /staff-intake, admins to /configuration, and any other role to /.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/nav.test.ts",
+          "version": "repo-file-v1:sha256:67861896b8a70ceaeb956483881080c0f19cf30d4712a8879997b05215341175"
+        },
+        {
+          "resource": "repo://frontend/src/nav.ts",
+          "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
+        }
+      ]
+    },
+    {
+      "id": "claim_ae3a5662d88e4157b4b8bc7d9c352045",
+      "statement": "The case workspace accepts seven stage segments (intake, scope, collect, review, redact, release, close) plus the messages and activity side views; stage roles come from STAGE_ROLES, the Review stage offers the one-by-one ReviewFlight only to records_officer and reviewer and otherwise shows the record list, and a direct URL to a tab the user cannot use shows Not authorized without mounting content.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/case/CaseWorkspace.test.tsx",
+          "version": "repo-file-v1:sha256:c7072008118e422806a896be5f2979f6b3e4bc725b7de8e9ce6793f81db1aba8"
+        },
+        {
+          "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
+          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+        },
+        {
+          "resource": "repo://frontend/src/nav.ts",
+          "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
+        }
+      ]
+    },
+    {
+      "id": "claim_a0d72c945d8a4d9aa2c06f664e9869c0",
+      "statement": "The Requests screen at /requests lists every request and, for records_officer, defaults to open requests by calling the server queue=inbox list with focus chips; other roles and the closed or all-status views use the plain status filter, and the list pages 50 rows at a time.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Requests.tsx",
+          "version": "repo-file-v1:sha256:a5e7fe3e556136cb46baeaae596940299c09cb2ac7d0a28c01fce7db4e400bb1"
+        }
+      ]
+    },
+    {
+      "id": "claim_c5c6be4f7f4c4c47a7aee882938af521",
+      "statement": "Row selection on the Requests list is offered only to records_officer, and the bulk notice bar acts only on selected requests that are on screen, so a selection under another filter, search, or page is never acted on.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Requests.tsx",
+          "version": "repo-file-v1:sha256:a5e7fe3e556136cb46baeaae596940299c09cb2ac7d0a28c01fce7db4e400bb1"
+        }
+      ]
+    },
+    {
+      "id": "claim_9932cd540c7148e6828428469c3e287c",
+      "statement": "The Requests bulk notice bar drafts one notice per selected case through /api/staff/correspondence/batch/closure-drafts/ and then sends the drafts through /api/staff/correspondence/batch/approve-and-send/ only after a second explicit confirmation; the bot-request denial path runs both calls in one click, closing each case as denied when its letter is sent, and non-payment closures cannot be drafted in bulk.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/correspondence.py",
+          "version": "repo-file-v1:sha256:bfa1ec63e35e8c1282328f2ff15018db13be808a883a554fdab9d085a7872734"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Requests.tsx",
+          "version": "repo-file-v1:sha256:a5e7fe3e556136cb46baeaae596940299c09cb2ac7d0a28c01fce7db4e400bb1"
+        }
+      ]
+    },
+    {
+      "id": "claim_9ead951315ce4aef858ef21e9e1c2e22",
+      "statement": "The Email screen at /email holds mail that is not on a request: the No matching request and Couldn't be read tabs are records_officer only and render the inbound review for the unmatched or quarantined queue, while the Bounced tab lists the inbox_delivery_exceptions work-item queue for every workflow role, and each tab's chip shows the matching work-item count.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Email.tsx",
+          "version": "repo-file-v1:sha256:2a0ee9fa63cbe61adb40c14a68a44b8df04c7dfd3caaa5cb9e9aaf028fefc991"
+        }
+      ]
+    },
+    {
+      "id": "claim_2363b848a5e74f86ba15b3bdd1835c72",
+      "statement": "The Today screen loads open cases from /api/staff/requests/ with page_size=200 and, because the shared API client follows next links by default, shows the complete open-case list ordered by due date; its Needs you chips link to the Email tabs and to the Decisions queue.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/api/client.ts",
+          "version": "repo-file-v1:sha256:40747cdd378db5e0c4929539c88e1bf996b72d6e16b93656e72b0c79eedf5967"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Today.tsx",
+          "version": "repo-file-v1:sha256:f02af32e61adfff835782538878d994463e6ec19e5ef4be312ccd0dc96039cf3"
+        }
+      ]
+    },
+    {
+      "id": "claim_0ef537faa3f342a28be6b442fb521e48",
+      "statement": "nextStep in today.ts gives each case one action from its current stage, and an intake case offers Send acknowledgment in Messages only for the public_records matter kind, because only that kind owes a requester acknowledgment.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+        },
+        {
+          "resource": "repo://frontend/src/today.ts",
+          "version": "repo-file-v1:sha256:5f8758545dfa20205b81cc41b3ca321503a865a770fc0a22ccd122ab6bdbf255"
+        }
+      ]
+    },
+    {
+      "id": "claim_d1522e533ec647529f1872d000bc3e6e",
+      "statement": "Old /inbox mail views redirect to the Email tabs (unmatched to no_match, quarantined to unreadable, delivery_exceptions to bounced) and other Inbox views redirect to Requests focus values, so the retired Inbox screen no longer exists as a route.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:c8e3d2b1629c0cb638339c43cbad7a3c615bb8fdb49f4b37307b6511a49f14fa"
+        },
+        {
+          "resource": "repo://frontend/src/case/LegacyScopedRoutes.tsx",
+          "version": "repo-file-v1:sha256:d242255226ab4441df2a6a3a218a3aafcde7efa517654d81c994c52e43105377"
+        }
+      ]
+    },
+    {
+      "id": "claim_521567932f664fb2889dcdc7702624ae",
+      "statement": "App.tsx keeps redirects for retired paths: /cases goes to /requests, /my-work goes to /requests?focus=mine, /intake to /staff-intake, configuration paths to /configuration/..., and /reporting and /audit to /oversight/...; /requests/:number without a tab goes to the Intake stage or to Messages, and /correspondence goes through LegacyCorrespondenceRedirect.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:c8e3d2b1629c0cb638339c43cbad7a3c615bb8fdb49f4b37307b6511a49f14fa"
+        },
+        {
+          "resource": "repo://frontend/src/case/LegacyScopedRoutes.tsx",
+          "version": "repo-file-v1:sha256:d242255226ab4441df2a6a3a218a3aafcde7efa517654d81c994c52e43105377"
+        }
+      ]
+    },
+    {
+      "id": "claim_061efbae11a049b4bb937758c46a717a",
+      "statement": "The API client sends non-GET requests with an X-CSRFToken header read from the csrftoken cookie, uses same-origin credentials, and for a GET with a paginated results body follows next links and combines the pages unless fetchAllPages is false, throwing if the next chain loops.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/api/client.ts",
+          "version": "repo-file-v1:sha256:40747cdd378db5e0c4929539c88e1bf996b72d6e16b93656e72b0c79eedf5967"
+        }
+      ]
+    },
+    {
+      "id": "claim_e958859e95f748859c39cdc0fbb96997",
+      "statement": "The Settings landing page at /configuration shows the configuration cards visible to the user's roles and a Reports section built from the Oversight registry, so Oversight pages are reachable from Settings.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/SectionIndex.tsx",
+          "version": "repo-file-v1:sha256:addc192599533612d12ee5b91e8ca8264a18d88e2200ac78ddaf632479f9c3b8"
+        }
+      ]
+    },
+    {
+      "id": "claim_97aa2de7dc16431dad89b53a328e1e13",
+      "statement": "Every /api/staff/ operation the frontend calls must match a registered capability in apps/api/capabilities.py that names a UI route; the test_agent_capabilities test checks this set equality, so a new staff-UI call without a registered primitive fails the test. This is the enforcement of GUI/agent parity required by rule 10 of AGENTS.md.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+        },
+        {
+          "resource": "repo://apps/api/capabilities.py",
+          "version": "repo-file-v1:sha256:3082fc9e1b65f567882ff5c496bc5493205558045a3f3b25d7322db2fb236bfd"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L164-L170",
+          "version": "repo-lines-v1:sha256:805701bf63c8a98c4b04fc2080caed77ee065aa4d5d6e62c24a62d9b7894cd30:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTU5Zjk2NGZjYTU1MThlMDIwODBhNGZjNzQ4MTE2ZTEzNWY4M2E5OTE3ZjdlYTA5YWRjYmE4YWI2Zjk5MzkzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGRmYmFmZmQ2YWE0MmY4ZTE1MTgxNDNjMjk5ZDY5NmZkZDdlMzk3MDdlNDViMTUyZDY3ZGEyNmQ2M2NlZDc5MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmMyMzhjMzc3NWU5NGM0MzEzZWI3NGM1YzhhZGIzNWRlN2NiZGNmNzhkNGEwNTMzZjFjN2QzZTE0NzllZjYxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWNhZmUwOTY1NWNmYTJiMTFiNDY3MGQyNmVlOTJhNTgxNWRkZDllYzFjYmZmMWU2MmY5Mjk5MzU0YWRhMjdhYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_679222e4dafc4d5dbd58679420dc3854",
+      "statement": "test_agent_capabilities also checks that every UI route advertised by a capability is served by the App.tsx router and that every case route names one of the seven stages or the Messages and Activity views, so agents never hand an officer a route that the staff router does not serve.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L192-L238",
+          "version": "repo-lines-v1:sha256:495552914a74a1af7730410ec2a40f992342c5fa23f5461da353cad488d76fd2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYmJjMjFmNzg3YTQyZmZkM2NlZTFmMmVjNWY2ZDliZGIwNzY4YTY4MTkyZjEwNTZhNjkwZmMzMmM3NzFjYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmODVhOTRjOGViMTE0ODlkZTdiYTBiYjA1MmQ0ZDMzNDRkNjQ1ODU0Zjg5NTRkOGY4MTUwMzQ4NjQ3ZjQ2MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhN2UwYzdiYTA3MmI0NDQ0YmU3MGEwNzAyYWRhYzNmOTg4YWNiOGJiNDczY2UyNmNiMzMwODVkNDJhMDk2NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhOTJhODQyY2FkNjRkZTE2NmU3NmI0ODU0MDA1NWQ2OTFhYTMwMWFmNWYwMWQ5MmE3NTgxODdiNWQ1OThjOTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c575a308c5f54330894e5b57b274f196",
+      "statement": "AGENT_ONLY_CAPABILITIES is the only named exception to the parity guard: each listed capability must be registered and must have no UI route, so an intentional agent-only primitive (such as approve-without-send or decision-batch proposal) is documented and cannot be silently dropped.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L240-L246",
+          "version": "repo-lines-v1:sha256:dc9d7a8c8b769af3c7d8fa82a4dacbbf6e903037236469043d5959ee297d1f97:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTg1NzY2ZWUyOWVhMmMxMjliNTFjMmZkZjE2MThlOWQ4MjRiODExYjg0ZTIyMmQwNDNlOWYzOGM2NDVjNzQ4MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2QxZjg2YjdkYWZiYTM3YjM5M2Q4MTNjODdiMWU0N2RiYzRlZjFkZWJiNjZkN2U3ZTUyMDYyNjE1MTI1NDM0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2FkY2RjOTIzZjk3MDY1MzdiZjhiMWU1ZjBjNzhkMjFhNmE0YjhkZDYxODMyZjVlOGZhMWE2MmY3Mjg1YTMxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2JhNGFkZjZmZjdlNmE4MGUyODdlN2M5MTE0YTc2OWQ4ZjVkZTdiYjNhZjI3NTAzNzNiYWQyNDIyNzM1NTM2ZiJ9"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L56-L60",
+          "version": "repo-lines-v1:sha256:2e93140ef205e84eb7c3f6dc3093b3f8ee435b21cbbc24f837054abf3ebf832d:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjFhNjZkY2EzOGNmNWRkZGFhMzA0NWQ3YjZjZTNjYzVjYjY3NGJkMDEwNTU4ZTc2MjQyYTFkYzE0MzU3ZDk3OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTE5OTllY2RiZDAxMzA3N2Y2NWYxYWJjMTA2MWM0ZDE1ZjA3ZGRjNTVhNzEyZTg2NzI3YjZkYTljNTVkNzgxZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzI4YWRkMDM3YjFhMDllMDRmZTgzZjg0M2FmMTQwMDYxMGE0OWQwZjA3ZGJkMzcxM2EwM2RhNjVlYzE3MmYzZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_86961e28fed84a61ba93760431f61c47",
+      "statement": "apps/api/spa.py serves frontend/dist/index.html for non-API routes, injects the PRR_AUTH_MODE data-auth-mode and the Google login URL into the root element, sets the public-form cookie and no-store caching on /request, and returns a fallback page asking for bun run build when no build exists.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/spa.py",
+          "version": "repo-file-v1:sha256:8ed991411aee4cb717321faee4460315fd9318de3464f3b04ed473157da8a62d"
+        }
+      ]
+    },
+    {
+      "id": "claim_31d1fc9369f14e179b523b2a14ce75bf",
+      "statement": "The Vite build sets base to /static/app/ so the staff assets load under Django's static path, and the development server proxies /api to the Django process.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/vite.config.ts",
+          "version": "repo-file-v1:sha256:775f6286674d0d38f01173bee002e5bf0360042b66719f6bea57a28f6fe90a97"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f434672fe834504988a6a8f382679b0",
+      "statement": "The browser theme choice is a per-browser preference stored under the prr-theme key and is not a district setting; it selects one of the five theme values on the html element and never goes through server configuration.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/theme.ts",
+          "version": "repo-file-v1:sha256:7ce5be7e134e1c495b5ca68d0e13ee81ab7b06c22bf8dd583b59f43808146b4d"
+        }
+      ]
+    },
+    {
+      "id": "claim_7cb3f0a016904368b246c69cc9e8d16a",
+      "statement": "The staff UI rules in AGENTS.md (plain words, everything reachable, one place per job, counts match rows, every row actionable, repeated work as one bulk action, sensible open-item defaults, and browser click-through before done) govern every staff screen; the frontend implements several of them directly, while the browser check is a review step rather than an enforced test.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+        },
+        {
+          "resource": "repo://frontend/src/nav.ts",
+          "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Email.tsx",
+          "version": "repo-file-v1:sha256:2a0ee9fa63cbe61adb40c14a68a44b8df04c7dfd3caaa5cb9e9aaf028fefc991"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Requests.tsx",
+          "version": "repo-file-v1:sha256:a5e7fe3e556136cb46baeaae596940299c09cb2ac7d0a28c01fce7db4e400bb1"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:4e2cc382b1cb17072433901dc06e122acb06aae39a83f2bd490937379bc97bb6",
+  "claims": [
+    {
+      "id": "claim_c4922256d6794f26a6ea6c3fa1190618",
+      "statement": "The case workspace lives at /requests/<number>/<tab>, where tab is one of the seven stage ids (intake, scope, collect, review, redact, release, close) or one of two side views (messages, activity); CaseWorkspace resolves the segment and rejects unknown segments.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
+          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+        },
+        {
+          "resource": "repo://frontend/src/nav.ts",
+          "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
+        }
+      ]
+    },
+    {
+      "id": "claim_fa5d5ced78694eb48287e677a49dedb5",
+      "statement": "The stage rail is derived on the server by case_stages(): each stage reports id, label, state (done, current, blocked, upcoming), open_count, summary and reason, and the current stage is the earliest stage with open work, or Close when none is open.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/stages.py",
+          "version": "repo-file-v1:sha256:c9ec7aa0c2d73cde5a68003a517578726b2d5e727a4af60342992e51fba3fe1d"
+        }
+      ]
+    },
+    {
+      "id": "claim_f57be6c9365a4c1db728eae341a10131",
+      "statement": "A terminal case reads every stage as done with zero open work, and only the current stage can be blocked; the rail reads counts and never changes case status, which still moves only through services.transition().",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/stages.py",
+          "version": "repo-file-v1:sha256:c9ec7aa0c2d73cde5a68003a517578726b2d5e727a4af60342992e51fba3fe1d"
+        }
+      ]
+    },
+    {
+      "id": "claim_6317c518ed7a4edf8fc26f141bc76893",
+      "statement": "The Scope stage is blocked while a clarification is open (reason: waiting on the requester's clarification) and the Release stage is blocked by an open fee deposit gate (reason: waiting on the requester's deposit); these reasons read the case's own state and assert no statute.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/stages.py",
+          "version": "repo-file-v1:sha256:c9ec7aa0c2d73cde5a68003a517578726b2d5e727a4af60342992e51fba3fe1d"
+        }
+      ]
+    },
+    {
+      "id": "claim_beb6c283984a462e85632d86ecb502cd",
+      "statement": "A public-records case that is received but not acknowledged reads its Intake stage as owing acknowledgment, while other matter kinds read only as received and not yet triaged.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/stages.py",
+          "version": "repo-file-v1:sha256:c9ec7aa0c2d73cde5a68003a517578726b2d5e727a4af60342992e51fba3fe1d"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_case_stages.py",
+          "version": "repo-file-v1:sha256:e451ffa0f61d9d6c5e3f332b23c305d63a51e93e2521fed30dc145207182ebce"
+        }
+      ]
+    },
+    {
+      "id": "claim_bcf4dec26ed0480aa96f63953e107699",
+      "statement": "The Review stage's count is the number of unreviewed records, and the Review screen opens by default on the unreviewed filter, so the count on the rail and on the Review next-step button matches the rows the stage shows.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/stages.py",
+          "version": "repo-file-v1:sha256:c9ec7aa0c2d73cde5a68003a517578726b2d5e727a4af60342992e51fba3fe1d"
+        },
+        {
+          "resource": "repo://frontend/src/case/ReviewFlight.tsx",
+          "version": "repo-file-v1:sha256:4a7446ab560aa41143d493d8a84c70ff002a408f173e4b6b1aa1c9206bdae1ea"
+        }
+      ]
+    },
+    {
+      "id": "claim_3d71f3f77f05443cbcc27f2ad991bbf4",
+      "statement": "GET /api/staff/requests/<number>/workspace-summary/ returns the case header, the stages list, the next action, the statutory response tracker, the next due date and the AI first-pass progress in one role-scoped response that the frontend caches for five minutes.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+        },
+        {
+          "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
+          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+        }
+      ]
+    },
+    {
+      "id": "claim_62bfab762bac49ebb1933eb80193eb19",
+      "statement": "The case header's single next-step button is computed by nextStep() from the current stage, the same function Today uses, so the button text and destination match the Today list; when the officer is already on the page where the step is done, the button scrolls to the stage evidence instead of navigating.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
+          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Today.tsx",
+          "version": "repo-file-v1:sha256:f02af32e61adfff835782538878d994463e6ec19e5ef4be312ccd0dc96039cf3"
+        },
+        {
+          "resource": "repo://frontend/src/today.ts",
+          "version": "repo-file-v1:sha256:5f8758545dfa20205b81cc41b3ca321503a865a770fc0a22ccd122ab6bdbf255"
+        }
+      ]
+    },
+    {
+      "id": "claim_f62e4466497e4965afdeba74d830b110",
+      "statement": "CASE_TAB_ROLES in nav.ts is the single allowlist of which roles may open each case tab and side view; routeIsAuthorized applies it to direct URLs and the rendered page checks it again, while the server applies its own role policies as the authoritative boundary.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
+          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+        },
+        {
+          "resource": "repo://frontend/src/nav.ts",
+          "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
+        }
+      ]
+    },
+    {
+      "id": "claim_a6aa9782c19449a085f488f9db0fc5be",
+      "statement": "Stage access by role is: Scope is Records Officer only; Collect is Records Officer, Liaison and Admin; Review and Release are Records Officer, Reviewer and Admin; Redact is Records Officer and Reviewer; Intake and Close are open to all workflow roles; Messages is Records Officer and Liaison; Activity is open to all workflow roles.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/nav.ts",
+          "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
+        }
+      ]
+    },
+    {
+      "id": "claim_2176987b9b1049b68174f9661eba2483",
+      "statement": "Every stage is shown in the rail to every role so progress reads the same for everyone, but a stage the viewer's roles cannot open is rendered as a non-linked element rather than a link.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
+          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+        }
+      ]
+    },
+    {
+      "id": "claim_0ac5da80a28e49e888728f5dc2a3a844",
+      "statement": "The pre-rail tab names overview, collection, records and releases are legacy URL segments that redirect to intake, collect, review and release with the query string preserved, and records adds view=records; the server still sends pre-rail names in next_action.tab and closure blockers, which caseTabPath maps to stage URLs.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+        },
+        {
+          "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
+          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+        },
+        {
+          "resource": "repo://frontend/src/nav.ts",
+          "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
+        }
+      ]
+    },
+    {
+      "id": "claim_54394537b179427ca6d8e2af39cd7c96",
+      "statement": "Each stage opens with a decision card that states what the stage asks and, for Intake, Collect, Scope and Close, the undo guarantee the services provide; the card is driven by STAGE_DECISIONS in CaseWorkspace.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
+          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+        }
+      ]
+    },
+    {
+      "id": "claim_317845a6fef74beebdf51a31dae0fcf8",
+      "statement": "The closure-readiness card appears only for roles that may open the Release stage, and its blockers link to the stage that resolves them; the report is read-only and closing still goes through the lifecycle services.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+        },
+        {
+          "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
+          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+        }
+      ]
+    },
+    {
+      "id": "claim_3ee80f037c214b5ab34a406afcadd93c",
+      "statement": "Opening a stage or side view performs no legal change: the workspace loads only the active tab's data and the case summary, and tests assert that other tabs' heavy endpoints are not fetched on Intake.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/case/CaseWorkspace.test.tsx",
+          "version": "repo-file-v1:sha256:c7072008118e422806a896be5f2979f6b3e4bc725b7de8e9ce6793f81db1aba8"
+        }
+      ]
+    },
+    {
+      "id": "claim_bcc3c27e965b472383fb79a879f22170",
+      "statement": "The running log is one endpoint, GET /api/staff/requests/<number>/activity/, that Intake's Running log and the Activity view both render, so the two views cannot show different histories; the response is capped at 100 entries with flagged compliance notes seated first regardless of age.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+        },
+        {
+          "resource": "repo://frontend/src/case/CaseActivityFeed.tsx",
+          "version": "repo-file-v1:sha256:19146bf0dad66b5d936b557a71d4f2a162f11947f3702012c9e45fe5e177e30c"
+        },
+        {
+          "resource": "repo://frontend/src/pages/RequestDetail.tsx",
+          "version": "repo-file-v1:sha256:0f6f975d650d6688b4ddd8a2788b436a9b415c4553a995dce56236b1e1f3c2b5"
+        }
+      ]
+    },
+    {
+      "id": "claim_b82084cc9cd5456db6db46ec4ba5abea",
+      "statement": "Activity entries are labelled From → To only when a status changed; an event with no status on either side is labelled Operational note so that the append-only history never asserts a legal transition that did not occur.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+        }
+      ]
+    },
+    {
+      "id": "claim_5d9c164fc20c4707919ecd9e1459d1fd",
+      "statement": "Actor usernames and entry details are returned only to Records Officers, delivery entries are returned only to Records Officer, Liaison and Admin callers, and non-officers receive null actors and details.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_case_workspace.py",
+          "version": "repo-file-v1:sha256:4ad54915afb01bb173acbdb96f01b1214b64fe69754e2f9739875c1fa7f70f91"
+        }
+      ]
+    },
+    {
+      "id": "claim_6858a91b04fb49d4bd7abf44138f8b30",
+      "statement": "A flagged migration compliance note keeps its flagged marker for every role, but its text is returned only to Records Officers, so a non-officer receives a flagged entry with no detail to open or read, which is a known gap against the rule that flagged items must be readable.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+        },
+        {
+          "resource": "repo://frontend/src/case/CaseActivityFeed.tsx",
+          "version": "repo-file-v1:sha256:19146bf0dad66b5d936b557a71d4f2a162f11947f3702012c9e45fe5e177e30c"
+        }
+      ]
+    },
+    {
+      "id": "claim_e91dc6fb82ef4d9ab75599bf46f9a54e",
+      "statement": "Internal case notes are append-only, written in the author's own name through add_case_note, readable and writable by any workflow role that can open the case, and never read by letter, production or export code.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+        },
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_case_notes.py",
+          "version": "repo-file-v1:sha256:fff679aa470e492334c59a05f4a9111a3cc435706e2ff5b89a8690092e025bf5"
+        }
+      ]
+    },
+    {
+      "id": "claim_0ab6cc558c1843cbba8ac9d913e9b746",
+      "statement": "Record uploads are offered only to Records Officers on the Collect stage and are refused for closed cases; every uploaded file is quarantined and scanned by ClamAV before it becomes an unreviewed RecordItem, and an infected or unscannable file is refused without being retained.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/record_uploads.py",
+          "version": "repo-file-v1:sha256:52f0fcbfba30d49b44ea6c4538467f090c47047a2d1174fc89d46d2da1959bc6"
+        },
+        {
+          "resource": "repo://apps/records/scanned_records.py",
+          "version": "repo-file-v1:sha256:31ee35aae1342589ee1913832632194cff3d7c3e291554f437c2a4621fbf04cf"
+        },
+        {
+          "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
+          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+        }
+      ]
+    },
+    {
+      "id": "claim_1b4ffece953d4cfe8e2bcf308644b57d",
+      "statement": "Time entries are visible to the logging staff member unless the caller is a Records Officer or Admin, only Records Officers may update or delete them, and a Liaison may log time only to a request with a collection task assigned to that Liaison, checked under select_for_update.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/records_misc.py",
+          "version": "repo-file-v1:sha256:37f54daa48be4d84ffdf4e3d454d112c003eff39858631626beb5470872135b0"
+        }
+      ]
+    },
+    {
+      "id": "claim_22e19545ccdd4120b1d6f32962a8ab93",
+      "statement": "The next-due label comes from next_response_due(), which is the canonical rule; a district target is labelled as a working target rather than a statutory deadline and does not change the statutory clock.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+        },
+        {
+          "resource": "repo://apps/records/response_due.py",
+          "version": "repo-file-v1:sha256:1758ea8058a3b98c5e96c5a258eedf609c3c8efde3f236a24d49ead23d143f0c"
+        }
+      ]
+    },
+    {
+      "id": "claim_da40da548ada4e62a5ea18194c18662c",
+      "statement": "Adding or renaming a stage must be kept in step across STAGES in stages.py, STAGE_ROLES and CASE_TAB_ROLES in nav.ts, the STAGE_DECISIONS and TabContent branches in CaseWorkspace, and the agent capability ui_routes, and test_case_ui_routes_name_a_stage_of_the_rail fails when a capability names a stage the frontend does not authorize.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py",
+          "version": "repo-file-v1:sha256:91cea4e3e8d6b9f4947a2336d5a77f9808c28e3f77f1656a6315aa30d24843af"
+        },
+        {
+          "resource": "repo://apps/records/stages.py",
+          "version": "repo-file-v1:sha256:c9ec7aa0c2d73cde5a68003a517578726b2d5e727a4af60342992e51fba3fe1d"
+        },
+        {
+          "resource": "repo://frontend/src/nav.ts",
+          "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

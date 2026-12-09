@@ -3,6 +3,35 @@ type: Overview
 title: PSD401 Public Records Request System
 description: Entrypoint for the PSD401 PRR knowledge base. Routes engineers and agents to the request lifecycle, statutory deadline rules, matter kinds, work queue, Vault collection, advisory AI, correspondence, settings, identity, agent parity, MCP, and deployment.
 tags: [overview, psd401, public-records, compliance]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
+  - id: openwiki-source-e73f4e4fd07287b2307be245
+    resource: repo://apps/api/resources/requests.py
+  - id: openwiki-source-3e39676975e3cadac586b48c
+    resource: repo://apps/records/installments.py
+  - id: openwiki-source-852c95854b1a353a4176cbe4
+    resource: repo://apps/records/models.py
+  - id: openwiki-source-523e968c38ffb7bfe320c53c
+    resource: repo://apps/records/services.py
+  - id: openwiki-source-e199e2170ae23cac761c9ee6
+    resource: repo://config/celery.py
+  - id: openwiki-source-4118108a3dc3b6a1f7b979ce
+    resource: repo://config/test_settings.py
+  - id: openwiki-source-b79fbbd921df689b4bbdc82f
+    resource: repo://docker-compose.yml
+  - id: openwiki-source-70991026f1538e8215a8789e
+    resource: repo://docs/development.md
+  - id: openwiki-source-9d3ff5e157e729d55d439c78
+    resource: repo://docs/project-status.md
+  - id: openwiki-source-e2fbade91419226c970833fb
+    resource: repo://infra/cdk/lib/app.ts
+  - id: openwiki-source-048f50fce1853a39ad1f301b
+    resource: repo://scripts/verify-fast.sh
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
 # PSD401 Public Records Request System
@@ -36,20 +65,33 @@ approvals, rehearsals, and cutover, tracked in the Phase 2 production handoff do
 ## Quick start
 
 ```bash
-docker compose up -d db redis minio clamav    # backing services; clamav scans intake attachments
-uv sync --locked && source .venv/bin/activate  # Python 3.12 deps from uv.lock
-PYTHON_DOTENV_DISABLED=1 python manage.py test apps --settings=config.test_settings
-python manage.py runserver                     # host-run Django
+docker compose up -d db redis minio          # backing services (Postgres 16, Redis, MinIO)
+uv sync --locked                             # Python 3.12 deps from uv.lock
+PYTHON_DOTENV_DISABLED=1 uv run python manage.py test apps --settings=config.test_settings
+uv run celery -A config worker -l info       # run in a separate terminal when testing async work
+uv run celery -A config beat -l info         # exactly one beat process per database
 ```
 
-Local development uses Django sessions and never needs Google or AWS access. Production
-deploys only with `cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod`.
+Start the `clamav` service as well (`docker compose up -d clamav`) when you exercise intake
+attachment scanning; the Compose file publishes it on loopback only. Create local
+configuration from `.env.example` yourself. Coding agents must never read, write, or commit
+`.env`. Host-run Django needs the local `DATABASE_URL`, `REDIS_URL`, and `OBJECT_STORE_ENDPOINT`
+overrides that [development](../docs/development.md) lists, and `DJANGO_DEBUG=true` selects
+local Django-user sign-in. Local development never needs Google or AWS access, and the test
+command above runs on SQLite with no services. Use `uv run python manage.py runserver` for the
+host-run Django server.
+
+Production is the only deployed environment (`prr.psd401.net`). After a change merges to
+`main`, the single CDK command documented in [AWS production release](operations/aws-deployment.md)
+is the whole deployment path: `cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile <production AWS profile>`.
+Do not add steps between merge and that command, and do not treat local or CI test runs as
+deploy prerequisites.
 
 ## Where to read next
 
 - **Architecture:** [overview](architecture/overview.md), [staff frontend](architecture/staff-frontend.md), [configuration](architecture/configuration.md), [agent parity](architecture/agent-parity.md), [Google identity and RBAC](architecture/google-identity.md), [integration identities](architecture/integration-identities.md), [background jobs and staff alerts](architecture/background-jobs.md), [object storage, quarantine, and scanning](architecture/object-storage-and-scanning.md), [personal access tokens](architecture/personal-access-tokens.md)
 - **Domain, request and law:** [requests](domain/requests.md), [five-day initial response](domain/initial-response.md), [estimates and the interpretation letter](domain/estimates.md), [matter kinds](domain/matter-kinds.md), [compliance](domain/compliance.md), [footage](domain/footage.md)
-- **Domain, staff work:** [work queue](domain/work-queue.md), [case workspace and stage rail](domain/case-workspace.md), [collection and Vault](domain/collection-and-vault.md), [advisory AI](domain/advisory-ai.md), [decision batches: agent proposals and human approval](domain/decision-batches.md)
+- **Domain, staff work:** [work queue](domain/work-queue.md), [case workspace and stage rail](domain/case-workspace.md), [collection and Vault](domain/collection-and-vault.md), [advisory AI](domain/advisory-ai.md), [advisory evaluation](domain/advisory-evaluation.md), [district knowledge pack](domain/knowledge-pack.md), [decision batches: agent proposals and human approval](domain/decision-batches.md)
 - **Domain, record review:** [record review, handling, and derivatives](domain/record-review-and-handling.md), [trust ladder: sampled batch approval and automatic intake closure](domain/trust-ladder.md), [record email facts, custodians, and review tags](domain/record-facts-and-tags.md)
 - **Domain, requester mail:** [correspondence](domain/correspondence.md), [message templates](domain/message-templates.md)
 - **Domain, legacy data:** [NextRequest migration](domain/nextrequest-migration.md)
@@ -115,11 +157,11 @@ The Django runner prints complete failure output, so no output filter is needed.
 | Staff command-line client, attributed writes, human handoffs | [staff CLI](integrations/cli.md) | `integrations/cli/prr.py` | `COMMAND_CAPABILITIES`, `CLIError`, `HumanApprovalRequired` | `apps/api/tests/test_cli_client.py` | `… test apps.api.tests.test_cli_client` |
 | NextRequest export import, attachments, timeline notes, cutover | [NextRequest migration](domain/nextrequest-migration.md) | `apps/records/nextrequest_migration.py`, `nextrequest_files.py`, `legacy_timeline.py`, management command `nextrequest_import` | `plan_nextrequest_import`, `commit_nextrequest_plan`, `activate_legacy_request`, `assess_nextrequest_cutover` | `apps/records/tests/test_nextrequest_migration.py`, `test_nextrequest_files.py`, `test_legacy_timeline.py` | `… test apps.records.tests.test_nextrequest_migration apps.records.tests.test_nextrequest_files` |
 | Work queue, Inbox ownership and dispositions | [work queue](domain/work-queue.md) | `apps/work_queue/services.py`, `source_reconciliation.py`, `apps/api/resources/work_items.py` | `assign_work_item`, `set_work_item_disposition`, `set_no_action_required`, `reopen_work_item`, `WorkItemViewSet` | `apps/work_queue/tests/test_domain.py`, `apps/api/tests/test_work_items.py` | `… test apps.work_queue apps.api.tests.test_work_items` |
-| Case stage rail: current stage, open counts, blocked reasons, stage routes and roles, legacy tab redirects | [case workspace](domain/case-workspace.md#case-stage-rail) | `apps/records/stages.py`, `apps/api/resources/requests.py` (`RequestsViewSet.workspace_summary`), `frontend/src/case/CaseWorkspace.tsx`, `frontend/src/nav.ts` | `case_stages`, `STAGE_IDS`, `_open_work`, `CASE_TAB_ROLES`, `LEGACY_CASE_TABS`, `caseTabPath` | `apps/records/tests/test_case_stages.py`, `apps/api/tests/test_case_workspace.py`, `frontend/src/case/CaseWorkspace.test.tsx` | `… test apps.records.tests.test_case_stages apps.api.tests.test_case_workspace` |
+| Case stage rail: current stage, open counts, blocked reasons, stage routes and roles, legacy tab redirects | [case workspace](domain/case-workspace.md#the-stage-rail) | `apps/records/stages.py`, `apps/api/resources/requests.py` (`RequestsViewSet.workspace_summary`), `frontend/src/case/CaseWorkspace.tsx`, `frontend/src/nav.ts` | `case_stages`, `STAGE_IDS`, `_open_work`, `CASE_TAB_ROLES`, `LEGACY_CASE_TABS`, `caseTabPath` | `apps/records/tests/test_case_stages.py`, `apps/api/tests/test_case_workspace.py`, `frontend/src/case/CaseWorkspace.test.tsx` | `… test apps.records.tests.test_case_stages apps.api.tests.test_case_workspace` |
 | Case notes, record uploads, staff intake | [case workspace](domain/case-workspace.md) | `apps/records/services.py` (`add_case_note`), `record_uploads.py`, `scanned_records.py` | `add_case_note`, `upload_records`, `create_scanned_record_item` | `apps/records/tests/test_case_notes.py`, `apps/api/tests/test_record_uploads.py` | `… test apps.records.tests.test_case_notes apps.api.tests.test_record_uploads` |
 | Staff time entries: logging, liaison scope, edit and delete, Intake stage panel | [case workspace](domain/case-workspace.md#time-entries) | `apps/api/resources/records_misc.py` (`TimeEntryViewSet`), `apps/records/models.py` (`TimeEntry`), `frontend/src/pages/TimeEntries.tsx` | `TimeEntry`, `TimeEntryViewSet`, `perform_create` | `apps/api/tests/test_records_misc.py` (`TimeEntryApiTests`) | `… test apps.api.tests.test_records_misc` |
 | Case message browser: thread view, server paging, search, bounded query cache | [staff frontend](architecture/staff-frontend.md#case-message-workspace) | `frontend/src/messages/MessageWorkspace.tsx`, `frontend/src/messages/boundedInfiniteCache.ts`, `apps/api/resources/correspondence.py` | `MessageWorkspace`, `invalidateBoundedInfiniteQueries`, `thread_messages` | `frontend/src/messages/MessageWorkspace.test.tsx`, `apps/api/tests/test_correspondence_workspace.py` | `cd frontend && bun run test -- src/messages` |
-| Case activity feed: lifecycle, work, and delivery timeline; role visibility; flagged migration notes | [case workspace](domain/case-workspace.md#case-activity-feed) | `apps/api/resources/requests.py` (`RequestsViewSet.activity`), `apps/records/legacy_timeline.py` | `RequestsViewSet.activity`, `CaseActivitySerializer`, `compliance_flagged_note` | `apps/api/tests/test_case_activity.py`, `apps/api/tests/test_case_workspace.py` | `… test apps.api.tests.test_case_activity` |
+| Case activity feed: lifecycle, work, and delivery timeline; role visibility; flagged migration notes | [case workspace](domain/case-workspace.md#running-log-timeline) | `apps/api/resources/requests.py` (`RequestsViewSet.activity`), `apps/records/legacy_timeline.py` | `RequestsViewSet.activity`, `CaseActivitySerializer`, `compliance_flagged_note` | `apps/api/tests/test_case_activity.py`, `apps/api/tests/test_case_workspace.py` | `… test apps.api.tests.test_case_activity` |
 | Superseding an over-broad collection, restore on re-collection, superseded records in review and release | [collection and Vault](domain/collection-and-vault.md#superseding-an-over-broad-collection) | `apps/records/collection_supersession.py`, `apps/api/resources/collection_tasks.py` (`CollectionTaskViewSet.supersede`), `apps/records/vault_ingest.py` (`_mark_duplicate`), `frontend/src/case/CollectionCards.tsx` (Collect-stage Supersede action) | `supersede_collection`, `restore_superseded_record`, `CollectionSupersession`, `RecordItem.ReviewState.SUPERSEDED` | `apps/records/tests/test_collection_supersession.py` | `… test apps.records.tests.test_collection_supersession` |
 | Vault counts, collection, export ingest | [collection and Vault](domain/collection-and-vault.md) | `apps/records/vault_counts.py`, `vault_collections.py`, `vault_ingest.py`, `apps/integrations/vault/client.py` | `request_vault_count`, `queue_vault_collection`, `ingest_completed_export` | `apps/records/tests/test_vault_counts.py`, `test_vault_collections.py`, `test_vault_ingest.py` | `… test apps.records.tests.test_vault_counts apps.records.tests.test_vault_collections` |
 | Vault Gmail, Drive, and Chat sources: per-source counts, one collection task per collectable source, hold rules, district-wide org-unit scope, Drive and Chat ingest | [collection and Vault](domain/collection-and-vault.md#count) | `apps/records/vault_counts.py` (`run_sources`, `_advance_source`, `source_count_summary`, `collectable_sources`), `apps/records/vault_collections.py` (`SOURCE_KINDS`, `_queue_vault_collection`), `apps/integrations/vault/client.py` (`SOURCES`, `source_query`, `ensure_count_export`), `apps/records/vault_ingest.py` (`_process_drive_file`) | `run_sources`, `collectable_sources`, `source_count_summary`, `SOURCE_KINDS`, `StaffOrgUnitMissing`, `PRR_VAULT_STAFF_ORG_UNIT_ID` | `apps/records/tests/test_vault_source_counts.py`, `test_vault_source_collections.py`, `test_vault_source_ingest.py`, `test_vault_client_sources.py` | `… test apps.records.tests.test_vault_source_counts apps.records.tests.test_vault_source_collections` |
@@ -215,7 +257,7 @@ them before a large merge, not for a one-file change.
   the release-gate machinery was retired. The status section of `docs/backups.md` (verified
   2026-08-25) also reports a retained isolated drill and a migration-digest check; the evidence
   it cites is outside this wiki, and no such check exists in `infra/`. Treat the drill as a manual procedure until the
-  owner confirms. See [backups](operations/backups.md#restore-verifier-and-the-release-ordering).
+  owner confirms. See [backups](operations/backups.md#restore-verifier-and-the-drill).
 
 ## Backlog
 
@@ -226,6 +268,3 @@ Each has a source anchor and the reason it is deferred.
 - **CDK stack internals and rehearsal** — `infra/cdk/lib/prr-hosting-stack.ts`, `infra/cdk/rehearsal/`. Deferred: the release procedure is covered; the stack's resource-level design is not.
 - **Frontend screen components and hooks** — `frontend/src/NoActionModal.tsx`, `frontend/src/useQueueCounts.ts`, `frontend/src/inbox/`, `frontend/src/layout/`, and the case panels `frontend/src/case/RecordHandlingPanel.tsx`, `ScopingTrail.tsx`, `CaseNotesPanel.tsx`, `RecordUploadPanel.tsx`, `AddToExistingCaseModal.tsx`. Deferred: these are component internals. Each route's screen is named in the [staff frontend screen map](architecture/staff-frontend.md#screen-map); the server rules they call are in [work queue](domain/work-queue.md), and the shell contracts are in [staff frontend](architecture/staff-frontend.md).
 - **Design, UX, and sourcing records** — `docs/ux/casework-uat.md`, `docs/ux/case-workspace-research.md`, `docs/ux/casework-rollout-readiness.md`, `docs/superpowers/specs/`, `docs/build-vs-buy.md`, `docs/plans/ux-processing-flow.md`. Deferred: these record the rationale and UAT for past decisions, or a proposed plan (`docs/plans/ux-processing-flow.md`, status "proposed", 2026-11-06), rather than current runtime behavior. Read them directly when a UX or sourcing question arises, and confirm proposals against source before relying on them.
-
-
-

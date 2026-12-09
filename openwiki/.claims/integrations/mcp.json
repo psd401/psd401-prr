@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:8fbb7ff84d165a855256288bb1d458b4549e8aa5c443692397c8b10817de366a",
+  "claims": [
+    {
+      "id": "claim_c5220647a974472ab7c607cc383b1b31",
+      "statement": "The standalone stdio server registers only the eight shared read tools and no gated tools; hosted write tools are enabled only when create_mcp_server is called with include_write_tools=True, which only the hosted route does.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/mcp/hosted.py",
+          "version": "repo-file-v1:sha256:88721acc0450c22051afa6462734f1eddaa45d4055e83d5d6153fbd08ac1663d"
+        },
+        {
+          "resource": "repo://integrations/mcp/server.py",
+          "version": "repo-file-v1:sha256:389d136ff91f3d275a9f0e9973ca34b8f69d9e5bfe7ccd431311a8680c3c664f"
+        },
+        {
+          "resource": "repo://integrations/mcp/tools.py",
+          "version": "repo-file-v1:sha256:5c2c7142492e6213610386c9bdce2a9536e91bc0a3fe7917e36435a0472413f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_9808a630860b4644b29a866b8fc18b57",
+      "statement": "The hosted /mcp server exposes 17 tools: the eight shared reads, four hosted-only reads (decision batch get, record items list, record clusters list, advisories get), and five gated draft or proposal tools; this inventory matches server.json.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/mcp/tools.py",
+          "version": "repo-file-v1:sha256:5c2c7142492e6213610386c9bdce2a9536e91bc0a3fe7917e36435a0472413f2"
+        },
+        {
+          "resource": "repo://server.json",
+          "version": "repo-file-v1:sha256:7b97805e30666aa29ba617bc5d3bc2f6abc5d00b12f085f6509fb832e2e61337"
+        }
+      ]
+    },
+    {
+      "id": "claim_6880567b3b644cfeb112157a8535fb90",
+      "statement": "Exactly five tools are gated write or proposal tools: psd_prr_acknowledgment_draft, psd_prr_clarification_letter_draft, psd_prr_collection_task_notes_propose, psd_prr_exemption_citations_suggest, and psd_prr_decision_batch_propose. Each is annotated readOnlyHint false and destructiveHint false.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/mcp/tools.py",
+          "version": "repo-file-v1:sha256:5c2c7142492e6213610386c9bdce2a9536e91bc0a3fe7917e36435a0472413f2"
+        },
+        {
+          "resource": "repo://server.json",
+          "version": "repo-file-v1:sha256:7b97805e30666aa29ba617bc5d3bc2f6abc5d00b12f085f6509fb832e2e61337"
+        }
+      ]
+    },
+    {
+      "id": "claim_6ff59af03ee74a12986a5226aa28b72c",
+      "statement": "Each of the five gated tools calls PRRClient._require_attributed_personal_token before any REST call, so a token without the prr_pat_ prefix is refused with a PermissionError that names the shared read-only identity as not permitted.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_mcp_write_tools.py",
+          "version": "repo-file-v1:sha256:62851ba7a9ad53525f89724eecd79dac0c4815faa411c1a7899709678e01fd9f"
+        },
+        {
+          "resource": "repo://integrations/mcp/client.py",
+          "version": "repo-file-v1:sha256:4634f85324b7344db9b6246b7fc1a8d7d31209435b152da25020194281974549"
+        }
+      ]
+    },
+    {
+      "id": "claim_23fc22234444431f8bfa5d524e902c3e",
+      "statement": "The hosted middleware authenticates a request by requiring a Token-scheme Authorization header and probing the staff API with list_capabilities; a staff-API refusal returns 401 and a server or probe failure returns 503, so the shared read identity passes the hosted gate for shared reads but is refused by every gated tool.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_mcp_write_tools.py",
+          "version": "repo-file-v1:sha256:62851ba7a9ad53525f89724eecd79dac0c4815faa411c1a7899709678e01fd9f"
+        },
+        {
+          "resource": "repo://integrations/mcp/hosted.py",
+          "version": "repo-file-v1:sha256:88721acc0450c22051afa6462734f1eddaa45d4055e83d5d6153fbd08ac1663d"
+        }
+      ]
+    },
+    {
+      "id": "claim_c81ad130851e41f597eb82a24d4a1291",
+      "statement": "The hosted reads of records, clusters, advisories, and decision batches have no client-side personal-token check; their reviewer and Records Officer limit is declared in the tool contract and the staff API role policy.",
+      "evidence": [
+        {
+          "resource": "repo://docs/agentic-integration.md",
+          "version": "repo-file-v1:sha256:7e6525dfa65e19e8f414f0d7bfc142b991538d44cc7ec532d13ee6006ca2f1a1"
+        },
+        {
+          "resource": "repo://integrations/mcp/client.py",
+          "version": "repo-file-v1:sha256:4634f85324b7344db9b6246b7fc1a8d7d31209435b152da25020194281974549"
+        },
+        {
+          "resource": "repo://integrations/mcp/tools.py",
+          "version": "repo-file-v1:sha256:5c2c7142492e6213610386c9bdce2a9536e91bc0a3fe7917e36435a0472413f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_5a15c5f220374aea89df61b8dcc631e9",
+      "statement": "The shared read identity is a nonstaff, unusable-password service account whose only direct permission is records.read_staff_api; provisioning and the exact-scope check reject any staff, superuser, group-bearing, or extra-permission account.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_integration_identities.py",
+          "version": "repo-file-v1:sha256:388fbdf04ab0121a27d99fef2b5f5d947fd33422cf246405c7b9dec339ff9ef1"
+        },
+        {
+          "resource": "repo://apps/records/service_identities.py",
+          "version": "repo-file-v1:sha256:adae61be6c2966ee0137b0a663797f5fdc0aba4583650006eded6ad8a12f0563"
+        }
+      ]
+    },
+    {
+      "id": "claim_36f24d0df1ef4efdbb99797c6753cc3a",
+      "statement": "The stdio server requires PRR_BASE_URL and PRR_API_TOKEN and exits with an error when either is unset; the token may be a personal or shared read token, but stdio never registers gated tools regardless of which token it holds.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/mcp/server.py",
+          "version": "repo-file-v1:sha256:389d136ff91f3d275a9f0e9973ca34b8f69d9e5bfe7ccd431311a8680c3c664f"
+        }
+      ]
+    },
+    {
+      "id": "claim_e9c9e6e88cdf40c69779399c572fdebb",
+      "statement": "PRRClient validates its base URL before any session: remote URLs must use HTTPS, HTTP is permitted only for localhost or loopback addresses, and credentials, query strings, and fragments are refused.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/mcp/client.py",
+          "version": "repo-file-v1:sha256:4634f85324b7344db9b6246b7fc1a8d7d31209435b152da25020194281974549"
+        }
+      ]
+    },
+    {
+      "id": "claim_a100d7b508b34887b9a35faf073404f7",
+      "statement": "PRRClient issues every request with allow_redirects=False and raises an error for any 3xx response, so authentication headers are not forwarded through a redirect.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/mcp/client.py",
+          "version": "repo-file-v1:sha256:4634f85324b7344db9b6246b7fc1a8d7d31209435b152da25020194281974549"
+        }
+      ]
+    },
+    {
+      "id": "claim_716ac7867e9548918121cb88dd0a380e",
+      "statement": "The hosted route runs Django in process through a WSGI transport and forwards the caller's Authorization header unchanged, so the REST API remains the sole authorization and serialization boundary for hosted tools.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/mcp/hosted.py",
+          "version": "repo-file-v1:sha256:88721acc0450c22051afa6462734f1eddaa45d4055e83d5d6153fbd08ac1663d"
+        }
+      ]
+    },
+    {
+      "id": "claim_5e18b64165e243e182e61af95df4eab2",
+      "statement": "Tool names are namespaced with psd_prr_ and each wire name is mapped to a PRRClient method through TOOL_CLIENT_METHODS, so a tool can only dispatch to the method paired with its own name.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/mcp/tools.py",
+          "version": "repo-file-v1:sha256:5c2c7142492e6213610386c9bdce2a9536e91bc0a3fe7917e36435a0472413f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_7eadc3d414bb4198a6b718d04501756f",
+      "statement": "A contract test pins a SHA-256 digest over the tool definitions and checks the server.json inventory, so any change to a tool name, title, description, or annotation fails until the digest and manifest are updated together.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_mcp_tool_contract.py",
+          "version": "repo-file-v1:sha256:06e0c109b14ac0ce9aeb36aacdc08c83f9b26ae67a029950ced630a5173fe79e"
+        },
+        {
+          "resource": "repo://server.json",
+          "version": "repo-file-v1:sha256:7b97805e30666aa29ba617bc5d3bc2f6abc5d00b12f085f6509fb832e2e61337"
+        }
+      ]
+    },
+    {
+      "id": "claim_1e60daa223e44cacaa9059e6c3935a45",
+      "statement": "Decision-batch proposal stores a proposed batch of one of five kinds with its evidence and changes nothing else; approval and rejection are human-only, and a token caller gets a 403 human_approval_required handoff, so no MCP tool approves or rejects a batch.",
+      "evidence": [
+        {
+          "resource": "repo://docs/agentic-integration.md",
+          "version": "repo-file-v1:sha256:7e6525dfa65e19e8f414f0d7bfc142b991538d44cc7ec532d13ee6006ca2f1a1"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md",
+          "version": "repo-file-v1:sha256:fab003774b283de5794ec1d268aa1ad87f561f31d6535ae240fdee4e28e41dee"
+        },
+        {
+          "resource": "repo://integrations/mcp/tools.py",
+          "version": "repo-file-v1:sha256:5c2c7142492e6213610386c9bdce2a9536e91bc0a3fe7917e36435a0472413f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_ecf937e9d0a94464ba47e8338f2910d3",
+      "statement": "The acknowledgment draft tool creates one RCW 42.56.520 draft per call from the versioned template, rejects an estimated_completion that disagrees with a published estimate, and omits the letter text from its response; drafting does not satisfy the five-business-day response.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/mcp/tools.py",
+          "version": "repo-file-v1:sha256:5c2c7142492e6213610386c9bdce2a9536e91bc0a3fe7917e36435a0472413f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_c74179c97f244621818311dc69408b28",
+      "statement": "Record-level MCP reads withhold record text and filenames: record item rows omit text, filenames, addresses, and model rationale, and decision-batch reads reduce records to id and review state.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/mcp/client.py",
+          "version": "repo-file-v1:sha256:4634f85324b7344db9b6246b7fc1a8d7d31209435b152da25020194281974549"
+        },
+        {
+          "resource": "repo://integrations/mcp/tools.py",
+          "version": "repo-file-v1:sha256:5c2c7142492e6213610386c9bdce2a9536e91bc0a3fe7917e36435a0472413f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_5c68a52c14ae4197a53a1c72795ab705",
+      "statement": "The gated tools use readOnlyHint false so a gateway can route them through an approval flow; the hosted reads and shared reads use readOnlyHint true and destructiveHint false.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/mcp/tools.py",
+          "version": "repo-file-v1:sha256:5c2c7142492e6213610386c9bdce2a9536e91bc0a3fe7917e36435a0472413f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_628d23d4f1ab4b7f8aca171deae7a30b",
+      "statement": "server.json is a private, gateway-only registry manifest for the hosted streamable-HTTP endpoint at https://prr.psd401.net/mcp, requiring an attributed personal token in the Authorization header, and it records that the static token model is not OAuth 2.1 (tracked by issue 294).",
+      "evidence": [
+        {
+          "resource": "repo://server.json",
+          "version": "repo-file-v1:sha256:7b97805e30666aa29ba617bc5d3bc2f6abc5d00b12f085f6509fb832e2e61337"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

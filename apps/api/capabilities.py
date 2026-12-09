@@ -535,7 +535,7 @@ CAPABILITIES = (
         "intake label, and what they judged it to be.",
         "POST",
         "/api/staff/requests/{number}/advisory-intake/feedback/",
-        ["/requests/:number/intake", "/inbox"],
+        ["/requests/:number/intake", "/requests"],
         execution="human_confirmation",
         risk="moderate",
         constraints=["accountable_human_actor", "append_only_audit"],
@@ -690,7 +690,7 @@ CAPABILITIES = (
         "and audit trail.",
         "POST",
         "/api/staff/requests/{number}/close-non-request/",
-        ["/inbox", "/requests/:number/intake", "/requests/:number/close"],
+        ["/requests", "/requests/:number/intake", "/requests/:number/close"],
         execution="human_confirmation",
         risk="high",
         constraints=[
@@ -746,7 +746,7 @@ CAPABILITIES = (
         "production, or export.",
         "GET",
         "/api/staff/requests/{number}/notes/",
-        ["/requests/:number", "/inbox"],
+        ["/requests/:number", "/requests"],
     ),
     _capability(
         "requests.add_case_note",
@@ -768,7 +768,7 @@ CAPABILITIES = (
         "acting Records Officer without changing any message or the case.",
         "POST",
         "/api/staff/requests/{number}/inbox-handled/",
-        ["/inbox"],
+        ["/requests"],
         risk="moderate",
         constraints=[
             "accountable_human_actor",
@@ -908,6 +908,23 @@ CAPABILITIES = (
             "substantive_reason",
             "accountable_human_actor",
             "interactive_staff_session",
+        ],
+    ),
+    _capability(
+        "preservations.widen",
+        (
+            "Widen a site-narrowed footage preservation hold to every camera "
+            "district-wide, with a reason."
+        ),
+        "POST",
+        "/api/staff/preservations/{id}/widen/",
+        ["/requests/:number/collect"],
+        risk="moderate",
+        mcp_tool=None,
+        constraints=[
+            "records_officer_authority",
+            "substantive_reason",
+            "append_only_audit",
         ],
     ),
     _capability(
@@ -1836,7 +1853,7 @@ CAPABILITIES = (
     ),
     _capability(
         "installments.release_and_send",
-        "Release one verified package and deliver its requester notice as a single accountable Records Officer action.",
+        "Release one verified package, or reopen an expired one with a new link, and deliver its requester notice as a single accountable Records Officer action.",
         "POST",
         "/api/staff/installments/{id}/release-and-send/",
         ["/requests/:number/release"],
@@ -2243,7 +2260,7 @@ CAPABILITIES = (
         "GET",
         "/api/staff/correspondence/",
         [
-            "/inbox",
+            "/requests",
             "/requests/:number/messages",
             "/configuration/correspondence",
         ],
@@ -2491,12 +2508,13 @@ CAPABILITIES = (
     ),
     _capability(
         "correspondence.batch_draft_closures",
-        "Draft the same completion closure or general notice for up to 50 "
-        "selected cases; each case gets its own editable draft and nothing "
-        "is approved or sent.",
+        "Draft the same completion closure, general notice, or RCW "
+        "42.56.080(3) bot-request denial (statute attached by the system, "
+        "from a chosen denial template) for up to 50 selected cases; each "
+        "case gets its own editable draft and nothing is approved or sent.",
         "POST",
         "/api/staff/correspondence/batch/closure-drafts/",
-        ["/inbox"],
+        ["/requests"],
         execution="human_only",
         risk="moderate",
         constraints=[
@@ -2511,11 +2529,12 @@ CAPABILITIES = (
     _capability(
         "correspondence.batch_approve_and_send",
         "Approve and release up to 50 completion-closure, non-payment-closure "
-        "or general drafts, one independent delivery and one audit row per "
-        "case; denials and no-records closures are refused.",
+        "or general drafts, or bot-request denials whose only basis is RCW "
+        "42.56.080(3), one independent delivery and one audit row per case; "
+        "exemption denials and no-records closures are refused.",
         "POST",
         "/api/staff/correspondence/batch/approve-and-send/",
-        ["/inbox"],
+        ["/requests"],
         execution="human_only",
         risk="high",
         constraints=[
@@ -2648,7 +2667,7 @@ CAPABILITIES = (
         "without requester PII in list rows.",
         "GET",
         "/api/staff/inbound-correspondence-receipts/",
-        ["/inbox"],
+        ["/email"],
         risk="moderate",
     ),
     _capability(
@@ -2658,8 +2677,54 @@ CAPABILITIES = (
         "Officer.",
         "GET",
         "/api/staff/inbound-correspondence-receipts/{id}/",
-        ["/inbox"],
+        ["/email"],
         risk="moderate",
+    ),
+    _capability(
+        "inbound_correspondence.readable",
+        "Read a held (unparseable) inbound email as plain text -- headers, "
+        "text parts, and attachment names, never attachment content -- as a "
+        "Records Officer; each read is audited.",
+        "GET",
+        "/api/staff/inbound-correspondence-receipts/{id}/readable/",
+        ["/email"],
+        risk="moderate",
+    ),
+    _capability(
+        "inbound_correspondence.release_held",
+        "Release a held email a Records Officer has read: the current parser "
+        "is tried first, and when it still refuses the message its plain text "
+        "is released with its attachments left held. The email is never "
+        "matched automatically; the officer files it.",
+        "POST",
+        "/api/staff/inbound-correspondence-receipts/{id}/release/",
+        ["/email"],
+        execution="human_only",
+        risk="high",
+        constraints=[
+            "substantive_reason",
+            "accountable_human_actor",
+            "interactive_staff_session",
+            "records_officer_authority",
+            "append_only_audit",
+        ],
+    ),
+    _capability(
+        "inbound_correspondence.open_request",
+        "Open a new public records request from a released email that is not "
+        "on a case yet, under its sender (or a forward's original sender).",
+        "POST",
+        "/api/staff/inbound-correspondence-receipts/{id}/open-request/",
+        ["/email"],
+        execution="human_only",
+        risk="high",
+        constraints=[
+            "substantive_reason",
+            "accountable_human_actor",
+            "interactive_staff_session",
+            "records_officer_authority",
+            "append_only_audit",
+        ],
     ),
     _capability(
         "inbound_correspondence.match",
@@ -2668,7 +2733,7 @@ CAPABILITIES = (
         "notifications are excluded.",
         "POST",
         "/api/staff/inbound-correspondence-receipts/{id}/match/",
-        ["/inbox"],
+        ["/email"],
         execution="human_only",
         risk="high",
         constraints=[
@@ -2684,7 +2749,7 @@ CAPABILITIES = (
         "notifications are excluded.",
         "POST",
         "/api/staff/inbound-correspondence-receipts/{id}/rematch/",
-        ["/inbox"],
+        ["/email"],
         execution="human_only",
         risk="high",
         constraints=[
@@ -2700,7 +2765,7 @@ CAPABILITIES = (
         "request; nothing is deleted and no requester message is sent.",
         "POST",
         "/api/staff/inbound-correspondence-receipts/{id}/redirect/",
-        ["/inbox", "/requests/:number/intake"],
+        ["/requests", "/requests/:number/intake"],
         execution="human_only",
         risk="high",
         constraints=[
@@ -2721,7 +2786,7 @@ CAPABILITIES = (
             "/api/staff/inbound-correspondence-receipts/{id}/"
             "associate-clarification/"
         ),
-        ["/inbox"],
+        ["/email"],
         execution="human_only",
         risk="high",
         constraints=[
@@ -2735,7 +2800,7 @@ CAPABILITIES = (
         "Obtain a short-lived, user-bound download for a clean correspondence attachment.",
         "POST",
         "/api/staff/correspondence-attachments/{id}/download/",
-        ["/inbox", "/requests/:number/messages"],
+        ["/email", "/requests/:number/messages"],
         risk="moderate",
         constraints=["malware_scanned"],
     ),
@@ -2744,7 +2809,7 @@ CAPABILITIES = (
         "Browse clarification cycles requiring staff review.",
         "GET",
         "/api/staff/clarification-cycles/",
-        ["/inbox", "/requests/:number/messages"],
+        ["/requests", "/requests/:number/messages"],
     ),
     _capability(
         "clarifications.retrieve",
@@ -2772,7 +2837,7 @@ CAPABILITIES = (
         "without copying requester or message content.",
         "GET",
         "/api/staff/work-items/",
-        ["/inbox", "/review"],
+        ["/email", "/review"],
     ),
     _capability(
         "work_items.retrieve",
@@ -2788,7 +2853,7 @@ CAPABILITIES = (
         "handling as legal or transport state.",
         "GET",
         "/api/staff/work-items/counts/",
-        ["/inbox", "/review"],
+        ["/requests", "/review"],
     ),
     _capability(
         "work_items.assignment_targets",
@@ -2832,7 +2897,7 @@ CAPABILITIES = (
         "changing its source evidence.",
         "POST",
         "/api/staff/work-items/{id}/disposition/",
-        ["/inbox", "/requests/:number/messages", "/work/:id"],
+        ["/requests/:number/messages", "/work/:id"],
         risk="moderate",
         constraints=["accountable_human_actor", "append_only_audit"],
     ),
@@ -2852,7 +2917,7 @@ CAPABILITIES = (
         "required without changing legal or transport evidence.",
         "POST",
         "/api/staff/work-items/{id}/no-action-required/",
-        ["/inbox", "/requests/:number/messages", "/work/:id"],
+        ["/email", "/requests/:number/messages", "/work/:id"],
         execution="human_only",
         risk="high",
         constraints=[

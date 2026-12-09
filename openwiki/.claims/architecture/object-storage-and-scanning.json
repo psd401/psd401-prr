@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:b3e9fb6761ae7bf0e58ed903b13f898ea7eb2c034a803bd9a0fae506983fee48",
+  "claims": [
+    {
+      "id": "claim_0e6ff364e5f64f71a9552fc3bc8bb903",
+      "statement": "Requester-supplied and generated files are written first to a generated key under a quarantine prefix listed in _QUARANTINE_KEY_PREFIXES, and bytes are moved to a retained key only after a clean ClamAV verdict.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/scanned_records.py",
+          "version": "repo-file-v1:sha256:31ee35aae1342589ee1913832632194cff3d7c3e291554f437c2a4621fbf04cf"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+        },
+        {
+          "resource": "repo://apps/secure_files.py",
+          "version": "repo-file-v1:sha256:78f70a2ac78358c887e5b1600b3d0f42e4a04ef9a7db6bb4d79bb6065f4a4650"
+        }
+      ]
+    },
+    {
+      "id": "claim_66b2ed1e21b740e7ba475b2d436c58e7",
+      "statement": "scan_object_for_malware streams the stored object to ClamAV in one-megabyte chunks while counting bytes and computing SHA-256, and fails with AttachmentScanUnavailable if the streamed size or digest differs from the expected values even when ClamAV returned a clean verdict.",
+      "evidence": [
+        {
+          "resource": "repo://apps/secure_files.py",
+          "version": "repo-file-v1:sha256:78f70a2ac78358c887e5b1600b3d0f42e4a04ef9a7db6bb4d79bb6065f4a4650"
+        }
+      ]
+    },
+    {
+      "id": "claim_7672d57a39ed4ca388062c48cb6c9fc6",
+      "statement": "A scanner that cannot be reached, returns an invalid response, or whose object fails the integrity check raises AttachmentScanUnavailable, which is never treated as a clean result; intake attachments are marked error and retried with bounded backoff, while staff record uploads and NextRequest migration refuse the file and delete the quarantine copy.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/record_uploads.py",
+          "version": "repo-file-v1:sha256:52f0fcbfba30d49b44ea6c4538467f090c47047a2d1174fc89d46d2da1959bc6"
+        },
+        {
+          "resource": "repo://apps/records/scanned_records.py",
+          "version": "repo-file-v1:sha256:31ee35aae1342589ee1913832632194cff3d7c3e291554f437c2a4621fbf04cf"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+        },
+        {
+          "resource": "repo://apps/secure_files.py",
+          "version": "repo-file-v1:sha256:78f70a2ac78358c887e5b1600b3d0f42e4a04ef9a7db6bb4d79bb6065f4a4650"
+        }
+      ]
+    },
+    {
+      "id": "claim_cad09a027cf64d23960c8e15ea0a7bf8",
+      "statement": "An infected intake attachment has its quarantined bytes deleted while its row keeps the filename, digest, size, and ClamAV detail with scan_status infected as evidence.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_intake_attachments.py",
+          "version": "repo-file-v1:sha256:23907bc1bf0ba18bcdaf5e4f1d85b0bf3d15202d39eaed7c500018077b0cf1f8"
+        }
+      ]
+    },
+    {
+      "id": "claim_7944128801554e108acef4cc4028f329",
+      "statement": "IntakeAttachment.is_downloadable is true only when its scan_status is clean; for an intake row mirrored from an email attachment it instead follows the source CorrespondenceAttachment, which is downloadable only when clean and not quarantined.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/models.py#L3776-L3779",
+          "version": "repo-lines-v1:sha256:587feb2500792b5d0d76205e06c75dcc31593f25d5974a5c2374db6d2dd7eebf:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDAwNDIzNDhjMTEzNmM2ZjcyYzkzNzJlMDk0YTE5MjZhNWRhOWY4YzlhZjQyZWFkZTRhOTE1MjU2ZTk3MzYwNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTJmN2E0MzYwYzA1YTVkNDFlZTQ0NzZhMGFmNzZiYjIzNDhmOTA3NzA2MzUxOTEwMWYwZjVlMTk2M2U5NzIxMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWRmNTBlODQ1MTk1MmMzNWVmZDkxZjZhZjMzMjg2NjA2MzgxODZjYTg3YTAyNjRhNjI5YmEzMjRkMGJiZmY1YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmQ3ZTViNGMwOWFiYTY0YjU3M2FlMDAyYzk2ZjMxNWFjYTEyMDE3YTc3ZGJjMjM2OTEwZjc1NDM0ZWJlMzg2MyJ9"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L425-L520",
+          "version": "repo-lines-v1:sha256:bb4adc5dc13fe37fc1329fcda8d1e0daa3fd0c23df9f179591edac0f44e4da49:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1N2JiMTA5MDIwOWFiNTZlZDFhZmQyNGRmOWY5MGY2NjAzZTA3NGE1NzdmMDU1ZjI4MmZkNTRlYThmNzg0N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0OWJlYjU4NGJhYTI5NDhiOTljYTVhMzgxNzhjMWMzYWI0NzQyNDYzZWE2NzkzNmYwNmZhNWU2OTJiYTIyZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMzQ4Zjg5YmUyOTcyNDU5OGIyZjQwYTE3MmY1YzFkODVlZjc3MDJmNjlkNTRmN2FmN2E2Zjc3ZTUwZmVmZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyMGI5YzdlNWViODg5Mjc5MzA1NGVkNjI2NTcxYTJjNzFhZTUwOGM2ZmE0NmE4NWI5ODAzNWM4YzhhODZiNjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_65167036d4f14e5bac6d871b5469d9ab",
+      "statement": "Web-form intake files are persisted only as pending IntakeAttachment rows under quarantine/intake keys and enqueued for scanning; they are never written as RecordItem rows.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/attachments.py",
+          "version": "repo-file-v1:sha256:8c90857cbd4213b6e9d3b5e092d3e7c900c38b3b792f383f30f357cbb7a2397b"
+        },
+        {
+          "resource": "repo://apps/records/intake.py",
+          "version": "repo-file-v1:sha256:7632bcf6003be7b66519e4d7911ae7256943e48791ba8de10aa3d9327fb35822"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_public_intake.py",
+          "version": "repo-file-v1:sha256:e7605dd4fa923e319025ef67324e69d0a6788e2965d8d397e5a278ff1bbf4e0d"
+        }
+      ]
+    },
+    {
+      "id": "claim_2677f547035a4aa0bfe9650b4a73a736",
+      "statement": "A RecordItem is created only after retain_scanned_record_bytes returns a clean storage key, so records have no pending or infected state and a row never points at unscanned bytes; the infected branch returns without creating a row.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/record_uploads.py",
+          "version": "repo-file-v1:sha256:52f0fcbfba30d49b44ea6c4538467f090c47047a2d1174fc89d46d2da1959bc6"
+        },
+        {
+          "resource": "repo://apps/records/scanned_records.py",
+          "version": "repo-file-v1:sha256:31ee35aae1342589ee1913832632194cff3d7c3e291554f437c2a4621fbf04cf"
+        }
+      ]
+    },
+    {
+      "id": "claim_07484aba0f864083aabeb3025547e972",
+      "statement": "The NextRequest migration classifies requester uploads as IntakeAttachment rows and hand-gathered files as RecordItem rows, and both paths quarantine and scan before the row is written.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/nextrequest_files.py",
+          "version": "repo-file-v1:sha256:c197ee220360fd7a29404d522a7bfd0114529ed5e9e4faa476e16bfd4ba6d529"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_nextrequest_files.py",
+          "version": "repo-file-v1:sha256:d459322f669461dd7dfac3f7db564b314350f896b07be852795549f38810fcc8"
+        }
+      ]
+    },
+    {
+      "id": "claim_d976b0b37fcf4ee4ac19d018e9ccc83a",
+      "statement": "Staff downloads of intake attachments are limited to Records Officers: the download action returns 409 attachment_not_clean unless the attachment is downloadable, otherwise it issues a five-minute token bound to the attachment and user, and the content action streams the file as an attachment with no-store headers and audits the download while never exposing storage keys.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/intake_attachments.py",
+          "version": "repo-file-v1:sha256:208dbb38b131f9792eb029d2595ed62529c55c5ce1a6487df3455c6bf8390ce4"
+        }
+      ]
+    },
+    {
+      "id": "claim_4715206835cb4ae483c337712c8df35e",
+      "statement": "open_clean_attachment refuses to open an attachment that is not downloadable, and open_private_object is the raw read helper that performs no scan-state check itself, so callers must gate reads on scan verdict.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/attachments.py",
+          "version": "repo-file-v1:sha256:8c90857cbd4213b6e9d3b5e092d3e7c900c38b3b792f383f30f357cbb7a2397b"
+        },
+        {
+          "resource": "repo://apps/secure_files.py",
+          "version": "repo-file-v1:sha256:78f70a2ac78358c887e5b1600b3d0f42e4a04ef9a7db6bb4d79bb6065f4a4650"
+        }
+      ]
+    },
+    {
+      "id": "claim_3f48071b587640fc9cffb219174de508",
+      "statement": "Generated object keys never contain display names: the record key uses the request identifier and a UUID, keeps only a lowercase alphanumeric extension of up to ten characters or falls back to .bin, and _validate_generated_key rejects keys outside the allowed prefixes, absolute or traversal paths, and control characters.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/storage.py",
+          "version": "repo-file-v1:sha256:bbe8624c4df6fdd904a47772e15169f706a9088bd96e48f00bd51a67a2be411a"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb8aa922b84a49a5b6a1af5224da1ac1",
+      "statement": "store_immutable_object verifies the supplied length and SHA-256 against the bytes before writing and uses IfNoneMatch set to * so an existing key is never overwritten, and load_verified_object spools the object and verifies size and SHA-256 before returning it to a consumer.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/storage.py",
+          "version": "repo-file-v1:sha256:bbe8624c4df6fdd904a47772e15169f706a9088bd96e48f00bd51a67a2be411a"
+        }
+      ]
+    },
+    {
+      "id": "claim_e8c568a586104e5baea12939df1dd917",
+      "statement": "Record review, preview, audio/video streaming, derivatives, and production packages read retained bytes only through load_verified_object, so a mismatch between stored bytes and recorded integrity facts blocks the read.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/records_misc.py",
+          "version": "repo-file-v1:sha256:37f54daa48be4d84ffdf4e3d454d112c003eff39858631626beb5470872135b0"
+        },
+        {
+          "resource": "repo://apps/records/preview.py",
+          "version": "repo-file-v1:sha256:0f6bed018cbdc0ae420b70f5b36d1ad14b1332155202317068ea0b7c99c7d525"
+        },
+        {
+          "resource": "repo://apps/records/production.py",
+          "version": "repo-file-v1:sha256:309ed71f57f7eefa6d0ce058a1a96677da2d1dad7cf2886d802a65803b91a571"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6da64b00ba9471faf956f03d84fceaa",
+      "statement": "Multipart limit handlers for intake and record uploads read their count, per-file, and combined-size limits once per request and raise StopUpload before any storage handler receives bytes that exceed them.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+        },
+        {
+          "resource": "repo://apps/records/public_views.py",
+          "version": "repo-file-v1:sha256:8bd2b4ddc224bb25fa781a41b2c508c88574c15ea1e8ecdc3c98368eca052048"
+        },
+        {
+          "resource": "repo://apps/records/upload_handlers.py",
+          "version": "repo-file-v1:sha256:190d54a4d85d1057bd90682aa6cd7d5180cefb0a01aec98bea811ebb0525e47b"
+        }
+      ]
+    },
+    {
+      "id": "claim_5752411a9038453ba733ad6e2d7eb796",
+      "statement": "validate_attachments checks the file count, size limits, safe filename, an allowlisted content type, and a file signature that matches the declared type, including Office Open XML content-types manifest validation with entry, size, and compression-ratio limits, before any attachment is stored.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/attachments.py",
+          "version": "repo-file-v1:sha256:8c90857cbd4213b6e9d3b5e092d3e7c900c38b3b792f383f30f357cbb7a2397b"
+        }
+      ]
+    },
+    {
+      "id": "claim_ba0aca8a1152450d91bf94ed4a1bb123",
+      "statement": "Staff record uploads process each file with its own outcome, re-check Records Officer authority and the case's open state before the file and again under the case row lock, and report byte-identical duplicates instead of adding them twice.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_record_uploads.py",
+          "version": "repo-file-v1:sha256:173ad79e6961d2fc29fb76b2da58a9e7d5081013dbc6f8a0658da0960b0c24ba"
+        },
+        {
+          "resource": "repo://apps/records/record_uploads.py",
+          "version": "repo-file-v1:sha256:52f0fcbfba30d49b44ea6c4538467f090c47047a2d1174fc89d46d2da1959bc6"
+        }
+      ]
+    },
+    {
+      "id": "claim_90eb273b974e49e489185edc594c278c",
+      "statement": "A staff-uploaded copy that is retained under records/ but whose row loses the final race is left unreferenced and named in a records.record_upload_orphaned audit entry, because the runtime object-store identity has no delete permission under records/.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/record_uploads.py",
+          "version": "repo-file-v1:sha256:52f0fcbfba30d49b44ea6c4538467f090c47047a2d1174fc89d46d2da1959bc6"
+        },
+        {
+          "resource": "repo://docs/security.md",
+          "version": "repo-file-v1:sha256:12dfbc08ed2af05b4759212964257e6601fa96b130943644649ab9869224317a"
+        }
+      ]
+    },
+    {
+      "id": "claim_fbf7c3b2350a44a29e5b4bd04943f7c2",
+      "statement": "delete_quarantined_object only accepts generated quarantine keys, deletes every object version on versioned buckets, and verifies absence afterward, raising if a version or object still exists.",
+      "evidence": [
+        {
+          "resource": "repo://apps/secure_files.py",
+          "version": "repo-file-v1:sha256:78f70a2ac78358c887e5b1600b3d0f42e4a04ef9a7db6bb4d79bb6065f4a4650"
+        }
+      ]
+    },
+    {
+      "id": "claim_64eeca668fa24e028d37e41a3e89c91a",
+      "statement": "Public intake and installment download endpoints are protected by fixed-window rate ceilings held in the shared cache, including per-address and global public-intake limits and installment access-code limits counted only on POST.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/throttles.py",
+          "version": "repo-file-v1:sha256:7bad81c479974f846483f1da7650bf3a97a338a17d30614b1d2413debf920e37"
+        }
+      ]
+    },
+    {
+      "id": "claim_b4f85243591543d19bf5d87d2a410ae0",
+      "statement": "The probe_clamav readiness check requires the exact PONG response within a bounded timeout, and probe_object_storage makes one read-only bucket versioning request.",
+      "evidence": [
+        {
+          "resource": "repo://apps/secure_files.py",
+          "version": "repo-file-v1:sha256:78f70a2ac78358c887e5b1600b3d0f42e4a04ef9a7db6bb4d79bb6065f4a4650"
+        }
+      ]
+    },
+    {
+      "id": "claim_dd356772a8a14c09afdd10f1c17d81e8",
+      "statement": "The filesystem object store is used only when a local root is configured and the test-fixture seed switch is on; otherwise the S3-compatible client is built from settings, and the filesystem store resolves keys inside its root and refuses no-overwrite violations.",
+      "evidence": [
+        {
+          "resource": "repo://apps/secure_files.py",
+          "version": "repo-file-v1:sha256:78f70a2ac78358c887e5b1600b3d0f42e4a04ef9a7db6bb4d79bb6065f4a4650"
+        }
+      ]
+    },
+    {
+      "id": "claim_e5d21426d1cb4615920217a62f10d356",
+      "statement": "The application's object-store identity needs only put, bucket-versioning read, version listing, get, head, and delete permissions on generated quarantine prefixes, and never uses multipart-upload APIs.",
+      "evidence": [
+        {
+          "resource": "repo://docs/security.md",
+          "version": "repo-file-v1:sha256:12dfbc08ed2af05b4759212964257e6601fa96b130943644649ab9869224317a"
+        }
+      ]
+    },
+    {
+      "id": "claim_f945e1ce56264675acc01739bb6bc63d",
+      "statement": "The docker-compose MinIO overlay is retained for CI configuration validation and storage-policy tests only and is not a deployment destination; the AWS host uses S3 and does not use that overlay.",
+      "evidence": [
+        {
+          "resource": "repo://docker-compose.minio.yml",
+          "version": "repo-file-v1:sha256:495d7bab6e0a81ba2668017e2dc678fa9af55d7882ddd7bd7a96192cf49cf93f"
+        }
+      ]
+    },
+    {
+      "id": "claim_0d746da02b41406cbc2d5dd75184518d",
+      "statement": "Vault Drive files and messages are written under quarantine/vault-messages/, scanned on their exact bytes, and promoted to immutable records only when clean, with infected or oversized files recorded as failed artifacts.",
+      "evidence": [
+        {
+          "resource": "repo://docs/security.md",
+          "version": "repo-file-v1:sha256:12dfbc08ed2af05b4759212964257e6601fa96b130943644649ab9869224317a"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:69876bc16ba597ec654e105e6b36ae364b4253efab1117e0b9d85cf1a3128307",
+  "claims": [
+    {
+      "id": "claim_9e380b67d9904dcb865dd4cbb70a0085",
+      "statement": "scripts/verify-fast.sh runs ruff and the pyright ratchet first, then four Django shards concurrently (apps.correspondence, apps.api, apps.records, and apps.audit/configuration/integrations/work_queue), and runs the frontend suite alone afterward unless --backend-only is given.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/verify-fast.sh",
+          "version": "repo-file-v1:sha256:02ee4545779ed3d94ba9af373422e92447473d2f01f67d24be35850483d4b637"
+        }
+      ]
+    },
+    {
+      "id": "claim_1d52c155b08a4a08a8bcd5156fcd88c9",
+      "statement": "verify-fast.sh --full adds the Postgres contract script and the browser acceptance run after the default lanes, and --patch-coverage runs both suites under coverage and then enforces the patch-coverage gate on the combined reports.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/verify-fast.sh",
+          "version": "repo-file-v1:sha256:02ee4545779ed3d94ba9af373422e92447473d2f01f67d24be35850483d4b637"
+        }
+      ]
+    },
+    {
+      "id": "claim_62f5314127cb498585f0d8accf80bc17",
+      "statement": "The Django test lanes use config/test_settings.py with SQLite in-memory databases, so each shard process has a private database and the script avoids manage.py test --parallel.",
+      "evidence": [
+        {
+          "resource": "repo://config/test_settings.py",
+          "version": "repo-file-v1:sha256:4813d2afeb7db016ba8dff2e908c038f741038900a3591e6ed4ca24bfecad41e"
+        },
+        {
+          "resource": "repo://scripts/verify-fast.sh",
+          "version": "repo-file-v1:sha256:02ee4545779ed3d94ba9af373422e92447473d2f01f67d24be35850483d4b637"
+        }
+      ]
+    },
+    {
+      "id": "claim_078938e4da67456a8167c02654ab3e2a",
+      "statement": "Every gating Django lane passes --exclude-tag=quarantine, while quarantined tests still run only in non-gating CI steps marked continue-on-error in the backend-audit and acceptance jobs.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L125-L137",
+          "version": "repo-lines-v1:sha256:501d28baaef0d604d1532f470930a93efd1bb68c7cc44b98c2b03f5cb75a5e50:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhOTU5ODIyODM1NjAzODQzZDU1ZTc2ODg4Njg2MDU2OTk0NzYxZTJhOGQxOTVhZTFlNmFhNzUwNmY1MDdiNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlYzc3NmI2YzM3ZWMxN2ViMDU0YjM2Y2M1YmU5N2Q5MGJhZmVhZDM0M2YzMTM4YjVkNzVmYzllOTgwNWQ5MjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhYTk1MDcwOTFjMDFkMTg3NWYzMzQ3YWRmMjQxZjQ2NjM4ZDk0ODYwZWY3NWI1NWRkOGE4NDdjNjBiODE3NTAifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci.yml#L209-L220",
+          "version": "repo-lines-v1:sha256:94f0d6b138c4ff2bb3bcf58a269271e11bee0f73fba333738f9c2eeee3abb301:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3MjAyMmZlZjZjMWI0ODZmOTk0ZmQ0NDIzNDU0NTM2ZmMyMzliYzM1M2Q3NmJiZjVjNzdkNGFmMDFhODZlMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0YzlhNzhhNWQ3Mjk4MzE0NGUyZDVkMjBiZDYzY2Y2MWY1NDkyM2JlYjZhMTFlZWJiMjI1ZTUyZDNlZjM4Y2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2ODMyODhjMzg0M2NlZDgyMTNmNjAyMjIzNGFiOWI3YjdmNzQ3NDVkMjYxNjRlNDEyOTEwMjViNzU3YmJjNGUifQ"
+        },
+        {
+          "resource": "repo://scripts/verify-fast.sh",
+          "version": "repo-file-v1:sha256:02ee4545779ed3d94ba9af373422e92447473d2f01f67d24be35850483d4b637"
+        }
+      ]
+    },
+    {
+      "id": "claim_949c4fed99e94e4db69e49a593492af6",
+      "statement": "scripts/pyright_baseline.py is a per-file ratchet against pyright-baseline.json: it fails when any file gains pyright errors, including a file absent from the baseline, and it also fails when a file has fewer errors than recorded so the baseline must be rewritten with --update.",
+      "evidence": [
+        {
+          "resource": "repo://pyright-baseline.json",
+          "version": "repo-file-v1:sha256:bd413718a8a8ba0555b4ff837a17e1f8f1f8c1d7d4828040f672aff519cb746e"
+        },
+        {
+          "resource": "repo://scripts/pyright_baseline.py",
+          "version": "repo-file-v1:sha256:2e39584404f62c1a6fdf22c638e2b38f2a3d6ba67540d76e888c33df0c0291bf"
+        }
+      ]
+    },
+    {
+      "id": "claim_c06a587d8b0241deaaebc65abc90e13f",
+      "statement": "Ruff and pyright are pinned to exact versions (ruff 0.17.4 and pyright 1.1.414) in pyproject.toml, and the ruff select list is explicit so a ruff upgrade cannot silently widen or narrow the gate.",
+      "evidence": [
+        {
+          "resource": "repo://pyproject.toml#L120-L140",
+          "version": "repo-lines-v1:sha256:bdb087c7aba45edc2a67b2f99335eecafba04691ed9ab3166dff63d5527332cb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4YzkyM2YyZjA4MDc5NWY4YmFkMjZlYzdmNDMzMWY1NmY1OThmNWUzOWQ2MmFjNWEwNWRhZWQ1MzQ2OGJhMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0ODdkNDJiNTMzYmYxOGMzNzVkNzY4NGM2OGY3OWYwNTIwZDgyODI1NzU0NzZhNTRkZmM4ZTJlMGQ4NDgyMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3ODA1MmZjZjAwMDQwZDQxNzYxZWI3ZDAyYjkwNmYzOGQ2MzU3ZmY0ODY0ZjU1NWE5YTBhMDNmY2Y0YmE1MTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhMWYxYWIyMmQzOGQwZTkzNDZjODQ1NzU5YzlmNzliMDc1ZGFmYzMzMGNhMmRmNTUyNmIyZTQ1NzczYjZjZTUifQ"
+        },
+        {
+          "resource": "repo://pyproject.toml#L30-L60",
+          "version": "repo-lines-v1:sha256:5fc20bbf177ee911c0956520c6ad05935de994f25b6145ac455550252ebccea8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3ZGJjNWQ2MjNmMzNjYzQ4ZjIyZjYzOWY3MjQzNTIyNzdkMDRiNmFiMTlkNzU4MWRmMmZmZGNjYjA2MWQ2OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhYzE5ZmVjN2M3Y2NlN2ViZjhmMjJkYmY2YWE0YjVhOWY4MzdmOGM2YmEzMzJiNzQ5YjM2MWU1OWZiOTRjNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4ZTQwZjQ1ZDM0NWZiMDIwZDBjNTI3MmUwZDkxYTkwZDI2NDIwYTVmOGU4YzRhNTFjNTllYjQwNWY4ZGY0M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4OWM1Nzk5YjA5ZGI4NTY4M2NkZTY0N2UyNTU2OTE3YjA0MzI3MDY4NzkwOTE3MzY2ZGYzYjNhMWIyZDhjYmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_678fdc5f28ec418a91f6a53a20551b77",
+      "statement": "Patch coverage is the only coverage gate: scripts/patch_coverage.py intersects lines added by the git diff with executable lines in coverage.py JSON and Istanbul reports and requires at least 80% of added lines covered, with no project-wide coverage floor.",
+      "evidence": [
+        {
+          "resource": "repo://pyproject.toml#L62-L85",
+          "version": "repo-lines-v1:sha256:9989dfffc23b2e41dfdbba84348baa93b6f4ec5a01e968694ee81ea8f7c4431f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZjNjZDk5YzJmZTNhYWQ2MDU1MTljYmU1NDQ0YmY2YjlmMmQwZTRiYmFmMDNlYjJhNTI3MGEzZjJhMTIwODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYjc4OWQ4ODE4ZWUzMzEyMGE5ZmUyOGJlMGY5NmUxYWE2Y2ZhMDI2NTRiOWVkMjdjYzNiNTE4NzQ2ODM0NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4NWRjZDQ5MjcxZDY5MzQwMDNhZmFjZjE3MjA0YjMwMWVkYTE5ZGY0ZmQ5NTQ2NTA1YWIyYWNlNDVlZDkzMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2ZWNmYjNiODI5M2M0ZGQ4ZTMyODkzMGRiMjUzNDQ1MGRmMzIyMDdmNDA3NTg5ZjJjOTllYjJkYzY0ZmFiYmYifQ"
+        },
+        {
+          "resource": "repo://scripts/patch_coverage.py",
+          "version": "repo-file-v1:sha256:07f8b10903d78051758104c7d07803ee3f4745f029670b0ef9596bd20899b436"
+        }
+      ]
+    },
+    {
+      "id": "claim_520d145986894cec950fd9c01271a2c1",
+      "statement": "Files that no coverage report instruments are listed and excluded from the patch-coverage denominator, so infra/cdk, docs, workflows, and shell changes pass the patch gate with 'patch coverage does not apply' and are gated by their own CDK tests and synth instead.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L300-L330",
+          "version": "repo-lines-v1:sha256:2b6063a30300126648d738cc468e58338aa67bc537b398f6eaae55d5c7aa2a4b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjZDk5ZWY5ZGIwZTY2YTc0ZTI1NjRjMmJlMWZhMjUwMjg1NWUxNzE2NGQ5OGU3NGU1ZmFkODQ1YjNlN2FlMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiMzJiOTg3MjYzZGYyMTYzZTcyNmQ0OGI5MmY2Zjk2NTE0OGNiNmI2ZDI4MzE3OTE1MTRjOTM5ZjgzN2ExNDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjNmZmNjUyMTY2OWRmZGQyNDg1MTA4OGZkODBhNmQ5YWQ4ZDIyYzc5NmE1NDcwNjhiMjYyODZkOWQ2YmNiZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5ZWMwZGY0N2M3NDJhZDJhZTI4NThkMmU2ZGIyMGUwNzE3ZDg1ZWU0YmM2YjkwY2IxMjE4ZjM2N2ViYWM5ZDQifQ"
+        },
+        {
+          "resource": "repo://scripts/patch_coverage.py",
+          "version": "repo-file-v1:sha256:07f8b10903d78051758104c7d07803ee3f4745f029670b0ef9596bd20899b436"
+        }
+      ]
+    },
+    {
+      "id": "claim_32ae1ec4c6a74d4c832e3968268e9f24",
+      "statement": "Coverage runs under COVERAGE_CORE=sysmon with branch coverage disabled in pyproject.toml, and test_quality_gates fails if the two settings disagree.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L165-L175",
+          "version": "repo-lines-v1:sha256:b3e3cbc912e8c1a3ae2c2b3ed108dc19007ed4926143b8579853e38f6d48e4c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5MDEyOTM3MDhkZGNhZDJlOWJhYjM0ODQ5YjgwZjg4MmU4ZTIyNzQyNjEyZTg4ODBhMDU2NWViZjc0N2Q5MTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNWU2NTk1NWE4MGFkMDNmM2NjMDI0NzEwZWM1Njk0YzcyMWE1M2Y2MTRhZGZhNTJmMTIyODViNWFiYWU3NWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiMzY2YzY4OWZkODkwYWFhMTNkOTRiNDdkODhhMzY4OTkzNDIzZjNhMmQ0ODg3MDcyNGIxZTZhYjRhMDFkMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzZGM3MDliYjYwNWYwNmVjZjVjNzAxNDY3ZDE2YzRhMzFkNDI5MGFhYWNjNjFkMDY0MjM4NTZjMjhkNTU4YjkifQ"
+        },
+        {
+          "resource": "repo://pyproject.toml#L62-L85",
+          "version": "repo-lines-v1:sha256:9989dfffc23b2e41dfdbba84348baa93b6f4ec5a01e968694ee81ea8f7c4431f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZjNjZDk5YzJmZTNhYWQ2MDU1MTljYmU1NDQ0YmY2YjlmMmQwZTRiYmFmMDNlYjJhNTI3MGEzZjJhMTIwODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYjc4OWQ4ODE4ZWUzMzEyMGE5ZmUyOGJlMGY5NmUxYWE2Y2ZhMDI2NTRiOWVkMjdjYzNiNTE4NzQ2ODM0NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4NWRjZDQ5MjcxZDY5MzQwMDNhZmFjZjE3MjA0YjMwMWVkYTE5ZGY0ZmQ5NTQ2NTA1YWIyYWNlNDVlZDkzMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2ZWNmYjNiODI5M2M0ZGQ4ZTMyODkzMGRiMjUzNDQ1MGRmMzIyMDdmNDA3NTg5ZjJjOTllYjJkYzY0ZmFiYmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6038ecfe586b4a7ea5115aa7b564fb08",
+      "statement": "The monthly mutation workflow runs mutmut over the deadline engine (apps/records/deadlines.py and response_due.py), identity (apps/api/identity.py), and intake (apps/records/intake.py), and scripts/mutation_score.py gates each module at an 80% kill rate; mutation testing never gates a merge and a scheduled shortfall files a tracking issue.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/mutation-testing.yml",
+          "version": "repo-file-v1:sha256:36a5f78dd8fc7c1932586c49a2520d75171b86bbf9726a60167bc60bd1e18c0f"
+        },
+        {
+          "resource": "repo://scripts/mutation_score.py",
+          "version": "repo-file-v1:sha256:3902b5b1edebb07130ff0baf9b969d44aa3cb2a6924d7ee7c262b3b7fb765425"
+        }
+      ]
+    },
+    {
+      "id": "claim_cf38c409827c445e9c034e37dda7a82e",
+      "statement": "ci.yml runs only on pull_request to main, and its psd-ci job runs with if: always() and needs every gate job, handing their results to the reusable psd-ci workflow pinned in PSD401/.github, which fails unless every upstream result is success.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L1-L40",
+          "version": "repo-lines-v1:sha256:545d0910703c7eeffd6b680f5e01dee877a53a3b2b7edfaacd0436756d55784a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwN2IzNmMzMGFlMTBiMDQ5NWRhMzk5MTU5ODY1Yjk2NjRiNzkwZjM2NjFiZTViYjgxMDg1NDExYjc0MzU1OTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MWJkMGZhNjMzYzY0ZDQwNTA1ZmQ0ZTI5NDg0YzNiYjE4NDRhNTczYjZjYjJhODEzOGRiZjM4MGYzZDA4YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhNGM3NDY0YWI4MDVkNjc4NDkwNzMxMWRiZmI5NzNhOGMyMTJjYzRkY2Y4ZGNlMmFjYWRjZDU0YWE0NzBmMTIifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci.yml#L690-L715",
+          "version": "repo-lines-v1:sha256:0df8f51c9265060f9d3409bfc93c47dfbb5bcdd2b07cefd366389a432f2bfe31:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmODU0ZGRmMTdkMzgzZDJkN2NhNjhmZWIzYTFlZmU2NGFlNTQxMWVmM2JjMWQwNzI3NWJmMGIwYTZiMzUwOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5ZGVlYTQ5YmRlOGM4OTRiOWU0YzM0ODgyOWI3NDgzM2UzZjU5ZWQxMjIxNWNjYTI5YTAzYWI5YzExNzk2ODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2NGI0OGRiYzMyMTE1OWYwYTdlNWIzOTcyOWFiYTczM2E0NjQyMmQ2YWM3NzA0Y2FjMWMxYjdlMGQzNjM5YjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_db1b31c48bb74e63bb0c551a581d9dcd",
+      "statement": "The nightly workflow runs every Playwright acceptance flow daily at 11:00 UTC, and a failed scheduled run files or updates a tracking issue instead of relying on an email.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/nightly.yml",
+          "version": "repo-file-v1:sha256:5cce2b08a2f8cf2a8b2235d4c2554dc1755ac07c77ea349f71fe63df02d97250"
+        }
+      ]
+    },
+    {
+      "id": "claim_37cb4b77f8a44d7f881703bb8a300457",
+      "statement": "The PR-gating Playwright smoke run uses the six SMOKE_SPECS in scripts/run-casework-acceptance.sh, which exclude @quarantine-tagged flows, and the --quarantine mode runs only tagged flows without gating.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/run-casework-acceptance.sh",
+          "version": "repo-file-v1:sha256:9d89742dceb5ec5fbda4c2f88ffe5b9d3daea0bb6e6329bdccc0088218a9f39b"
+        }
+      ]
+    },
+    {
+      "id": "claim_52c3155d7b0140ab908c5089ab7c1d83",
+      "statement": "scripts/run-postgres-contract-tests.sh runs a fixed list of Postgres concurrency and database-guard tests under config.postgres_test_settings, using a disposable postgres:16 container or a caller-supplied database that must carry an explicit disposable acknowledgment.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/run-postgres-contract-tests.sh",
+          "version": "repo-file-v1:sha256:27722e60e1809b28f2f5ca85d844b97203a8f1d767563fe19206ee44d9f166e7"
+        }
+      ]
+    },
+    {
+      "id": "claim_cb3dac2851c2464bb79c9e93452ac4b3",
+      "statement": "FLAKY.md is the quarantine register: each row needs an owner, an issue, a quarantine date and an expiry no more than four weeks later, a symptom, and links to two CI runs on the same commit, one red and one green.",
+      "evidence": [
+        {
+          "resource": "repo://FLAKY.md",
+          "version": "repo-file-v1:sha256:96e02eecc0478f5832b3b6623acd8c8672d106e08d7728449ec9d32b00500837"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_flaky_register.py#L60-L125",
+          "version": "repo-lines-v1:sha256:3803144231dee093a0941f437361bebbc8f0dbac8a2bebb3f4b4a4057a80fb01:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkYzM3ZmU0NTk5M2ZmNTAyMTI0OWIwY2I4MmI0MzhmYWZhZjQ5OGI2MDYzZWY2MmZmYWEzMzY0N2I3YmVlZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwMWUzYTMwMzA2YmE5ZmNkZTE2MTc4NTdkM2EwZTA4MDk3ZDkzMGJiOTJhMWY3NzE3ZjU4Nzk0NDFlZTM0ZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllNWM3Y2EzNGVkNGM0ZGJjYjhkZTMyZTE1MjNmMDQ0NWE1NjU2Y2UyYzMyNWZhM2MzZWY5M2ViZTM3NDZlYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwMDJkNThhY2ViZmFhOTYwODBmN2VhMDU5ZTA5ZDE3ZjMxNDAxNGM2ZjZlZTRkNGUxNjZmOWE0MTBiNzMyYjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c081f058cd1a4c3d8c41a7d94b5923ee",
+      "statement": "test_flaky_register fails when a quarantine row expires or is incomplete, when a Playwright flow or Django test is tagged quarantine without a register row, and when the gating lanes stop excluding quarantined tests.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_flaky_register.py",
+          "version": "repo-file-v1:sha256:7bdc85ff260010ff838a92e607db55f9b51062a4137846e01196907f26bfd85f"
+        }
+      ]
+    },
+    {
+      "id": "claim_70e0e30f90b64786938e23ad37706fdd",
+      "statement": "test_compliance.test_no_automated_path_exists parses every apps/**/tasks.py with ast and fails if any background task calls a human-only entry point such as revise_estimate, approve_draft, exclude_camera, delete_bookmark, or a closure draft; receipt-ast-guard and scope-ast-guard are checks nested in that same test.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L694-L740",
+          "version": "repo-lines-v1:sha256:cb9a70083410704fff6e3f926bb679af9971e8590112632881cbee83e768904b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlYTE1N2FiMjE3OTUwMWU0MzUxYjcxNjE0NjhiZjNkMzA0NjVmOGY3ZjkxZGM2YTkxNzI3ZTNmZDJlNzY2NjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYzc0N2RkOTdiY2ExNDM4MDY0OGE1YzExMzdkMGUxMTczZjEyYTRkMTZiMTQwYjI0ZjA3MTU0ZmYxZmVkNDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyNGRlOGRiYzU4YmIyMmRjNDIzNjhlODY3MWMyNmJhOWQ1NGVhZmEzZWE5OWJkYzM2N2ZlZmFiOTJhMzE2OTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0ZDdmYWU5NDU1OWY0ODQ5YjBjODExZjNiNGNiNTYyZWU2Y2RmMGFmNjJkOTVhNDIxNTAxZDU5MzVkMmEwMmQifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L790-L800",
+          "version": "repo-lines-v1:sha256:97a07aaeb076c42b203e0c799d5e9c6aff96b96800e6ad3aa195fbc6f31b6d0e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMzZlMjFlZTFkMjc0ZGQ5YjdlNjhiNTc4ODI5MjZlZTNjOTFiOTkyZGQwMzQxN2MxMmViNWIwYThiNTU5MzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzOWZjYzNlMDliZDEyMTFjNzE5ODI0N2ZlMzMzMDVjYzBiNTNmMTkxNjYwODQ5ZjIxNGMxMmM3ZjBhOGQ0MGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0ZmEzZDQzYTIxYTEzZjI5MzQ4OGE4YmIzYmZhOGVmNjg2MjBmNjQyNTE5OWEyY2M5MWE0MGIwYzRjNGRjYmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjNjc4NDdjMDk4ZTNmMTAyODdiNzQ4ZjkzMzY4MmMyMzE0ZDEzN2JlYTQ3ZWU3YjI0YTllOTkyNDVhYzkyNDYifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L845-L855",
+          "version": "repo-lines-v1:sha256:e40a5a91af8631a6e4c68535e024b3d9c05d3a39c7419b1f2ef44c3043d5abeb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiNDAxMGU3YjE2NjZjOTBiMTM5OGMwZTdiNjU1MTBlMWUzOTU5ODFkNmUzYTNjZjIyNWM1MTI5NzVkNzBhMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDMyZTk2NGQwOTMyMzUxZTVkMTg1MjY5MjgxYjE3MWEzYTA5YjA4YjI4NmU2NjFlYTQ3MDMyM2M4MmViNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlNjQ0ZGJjMjQ4ZTYwMGMxYTQxZGYxYTUzMWVmOGE5MGE4OTRmZjBhM2UwM2QwZGU1MjJlOWQ2MWZhYzZjZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxOTExODU0ZmM0NjlkNDZjMDg2YWEzYTBlOTQ1YWFmOTNlOTkwN2YwMTdlOTU1NTA0ODMzZjVjMGQ2ZWYyNjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8dada10670c7487c919ef0252bcc8db7",
+      "statement": "count-export-ast-guard is the test test_a_vault_count_never_downloads_holds_collects_or_makes_records in test_compliance.py, which keeps Vault count-only exports from downloading, holding, collecting, or creating RecordItem rows.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L929-L940",
+          "version": "repo-lines-v1:sha256:a47f30574958986af2a0d0af08a509b9de167cf9239cae284e578bda3e04af55:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwOTIwYmQyYjkxNWI2NTY4YzZlMTkwNzQzMTcyYzU2ZDQ4OTZmMTIxMWQ2YWI4MDM1ZDEyOTRiZGFlNGUyOGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5YzU0YmQxZGVhZGZjZGFhMjJkNTYwZjg1Yjc5YjMzMThiYmU5MDBhMTA5ZWI1OGFlNDIzNzczZTU2ODBmOGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjNTc5ZmJmNDQ1NGJmYzIzMjg5M2E2ZWZmYjVlMTE1MjE0OWEyZjQ1MDdkOGVkNzY0NDdiMDA1NjE3ZWVmZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1ZDNiZGQzMWI1ZTczYzIwOGM0ODkyOTE0YzVhMjE3MzVkZDRlYWEyNjA5ZDJmZmM3YTdlOWRiMmU4YzRhMmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9a94f3f0a05c4ddea31f74bdad99112c",
+      "statement": "test_agent_capabilities in apps/api/tests/test_agent_capabilities.py enforces GUI/agent parity: every GUI API operation has an agent capability, every capability has policy and transport metadata, and every advertised UI route is served by the staff router.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L164-L210",
+          "version": "repo-lines-v1:sha256:48098a55eb454d25a5341f3eee5a81ed540c930a41c65e3e6de340f320ca4876:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1OWY5NjRmY2E1NTE4ZTAyMDgwYTRmYzc0ODExNmUxMzVmODNhOTkxN2Y3ZWEwOWFkY2JhOGFiNmY5OTM5M2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjMjM4YzM3NzVlOTRjNDMxM2ViNzRjNWM4YWRiMzVkZTdjYmRjZjc4ZDRhMDUzM2YxYzdkM2UxNDc5ZWY2MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0YjY4M2RmN2JkYjU2NGNlYWY5Mzc5YjY3OTljOTliZDY4NjNlYzQ3MDJlNzVmNGYzYTNkMzI4NzdiZDVlZGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bb68f8890bec435a9da82ba2c7e32b2c",
+      "statement": "The deadline property tests in test_deadlines_properties.py use derandomize=True so that a Hypothesis failure reproduces on the same commit, and test_quality_gates asserts that setting, so a random search cannot masquerade as a flake.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_quality_gates.py#L340-L360",
+          "version": "repo-lines-v1:sha256:5f63dff3603e1a7da3bdcb9b5798a7655c6e73a0ea9421ab2e46de40dde63b4a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNTRhYTdmODcxNmUyMzRhZWQ0YWUxOWVkZWFiMDU2M2E3YmVlZjdkYjFmNmQ0ZDA0ZGNiYmJmYWQzZjNkNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhM2Q4MmY2YWI5ZDMwMjM3MzIyNGFmY2E5NzU2ZDg3MThkODFhOTg0MWI4YmJjN2NjZDczMDNkY2I5ZDczYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlZDQ4NjdjMmJiZGE5YTA5NjRjY2RhODEyODU1MDAzMTM4NGQzZWU4M2NmZTZhN2IwYWU2ODJhZjg5N2VhOGMifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_deadlines_properties.py",
+          "version": "repo-file-v1:sha256:b54a9de649df7ead1e96a663c35c852030e39a23d4c983a3b06ee767ae9e1a0d"
+        }
+      ]
+    },
+    {
+      "id": "claim_ca44b8c6f7744e9eaef56386822f9502",
+      "statement": "DjangoTestQualityTests and PlaywrightTestQualityTests in test_quality_gates.py enforce that Django and Playwright tests make assertions or carry an explicit '# no-assert' reason, and that skipped or focused tests carry a reason.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_quality_gates.py#L566-L572",
+          "version": "repo-lines-v1:sha256:f6b354863a3880572a9dc1b290b80a101116612dc896abf7988b0b5759fd6ad2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQ5NTIxN2NjNjE1ZDdkZWZiM2U5NTQwZDE4NGFjZjk1ZjIxMzM5OGExMmJhN2YyZTg5ZGQ2MjM1MDlmMWEwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTA3Yjk1OWY1MTNmOGFhNzI4M2JhYjdkNmNlNmNkMjMwN2FkODQ0ODZmNGVlYTc0MzU3YzdhYmNhZjE2ZmY3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjkyNDA5NzBkYWQyMWY3YmRhOWJmMmE2YWY3MDU4ZTJiZmYyZjBhNWFiNzQ1OWJkNDM5NzllZWRjZjJlM2I5NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDAyMzg2MGUwMzk3NzVkZThhNWY0ZmZlOTI5N2UwN2JiZTIxYmE0MzQ3NzMwM2U2ZWYwNTI2NTAxMDNhOGIxMiJ9"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_quality_gates.py#L810-L816",
+          "version": "repo-lines-v1:sha256:4225b2feec6dddc2286bc94e8aac00b11771e38c204c356ca33bbbf617f27179:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWNlMzdiMzYxZjcwYjRkZjlkMmY5YmJkMDc0ZDhiZWFiNDYyZDQyYjM1ODk1YzU1MWNmZjJlMzNjYWRlMzlhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjlkYzk1ZjM2MTZiM2QwODJhMmJmYzgzNjU4NjU5ZTM4NzQ3YTAxNGNjZjhkNzJlODA4N2Y1YTczMzhkMjRlMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjNkZjJhY2YwNmU4YzNmMDNjNzEzNWM2ZThhYzVhOWNhNTQzMmFiZTA2YTc0YWNhMGZkZDlhNTNhMDA4Zjk4NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODBmNDE1MzRlYmZhNjliNjVkNWFiZGMwZGJjYTMyZWI2ZjM3N2UyYjg3NzdkYWQxODdmZGZkMTdhOTc5OTAzYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_27959eec62b6493d81806b86dbad7290",
+      "statement": "AGENTS.md requires a failing test first for every feature and bugfix, real Washington calendar dates for deadline and tolling changes, at least 80% patch coverage on added lines, and quarantine through FLAKY.md rather than skipping.",
+      "evidence": [
+        {
+          "resource": "repo://.github/pull_request_template.md",
+          "version": "repo-file-v1:sha256:8a9f1de8ba7ac4cb89594784f36246bb0fe156ef44ba96fd61f85c7bd2931864"
+        },
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+        }
+      ]
+    },
+    {
+      "id": "claim_55c63e3fe6614ffa9f809600f70f63ec",
+      "statement": "The ci.yml infrastructure job runs CDK tests and a credential-free cdk synth, then runs Checkov over the synthesized templates at the version pinned in PRR_CHECKOV_VERSION, while the terraform job runs fmt, validate, tflint, and Checkov before any remote plan.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L440-L470",
+          "version": "repo-lines-v1:sha256:170c12dc8f056f3bbfc1f1618f595fe8cbeca88cdb8aebe06a7302087e2c423f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiMzJiOTg3MjYzZGYyMTYzZTcyNmQ0OGI5MmY2Zjk2NTE0OGNiNmI2ZDI4MzE3OTE1MTRjOTM5ZjgzN2ExNDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwZmZlNzYxZTMzZDY4NDYyYTBiODhjMmE5MzIxNTQ1YTU2ZjRhNzkyZTY0NTEwMzVjZDJlNTVmYzhmNDMzZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4ZDA0M2I5MjZiMzNjMjRiYzAzMmMwYjM2NDBlN2U0ZTQ4MjgyYmNiYTk0MmY0NWIwMDI0MjRlMWQzYWEwNTAifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci.yml#L490-L560",
+          "version": "repo-lines-v1:sha256:667a09a93ea2d20115d06f4c05da43b7c70d1fc2ace23d21e094519c25f05fc5:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OTk5MTEwM2Y2YmE4ODhlM2RlNzY1MWM1YTMwNWM3N2U1NTQ3Njc3M2FiYTgzOTU5MWVjYzViZDBmMmFiMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxYWM3NjE3ZmU2YTNkYzZjMDUzY2VjNWVhMTBjYjIwMTI0ZmNhMWUwN2M3YmI5MWRmZTBhMzk2NDQ1NDFjNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkMTcxZDZiZWJjYmMzODZhMjNiNDYxMWI2Y2M0ODMxNTEwZTAzZGM5NDI2Mjk2Mjc2MTEwNTkxMDk0YWQ5MmEifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

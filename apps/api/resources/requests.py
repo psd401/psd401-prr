@@ -17,7 +17,6 @@ from django.db.models import (
     Exists,
     F,
     IntegerField,
-    Max,
     OuterRef,
     Prefetch,
     Q,
@@ -68,7 +67,7 @@ from apps.correspondence.models import (
     CorrespondenceDeliveryAttempt,
     InboundCorrespondenceReceipt,
 )
-from apps.records import services
+from apps.records import services, triage
 from apps.records.advisory_ai import (
     INTAKE_LABELS,
     first_pass_progress,
@@ -90,6 +89,7 @@ from apps.records.models import (
     CASE_NOTE_MAX_LENGTH,
     AdvisoryFeedback,
     AdvisoryRun,
+    CameraHold,
     CaseNote,
     Channel,
     CollectionTask,
@@ -196,9 +196,25 @@ class RequestsCollectionTaskSerializer(serializers.ModelSerializer):
 
 
 class RequestsFootagePreservationSerializer(serializers.ModelSerializer):
+    confirmation_text = serializers.SerializerMethodField()
+    has_release_failures = serializers.SerializerMethodField()
+
     class Meta:
         model = FootagePreservation
-        fields = ["id", "state"]
+        fields = ["id", "state", "confirmation_text", "has_release_failures"]
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_confirmation_text(self, obj):
+        # Read-only: staff copy it into correspondence by hand, never sent.
+        return triage.preservation_confirmation_text(obj)
+
+    @extend_schema_field(serializers.BooleanField())
+    def get_has_release_failures(self, obj):
+        # Iterate .all() so the request queryset's prefetch serves it.
+        return any(
+            hold.state == CameraHold.State.RELEASE_FAILED
+            for hold in obj.camera_holds.all()
+        )
 
 
 #: How much of the description stands in for a subject when no advisory short
@@ -1750,7 +1766,7 @@ class RequestsViewSet(
         }:
             qs = qs.prefetch_related(
                 "events__actor", "estimate_revisions__revised_by",
-                "collection_tasks__system", "footage_preservation",
+                "collection_tasks__system", "footage_preservation__camera_holds",
                 Prefetch(
                     "intake_attachments",
                     queryset=IntakeAttachment.objects.select_related(
@@ -1776,6 +1792,7 @@ class RequestsViewSet(
             qs = qs.filter(status__in=services.CLOSED_STATUSES)
         elif status_param:
             qs = qs.filter(status=status_param)
+        qs = self._apply_focus(qs)
         search = self.request.query_params.get("search")
         if search:
             search_query = (
@@ -1805,16 +1822,28 @@ class RequestsViewSet(
             # requester emails nobody has handled yet. Web-form cases have no
             # email rows at all, which is exactly why the Inbox has to start
             # from cases rather than from messages.
-            open_inbox_rows = Q(
-                work_items__work_kind__in=INBOX_MESSAGE_WORK_KINDS,
-                work_items__disposition=WorkItem.Disposition.NEEDS_ATTENTION,
+            # Correlated subqueries, not a join + Count(): counting through
+            # the join made Postgres GROUP BY every column of the annotated
+            # case query, which took ~5s for 109 open requests in production.
+            open_inbox_rows = WorkItem.objects.filter(
+                request_id=OuterRef("pk"),
+                work_kind__in=INBOX_MESSAGE_WORK_KINDS,
+                disposition=WorkItem.Disposition.NEEDS_ATTENTION,
             )
             qs = qs.exclude(status__in=services.CLOSED_STATUSES).annotate(
-                _inbox_needs_attention=Count(
-                    "work_items", filter=open_inbox_rows, distinct=True,
+                _inbox_needs_attention=Coalesce(
+                    Subquery(
+                        open_inbox_rows.order_by()
+                        .values("request_id")
+                        .annotate(waiting=Count("id"))
+                        .values("waiting")[:1],
+                        output_field=IntegerField(),
+                    ),
+                    Value(0),
                 ),
-                _latest_inbound_at=Max(
-                    "work_items__created_at", filter=open_inbox_rows,
+                _latest_inbound_at=Subquery(
+                    open_inbox_rows.order_by("-created_at")
+                    .values("created_at")[:1],
                 ),
             )
             # An explicit column sort replaces the flagged-first default
@@ -1836,6 +1865,50 @@ class RequestsViewSet(
         if ordering:
             return qs.order_by(*ordering)
         return qs.order_by(CASE_DUE_DATE.asc(nulls_last=True), "pk")
+
+    #: The Requests page filters. Each is a question an officer asks of the
+    #: whole list; the work items behind them are the authority, so a filter
+    #: never keeps its own definition of "due" or "unpaid".
+    FOCUS_FILTERS = ("response_due", "new_email", "fee_unpaid", "mine")
+
+    def _apply_focus(self, qs):
+        focus = self.request.query_params.get("focus")
+        if not focus:
+            return qs
+        if focus not in self.FOCUS_FILTERS:
+            raise serializers.ValidationError(
+                {"focus": [f"Choose one of: {', '.join(self.FOCUS_FILTERS)}."]}
+            )
+        unresolved = Q(
+            request_id=OuterRef("pk"),
+            disposition__in=UNRESOLVED_DISPOSITIONS,
+        )
+        if focus == "mine":
+            assigned_work = WorkItem.objects.filter(
+                unresolved, assignee=self.request.user
+            )
+            return qs.filter(
+                Q(assigned_officer=self.request.user) | Exists(assigned_work)
+            )
+        if focus == "new_email":
+            work = WorkItem.objects.filter(
+                request_id=OuterRef("pk"),
+                work_kind__in=INBOX_MESSAGE_WORK_KINDS,
+                disposition=WorkItem.Disposition.NEEDS_ATTENTION,
+            )
+        elif focus == "response_due":
+            # Same definition as the day-5 backlog queue: a REQUEST_ACTION
+            # item exists exactly while a received request has no delivered
+            # initial response.
+            work = WorkItem.objects.filter(
+                unresolved, work_kind=WorkItem.WorkKind.REQUEST_ACTION
+            )
+            qs = qs.filter(status=RequestStatus.RECEIVED)
+        else:
+            work = WorkItem.objects.filter(
+                unresolved, work_kind=WorkItem.WorkKind.FEE_UNPAID
+            )
+        return qs.filter(Exists(work))
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())

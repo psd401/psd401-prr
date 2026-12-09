@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:201d9643174d3b936d2b91081ab63605aa9ed7c9137c4a8b820baa7e39e05c8c",
+  "claims": [
+    {
+      "id": "claim_9891367c244e45a7a1fb59909c802c31",
+      "statement": "Advisory AI covers five bounded Bedrock proposal kinds (request_intent, case_title, intake_classification, record_responsiveness, record_redactions), and every output is a non-applying proposal that a named person must act on.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py",
+          "version": "repo-file-v1:sha256:1c466574b830406235aafe48ef2ad25f44ca4bd8e9c29f988a1b890707fdae67"
+        },
+        {
+          "resource": "repo://apps/records/models.py",
+          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+        }
+      ]
+    },
+    {
+      "id": "claim_e89baaffa8b545ffa99a188dfc272a0a",
+      "statement": "The AdvisoryRun table enforces with database constraints that applied is always false and that a manual run has a named staff requester, so no provider result can be recorded as an applied legal outcome.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/models.py",
+          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+        }
+      ]
+    },
+    {
+      "id": "claim_395546d2e7dd45b2b705a6d6e99ca646",
+      "statement": "Model output is validated per kind by _validate_proposal: unexpected fields, unknown labels, invalid confidence, unknown record-system slugs or complexity flags, and out-of-range text fail closed with a fixed message, and the validator never returns a status, scope, or action field.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py",
+          "version": "repo-file-v1:sha256:1c466574b830406235aafe48ef2ad25f44ca4bd8e9c29f988a1b890707fdae67"
+        }
+      ]
+    },
+    {
+      "id": "claim_ac146d453f0640548d8fafe4c77239fe",
+      "statement": "Intake classification may name a target case only when that case was among the candidates shown to the model; labels duplicate-of, follow-up, and related-to require a shown target, and new-request, non-request, and spam must name none.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py",
+          "version": "repo-file-v1:sha256:1c466574b830406235aafe48ef2ad25f44ca4bd8e9c29f988a1b890707fdae67"
+        }
+      ]
+    },
+    {
+      "id": "claim_44006ba6f0444014a7b7a68919848e73",
+      "statement": "Intake candidates are earlier cases of the same matter kind: those received within 180 days (at most 120), up to 20 from the same requester, and any case an email replies to regardless of age, each with immutable fields and a bounded description.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py",
+          "version": "repo-file-v1:sha256:1c466574b830406235aafe48ef2ad25f44ca4bd8e9c29f988a1b890707fdae67"
+        }
+      ]
+    },
+    {
+      "id": "claim_7660ecfd10044e12945f59fd90dfaf5e",
+      "statement": "Automatic intake classification is applied without an officer only for spam or non-request labels in auto trust mode at or above the confidence floor, and only on an automatic, unanswered, latest-classification run for a case still received and auto-created from email; the closure records an IntakeAutoApplication and sends no requester mail.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/intake_trust.py",
+          "version": "repo-file-v1:sha256:e42802eace88c8df9bf1edb279a4ee323131f056aec9e2610a66e46528646303"
+        }
+      ]
+    },
+    {
+      "id": "claim_89257ac6a67041c3b0455ce536c16be2",
+      "statement": "Request-intent narrowing options are display-only drafting material; a proposal never narrows the request and the advisory never drafts, queues, or sends the scope letter that offers them.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py",
+          "version": "repo-file-v1:sha256:1c466574b830406235aafe48ef2ad25f44ca4bd8e9c29f988a1b890707fdae67"
+        },
+        {
+          "resource": "repo://docs/advisory-ai.md",
+          "version": "repo-file-v1:sha256:a6cbde64a23ebf86afc14921604025ece67d756226e811d9afb40fe0ecf5d1e1"
+        }
+      ]
+    },
+    {
+      "id": "claim_678a792f8afa4527b66e3f0f48b6c844",
+      "statement": "The worker re-checks the global advisory switch and, for automatic runs, the kind's automatic switch before any provider call, failing a disabled run with advisory_disabled or automatic_disabled without consuming the bounded retry budget.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py",
+          "version": "repo-file-v1:sha256:1c466574b830406235aafe48ef2ad25f44ca4bd8e9c29f988a1b890707fdae67"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+        }
+      ]
+    },
+    {
+      "id": "claim_defdb1db26184fa1aecbac854b4cd857",
+      "statement": "The execution path rebuilds the advisory input before and after the model call and fails the run as source_changed if its SHA-256 fingerprint or truncation flag differs from the one recorded when it was queued.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py",
+          "version": "repo-file-v1:sha256:1c466574b830406235aafe48ef2ad25f44ca4bd8e9c29f988a1b890707fdae67"
+        }
+      ]
+    },
+    {
+      "id": "claim_d0725a1cabdd4145a0535d75a21de9e4",
+      "statement": "Every Bedrock call is preceded by a check that the account's data retention mode is none; any other mode refuses the call with provider_rejected, and only the recorded model identifier and bounded JSON payload are sent.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py",
+          "version": "repo-file-v1:sha256:1c466574b830406235aafe48ef2ad25f44ca4bd8e9c29f988a1b890707fdae67"
+        }
+      ]
+    },
+    {
+      "id": "claim_79cdde92f6ee4729ba9a264c88cd3438",
+      "statement": "invoke_advisory_model is the single provider call site for advisory proposals; it drops reasoning blocks, requires exactly one text answer, bounds the response size, and accepts only a single exact JSON fence, and provider failures are recorded as fixed non-sensitive codes.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py",
+          "version": "repo-file-v1:sha256:1c466574b830406235aafe48ef2ad25f44ca4bd8e9c29f988a1b890707fdae67"
+        }
+      ]
+    },
+    {
+      "id": "claim_d75c524936644cc8b3780ce6c17af95b",
+      "statement": "Redaction proposals are coordinate-grounded: the model sees only opaque page span identifiers and text and may return only issued span and active exemption identifiers, while normalized boxes are derived locally from the retained PDF.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/redaction_ai.py",
+          "version": "repo-file-v1:sha256:3c5ee29b1949b288997f02116b116294221bbdfdc11ffb21f87874527b383447"
+        }
+      ]
+    },
+    {
+      "id": "claim_607ac87c54da4c15a05880297d092844",
+      "statement": "A redaction candidate is an immutable RedactionProposal and becomes a legal Redaction only when a named reviewer accepts it one at a time through create_redaction; rejection requires a substantive reason and creates no redaction, and both decisions are append-only.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/redaction_ai.py",
+          "version": "repo-file-v1:sha256:3c5ee29b1949b288997f02116b116294221bbdfdc11ffb21f87874527b383447"
+        }
+      ]
+    },
+    {
+      "id": "claim_70b5630d16754e1b9e6f793e6c364d95",
+      "statement": "Accepting or rejecting a redaction proposal fails if the record is no longer human-confirmed responsive or if the advisory input fingerprint no longer matches the run, requiring a new redaction advisory.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/redaction_ai.py",
+          "version": "repo-file-v1:sha256:3c5ee29b1949b288997f02116b116294221bbdfdc11ffb21f87874527b383447"
+        }
+      ]
+    },
+    {
+      "id": "claim_89e6b283d85c4717a42f873ddc13a39a",
+      "statement": "Automatic record advisories are queued only after the surrounding source or legal write commits, through defer_automatic_record_advisory, and a queueing failure is logged without record or model content and never rolls back the write.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py",
+          "version": "repo-file-v1:sha256:1c466574b830406235aafe48ef2ad25f44ca4bd8e9c29f988a1b890707fdae67"
+        },
+        {
+          "resource": "repo://apps/records/review.py",
+          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+        },
+        {
+          "resource": "repo://apps/records/vault_ingest.py",
+          "version": "repo-file-v1:sha256:26bcbd5a7e0726968075cd0cad741af312c21bbfff845ca69d43d22c59909916"
+        }
+      ]
+    },
+    {
+      "id": "claim_fcb35519b9ef43c2bcf727fb0a94074a",
+      "statement": "The automatic record-review switch defaults to on while every other advisory automation switch defaults off, and all automation switches require PRR_AI_ADVISORY_ENABLED.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/registry.py",
+          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+        }
+      ]
+    },
+    {
+      "id": "claim_f6e39928ca2c4877b7cdc62d9250f423",
+      "statement": "The advisory switch is protected by the advisory_model_configured prerequisite, and _feature_enabled re-checks the model at call time so an advisory run with a blank or unapproved model is refused with a clear message rather than calling the provider.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/prerequisites.py",
+          "version": "repo-file-v1:sha256:c8d3d238fd27391027979a6275eea827b8e2c8be70186120f0462db183e0bf60"
+        },
+        {
+          "resource": "repo://apps/records/advisory_ai.py",
+          "version": "repo-file-v1:sha256:1c466574b830406235aafe48ef2ad25f44ca4bd8e9c29f988a1b890707fdae67"
+        }
+      ]
+    },
+    {
+      "id": "claim_a1f3f5ad0d354927b11b7bbb520222fc",
+      "statement": "Each advisory kind reads its own model setting when a run is created, falls back to the shared PRR_AI_MODEL when blank, and stores the identifier on the run so the call uses the recorded model.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py",
+          "version": "repo-file-v1:sha256:1c466574b830406235aafe48ef2ad25f44ca4bd8e9c29f988a1b890707fdae67"
+        }
+      ]
+    },
+    {
+      "id": "claim_8ca04945919945baa8d7afa6525874d3",
+      "statement": "Automatic record-advisory recovery runs every five minutes, queues at most a bounded batch, and stops retrying a record after three substantive automatic failures.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+        },
+        {
+          "resource": "repo://config/celery.py",
+          "version": "repo-file-v1:sha256:77abf0271b24d1cbf9b5bdd96b635c5089993acea6c52250f3154f683c6a77fc"
+        }
+      ]
+    },
+    {
+      "id": "claim_a50d59aadaf04c81b1a9b3b80bf4e653",
+      "statement": "The intake-time request-intent path waits until every requester attachment has a final malware verdict, and the proposal reads only clean attachments whose byte count and SHA-256 were verified before inference, sent with neutral labels.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py",
+          "version": "repo-file-v1:sha256:1c466574b830406235aafe48ef2ad25f44ca4bd8e9c29f988a1b890707fdae67"
+        }
+      ]
+    },
+    {
+      "id": "claim_9a09a83b5b9d4292b2bb980e1bb01c07",
+      "statement": "An automatic request-intent proposal may queue only an automatic Vault count from its proposed query and never a hold, export, collection, status change, or requester message.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py",
+          "version": "repo-file-v1:sha256:1c466574b830406235aafe48ef2ad25f44ca4bd8e9c29f988a1b890707fdae67"
+        },
+        {
+          "resource": "repo://docs/advisory-ai.md",
+          "version": "repo-file-v1:sha256:a6cbde64a23ebf86afc14921604025ece67d756226e811d9afb40fe0ecf5d1e1"
+        }
+      ]
+    },
+    {
+      "id": "claim_d3f88010976443618c64d14ffd548bbb",
+      "statement": "A DecisionBatch is proposed by an agent or staff caller only as a recorded row with evidence; nothing executes until a person approves it in the staff application, and an intake-label batch may carry only duplicate_of or non_request.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/decision_batches.py",
+          "version": "repo-file-v1:sha256:b4a3c66648acb5c9a270016294b4bb9be3a681a58f0c22fe5c6945505baca801"
+        },
+        {
+          "resource": "repo://apps/records/decision_batches.py",
+          "version": "repo-file-v1:sha256:e0501e5158e14e8dc21f726439c204460dc83f5a65c3ddab52275f5720e95e03"
+        }
+      ]
+    },
+    {
+      "id": "claim_41884ad746b14152a1b4eb678c51fcca",
+      "statement": "Each human responsiveness decision stores an append-only ReviewDecision that copies the latest complete responsiveness suggestion standing at decision time, and storing it never changes the decision.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/agreement.py",
+          "version": "repo-file-v1:sha256:bc3c94d3f9d32aa05e8b2bde30c28599269cc8a0fecb6cd8bcd42ae1fadf7178"
+        },
+        {
+          "resource": "repo://apps/records/review.py",
+          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+        }
+      ]
+    },
+    {
+      "id": "claim_39f57e47ee5541abb7e157086262b24d",
+      "statement": "The agreement report counts only each record's latest decision, scores by suggested label and confidence band, treats uncertain as having no agreement rate, and excludes duplicate outcomes; it is read-only and limited to Records Officers.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/advisory_agreement.py",
+          "version": "repo-file-v1:sha256:ed0ba4dfc66c266a255dc82cb73661729cb96a625a20ccb0566adaeceeb2189a"
+        },
+        {
+          "resource": "repo://apps/records/agreement.py",
+          "version": "repo-file-v1:sha256:bc3c94d3f9d32aa05e8b2bde30c28599269cc8a0fecb6cd8bcd42ae1fadf7178"
+        }
+      ]
+    },
+    {
+      "id": "claim_3a7aa2b37a834534ac2693dc3dabd2d5",
+      "statement": "The backfill_case_titles command is a dry run unless --commit is passed, refuses to commit while either advisory switch is off, and queues only the automatic case-title run, which the service reuses when an identical completed run exists.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/backfill_case_titles.py",
+          "version": "repo-file-v1:sha256:e912afe7746952546e723cc6198dc222ca40947b8a3933d10e670149537ec944"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_backfill_case_titles.py",
+          "version": "repo-file-v1:sha256:0c7194017890f4ee7e03bed343c61622d0b9df85115fce964e17e67b03dcb7be"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}
