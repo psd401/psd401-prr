@@ -1,12 +1,16 @@
 # ADR 0002: production-only direct CDK deployments
 
+> Values in angle brackets (`<dev-host>`) stand in for internal names and addresses
+> (standards/22 Part E). This repo is not private, so it keeps no `docs/restricted/`;
+> the values are with each system's owner.
+
 - **Status:** Accepted
 - **Date:** 2026-08-25
 
 ## Decision
 
 `prr.psd401.net` is the only deployment target. The retired
-`dev-prr.psd401.net` environment is not part of application delivery.
+`<dev-host>` environment is not part of application delivery.
 
 After application changes merge to `main`, deploy with one command:
 

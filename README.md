@@ -1,5 +1,9 @@
 # PSD401 Public Records Request System
 
+> Values in angle brackets (`<dev-host>`) stand in for internal names and addresses
+> (standards/22 Part E). This repo is not private, so it keeps no `docs/restricted/`;
+> the values are with each system's owner.
+
 Custom-built Public Records Act request management for Peninsula School
 District No. 401 (WA), replacing commercial tools like NextRequest/GovQA.
 Governing law: **RCW 42.56** (Washington PRA) and **FERPA**. Compliance is
@@ -255,7 +259,7 @@ automatically restores the previous image if replacement fails. The host's
 private `.env` and `.env.app` files remain in place and are not included in
 the source asset.
 
-Production is the only environment; the retired `dev-prr.psd401.net` box was
+Production is the only environment; the retired `<dev-host>` box was
 decommissioned on 2026-10-13.
 See [docs/aws-deploy.md](docs/aws-deploy.md).
 
