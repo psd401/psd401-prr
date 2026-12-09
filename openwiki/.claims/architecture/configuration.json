@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:f9f806ff131f861e8cf99dd64d8ab87efa8dd85b65d43c7ae02f61e7b2a78b18",
+  "claims": [
+    {
+      "id": "claim_1b3a19c86d9a4b3db5dd03f58b34e17f",
+      "statement": "Configuration is split between config/, which holds credentials, identity, infrastructure addresses, deployment mode, and the eleven Phase A on/off switches kept only as a bootstrap seed, and apps/configuration/, which holds every district-tunable value (switches, limits, rates, timeouts, domain and address lists, advisory model, Google identities, sign-in, and write-only secrets).",
+      "evidence": [
+        {
+          "resource": "repo://.env.app.example",
+          "version": "repo-file-v1:sha256:fa7f228df4547b56ce59f3c0e01c5144f2925195a8152f5da298c7d9a7b43661"
+        },
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+        },
+        {
+          "resource": "repo://apps/configuration/registry.py",
+          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+        },
+        {
+          "resource": "repo://config/settings.py",
+          "version": "repo-file-v1:sha256:bc56b6d99e73ee60ff47ed9dff2498cdaadde4e78cbbd242efdfdbab98de0e9f"
+        }
+      ]
+    },
+    {
+      "id": "claim_5b5776995b624aa893b9f3125ed6cf3d",
+      "statement": "Exactly eleven Phase A boolean switches remain assigned in config/settings.py, and a test fails if any other registered managed key is still defined there, so each managed key has a single source of truth in the store.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/tests/test_phase_b_settings.py",
+          "version": "repo-file-v1:sha256:ec569f3b3e753d304569ea4964e0b7dbdc94a5d38d51310585e0f53949bc5d61"
+        },
+        {
+          "resource": "repo://apps/configuration/tests/test_settings_store.py",
+          "version": "repo-file-v1:sha256:a94b8067b0c4370cdf18476fafcfd3a7518d6c88113033fa4628892adf261565"
+        },
+        {
+          "resource": "repo://config/settings.py",
+          "version": "repo-file-v1:sha256:bc56b6d99e73ee60ff47ed9dff2498cdaadde4e78cbbd242efdfdbab98de0e9f"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f36542f455e49a2a3a05100c33b50c1",
+      "statement": "The registry is a typed list of SettingSpec entries, each declaring a type, a safe default, bounds, a category, a consequence sentence, and optional dependencies; the registry holds roughly 150 settings across 14 categories, and a secret spec may not carry a default.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/registry.py",
+          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+        }
+      ]
+    },
+    {
+      "id": "claim_fc59f6df09b848fda346007c1cdc4864",
+      "statement": "runtime.get(key) is the single read path for district-tunable values: it caches the resolved value in the shared Django cache for 5 seconds so web, worker, and beat converge without a restart, and on a store database error it returns the registry's safe default unless the caller passes raise_on_store_error, which the statutory day-5 safety-net acknowledgment uses.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/runtime.py",
+          "version": "repo-file-v1:sha256:5a4b1b56509d7841666882e497ef0468084d42caf1a5927cddca3d26d692c662"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+        }
+      ]
+    },
+    {
+      "id": "claim_153ebd3f2d9e469eb03a9f2e3c65d2c3",
+      "statement": "A key with no stored row resolves through bootstrap_value to the deployment's running value (Django setting, then raw environment variable, then any inherited variable, then the registry default); this bootstrap path is never cached, and once a row exists the store value wins and the environment is ignored.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/runtime.py",
+          "version": "repo-file-v1:sha256:5a4b1b56509d7841666882e497ef0468084d42caf1a5927cddca3d26d692c662"
+        }
+      ]
+    },
+    {
+      "id": "claim_439bf5e7646f44fb91e018f136dd714b",
+      "statement": "runtime.get raises ValueError for a secret key, so write-only secrets cannot reach the ordinary cached read; runtime.get_secret is never cached, resolves an unreadable or missing secret to the empty string, and treats a cleared secret row as an explicit unset that outranks the environment.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/runtime.py",
+          "version": "repo-file-v1:sha256:5a4b1b56509d7841666882e497ef0468084d42caf1a5927cddca3d26d692c662"
+        },
+        {
+          "resource": "repo://apps/configuration/services.py",
+          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+        }
+      ]
+    },
+    {
+      "id": "claim_ed1bc55f6a834d4b9c4d835fd062ac32",
+      "statement": "services.set_value is the only write path for ordinary district settings: it re-verifies an Application Admin inside the transaction, requires a reason of 10 to 2000 characters, strictly coerces the value through the registry, and refuses the change before anything is stored if the checks fail.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/services.py",
+          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+        }
+      ]
+    },
+    {
+      "id": "claim_c5d65c4879c348e09e0be547705c5514",
+      "statement": "Switch dependencies (requires) and prerequisite rules are checked only when a switch is turned on, while ordering relations between settings are checked on every save from either side; turning a parent switch off is never blocked by its dependents, which become inert because consumers require both their own switch and the parent.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/prerequisites.py",
+          "version": "repo-file-v1:sha256:c8d3d238fd27391027979a6275eea827b8e2c8be70186120f0462db183e0bf60"
+        },
+        {
+          "resource": "repo://apps/configuration/registry.py",
+          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+        },
+        {
+          "resource": "repo://apps/configuration/services.py",
+          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+        }
+      ]
+    },
+    {
+      "id": "claim_4f378a19682c4c1ebf8cab868c4a14cf",
+      "statement": "Every successful setting change appends an immutable AppSettingChange row carrying actor, reason, old and new values, and writes an audit row that lists dependents a switch change made inert; system imports append the same history with source system_import and no actor.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/models.py",
+          "version": "repo-file-v1:sha256:31ba2c29e0f2fc1921927380c211f0f0fafd50eacd5c6a6232a95c6c6f5c16bf"
+        },
+        {
+          "resource": "repo://apps/configuration/services.py",
+          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+        }
+      ]
+    },
+    {
+      "id": "claim_a7d3f959bd37473d987ed5629ca3e56e",
+      "statement": "Write-only secrets are stored as Fernet ciphertext in a separate AppSecret table, encrypted under PRR_SETTINGS_ENCRYPTION_KEY when set or a key derived from SECRET_KEY with HKDF otherwise; rotating SECRET_KEY without an explicit settings key makes stored secrets unreadable and they must be re-entered.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/models.py",
+          "version": "repo-file-v1:sha256:31ba2c29e0f2fc1921927380c211f0f0fafd50eacd5c6a6232a95c6c6f5c16bf"
+        },
+        {
+          "resource": "repo://apps/configuration/secrets.py",
+          "version": "repo-file-v1:sha256:949109f1af23aead75f9468e8311550d39b13cfced69a9bd58243f1ca3408649"
+        }
+      ]
+    },
+    {
+      "id": "claim_3d421b2ead8747f0a9d4e1651647a908",
+      "statement": "A secret is never recorded or returned: set_secret writes history and audit rows that carry only a fingerprint, an HMAC under the encryption key, and the staff API describes a secret by its set state and fingerprint only.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/app_settings.py",
+          "version": "repo-file-v1:sha256:bd82f71665d815b2a634ff6a4cc1fef01c4bfb09b1b3f9cf2fbb0c6edb7fa211"
+        },
+        {
+          "resource": "repo://apps/configuration/secrets.py",
+          "version": "repo-file-v1:sha256:949109f1af23aead75f9468e8311550d39b13cfced69a9bd58243f1ca3408649"
+        },
+        {
+          "resource": "repo://apps/configuration/services.py",
+          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+        }
+      ]
+    },
+    {
+      "id": "claim_316ce8e599a14c81a130fbaa28a3ac42",
+      "statement": "Clearing a write-only secret empties its stored row instead of deleting it, so the read path does not fall back to a deployment environment that may still hold the cleared credential.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/services.py",
+          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+        }
+      ]
+    },
+    {
+      "id": "claim_aed3e527f1794f0485b9642495bd1972",
+      "statement": "The staff API at /api/staff/settings/ is restricted to the Application Admin role, does not allow read-only agents, and returns a 403 human_approval_required handoff to token callers attempting a write, so changes are executed by a person in the staff application.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/capabilities.py",
+          "version": "repo-file-v1:sha256:3082fc9e1b65f567882ff5c496bc5493205558045a3f3b25d7322db2fb236bfd"
+        },
+        {
+          "resource": "repo://apps/api/handoffs.py",
+          "version": "repo-file-v1:sha256:d761947697e7120b242c6dd27d7c6fc81bfcca6e01a027abd3e450430be0ce6c"
+        },
+        {
+          "resource": "repo://apps/api/resources/app_settings.py",
+          "version": "repo-file-v1:sha256:bd82f71665d815b2a634ff6a4cc1fef01c4bfb09b1b3f9cf2fbb0c6edb7fa211"
+        }
+      ]
+    },
+    {
+      "id": "claim_a61198fc06374166a1a36f770edf82e4",
+      "statement": "The sign-in lockout guard runs on every change to a sign-in key in both directions and refuses only a change that closes the last open door among local password sign-in, Google sign-in with an admin address in the Workspace domain, and the break-glass admin route; it compares before and after state so an already-broken sign-in can still be repaired.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/services.py",
+          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+        },
+        {
+          "resource": "repo://apps/configuration/signin.py",
+          "version": "repo-file-v1:sha256:1bdb893d07257a227b446a6fbe25a1d73b276af7c9eb0142dc0dec2f7d2c57b6"
+        }
+      ]
+    },
+    {
+      "id": "claim_a1d185c7c7af42ee8ebe828609ff4c01",
+      "statement": "Writes to sign-in keys serialize behind a PostgreSQL transaction-scoped advisory lock (on other databases, row locks), so two concurrent sign-in changes are each judged against the other's committed result.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/services.py",
+          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+        }
+      ]
+    },
+    {
+      "id": "claim_a5eaf637f17246be948857e18f199a26",
+      "statement": "Saving a credential runs a best-effort live check after commit; a failed check does not reject the save and instead records a SettingVerification row marked unverified with a sanitized reason, and no consumer reads that record to decide whether to act.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/models.py",
+          "version": "repo-file-v1:sha256:31ba2c29e0f2fc1921927380c211f0f0fafd50eacd5c6a6232a95c6c6f5c16bf"
+        },
+        {
+          "resource": "repo://apps/configuration/services.py",
+          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+        },
+        {
+          "resource": "repo://apps/configuration/verification.py",
+          "version": "repo-file-v1:sha256:57a1af5ee3d685c4d84ac522a079f5d946635132ac92fdd9a68171d4f0cd62fb"
+        }
+      ]
+    },
+    {
+      "id": "claim_b8b82311022944cdb78763ebd4e198a8",
+      "statement": "The import_environment_settings command is idempotent: keys that already have a stored row are never overwritten, it refuses to import anything when any deployed value fails registry validation, keeps imported values the Settings page would refuse while logging a warning, and imports no blank secrets.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/management/commands/import_environment_settings.py",
+          "version": "repo-file-v1:sha256:cc0ddbf579221ca0f05abb4e96abc064bf00df11e87e470917fa49fdfd01b2c4"
+        },
+        {
+          "resource": "repo://apps/configuration/services.py",
+          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+        }
+      ]
+    },
+    {
+      "id": "claim_3981685ced2f402bbafb32ffe08e44e7",
+      "statement": "At process start, config/settings.py loads the Django signing key and the settings-store key from one runtime secret before reading other settings; the runtime secret must hold exactly those two keys, the same keys may not also be set in the environment, and the values are never written into os.environ.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_runtime_secrets.py",
+          "version": "repo-file-v1:sha256:1b0fbdb16b6f4112ef537cb07e0a55e3e37bed41214c52915fa83619343f6ef7"
+        },
+        {
+          "resource": "repo://config/runtime_secrets.py",
+          "version": "repo-file-v1:sha256:e613add84a90a270cfb889f26d07b4dd29ad45144efe2672e7061b78bbe71346"
+        },
+        {
+          "resource": "repo://config/settings.py",
+          "version": "repo-file-v1:sha256:bc56b6d99e73ee60ff47ed9dff2498cdaadde4e78cbbd242efdfdbab98de0e9f"
+        }
+      ]
+    },
+    {
+      "id": "claim_a27f86c7f1294044820882bfe505355e",
+      "statement": "manage.py verify_settings_secrets is the deploy gate for stored secrets: it exits nonzero unless every stored secret decrypts under the running key, and it prints only counts and key names, because runtime.get_secret would otherwise hide a key mismatch as an unset credential.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/management/commands/verify_settings_secrets.py",
+          "version": "repo-file-v1:sha256:2a35ae9b3ed2adc0e967e6245058544560f0d09a0eb0fa565b1bb2e17a3f96dd"
+        },
+        {
+          "resource": "repo://apps/configuration/tests/test_verify_settings_secrets.py",
+          "version": "repo-file-v1:sha256:93fb11f4c41c54c8b4a85ea74c89931b36f3d381a470bea7ea598b94be26efa6"
+        }
+      ]
+    },
+    {
+      "id": "claim_daa22f13e1f44782ac11b7e0e53c1740",
+      "statement": "production_security_checks refuses a production start when static Django security settings are unsafe, and does not check saved switches, which change without a restart and are judged on the save path instead.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/checks.py",
+          "version": "repo-file-v1:sha256:42274ffa8913cfdf1fb4833fe536e17580634f21b0e6302c7c4ef678b61cd88d"
+        }
+      ]
+    },
+    {
+      "id": "claim_1ad03582b2ff4c7f9ac8055e2281917b",
+      "statement": "Development-only bootstrap seeds for local sign-in mode and the admin route are assigned only inside the DEBUG branch, so a deployed instance with DEBUG false resolves those keys from the settings store alone.",
+      "evidence": [
+        {
+          "resource": "repo://config/settings.py",
+          "version": "repo-file-v1:sha256:bc56b6d99e73ee60ff47ed9dff2498cdaadde4e78cbbd242efdfdbab98de0e9f"
+        }
+      ]
+    },
+    {
+      "id": "claim_ee2024cf1f1c4473badef3c19c33259e",
+      "statement": "Production modules may not read a managed setting from Django settings or resolve one at import time; an AST scan in the Phase B test suite enforces this, so a change in the store always reaches the reader without a restart.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/tests/test_phase_b_settings.py",
+          "version": "repo-file-v1:sha256:ec569f3b3e753d304569ea4964e0b7dbdc94a5d38d51310585e0f53949bc5d61"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

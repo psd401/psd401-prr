@@ -3,7 +3,6 @@ type: Domain
 title: Advisory Model Comparison and Evaluation
 description: How candidate advisory models are scored against labelled past staff decisions - how an evaluation set is labelled from merges, non-request closures, and reviewed records, how each model is run through the live advisory path, the safety-recall and accuracy metrics, the two management commands, and the read-only officer screen. Read before changing advisory labels, metrics, or the evaluation commands.
 tags: [domain, advisory-ai, evaluation, model-comparison, bedrock, safety, records-officer]
-timestamp: 2026-11-04T00:00:00Z
 openwiki:
   roles: [domain, integration, testing]
   change_kinds: [evaluation, advisory-metrics, model-comparison, management-command]
@@ -12,13 +11,36 @@ openwiki:
   test_paths: [apps/records/tests/test_evaluation.py]
   invariants:
     - "An evaluation set stores references and coarse labels only, never request or record text; each run rebuilds every input from the live rows."
-    - "No model is called unless advisory AI is on; the check runs before any example is sent."
+    - "No model is called unless advisory AI is on and an approved model is configured; the check runs before any example is sent."
     - "An evaluation writes no advisory run, proposal, request status, or message; it only reads decisions and stores metrics."
     - "A failed model call counts as an error and as a miss, not as a skipped example."
     - "Safety recall counts real requests (intake) and responsive records (responsiveness), where an uncertain answer counts as kept because a person decides it."
     - "Cost is reported only when a price was given for that model."
     - "The list endpoint is Records Officer only and returns the latest runs, not per-item text."
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_evaluation --settings=config.test_settings"]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-6b9c15abc9ce4ae0766016c8
+    resource: repo://apps/api/resources/advisory_evaluations.py
+  - id: openwiki-source-a076f7a2a2aa9cd04138bd1d
+    resource: repo://apps/records/advisory_ai.py
+  - id: openwiki-source-e3054bce81ba6150a016cd2c
+    resource: repo://apps/records/evaluation.py
+  - id: openwiki-source-23498c6932406d6e9aca6e47
+    resource: repo://apps/records/management/commands/build_eval_set.py
+  - id: openwiki-source-f49164698602e16c02020376
+    resource: repo://apps/records/management/commands/evaluate_models.py
+  - id: openwiki-source-e6e32cfac675c37c71ae47f7
+    resource: repo://apps/records/tests/test_evaluation.py
+  - id: openwiki-source-b29acd87238b24577ade73bb
+    resource: repo://docs/advisory-ai.md
+  - id: openwiki-source-454c9bcdde0b77b35e0fc994
+    resource: repo://frontend/src/App.tsx
+  - id: openwiki-source-55e6902dfe8fb87ecc31fc6a
+    resource: repo://frontend/src/pages/AiEvaluation.tsx
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
 # Advisory Model Comparison and Evaluation
@@ -69,7 +91,9 @@ IDs and labels only. `test_the_set_holds_references_not_text` checks that no tex
 `evaluate_models()` runs every model on every example. For each example it rebuilds the
 input with `_build_advisory_input`, calls `invoke_advisory_model`, and validates the answer
 with `_validate_proposal`, the same path a live run takes. A provider error, an invalid
-output, or a validation error becomes the label `error`. `_score()` then produces, per model:
+output, or a validation error becomes the label `error`; any other exception is not caught
+and stops the run. Before the loop, `_feature_enabled()` raises if advisory AI is off or no
+approved model is configured, so nothing is sent in either case. `_score()` then produces, per model:
 
 - `accuracy`, the share of examples where the prediction equals the label. Errors are misses.
 - `safety_recall`, the share of safety-critical examples predicted as kept. For intake the
@@ -114,7 +138,9 @@ Its subtitle says runs start from `manage.py evaluate_models`.
 
 - **Where to start.** Label rules are in `_intake_examples` and `_responsiveness_examples`.
   Metric rules are in `_score`, with the safe-label sets in `_SAFE` and the intake mapping in
-  `_INTAKE_COARSE`. A new label needs a matching mapping in `_predict` and in `_score`.
+  `_INTAKE_COARSE`. An intake label the model may return needs an entry in `_INTAKE_COARSE`, because `_predict`
+maps the model's label through it. A coarse label that counts as kept for safety needs its
+entry in `_SAFE`; `_score` has no per-label table of its own.
 - **Keep the measurement boundary.** Do not let an evaluation write a run, proposal, or status.
   `test_nothing_is_sent_while_advisory_ai_is_off` and the audit assertions guard the
   send path.

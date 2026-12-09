@@ -86,6 +86,7 @@ interface Installment {
   fee_paid_at: string | null
   released_at: string | null
   download_expires_at: string | null
+  released_as_final?: boolean | null
   item_count: number
   package_prepared_at: string | null
   package_prepared_by_username: string | null
@@ -936,18 +937,42 @@ export function Installments({
                 cell: (r: Installment) => {
                   if (r.revoked_at) return 'Revoked'
                   if (r.released_at) {
+                    // An expired link is reopened through the same release
+                    // primitive: a new link and a new notice under the
+                    // officer's name. The old link stays closed.
+                    const expired = !r.download_expires_at
+                      || new Date(r.download_expires_at).getTime() <= Date.now()
                     return (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => {
-                          revoke.reset()
-                          setRevokeReason('')
-                          setRevoking(r)
-                        }}
-                      >
-                        Revoke download
-                      </Button>
+                      <div className="flex flex-wrap gap-2">
+                        {expired && (
+                          <Button
+                            type="button"
+                            onClick={() => {
+                              release.reset()
+                              setReleasedLink('')
+                              setReleasedNoticeId('')
+                              // Start from what the requester was told, so a
+                              // final installment is not reannounced as one
+                              // with more to come.
+                              setIsFinal(r.released_as_final === true)
+                              setReleasing(r)
+                            }}
+                          >
+                            Reopen download
+                          </Button>
+                        )}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => {
+                            revoke.reset()
+                            setRevokeReason('')
+                            setRevoking(r)
+                          }}
+                        >
+                          Revoke download
+                        </Button>
+                      </div>
                     )
                   }
                   const feeBalance = Number(r.fee_balance ?? r.fee_amount)
@@ -1742,7 +1767,7 @@ export function Installments({
       </Modal>
       <Modal
         open={canPrepare && releasing !== null}
-        title="Release installment"
+        title={releasing?.released_at ? 'Reopen download' : 'Release installment'}
         onClose={() => {
           setReleasing(null)
           setReleasedLink('')
@@ -1776,13 +1801,23 @@ export function Installments({
           </div>
         ) : (
           <div className="space-y-4">
-            <p className="text-sm text-ink">
-              Release {releasing?.request_number}, installment {releasing?.sequence}
-              {' '}and send the notice? This activates requester access to the
-              verified package and delivers the installment notice, drafted by
-              the server from this installment, under your name. The scoped link
-              will expire.
-            </p>
+            {releasing?.released_at ? (
+              <p className="text-sm text-ink">
+                The download link for {releasing.request_number}, installment
+                {' '}{releasing.sequence} has expired. Reopening sends the
+                requester a new link to the same package in a new installment
+                notice under your name. The old link stays closed, and the new
+                link will expire.
+              </p>
+            ) : (
+              <p className="text-sm text-ink">
+                Release {releasing?.request_number}, installment {releasing?.sequence}
+                {' '}and send the notice? This activates requester access to the
+                verified package and delivers the installment notice, drafted by
+                the server from this installment, under your name. The scoped link
+                will expire.
+              </p>
+            )}
             <p className="text-sm text-ink">
               Confirm that any approved fee is paid and that the package is ready to communicate to the requester.
             </p>
@@ -1813,7 +1848,9 @@ export function Installments({
                 disabled={release.isPending}
                 onClick={() => releasing && release.mutate(releasing.id)}
               >
-                {release.isPending ? 'Releasing…' : 'Release and send'}
+                {release.isPending
+                  ? (releasing?.released_at ? 'Reopening…' : 'Releasing…')
+                  : (releasing?.released_at ? 'Reopen and send' : 'Release and send')}
               </Button>
             </div>
           </div>

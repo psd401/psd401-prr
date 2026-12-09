@@ -489,6 +489,24 @@ class ImportEnvironmentSettingsTests(TestCase):
             AppSetting.objects.get(key="PRR_AI_TIMEOUT_SECONDS").value, 45
         )
 
+    @override_settings(
+        PRR_GMAIL_MAILBOX="publicrecords@psd401.net",
+        PRR_CORRESPONDENCE_REPLY_LOCAL_PART="records",
+        PRR_CORRESPONDENCE_REPLY_DOMAIN="prr.psd401.net",
+    )
+    def test_the_import_warns_about_a_reply_address_off_the_mailbox(self):
+        # What production imported on 2026-09-23: preserved, as every import
+        # is, but named on the deploy so bounced replies are not the alarm.
+        with self.assertLogs("apps.configuration.import", level="WARNING") as logs:
+            call_command("import_environment_settings")
+        output = "\n".join(logs.output)
+        self.assertIn("PRR_CORRESPONDENCE_REPLY_LOCAL_PART", output)
+        self.assertIn("PRR_CORRESPONDENCE_REPLY_DOMAIN", output)
+        self.assertEqual(
+            AppSetting.objects.get(key="PRR_CORRESPONDENCE_REPLY_DOMAIN").value,
+            "prr.psd401.net",
+        )
+
     def test_a_consistent_import_warns_about_nothing(self):
         with self.assertNoLogs("apps.configuration.import", level="WARNING"):
             call_command("import_environment_settings")

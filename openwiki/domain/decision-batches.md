@@ -13,16 +13,48 @@ openwiki:
     - "A proposal changes nothing except its own append-only row and audit entry; only a person's approval runs a service."
     - "A batch is decided at most once, and a refused service leaves the batch proposed with no decision row."
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_decision_batches --settings=config.test_settings"]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
+  - id: openwiki-source-a85bceea45fffe15ec230f0b
+    resource: repo://apps/api/handoffs.py
+  - id: openwiki-source-e1f34db92a0010b460d7da3d
+    resource: repo://apps/api/resources/decision_batches.py
+  - id: openwiki-source-8a6adb33cae86e61ab58fc23
+    resource: repo://apps/api/tests/test_mcp_decision_batch_tools.py
+  - id: openwiki-source-f7c2801d8d72abf235735dc9
+    resource: repo://apps/records/collection_supersession.py
+  - id: openwiki-source-763e3df6e5bc8102980d976a
+    resource: repo://apps/records/decision_batches.py
+  - id: openwiki-source-852c95854b1a353a4176cbe4
+    resource: repo://apps/records/models.py
+  - id: openwiki-source-681b66eadfaeccdbbe8c820e
+    resource: repo://apps/records/redaction_batches.py
+  - id: openwiki-source-81470391be7801c8ed7eeb35
+    resource: repo://apps/records/review_batches.py
+  - id: openwiki-source-2cb628d61373aa38469b8386
+    resource: repo://apps/records/tests/test_decision_batches.py
+  - id: openwiki-source-07bbd86ea5bb5a1bc5f59fde
+    resource: repo://frontend/src/nav.ts
+  - id: openwiki-source-185d55005563ba31d2649f4c
+    resource: repo://frontend/src/pages/Decisions.tsx
+  - id: openwiki-source-ff1924affe0fcfa99a5aae4b
+    resource: repo://integrations/mcp/tools.py
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
 # Decision Batches
 
 A decision batch is a set of staff decisions that an agent or colleague proposes, with
 the evidence for them, so that a person can approve or reject the whole set. The proposal
-is only a record. Approval runs the same service the staff UI runs for that outcome, as
-the approving person. This is the mechanism behind the rule that a token caller may
-propose a decision but never make one; see [agent parity](../architecture/agent-parity.md)
-for how the handoff reaches a token caller.
+is only a record. Approval is a human action: a person with the kind's role approves the
+batch in the staff application, and the approval runs the same service the staff UI runs
+for that outcome, as that person. No route approves a batch without a person. This is the
+mechanism behind the rule that a token caller may propose a decision but never make one;
+see [agent parity](../architecture/agent-parity.md) for how the handoff reaches a token caller.
 
 The service module is `apps/records/decision_batches.py`. Its docstring states the
 contract: `propose_decision_batch` changes nothing but the new row and its audit, so an
@@ -37,7 +69,7 @@ Each kind has a payload shape, a role gate (`_KIND_ROLES`), and an approval exec
 | Kind (`DecisionBatch.Kind`) | Payload | Who may propose and decide | Approval runs |
 |---|---|---|---|
 | `review` | `record_item_ids` (1 to 500, all on one request) and `state` (`responsive` or `non_responsive`) | Reviewer or Records Officer | `review.bulk_review_records` |
-| `supersede` | `collection_task_id` and a substantive `reason` | Records Officer | `collection_supersession.supersede_collection` |
+| `supersede` | `collection_task_id` and a substantive `reason` (at least 20 characters) | Records Officer | `collection_supersession.supersede_collection` |
 | `scope_and_collect` | `count_run_id`, `expected_input_sha256`, optional `rescope_reason` | Records Officer | `vault_collections.queue_vault_collection`, or `scoping.rescope` when `rescope_reason` is set |
 | `redaction_group` | `request_number`, an active `exemption_id`, and `pattern` | Reviewer or Records Officer | `redaction_batches.create_redaction_batch`, which opens the sampled check and accepts nothing |
 | `intake_label` | `request_number`, `label` (`duplicate_of` or `non_request` only), `reason`, and `target_case_number` for `duplicate_of` | Records Officer | `services.merge_requests` or `services.close_email_non_request`; neither sends requester mail |
@@ -107,7 +139,8 @@ retrieve, create (propose), and two actions, `approve` and `reject`.
   reviewer does not see intake-label or supersede batches. The `state` filter accepts
   `proposed`, `approved`, or `rejected`, and `request` filters by case number.
 - **Token callers.** `approve` and `reject` return `human_only_handoff` for a token caller
-  instead of acting. The capability rows in [`apps/api/capabilities.py`](../../apps/api/capabilities.py)
+  instead of acting: a 403 with the code `human_approval_required` and the capability id.
+  The capability rows in [`apps/api/capabilities.py`](../../apps/api/capabilities.py)
   are `decision_batches.list`, `decision_batches.retrieve`, `decision_batches.propose`
   (risk `low`, with `accountable_human_actor`), `decision_batches.approve` (`human_only`, risk
   `high`), and `decision_batches.reject` (`human_only`, risk `moderate`).
@@ -115,10 +148,13 @@ retrieve, create (propose), and two actions, `approve` and `reject`.
 
 ## MCP tools (hosted endpoint only)
 
-The hosted [MCP server](../integrations/mcp.md) exposes two tools for this surface:
-`psd_prr_decision_batch_get` reads one batch by id, or lists batches by `request_number` and
-`state`, and `psd_prr_decision_batch_propose` stores a proposal with a payload for the chosen
-kind. Proposing requires an attributed personal token. No MCP tool approves or rejects a
+The hosted [MCP server](../integrations/mcp.md) exposes five gated draft or proposal tools.
+The fifth, `psd_prr_decision_batch_propose`, proposes a `DecisionBatch`; only a person
+approves it in the staff UI. The two tools for this surface are `psd_prr_decision_batch_get`,
+which reads one batch by id or lists batches by `request_number` and `state`, and
+`psd_prr_decision_batch_propose`, which stores a proposal with a payload for the chosen kind.
+Proposing requires an attributed personal token. The propose tool's result says the
+proposal is not applied and that a person must decide it. No MCP tool approves or rejects a
 batch. The propose tool's docstring repeats the payload shape that
 `apps/records/decision_batches.py` validates, so the two must change together.
 
@@ -128,6 +164,11 @@ batch. The propose tool's docstring repeats the payload shape that
 in `frontend/src/nav.ts` is limited to `records_officer` and `reviewer`. Each batch shows its
 evidence, its records by filename, and the approve and reject actions. A `KIND_TABS` map links
 each kind to the case tab that holds its evidence. See [staff frontend](../architecture/staff-frontend.md).
+
+A batch is the bulk action that staff UI rule 6 requires for repeated work: the person decides
+the whole set with one Approve (or one Reject with a reason), and the queue does not ask for a
+draft step per record. Approval of a batch is therefore one decision over its records, made by
+the person, not an agent step.
 
 ## Invariants
 

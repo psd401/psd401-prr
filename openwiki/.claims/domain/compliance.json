@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:55ddb11b610cce18f19e6ed3e6c24b4c3b5c332bebce168d079e5f1e84e88975",
+  "claims": [
+    {
+      "id": "claim_a28596146ad5409097415fcfab886958",
+      "statement": "The thirteen non-negotiable compliance rules are written in full in docs/compliance-rules.md, AGENTS.md carries a one-line index of them, and rule numbers are stable and never renumbered.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md#L1-L12",
+          "version": "repo-lines-v1:sha256:e0adbc75e98de29f1dd7b9eec9bcd808f6bdfc0c597d9b7834af3ae08621b389:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NmRhNjliODY1MzZjOTAwMjZjYWY1OGY2YTUxMGQzYWFkYjljOGJjZjgyY2QyZGVmNGU5NjZlNTZhYmQ4ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzOGM0MTY2MWQxMWU0YWViOTRjMTE2MWY0ZWY3ZDliZTE1YzE1MzdkN2M4YjIwYjU4ODE3NmY0MjM5YThmZWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8f8b8c6511f845a6b4035744cdb83a3c",
+      "statement": "All request status changes go through services.transition(), which locks the request, refuses transitions out of a closed status, adds paused business days when leaving CLARIFICATION on a public_records matter and recomputes the statutory due date, writes a StatusEvent and a request.status_changed audit row, and schedules footage release on closing statuses.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py#L628-L798",
+          "version": "repo-lines-v1:sha256:aec87e6ac805f400dc14eb1b7febdea7eeeace8c3b010c7b13e93bc829329bc1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlZjEyZTYwNTMyZDRkMGM2ZWMwZjdlMTU4NTNiMzQwYmI5ZTUwOTI2OTM3YWRhMDQ0NTY1MjRhMTM4NDY0YjAwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4MjExNTQ4YzZiMTRlYmQ5MzlkY2VmYzBiZDEwY2EyNTcxMWFhY2E0OTNjMTJhNjY3MTg2NzczZmFmYzI3M2Y0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNzg1YzI4MDBjNmZlN2RhZmYwMDJhN2JlMmM1NjEyYTQ5NTFkZDYxZDFhNjIwZGYzNTFkMmFjM2UzODMyMGMzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyZmVmYjQ5ZmQwZmEwYWVhYjZkZDMxYmVjMmUyZjliYzkzYjRhNjg5YzhmOWUzYTM2ZjNlYzRlNmJhODA5ZGQzIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_e7387e390b8c49f191156d5b2cce8574",
+      "statement": "Closing a request through transition() requires a named actor and reason, except denial and the single system closure passed as _system_closure_note, which may only close a case as closed_non_request and is only passed by services.transition() from the intake trust ladder.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py#L680-L700",
+          "version": "repo-lines-v1:sha256:a48dd31b161eba0215434e04c66bfaa1764349dc4e10b6c312c50ff5a2a70e84:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwZWViNTEwODlkYmRkNzE1YTE3YTlkZmNiYjA4ZTJjYjE1ZTZjY2M3NjNmZjU1NmUwMWQ5ODRmMDgyOTliMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5OTAxN2I5YjFiMTBjMThmOTRmOTE4MTlkZjAyZmYyZDlhNDI1ODU4NjFhZjYwZmJmYTcxOGJiZmZhZWNhNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxM2Q0YjJmNzk0YTc1OWM4NjJhZWY3ODY0ODMzOTY4ZTBlZjUxOWVmMTFmMzI0OWM3MTE5OTczNjc5ZmYyMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZjA3ZTU2NzU5MDE5MzNjZmNmZTQ0MDA3NDcxM2Y3MDhiYjkzNTA5MDc4YmJkOTI1OGIyYzZiYzZhNjc3MTYifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L1006-L1035",
+          "version": "repo-lines-v1:sha256:8f2ef6772efc1208c8a76fd6ed957b20861f33385640288af4794dd12bdc0d17:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjZDc3OGFiYTM2NWExZmIxYjdlOTc0NDA4ZDI0MmNjZjA1ZTg3ZDEwN2QyYTliZGM5OWRkYmJkNWUzZWU4OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkZDI3MzQyOTE3MjFlNDdlOTVmNGM5ZmY4YmU0MjU2MmQwM2Y3NTZmODUwY2FjOTQwZTMzYzU2NWJmOTU3ZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjZWIxMGQ4OTA3ZGFiNGUxZGMzMWUxNDNiNmE5NGQ5MDAwZGFmNWQwMDJkMDdjMjRlOWIyNzY1YTQ3OWI0NmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhOThkZDk2MGY2MDI2MWE5NjQwZjY1ZTYzYTRhZDFhZjg3NmJkMjA4NWQ1OWI3YjZkMDQ3ZjZhZDE2YTU2ODcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_31759d61c3c048dc806dd61cce2d2a48",
+      "statement": "Every Redaction requires a non-nullable exemption foreign key to ExemptionCitation with on_delete=PROTECT, so a cited exemption cannot be deleted while a redaction references it, and the RCW 42.56.210(3) exemption log is generated from those rows.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/exemption_logs.py",
+          "version": "repo-file-v1:sha256:59cac670f54a3d7193b7941740e3f98dad5071d54cc1e56219c140dc133cfc9c"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L1712-L1740",
+          "version": "repo-lines-v1:sha256:dccf71a7d2b8825ee0f8132c8b6c8dfd5fa6234b64c0d05106bfb0c6f5dfdee0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkZTIwNjI4YmFkZWY5MmVkZmExNmExNDgxMjU5ZTIzMTA4NTI5MmI1MTY3MDFiZWM1Mjk0YmJlYmM0N2NlMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ZThiN2I1NjhmNDg2Yzg0NTA4OGFlNWJiNmMzYjEyNjFiYjk2YjlhMDYyNDYyOTQ0ZWQ1Nzk3MjBmZjJmMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZDZkYmI0NmY3ODcyNmI2OGE5NWMwYTNkMjJiYzgxYWFhZDQ3M2FhMDNmYjZmNzk0ZDk5OGQzZTEwMzRkMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhNDNlN2U3M2Y3NzE3OWRhODJiMGFhZGY5Mzg5MDVhNzNiNDQyZTg2YjBiOTkzNjk3NGRlNDdkYzkyMTRlYzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_30aae39629b544cdb82ed014f11ee01d",
+      "statement": "An ExemptionCitation becomes frozen legal evidence once any withheld item, redaction, redaction proposal, or denial basis references it: its citation, short name, description, and second-review flag cannot change, and the rewrite is refused at the model save, the API serializer, the queryset update path, and by a database trigger created in migration 0010.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_exemptions.py#L72-L100",
+          "version": "repo-lines-v1:sha256:d7f1145a2caab2375e8a1a70ae89d2606ecf104f861df445d9ada3edddb43318:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkZjgzOTlhZmJmNzM5MzYxY2FhMDY0YTQ1NDYzNzIwYzM5ZDg3OTRmNzZjMjE0MmY0NDgxMzBjMmYzMTgzYjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkNjc2M2FiNGIwYjNjMmQ4ZmJlYmEwYWY0NTYyYzEzM2IxZDk1NDEzMjdlMDI0NmUwYTliYjgwZDFlMDNjMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5NzFjNjU3NjM3MzBmOWFjNmRmNWYyMmI0ZGExNTZiODQ2YTE4NDY4NWQ3ODkzNmEyY2YwNzFmYmQyYmIzYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzMTgyYWZjZGZmY2MwZThkMmFiZGU2NjRiOTBjNWFjYTJmMTk4NzU3NGViZWU5ODYxMThhNjZjN2ZmZTk3MzcifQ"
+        },
+        {
+          "resource": "repo://apps/records/migrations/0010_prevent_used_exemption_citation_rewrites.py",
+          "version": "repo-file-v1:sha256:698a22c3fe77516fd715fc3a201c54b3506b9ade7614b01983b290f7d4fc73c4"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L626-L660",
+          "version": "repo-lines-v1:sha256:e2343bf5eed82d78e2a6cf5f78c6a4fef07a92ee1e62fda2781b771abe688126:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Mjg5NGE1NzJhZjU3NjRmODA5YjAzYzAxMjIxNDVhYWYxY2NkMGE4NGZjMWMxNmIyNmI4YzM5YjAwYzAwNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmY2I1ZGQ4YmZlZWQzMDI3Y2E0ZTI5YmQ5MzlmNmYyNTMxM2Y3ZjEzMWI5Njg5OWU5MTQ3MmFlNmVmM2Q2NmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2ZjI4ODU1N2IxNWY5ODhjNzVlYThiYWU2NTk0MTQyNWNiMTEwNjdkY2NjY2MyNjA3YmNkNzg0YzJlZTFmNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1NGJiZDQ5M2U5ODhjZGViNmQwZmQwYTNkMGZhYWQ1YmY3ZDU5M2FiZTA2NmI1Y2JjOTdiMDBkMTcyMTRlMzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0e7a6a59fb1c47698b49c5fd1c6a9f21",
+      "statement": "AuditLog and StatusEvent are append-only: their models use AppendOnlyModelMixin, which refuses saves to existing rows and deletion, and AppendOnlyQuerySet refuses update, bulk_update, update-conflict bulk creation, and delete.",
+      "evidence": [
+        {
+          "resource": "repo://apps/append_only.py",
+          "version": "repo-file-v1:sha256:7e72c8ce8056d1d6f2f5b2c6b45746be2f6e9a1225e8ac092be7abc487b49168"
+        },
+        {
+          "resource": "repo://apps/audit/models.py",
+          "version": "repo-file-v1:sha256:c0e8eab2b171a9d4f1c2a6767085a3a320d77865249e9fb581eb6574b0af307b"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L496-L533",
+          "version": "repo-lines-v1:sha256:bb819297d0af05b8a8b6506e875b9e3ce3ce414534489c8f1426305630dd87a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMjRjMzQ0YjBkMTliYWRiZWQ2YzBmNGRlYjA4ZDA2ZDEyZDk1NGM5MDUxMzFlOGMwNmMzMDRjYzIxY2ViNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMjYyODMwZGZiNGVlNTI1YjUwOTRiZTRlMzYwN2MzNDgyNmVkZDllNTI3YWIwMjk1ZTg4MzY1YTBhYmYyNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0OWUyNjk1NDA1ZjE0YWQ5YTQzMGUzYThlMjZhOWQ1NzMzMWM4NDdjODlkYTliZTEwZDY0M2FkOWJhZDg2OGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlNTdjMThiYjFjZGE2YjU2NGIyMWE5NzI0YTFkNjgyMmMyZGE3ZDM1ODVhMTQ4YTIwYTM4YzkwZTY5Y2ZmZDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5af0bace88044046bd527acf04b46850",
+      "statement": "Append-only enforcement extends below the ORM: migration apps/audit/migrations/0002 installs a PostgreSQL trigger rejecting UPDATE and DELETE on audit_auditlog and an SQLite update trigger for tests, and records migration 0013 installs triggers rejecting UPDATE and DELETE on records_statusevent.",
+      "evidence": [
+        {
+          "resource": "repo://apps/audit/migrations/0002_auditlog_append_only_trigger.py",
+          "version": "repo-file-v1:sha256:b233ad7b3cc66a38b6465c80972086c38ee53d5db8ffd5dbeb1997b7d8d1d88f"
+        },
+        {
+          "resource": "repo://apps/records/migrations/0013_redaction_records_redaction_page_number_positive.py",
+          "version": "repo-file-v1:sha256:fcc832929bfa0ddeaadb441768172d51a168320eded7387eb9fa433dbed88d9d"
+        }
+      ]
+    },
+    {
+      "id": "claim_62636a8750ec4bd08d4b20f4a3547582",
+      "statement": "Corrections to evidentiary records such as CaseNote, InitialResponseAttestation, and FerpaIdentityVerification are new append-only rows rather than edits, and the same append-only mixin protects these evidentiary models.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/models.py#L2566-L2650",
+          "version": "repo-lines-v1:sha256:466b092a3ef1dafb4bc1779f05c116e0e396e3ca8f3f477e2066c77c5f57de37:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MzM1YjY5NmM1MmIxNmYwM2Q3NjQxZTA2OThhODNmODcxZjFlYzJmYmYwNTQ3MGFkZDBjYWYzOTY2Mjk0ZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkOTA1ZjNhNGZjOTc4ZjcyNWU3NTJlNzA5MTBiNGY0YTc4YjRhZjA3NmE1YzEyNTQxNzQ3Njg3ZDRkMzkyOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4NGM2ZWNhODA4YWE1ZTdkOWQ1NmVlYzMxZjEzOGI5NjBhNzIxZWFiY2RlMDRiZjM5N2JmNzFhZjUwMGZlNjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3NzVjZWM1NjY2Y2QwZTcyMjYxMmY0ZTE4YWYxNDNmYTc0NGZhZGI5M2Q4MjI3NWU4MzkxMWYxOGY0YzMwYjgifQ"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L2667-L2710",
+          "version": "repo-lines-v1:sha256:ce85dac72b74651e3fa466770bea555fbb16cb9ca960b98c25a769aa97ee166d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwM2VmYjQzYjU3NmYxMDQ3ZjJkZDQwYTU1ZTlkNzJjNzI2MGQwODZmM2JmNzhmMWJlZTA2YTJiMDdkYWU4YWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNzQ4MDY0YTBkOWQyMWFkMTE3ZjE3YzFiMWY4NWQxN2I4ZWM1ZjU3MzJjOGQ2MzA3NjkyYWMwYTA2YjY1NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkZDU3NzBmY2NkNjVmZGE4MTQ4ZWNkYzU0MTk4OGYxZGQ0ODYzZWNjYjNkOWIwNzlkNGE2ZWQ5NmU1NTdiNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkMTZkNDYzYzRmYzIwZTcyNzE0YjY5ZDg0OGZkZDVlYzNhOGQ2ZjYxZGZlM2M2MzM4NWFmNzJlZGNmZTc5YmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c9ecb41ffd5c4373af7787255d7d7cae",
+      "statement": "The intake form requires only an email address and a description; no other requester identity or purpose field is required, which enforces the PII-minimization rule.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_public_intake.py#L263-L290",
+          "version": "repo-lines-v1:sha256:098056d33230939b53bf21cd26cbe78b2dacf49e36b2a097ab7cbf8cad1fa69d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0N2UxOTgzNzQyZmFlMWQzNzVjZTQxYmY5YzUxMmU3NDIyOWFhNThkODBhMjhhMmM0N2NkZWE0ZDdlYjk1YzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5YmRmZjAzZDczYWVkYmEyZjZkNTE2NTUyZDZhODljNjQyNjNiNTBjODhhYjg1NzI2YTFjZDk2MDEyOTA3NzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjZTc0Njg1YmNjNTA0ZjhmNDk4MmUzNWNkNTQwZTE5NTBlMTU5NmNjYjg2MjJkNzRiMWMzODQ5NWVmNTljZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMmEwODExMTA3MGIyNjRhNjhhMWJhNzNkYWU3Y2YyODY2NGYzYzE3Y2MzNWZjNmQxMWYyY2I3NDMyNGVhOTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1c04dd54a9d740129985e45dbfec8ca3",
+      "statement": "A request's description is never edited after intake: the feature regression tests refuse both an instance change and a bulk update, and the database rejects a description rewrite.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_feature_audit_regressions.py#L126-L152",
+          "version": "repo-lines-v1:sha256:c9122e9e2e9060c61cbe1af2a5288f51067b127483324ff8d74a00046d7e50ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlODBkZDkwYWVhZWNmM2ZmMmYyNTE4YWEyYmEzZTYwNDkyOTY4M2NiOGMyMjEwM2EzMmYyNmRjMTdiMmM2YTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyY2FiMzZiNzMwMDFkZDFhZGZlMTI0NGZhNjUyNzg4MjMwMmIwYzE0ZjQ1YzBhYzQ3M2M5ZjU4MzAyYjZiMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1NzU3NGI0ZTY1ZGQ1OTEwOGZmMmJlOGYxYWFkZWVhYmI1ZGNiYTVjOWQ4OTdjY2E3ZWI2MThmNzg5ZDg0MmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7b0a505f1c0c470f99245fcd9eee03fb",
+      "statement": "The day-5 safety-net task auto_acknowledge_safety_net queues an acknowledgment only for public_records requests still awaiting a first response whose statutory due date has arrived, skips terminal statuses, and reads its AUTO_ACK_SAFETY_NET switch with raise_on_store_error so an unreadable settings store fails the run rather than reading as off.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py#L685-L745",
+          "version": "repo-lines-v1:sha256:a62007ac132b28883a088c06415b7f5b0ae151fc082d98daeab18d05880fa6b9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkOWNlMTU5OTQyODk2MzVjMDY1OTVhZDNkMDQ1ZjIyNjZiMzM3ZGIyMWZhZTFlNTM1N2EwMGQ2ZGU4ZDFkOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhY2QyZGYxY2UyNGIzM2FmOTdhMDRkMTllNjg2YWQ4MGRlZGYxNWE0MWNhNWIzYTRkMWRkYTU0NWVjOWUxZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlZmE4MDM3NGEyODQ0YTIxN2U2NjQzNDkyOGUwMzE0MzExODJkNTgyMWM0ZmYyZmEwMzYzYzhlNDJlOWQ4MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1MWE4ODAyMzc0NDJkZjVkOTAwMDYxMzg1MmI5OTg3MWJjNTAyYjY2NGU3OTRjZmM1ZmYyZDFlMDEyNTU2MmYifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L123-L137",
+          "version": "repo-lines-v1:sha256:025caf30808f91510f14ef73d27e23ebb79cb85dadd2e374eaea5ffe3c0ae83f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkMTU0N2QyZDBlYTI3MGMxYmQ1ZTVjNjAyODk4Yzc5Yzk3Nzg4NjNlYmNhN2IwZDNmNTBhZDdkNjg3ZTFiN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0NjMwNzA1NzVlYTRmZTc3NDk5Nzk1YzhmYmUyZDhlMjZkNDU4Nzk4OTM1MjA5MWYzMWM3YWUxN2Y5NGI1ZDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_498a4b51e4e2494999eb1ed11d55f16e",
+      "statement": "Queueing the safety-net acknowledgment is not delivery: the request stays RECEIVED, acknowledgment_sent_at and estimated_completion remain empty, no EstimateRevision is created, and the transport send is not called at queue time.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L138-L169",
+          "version": "repo-lines-v1:sha256:bb920cb22b7c47869bc42103d1c05405d1934d88cf23615c8f3de75ce62dee81:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMTdhYzc0ZjU1YmM5MDhlYzcwMGQxNmJiMzE3NTlhNTY5NDNmY2Y1NzBjYmU1YjlkMTI2ODdkNzFmMmQ4ZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwNzVkNjJlODJmNjU1N2M3MzJkNmJiNzU4NDFiYTkwZjZlYjFiYzE0NjE5NDRiODc3M2Y5NTA2NmUzY2RiZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyYWM1NDdkNDA5ODMwOTEyNTQxMzFiNmMxNzcxYmRjMTEyYTZjZWY0ODZkMzBjMzZhMzUzZTU2YzRlZDVhYmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3d926c0c8ed64d9cae7563ddc24127d4",
+      "statement": "Exactly two document kinds are system-prepared drafts that are never automated: the interpretation-and-estimate letter and the informational scope-clarification letter, and this set is disjoint from the automated correspondence kinds.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/estimate_letters.py",
+          "version": "repo-file-v1:sha256:2369775914aab0988f9bc0e2b369b4a3a47bdc73289557537a87f35e45ca4b7d"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L1037-L1099",
+          "version": "repo-lines-v1:sha256:dcef31ca4e3ea184f1543fa8260bc2021c365c515950835e13d432466a43281f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMDU5NjQzZTA5N2JhNzU3MDY2YzcxNzcyY2M4YTQ4YWM1ZGZlZGQzYjYxMjAyMWM1NjJkMjE2OWJjYmNlYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3MDRhZDc2YjE0MGY1ZTcxODlkNGQ4NGU5NmQ3OTkyYjQzMDU3YWRkOWJmMDBiYzExMjU2ZDU5OWFlOTAxZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkNGJjMTJmYmJjMWQwNTkyYWU3NjYzM2Y1YTI5M2JlNzdkN2EzOGIxM2RjY2ZkMmI1MmY2NWM2NDcwOWRiZGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ef7a5ab32bc143419f60a2bc7894350e",
+      "statement": "Estimate revisions are human-only: letters.revise_estimate and validate_estimate_revision reject automated or non-human actors with PermissionDenied and require a non-empty reason, and no tasks.py module may call revise_estimate, create_estimate_revision_draft, approve_draft, queue_approved, exclude_camera, delete_bookmark, or the closure and fee entry points.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L499-L545",
+          "version": "repo-lines-v1:sha256:04dc309b0739ed9242691ba4b20d5a9d723b815a6615f783425c2ce75cd66387:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0OTk3NDc3M2U1OGZlNTMxYjgxMDE4NjYyOTUzODhmMzM0YjJiZTYzNDNhNjNhNGI5OTJlMDQxMDUxZTIwZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5YmNkMzkyOWU4ZjJjNzcwMWNkMzk0OWZiYjljNzg0YTFjNDgwZDE4ZmRmZDM4ZDhiOGU2ZjMxMTFmOWI0MmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwNGQ2MWRjZjZkMTg0MDE4NTNmY2UyOTY1ODA2ZDg5NmMyNjkwMmRmZWViZGY2MTllNzM0OTM5YTU2OTE0ZTAifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L694-L740",
+          "version": "repo-lines-v1:sha256:cb9a70083410704fff6e3f926bb679af9971e8590112632881cbee83e768904b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlYTE1N2FiMjE3OTUwMWU0MzUxYjcxNjE0NjhiZjNkMzA0NjVmOGY3ZjkxZGM2YTkxNzI3ZTNmZDJlNzY2NjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYzc0N2RkOTdiY2ExNDM4MDY0OGE1YzExMzdkMGUxMTczZjEyYTRkMTZiMTQwYjI0ZjA3MTU0ZmYxZmVkNDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyNGRlOGRiYzU4YmIyMmRjNDIzNjhlODY3MWMyNmJhOWQ1NGVhZmEzZWE5OWJkYzM2N2ZlZmFiOTJhMzE2OTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0ZDdmYWU5NDU1OWY0ODQ5YjBjODExZjNiNGNiNTYyZWU2Y2RmMGFmNjJkOTVhNDIxNTAxZDU5MzVkMmEwMmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6c22df7bdeab421bac04d2c5a0267904",
+      "statement": "The submission receipt is non-statutory and is guarded by receipt-ast-guard: its drafting and queueing functions may not call record_acknowledgment, transition, revise_estimate, exclude_camera, release_preservation, or delete_bookmark, and SUBMISSION_RECEIPT is absent from the request-lifecycle effect kinds.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L795-L848",
+          "version": "repo-lines-v1:sha256:bb8165eb9f533515a7cbfe7207cee71788188be0b4d4cc8166ad0dfb82103f96:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZDViNGIxMzM1ZDliZjZjNzA0ODljNDQzYjgxYmFlZDRjZGUyZTAwMGIyZDM0YjhhNGVkZmViZDAxNGJiMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwZjQxY2FiYjVlMjY0ZTc0MGJhODg3Yzk5N2QwOWVkNmJiZmM3MDFjY2JlNTE2ZGEwOGZmNjY2MWE0MDk5MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5ZjU1ZThhYmUyNjA2YTZkOGM5MmU4MGJjN2MwYzQ1ZjhmYzgyNWU0MGFkODQzOTBlNTAxZjhiMjUxZDFmMGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f8308c5d8fe0409995a028ab782f04ab",
+      "statement": "scope-ast-guard and scope-letter-ast-guard keep the scope conversation human-decided: the system scope letter is created by create_system_scope_letter_draft, which has no form argument and can only produce the informational form, and neither the drafting path nor the advisory module may call approval, send, queue, transition, or the clarification-draft function.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L1101-L1156",
+          "version": "repo-lines-v1:sha256:b11e0261a2db582f5caa879af982e529a2dacac31382e199081cbd0e166f84c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMGU2OTI4YjdiMWFmMGRjZjUyYmZkOTAyODc4MzVkNTY4NzI4OGZmN2M0NDhkYTlhZWNhMzZmNGQzNWFjMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5NjAzNmViYTY2MmI0MGUwNTBjNDI0YTJlZjIwNDRiNmQ1NTY0YzVlMmM0YzE3OTk1YmVlZTExYzFhZTA3MDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2ZTUwMGFhNGVlOGY3YTVmY2E1OTZkMGE1MjM3MmNlMWRlMmMyNjJkMzU4MjMxNTA5NTkzYWQzNjQ1ZTkyZjkifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L849-L904",
+          "version": "repo-lines-v1:sha256:a42d814950c20367bcba2825cf09af8f56c4a2876ec7fd803be744dfff0ed2c2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjUzM2YxNzFmOTUyODgyODdmZmRkOGJmYjVhMzYxY2YxMWFkMjkwMzg0ZGY2YzRlODY4YzQxYTQ0NWUzOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4MjA1Y2UxZmMwYzEyYjIxY2E1ZjE2YjZhMGE1OTMwZGY0NTc4NmIwNGI5MGY3ZTJkMzJlMmRlN2IwZmI1YTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0ODgxYjM3OTY5MWU1MmQ4ZjllMWJkMWJkYzA3MmFiYzlkN2NhY2YyNzdhMzg3NGY0M2Q4N2Q4NDI2NzIyZGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6a2e7a1993fd41a7b14fcb1945403b89",
+      "statement": "Automatic Vault collection has one caller: only apps/records/scoping.py may call queue_automatic_vault_collection, enforced by automatic-collection-ast-guard.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L905-L928",
+          "version": "repo-lines-v1:sha256:2e4c48e37d2ec80cf55bdf374e8108062422dcce4bc64dcf9f8d211ad7abaa62:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllZTljMDIxYjEyYmYyYTI2MGFjMDBkNWNiZGY4ZGFkNDZlNDc4YjE3ODNiZGViNWE0NjI3MmVlMGVlYTM3YjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5NjAzNmViYTY2MmI0MGUwNTBjNDI0YTJlZjIwNDRiNmQ1NTY0YzVlMmM0YzE3OTk1YmVlZTExYzFhZTA3MDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2MzI0MjA1MDNmMjk3MzYzYmFlMzJhMDI3YWI2OGFjYTVlNmI2ZjlkZmNlNDkyNGM1OGJkOGZmZTAwNGRiZTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_262136fccb0940839498d4079ed869f3",
+      "statement": "The Vault count path cannot download, hold, collect, or create RecordItems: apps/records/vault_counts.py may not call download, hold, collection, or storage functions, and ensure_count_export and delete_export are only called from that module (count-export-ast-guard).",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L929-L1004",
+          "version": "repo-lines-v1:sha256:ad196fd0087aa23ca44b4f4d46686780371937526c7a959cb04c39d813da851b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwOTIwYmQyYjkxNWI2NTY4YzZlMTkwNzQzMTcyYzU2ZDQ4OTZmMTIxMWQ2YWI4MDM1ZDEyOTRiZGFlNGUyOGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhOWNhNTFiMTk0N2NlYWE1NDk3NjZmYjE5MjA5NWFkMDNiZjE5MzliZTQ1NWIzODFjZDhhNjk4NWIwZmQ5ODQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjNTc5ZmJmNDQ1NGJmYzIzMjg5M2E2ZWZmYjVlMTE1MjE0OWEyZjQ1MDdkOGVkNzY0NDdiMDA1NjE3ZWVmZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmYzM5NjRlOGQxNmUxMDVkZGNlNmMzYmE1MDU1ZjljNWIxODcxZDk5ZWI4ZDEzMjAwOTQzMzhjMWMwYWNiZDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c788b6f50301482a810b4a4d900c022b",
+      "statement": "Footage is auto-held always and never auto-denied: release is only performed by tasks.release_due_footage_preservations, the sole caller of triage.release_preservation, while exclusion is human-only through triage.exclude_camera, which the guard tests forbid background tasks from calling.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L623-L693",
+          "version": "repo-lines-v1:sha256:ecae9e71473d353ee6efd2062ad73d84644d62d5478d48bfd5161c0d5c5764ae:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlOTYwODM1MWFmMWM2YWZmYWZhZmMyYzU0OTNhOTBhYjQ4YzA5Yjg5NzhkODc0OGYxNDk5MDMxMmQzNDAxYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NmM1NzhhY2NjZGI4Y2M2ZDM5ZTUxMGZhZWI0OTEwNGVjYzEzOGEzMTE2ZjgxNDgwN2JkNjAzM2UwMDY5MDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MDE3YjFhOTRkMjZmOTEzODAzOGU2MDgxZDVmOWQ0YzJkYmEzYmI4YzYwZmRmNzg5ZTI1ZDM5MzVhNTAxOTEifQ"
+        },
+        {
+          "resource": "repo://apps/records/triage.py#L581-L615",
+          "version": "repo-lines-v1:sha256:8973c12b26cb8f6cd3f0158ad1619e558aa39871d8174384685c8207f1b3e76f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5YTQ1NmMyZTk4YWYxNTM1MDg4ZTNhNzU3Nzc5ODc3NzY5YjkwMWNhNTNlMWEyYjU0MWE0MzM5M2Y5YTUzYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4OTZiMWU1ZTBiYjIxN2RhYmJlNjY1MmYyMGVhZDc3NzU5N2Y0YjA3NDQxZTNhYTJkZDhiMDJhZThkYmU4N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MWZhOGZjMWIyNDRiOGJhNzBkY2Y0M2NlNGZkNDBiZWRmNjU0ODllZmFiOTJjNDJiMDY1ZGZmMGVmZDlhNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwZGE2YTJjOTg2NjVhZmRkMjk1MWI1MzI2MzFlNTQ2YjQyNTc4MzAyMjc5ZjJkNjAzYmUwMzdmYmYzZDhkYjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9b4689dd2fbc46228d5bfd65061b6e7f",
+      "statement": "Footage release timing is fixed by closure status: fulfilled, withdrawn, duplicate, and non-request closures release at closed_at, while denied, no-records, and abandoned closures release one year later under PRA_SUIT_WINDOW (RCW 42.56.550(6)), and a closed request without closed_at is never released on a guess.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/triage.py#L581-L615",
+          "version": "repo-lines-v1:sha256:8973c12b26cb8f6cd3f0158ad1619e558aa39871d8174384685c8207f1b3e76f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5YTQ1NmMyZTk4YWYxNTM1MDg4ZTNhNzU3Nzc5ODc3NzY5YjkwMWNhNTNlMWEyYjU0MWE0MzM5M2Y5YTUzYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4OTZiMWU1ZTBiYjIxN2RhYmJlNjY1MmYyMGVhZDc3NzU5N2Y0YjA3NDQxZTNhYTJkZDhiMDJhZThkYmU4N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MWZhOGZjMWIyNDRiOGJhNzBkY2Y0M2NlNGZkNDBiZWRmNjU0ODllZmFiOTJjNDJiMDY1ZGZmMGVmZDlhNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwZGE2YTJjOTg2NjVhZmRkMjk1MWI1MzI2MzFlNTQ2YjQyNTc4MzAyMjc5ZjJkNjAzYmUwMzdmYmYzZDhkYjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3a072749bbfd4132811eacb376703837",
+      "statement": "The RCW 42.56.520 deadline engine counts five business days, excluding weekends, WA state holidays from the holidays package, and district closures read per computation from DISTRICT_HOLIDAYS; receipts at or after 17:00 Pacific or on a non-business day roll to the next business day, and counting starts the day after receipt.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/deadlines.py#L1-L124",
+          "version": "repo-lines-v1:sha256:d2230b8005b236943e8921f3e7ca5f55e6ed450100e4711a799a666a034b4047:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhMzAzZWNkZDRhNGQxMGYxOWM3M2ZkNDJmZDEyNDM3ZmQzMzU0YTgyNjgxNjA1ZGE1MjU1YTk3YTM5MDY4ZGJiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzMGMxZjE4OGYxNDJlZDdhODI0NjgwYjIwNzE3MmM1NTE5YmM2MTRhNDhmZGE3Y2YxNjdlZGI4ZGRmNzk5NTZjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_dfb1f0b3826b4f53a06bc4a65e89929b",
+      "statement": "FERPA access requests under a ferpa_parent matter are due 45 calendar days after receipt via ferpa_access_due, a separate computation that shares no business-day, holiday, rollover, or tolling logic with the RCW clock.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/deadlines.py#L100-L124",
+          "version": "repo-lines-v1:sha256:8c5d64de45aa049d25eb17765c952d99d1be9dfd793710776b6e945e767f5dce:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzMTcyY2M0OWIzZDUwY2E1NmM1MDZlODQ3YTdhODIxZjE3OWIzYzFiYzAwNTYyY2RkNTlmYWFlNDQyNWU2OGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_96e2cd3dd90a471c9f78b0b7a9149331",
+      "statement": "The deadline property tests are derandomized with 75 Hypothesis examples, run on SimpleTestCase without a database, and patch _district_closures, so a failing case reproduces on the same commit.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_deadlines_properties.py#L40-L70",
+          "version": "repo-lines-v1:sha256:d6570df63d9e416f18acee87cb6f9f08f248ae2a135955a585ab21024f1bf532:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5M2JhMTdhYmNiMjQ5MWM2MzVhMDlmOGZjMmRjYTQ2NjZjMTFmZDAyZTRlZjk4OTFjNDAxMzcwN2QwMDU2Y2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzMzVhYTc5NDY2ZDc5MGQ4Zjc5Y2M4NWY4MTE5YmRhNDAwOTg4OGYxN2UzMmZkOWFhZDQ0MTJjOWUxYTgwMmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzMzJiOTQ0NWYxODlhOTI0M2U3ZmQ4YmU5Y2UxNjNjY2U5MDIxZTIwYTUyYWMzNzE1MmI0NTI3YmYyZDk2ZTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9777c27950bb41ea91eb8553a216fc80",
+      "statement": "The staff audit-log API is read-only: AuditLogViewSet is a ReadOnlyModelViewSet restricted to Records Officer and Admin roles, returns newest-first rows, and filters by action, target, and since, so no write route exists for AuditLog.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/audit.py",
+          "version": "repo-file-v1:sha256:cceceab262450584340d6d4fa469846ed4d9c1262dee1de2c8960e9021840c74"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_audit.py",
+          "version": "repo-file-v1:sha256:29a27b1d907fac30b6f4c95e540fe97a22ee00a72a77ac43de82d9c376834f56"
+        }
+      ]
+    },
+    {
+      "id": "claim_e66e55be141648abbb6824fde8580bed",
+      "statement": "The hosted-MCP source-document test pins the wording of rule 11 so that the docs do not describe the whole MCP surface as read-only, which is one of the remaining rule-wording guards after AGENTS.md's line-ceiling test was removed.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_hosted_mcp.py",
+          "version": "repo-file-v1:sha256:5bc868cb3372847c7dfb2f0c050e6736059723b06c6ef32d2dd891b23850d64b"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

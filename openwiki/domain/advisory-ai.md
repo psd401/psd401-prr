@@ -1,15 +1,14 @@
 ---
 type: Domain
 title: Advisory AI Proposals
-description: The advisory-only Amazon Bedrock features - request intent, case titles, intake classification (new request, follow-up, duplicate, related, non-request, spam), record responsiveness, and grounded redaction candidates - their proposal-only boundary, persistence (AdvisoryRun, AdvisoryFeedback, and RedactionProposal), switches, per-kind models, prerequisites, and what they may never change. Start here before touching any advisory or model-facing code.
+description: The advisory-only Amazon Bedrock features - request intent, case titles, intake classification (new request, follow-up, duplicate, related, non-request, spam), record responsiveness, and grounded redaction candidates - their proposal-only boundary, persistence (AdvisoryRun, AdvisoryFeedback, and RedactionProposal), switches, per-kind models, prerequisites, where the model calls live, and what they may never change. Start here before touching any advisory or model-facing code.
 tags: [domain, advisory-ai, bedrock, redaction, responsiveness, intake-classification, safety]
-timestamp: 2026-11-08T00:00:00Z
 openwiki:
   roles: [domain, integration, architecture]
   change_kinds: [advisory-ai, model-provider, redaction-proposal, automatic-run, intake-classification]
-  source_paths: [apps/records/advisory_ai.py, apps/records/redaction_ai.py, apps/records/models.py, apps/records/intake.py, apps/records/tasks.py, apps/records/agreement.py, apps/records/review.py, apps/records/scope_letters.py, apps/api/advisory.py, apps/api/resources/requests.py, apps/api/resources/advisory_agreement.py, apps/configuration/registry.py, apps/configuration/prerequisites.py, infra/cdk/lib/advisory-bedrock.ts, frontend/src/case/IntakeClassificationCard.tsx, frontend/src/case/AiFirstPass.tsx, frontend/src/pages/AiAgreement.tsx, apps/records/review_batches.py, docs/advisory-ai.md]
-  symbols: [AdvisoryRun, AdvisoryFeedback, RedactionProposal, RedactionProposalDecision, ReviewDecision, request_request_intent_advisory, request_case_title_advisory, request_intake_classification, defer_automatic_intake_classification, request_record_responsiveness_advisory, request_record_redaction_advisory, request_automatic_record_advisory, defer_automatic_record_advisory, execute_advisory_run, invoke_advisory_model, prepare_record_review_advisories, INTAKE_LABELS, advisory_intake, agreement_report, latest_suggestion_runs, annotate_latest_suggestion, confidence_band, AdvisoryAgreementViewSet]
-  test_paths: [apps/records/tests/test_advisory_ai.py, apps/records/tests/test_automatic_record_advisory.py, apps/records/tests/test_redaction_ai.py, apps/records/tests/test_case_titles.py, apps/records/tests/test_intake_classification.py, apps/records/tests/test_scope_conversation.py, apps/records/tests/test_verify_advisory_command.py, apps/records/tests/test_review_agreement.py, apps/api/tests/test_advisory_ai.py, apps/api/tests/test_redaction_ai.py]
+  source_paths: [apps/records/advisory_ai.py, apps/records/redaction_ai.py, apps/records/decision_batches.py, apps/records/models.py, apps/records/intake.py, apps/records/intake_trust.py, apps/records/tasks.py, apps/records/agreement.py, apps/records/review.py, apps/records/scope_letters.py, apps/api/advisory.py, apps/api/resources/requests.py, apps/api/resources/advisory_agreement.py, apps/api/resources/decision_batches.py, apps/configuration/registry.py, apps/configuration/prerequisites.py, config/celery.py, infra/cdk/lib/advisory-bedrock.ts, frontend/src/case/IntakeClassificationCard.tsx, frontend/src/case/AiFirstPass.tsx, frontend/src/pages/AiAgreement.tsx, apps/records/review_batches.py, docs/advisory-ai.md]
+  symbols: [AdvisoryRun, AdvisoryFeedback, RedactionProposal, RedactionProposalDecision, ReviewDecision, DecisionBatch, request_request_intent_advisory, request_case_title_advisory, request_intake_classification, defer_automatic_intake_classification, request_record_responsiveness_advisory, request_record_redaction_advisory, request_automatic_record_advisory, defer_automatic_record_advisory, execute_advisory_run, invoke_advisory_model, prepare_record_review_advisories, INTAKE_LABELS, advisory_intake, agreement_report, latest_suggestion_runs, annotate_latest_suggestion, confidence_band, AdvisoryAgreementViewSet, propose_decision_batch, approve_decision_batch]
+  test_paths: [apps/records/tests/test_advisory_ai.py, apps/records/tests/test_automatic_record_advisory.py, apps/records/tests/test_redaction_ai.py, apps/records/tests/test_case_titles.py, apps/records/tests/test_intake_classification.py, apps/records/tests/test_scope_conversation.py, apps/records/tests/test_verify_advisory_command.py, apps/records/tests/test_review_agreement.py, apps/records/tests/test_decision_batches.py, apps/records/tests/test_advisory_models.py, apps/records/tests/test_backfill_case_titles.py, apps/api/tests/test_advisory_ai.py, apps/api/tests/test_redaction_ai.py]
   invariants:
     - "AdvisoryRun.applied is always false by database constraint; no provider output is a legal action."
     - "Each automatic run keeps a named requester only when a staff member initiated it; manual runs require one."
@@ -18,20 +17,60 @@ openwiki:
     - "The provider never sets request status, scope, collection tasks, fees, estimates, correspondence, review state, redactions, withholding, release, or preservation."
     - "An intake classification may name only a candidate case that was shown to the model; a label that points at a case names one, and every other label names none."
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_advisory_ai apps.records.tests.test_redaction_ai apps.records.tests.test_intake_classification --settings=config.test_settings"]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-1a420b04c2267096b8ede1f6
+    resource: repo://apps/api/resources/advisory_agreement.py
+  - id: openwiki-source-e1f34db92a0010b460d7da3d
+    resource: repo://apps/api/resources/decision_batches.py
+  - id: openwiki-source-5fb28963aaa2392d30c0277f
+    resource: repo://apps/configuration/prerequisites.py
+  - id: openwiki-source-e64a6fa5c900a6dc9bacea2b
+    resource: repo://apps/configuration/registry.py
+  - id: openwiki-source-a076f7a2a2aa9cd04138bd1d
+    resource: repo://apps/records/advisory_ai.py
+  - id: openwiki-source-f4421edce1209ca2a7cbbcb6
+    resource: repo://apps/records/agreement.py
+  - id: openwiki-source-763e3df6e5bc8102980d976a
+    resource: repo://apps/records/decision_batches.py
+  - id: openwiki-source-980a5b2bd9e31a9ef9cb2584
+    resource: repo://apps/records/intake_trust.py
+  - id: openwiki-source-0ca207fa664917130ef17e1d
+    resource: repo://apps/records/management/commands/backfill_case_titles.py
+  - id: openwiki-source-852c95854b1a353a4176cbe4
+    resource: repo://apps/records/models.py
+  - id: openwiki-source-1d41efe182874b33f045973e
+    resource: repo://apps/records/redaction_ai.py
+  - id: openwiki-source-98b0e8f9032016477ac08945
+    resource: repo://apps/records/review.py
+  - id: openwiki-source-fe6c5afe26a9289aec9f536b
+    resource: repo://apps/records/tasks.py
+  - id: openwiki-source-afc982ac6bda70ae08d60abe
+    resource: repo://apps/records/tests/test_backfill_case_titles.py
+  - id: openwiki-source-7fe962edc3ab90fa500251fc
+    resource: repo://apps/records/vault_ingest.py
+  - id: openwiki-source-e199e2170ae23cac761c9ee6
+    resource: repo://config/celery.py
+  - id: openwiki-source-b29acd87238b24577ade73bb
+    resource: repo://docs/advisory-ai.md
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
 # Advisory AI Proposals
 
 The application uses Amazon Bedrock (the Converse API, in the district's AWS
-account) for five bounded proposals. Every proposal is advisory. The
-authoritative source is the operations document
+account) for five bounded proposals. Every proposal is advisory, and the
+output is a proposal or a draft that a named person must approve before it has
+any effect. The authoritative source is the operations document
 [`docs/advisory-ai.md`](../../docs/advisory-ai.md), which also holds the
 approval prerequisites. This page explains the code shape and the invariants a
 change must keep.
 
 | Kind | What the model proposes | Where it starts |
 |---|---|---|
-| `request_intent` | Summary, mandatory search anchors, alternative terms, record-system slugs, clarification questions, complexity flags, a date range, and up to four narrowing options | `request_request_intent_advisory`, or the automatic intake path |
+| `request_intent` | Summary, mandatory search anchors, alternative terms, record-system slugs, clarification questions, complexity flags, a date range, up to four narrowing options, and optional custodians, sender domains, and exclusions | `request_request_intent_advisory`, or the automatic intake path |
 | `case_title` | One title of at most 80 characters, and nothing else | `request_case_title_advisory` |
 | `intake_classification` | One label (`new_request`, `follow_up`, `duplicate_of`, `related_to`, `non_request`, or `spam`), a target case number only for the first three, a confidence, and evidence | `request_intake_classification` (officer) or `defer_automatic_intake_classification` (intake) |
 | `record_responsiveness` | `responsive`, `non_responsive`, or `uncertain`, with confidence, terms, and rationale | `request_record_responsiveness_advisory` and the automatic review path |
@@ -54,18 +93,19 @@ closed.
 - **Intake classification** suggests what a new case is, for a Records Officer
   to confirm or dismiss. `_intake_candidates` offers the model only earlier cases
   of the same matter kind, received within 180 days, up to 120 of them, plus up to
-  20 from the same requester, each with its immutable fields and a bounded
-  description. Kinds never mix. `_validate_proposal` refuses a target number that
-  was not among the candidates, and refuses a target on a label that names no
-  case. The label merges, closes, and sends nothing, with one exception: a `spam` or
-  `non_request` label in its `auto` trust mode closes an email-created case with no
-  officer, under the [trust ladder](trust-ladder.md#automatic-intake-closure). Otherwise the officer applies it
-  through the ordinary merge, close, or add-to-case action in
-  [requests](requests.md), then records the answer as an `AdvisoryFeedback` row
-  (`confirmed` or `dismissed`, one per run). Only a Records Officer may request
-  the run manually, and no automatic run has an accountable actor. The staff card
-  is `frontend/src/case/IntakeClassificationCard.tsx`, which passes the label to
-  the ordinary dialog and does not act on it.
+  20 from the same requester. Cases that an email replies to are offered whatever
+  their age, so the model can name the thread's case. Each candidate carries its
+  immutable fields and a bounded description. Kinds never mix. `_validate_proposal`
+  refuses a target number that was not among the candidates, and refuses a target
+  on a label that names no case. The label merges, closes, and sends nothing, with
+  one exception: a `spam` or `non_request` label in its `auto` trust mode closes an
+  email-created case with no officer, under the [trust ladder](trust-ladder.md#automatic-intake-closure).
+  Otherwise the officer applies it through the ordinary merge, close, or
+  add-to-case action in [requests](requests.md), then records the answer as an
+  `AdvisoryFeedback` row (`confirmed` or `dismissed`, one per run). Only a Records
+  Officer may request the run manually, and no automatic run has an accountable
+  actor. The staff card is `frontend/src/case/IntakeClassificationCard.tsx`, which
+  passes the label to the ordinary dialog and does not act on it.
 - **Responsiveness and redaction** remain proposals. A named reviewer must still
   confirm each responsiveness recommendation, one record at a time or as a sampled batch under the
   [trust ladder](trust-ladder.md). Each redaction candidate needs an
@@ -74,6 +114,15 @@ closed.
   derives normalized boxes from the retained PDF, and an accepted candidate goes
   through the normal redaction service. Second review and raster burn-in still
   apply.
+- **Agent-proposed decision batches.** An MCP or REST caller may propose a
+  `DecisionBatch` through `propose_decision_batch` in
+  [`apps/records/decision_batches.py`](../../apps/records/decision_batches.py).
+  Proposing records only the batch, its payload, its evidence summary, and an audit
+  row. Approval is a separate human act in the staff application, and only then does
+  the batch's service run. An intake-label batch may carry only the two labels that
+  change a case, `duplicate_of` (merge) and `non_request` (close), and neither sends
+  requester mail. A rejected batch changes nothing, and a service that refuses leaves
+  the batch proposed.
 
 ```mermaid
 sequenceDiagram
@@ -94,6 +143,24 @@ sequenceDiagram
 ```
 
 *Intake classification: the model proposes, the officer applies the label through the ordinary action and records the answer. The one exception is spam or non-request in `auto` mode, which the trust ladder applies instead.*
+
+## Where the model calls live
+
+Every kind shares one worker path. The Celery task `execute_advisory_analysis`
+in `apps/records/tasks.py` calls `execute_advisory_run` in `advisory_ai.py`. That
+function locks the run, re-checks the switches, rebuilds the input, and compares
+its SHA-256 fingerprint with the one stored on the run. A mismatch fails the run as
+`source_changed`. Only then does it call `invoke_advisory_model`, which is the
+single function that calls Bedrock's Converse API.
+
+`invoke_advisory_model` first reads the account's Bedrock data retention mode and
+refuses the call unless it is `none`. It then sends the model identifier the run
+recorded, a fixed system instruction built by `_advisory_system_message`, and the
+canonical JSON payload. It drops reasoning blocks, requires exactly one text answer,
+bounds its size, and unwraps only one exact JSON fence. Redaction takes a different
+branch: `generate_redaction_proposals` in `redaction_ai.py` opens the verified PDF,
+chunks its text spans, and calls `invoke_advisory_model` once per chunk. Model calls
+belong only in these two modules.
 
 ## Persistence and provenance
 
@@ -262,7 +329,9 @@ while a switch is off, and the rule that the pass does not change the case.
 in [`apps/configuration/prerequisites.py`](../../apps/configuration/prerequisites.py).
 The settings service applies that rule before it accepts the switch, so the switch
 cannot turn on unless the provider is `bedrock`, the AWS region is valid, and the
-model identifier matches the Bedrock format.
+model identifier matches the Bedrock format. `_feature_enabled()` in `advisory_ai.py`
+repeats the check at call time, so a blanked model makes advisory AI inert with a
+clear message instead of a provider error.
 
 Each kind has its own model setting: `PRR_AI_MODEL_INTENT`,
 `PRR_AI_MODEL_CASE_TITLE`, `PRR_AI_MODEL_RESPONSIVENESS`,
@@ -293,12 +362,14 @@ and a matching CDK change, shipped through the
 - Bulk review is a human decision. Never add a path that accepts a candidate
   without its own named decision. Sampled batch approval is covered in
   [trust ladder](trust-ladder.md), and its sample rule must stay with the reviewer's judgment.
+- A new agent-facing proposal must stay a `DecisionBatch` or a non-applying
+  `AdvisoryRun`; its approval must stay a person's action in the staff application.
 - Use `test_advisory_ai` and `test_redaction_ai` for the worker and validator.
   `test_intake_classification` covers the intake label: candidate selection and
   its stability while later cases arrive, refusal of an unshown target, the
   post-commit deferral, the officer-only request, and feedback recorded once per
-  run.
-  `test_automatic_record_advisory` covers the automatic record path: the
+  run. `test_decision_batches` covers the proposal and approval boundary.
+- `test_automatic_record_advisory` covers the automatic record path: the
   post-commit deferral, the worker's switch re-check, and the planned-pause
   exemption from retry limits. `test_verify_advisory_command` covers the
   verification command. Run only those modules for a narrow check.
@@ -313,4 +384,3 @@ catalogued as human-confirmation or human-only), [Case workspace](case-workspace
 (where the title and the Next due column appear). The intent advisory's district
 input comes from the [District knowledge pack](knowledge-pack.md), and candidate models
 for these kinds are scored offline in [advisory model comparison](advisory-evaluation.md).
-.

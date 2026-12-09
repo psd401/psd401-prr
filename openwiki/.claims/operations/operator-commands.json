@@ -1,0 +1,316 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:35b6c278ef7e9d33d5112d13082d48b6566f92c259275e3fdfc171c197d89195",
+  "claims": [
+    {
+      "id": "claim_a147b57972dc4fb8936b91ef351c83ee",
+      "statement": "The readiness and status commands (check_correspondence_readiness and gmail_inbound_status) print fixed component codes or a fixed status line and exit nonzero when the snapshot is not ready or the poller is unhealthy, so a shell gate can branch on the exit code.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/management/commands/check_correspondence_readiness.py",
+          "version": "repo-file-v1:sha256:71bbc5e7fff25cd8f09b7ce4f1afaeae7cdd36264e88ad664ec4f45b012959d1"
+        },
+        {
+          "resource": "repo://apps/correspondence/management/commands/gmail_inbound_status.py",
+          "version": "repo-file-v1:sha256:8f0dc8fb8f2821bffd6b64638e3d4d65b6eb36a9629f0879068db318af6328f1"
+        }
+      ]
+    },
+    {
+      "id": "claim_e6599574f5c7415fb7fcec3672129b53",
+      "statement": "check_nextrequest_cutover plans the exact source and mapping pair in memory and then assesses it against the committed batch; it reports ready, plan digest, row counts, blockers, and warnings, and it blocks when the plan was never committed, the committed rows or source IDs differ from the reviewed plan, or an open imported request is not activated.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/check_nextrequest_cutover.py",
+          "version": "repo-file-v1:sha256:46e1bc9ff2bb6d004aed5d83818691059e1ffd5b7b6685857e4d7c545cce27d9"
+        },
+        {
+          "resource": "repo://apps/records/nextrequest_migration.py#L540-L600",
+          "version": "repo-lines-v1:sha256:a4fc01a87075590ef4e9b4821687363b56520550a764dd3d00e179b7eebf0428:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MmZhMDUyOTkxYzBkMzM4ZDQ4ZDU3NDQ0YzA3YTQ1YjA4NzA5NmJmM2VkMGI2ZDcyOGMzODVjZDcxZjRjY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmNDcyNTRkYzk0MGUwZjJmMDg1MjY5M2EwOTc3MGE1MGRmMmY4NGZkZTc5NDJlZGNjNjY5YzY1NzAwMThhNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0OGE0NmRmOTVjNzIzY2UwOGJmY2FhYWU1Nzk5OWIyYzc2ZWY4YTQ2OGUxNjJmYmM0NmY0Y2MyYWZjOTE4NzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_73cdecda84e14e909851cd38fb89186e",
+      "statement": "The CDK release commands do not invoke check_nextrequest_cutover, so the deployment pipeline does not enforce the NextRequest cutover gate; it runs only import_environment_settings and verify_settings_secrets.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1210-L1222",
+          "version": "repo-lines-v1:sha256:7670d4f27bb9704f792016f1aa229fe572f30f9be4fa02ce1aacad87155594c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyMjFkODYwNzA5NDYwNGYxNGI3ZjhjMDYyNTRjYWYxOGEwNzc2Nzg4NjNhODU5Mzc0YWIwM2U2ZDZlODhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzMzk2ODI4MDJmMzAyNmU1MWFiN2I1YjM1Y2E0OTc4ZjFkMWRmNDVlZDhmZDgyOTEwNzQyYzlhZjNiNGE2ZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNzY4NTJjMDJmODg3NDA1NTExMTgzNDEzOWU5NWNjNDIwYjhhMzc5YjAwZjhlZTJjYmE2YWY4ZGViZjIzOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0MDFiY2NkYjU1OTZhYTFkYzU1Mjg0MzRhYmZkYTNmYzZlZDhkY2Y1MTY5NmIwZTMwNjRhYWRmYmYzN2E0MTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e1299131489d4e6187172fa8060f71f2",
+      "statement": "nextrequest_import is a dry run by default and prints the plan digest and blocked issues; a commit requires --expected-plan-sha256, a current Records Officer actor, and a digest that matches the plan under a constant-time comparison, and a plan with blocked rows is never committed.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/nextrequest_import.py",
+          "version": "repo-file-v1:sha256:2cc70b3ab0058d308199078bc65ba7647a601dc34f2cd1bbd1f906000b9930e3"
+        },
+        {
+          "resource": "repo://apps/records/nextrequest_migration.py#L541-L560",
+          "version": "repo-lines-v1:sha256:b5a839f9ce7950cfd6e72c5fb58e472cd65f2130e5137a4c03fbd9f30053bfd5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3MDAzOWNhNzZlNWVjYWVhZmQwZWMzOGJjOWJhMmJiZjFjZDY4OTc3YjIwN2U2NzFiNjUxYzE5ZWVlYjYwYmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxNDFmZjUxNjQ5ZDg2MDBhMGY2OTdlZDRiOTBmMzY2ZjMxNTZhNTY4ZDRjYmQ2NWYwODI3MmY0ZTQ3M2Q3YjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkZGIwOTZhY2ExMDhmMjNmMjE1NjQ0Mzg4ZDk5ODVhM2VlMjZiYTNlYmEyNmQ5ODQ5NGJmYjFmY2U3NTM5NWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1a65593b744a44d2a7be556626f3c874",
+      "statement": "nextrequest_import_files is a dry run by default that blocks on unresolved ambiguous rows; a commit requires --expected-plan-sha256 to equal the plan digest exactly, so the reviewed manifest bytes are the stored bytes, and infected files are rejected with their evidence retained.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/nextrequest_import_files.py",
+          "version": "repo-file-v1:sha256:03c9609ada08510e16749f3f55bfbcbb03b427fb0e18392ae0d972ca72f1fac7"
+        }
+      ]
+    },
+    {
+      "id": "claim_ccbbd0eb29b3471e8fdbc97885631a23",
+      "statement": "import_legacy_timeline is a dry run by default; its commit writes timeline entries and supersedes earlier no-response notes that the imported timeline disproves, and it never changes a request's status, because whether a migrated acknowledgment satisfies RCW 42.56.520 is a records officer's decision made through the lifecycle service.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/legacy_timeline.py#L1-L30",
+          "version": "repo-lines-v1:sha256:9cf391d9870a1a89f8ee96ae37b861b1afd010ab03bb339c8791f2cb6396fc1d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNTJkMjY4NTVjZTdmOTc5OWY0ODZjNmFkZjZmY2EwZjhmYjFlNWU3ZDA2MzRlMjVjZTc4NjY3MWJmZjZlODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhZTRiNjBiNWI1ZGY4ZTU4MjczOWRhZjQ4ZmEwMTYxYzY4YTA1MmUwMTMzNzAxMjNlMzNiYWIyNGI1NzIzMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzOGM2YzYyZTI5ZGIwNjllNWQ1ZTUxMWY3MDkzNDExNzhhYzVlMTgxMDhkNDMyZGE0N2Y2NjZjN2RmNjdlMDUifQ"
+        },
+        {
+          "resource": "repo://apps/records/legacy_timeline.py#L294-L310",
+          "version": "repo-lines-v1:sha256:ed653294136197005815aa557a0d22cc440a1b5e68b35f95dc853f93e6eda231:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OTJjMmI3NmU5NjBkMTM3MzFhYjc5Zjc2ZjVkZjlhNjJhMmRmZGZjYTA1Yjc0ZTkyOTBlNThkM2QxMjZjMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiYWM3MGRlZGMxMmE4MjIwOWU4MmFiZWNlNDZhNjUxNTJmNWE3NTI4N2Q3NDdiYmE2MTNjOWU4ODI1NGYwZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBiNDY4YWQwYWJkNWRmODYyMGJiOTRiZGZmZTg1ZjQyMTEwZWNkYThhZjc2NGE0ZDVjM2JhMDZiYWE1Zjc3M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1Zjg3YTgwN2U2MjM1OGRjMzIwNDQ2YzY5ZGMzMGQ3NzUzNDE4NjY4NzRhNzZmZTg0Y2Y2NjY3MTc3YTY5NjYifQ"
+        },
+        {
+          "resource": "repo://apps/records/management/commands/import_legacy_timeline.py",
+          "version": "repo-file-v1:sha256:d8ca35ef531c515f50ddfecf65321db5a735ea79245666cd32fe59261221a166"
+        }
+      ]
+    },
+    {
+      "id": "claim_7ca82524edfb4fd0adea42c967266661",
+      "statement": "activate_nextrequest_import refuses to perform any activation unless --confirm-live-triage is passed, excludes closed statuses, and runs each request through activate_legacy_request, which requires a current Records Officer, returns an existing activation without duplicating it, runs footage preservation and system routing, and writes an audit entry.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/activate_nextrequest_import.py",
+          "version": "repo-file-v1:sha256:71d094a584031c2a75bd8f778cd31285f72fff58860a3fa8604a7dcb06a71844"
+        },
+        {
+          "resource": "repo://apps/records/nextrequest_migration.py#L725-L755",
+          "version": "repo-lines-v1:sha256:eff982230d5418040c45acdeb13d064cc1ffb72da425c4bd88d0e535b2b19c6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwYTRlMDMyYzgyODk0MDFlZWUxOTkwNjMyOTQzNTZlN2M3YjczNWNhNjU3YTQyYjUzYzc2YmNlNGI5YWExNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1NTNjODQ4MjNjNDUzZGExNjYyODU4YmQ2ZmFlMWFjOGI1NzQxYTBlM2ExNDlmYTMxN2Q4OTc4NzdhNDBlNDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzNjk0YmY2MTY4ZWE0NGNmMGQ3ZDc2YTU2YjBmYWNjZDk0NzkxNDQxNGYxOTRhYjA4ZDczZmJiOGQyODg3YzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d3cc4c30b67a450281f73873d87f0363",
+      "statement": "The Vault-scope, document-reconciliation, legacy-response-gap, and closed-case inbox repair commands are dry runs by default and write only with --commit; the inbox repair retires waiting Inbox rows through handle_case_inbox_items with reason request_closed_backfill, and the response-gap annotation appends a StatusEvent rather than rewriting history.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/annotate_legacy_response_gap.py",
+          "version": "repo-file-v1:sha256:7457d69b329867c0a5aa4e08074613756f1fd11dde58b951fe6446228933df11"
+        },
+        {
+          "resource": "repo://apps/records/management/commands/record_document_reconciliation.py",
+          "version": "repo-file-v1:sha256:ec6b1d9103f01164310698ac838c713454dad07cb527f724e1ad2f3a69b032ca"
+        },
+        {
+          "resource": "repo://apps/records/management/commands/record_vault_scope.py",
+          "version": "repo-file-v1:sha256:10e71bf3a2079e11af10241ec873fa4936ea02b4c4533b175f319fa427b7d6a4"
+        },
+        {
+          "resource": "repo://apps/records/management/commands/retire_closed_case_inbox_rows.py",
+          "version": "repo-file-v1:sha256:8ab749087041a8fa98825fd71c07e91fa394e85c11395486c1aaf7d690daeb33"
+        }
+      ]
+    },
+    {
+      "id": "claim_23235da7a7504c33afdd5377e8b1bc07",
+      "statement": "attest_external_initial_responses requires --attested-by to name a Records Officer and records each first-response attestation through record_external_initial_response, so it receives the same timeline note and audit entry as the Overview button; it is a dry run unless --commit is given.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/attest_external_initial_responses.py",
+          "version": "repo-file-v1:sha256:20e11501d9093834d3938e0c4a7093b27d2a5930b953efaded89da827ea34cc5"
+        }
+      ]
+    },
+    {
+      "id": "claim_45ecf9ad74674604bc34efb3210148ea",
+      "statement": "backfill_vault_custodians and fold_duplicate_record_copies are human-only operations that write only custody or duplicate-folding facts: custodians are written only for staff accounts in the configured domains, copies with a human review decision are skipped, and each fold re-reads the copy and survivor under a row lock. Neither is meant to be invoked by a background task.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/backfill_vault_custodians.py",
+          "version": "repo-file-v1:sha256:abde6927758793998ccf1a7881c9dc62f2d3605984bdb70f8188e7e9fdaca8e5"
+        },
+        {
+          "resource": "repo://apps/records/management/commands/fold_duplicate_record_copies.py",
+          "version": "repo-file-v1:sha256:6c9fcbaecab2895fccb02847a14b60892fabdf913839841f49f8bd7872602fd4"
+        }
+      ]
+    },
+    {
+      "id": "claim_a12a3718cda0498b82bef910edd83aea",
+      "statement": "backfill_record_email_metadata and backfill_case_titles are dry runs by default; the metadata backfill writes descriptive headers read from retained raw messages and skips records whose raw bytes are missing or fail their digest, while the title backfill only queues advisory runs and never changes a status, deadline, or the request description.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/backfill_case_titles.py",
+          "version": "repo-file-v1:sha256:e912afe7746952546e723cc6198dc222ca40947b8a3933d10e670149537ec944"
+        },
+        {
+          "resource": "repo://apps/records/management/commands/backfill_record_email_metadata.py",
+          "version": "repo-file-v1:sha256:f70654608d5839e38d266e985f04ec7a9409825ff0d66cabf8238fc6042f541e"
+        }
+      ]
+    },
+    {
+      "id": "claim_29aac572f148407e82981a22d3e1dfb9",
+      "statement": "recover_stale_intake marks one operator-verified stale intake receipt as failed only when --confirm and an incident-specific --reason are supplied, and it never creates or retries a legal request.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/recover_stale_intake.py",
+          "version": "repo-file-v1:sha256:07749c408c2e155e6535acce01eea094bcbb56ac11ea4302b09866a7b350ffae"
+        }
+      ]
+    },
+    {
+      "id": "claim_69ec565e43d04d14801d447bfcd648ea",
+      "statement": "catch_up_inbound_mailbox and reparse_quarantined_inbound are dry runs by default and receive or re-parse only the named messages or receipts; a received message keeps its real arrival time, so its statutory deadline may already have passed when a case is opened.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/management/commands/catch_up_inbound_mailbox.py",
+          "version": "repo-file-v1:sha256:60d77cb10e82025f183b7e87fde8530bd5320438bc802cf4f1f92c0ac98d896b"
+        },
+        {
+          "resource": "repo://apps/correspondence/management/commands/reparse_quarantined_inbound.py",
+          "version": "repo-file-v1:sha256:cd56ab9a3237889f55e397a9f3b75d5396493ae9560243f1612785f5281f8932"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e946d586bea4be69885ef1b82675b63",
+      "statement": "import_environment_settings is an idempotent one-time import of deployed application-managed values into the settings store: it writes only keys with no stored row, and it raises before writing anything when any deployed value is refused by the registry, naming each such key.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/management/commands/import_environment_settings.py",
+          "version": "repo-file-v1:sha256:cc0ddbf579221ca0f05abb4e96abc064bf00df11e87e470917fa49fdfd01b2c4"
+        }
+      ]
+    },
+    {
+      "id": "claim_15ed32310b994721910b01295cc2cd3a",
+      "statement": "verify_settings_secrets is a deploy gate that exits nonzero unless every stored settings secret decrypts under the running key; it reports counts and key names only, skips empty-ciphertext rows, and names retired secret rows without failing on them.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/management/commands/verify_settings_secrets.py",
+          "version": "repo-file-v1:sha256:2a35ae9b3ed2adc0e967e6245058544560f0d09a0eb0fa565b1bb2e17a3f96dd"
+        }
+      ]
+    },
+    {
+      "id": "claim_815c211370a54426b35736edc2fc7b40",
+      "statement": "The container entrypoint runs migrate followed by import_environment_settings when RUN_MIGRATIONS is true, and runs seed_exemptions followed by seed_systems when AUTO_SEED is true.",
+      "evidence": [
+        {
+          "resource": "repo://docker/entrypoint.sh#L41-L65",
+          "version": "repo-lines-v1:sha256:306e02fe19220290f2cfc83bf67f6945a241e76cf40191de6936285f8fcf8f0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjYjNiZTQ4MjViNjJmY2NmYzVjYmMzMDkwZjA1ZDBiNmQwNWUzNDM2N2Q4ODFiN2ViNjM0OTEyYjlkMmE3Y2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMTY0Yjg3YzgwYWMwZGYyMWZlYTZjMDkxMmEwMjU2ZTE0ZjlmYTU1OWVkOWFjODIxMWE0NDJhMDNmMmU0NmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyM2UyNjYzMGNjNjJmNTk0MTUyNGVhZDMxNWUxYzUzNzU5MjUyYTVmYTZmNWM3ZjJiOTk2NjFjZjkwMzAxN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxZWI5MWQxMGIyOWU2YmM0YjhiZThkN2RmYmQ2ZDA4OTFkOTM3YTAzYTI5ZjAwZWYxZjdlOGQ1NTM2OTIwODAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c42ce650d2d449ba959c39912000473",
+      "statement": "seed_exemptions upserts the RCW, FERPA, and HIPAA exemption citation taxonomy by citation on every run, overwriting short_name, requires_second_review, and active for those citations, and it prints a reminder that district counsel must review the set before production use.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/seed_exemptions.py",
+          "version": "repo-file-v1:sha256:9c36985a1cd9e8a8e19bce6bf1c1151f3ed66c060645d1b499bc54e6944b3a2b"
+        }
+      ]
+    },
+    {
+      "id": "claim_060e62d9d8de41d4837897faf26931c5",
+      "statement": "seed_systems upserts the record-system registry by slug: it creates missing systems, and for an existing slug it refreshes only triage_keywords and search_checklist, so district-entered custodian and retention fields survive a re-run.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/seed_systems.py",
+          "version": "repo-file-v1:sha256:c483d1ca3786f888fa219e175b684f1e8f296f91b66fa2cc2c431adb00909b48"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_systems.py",
+          "version": "repo-file-v1:sha256:35fe47611c8315dc8e0c9b132fa1df7db71afbc6223d74a8ccfe9a6ee1e4370e"
+        }
+      ]
+    },
+    {
+      "id": "claim_36fc7311e77f40f3a2f7af60d3595937",
+      "statement": "seed_casework_test_fixture refuses to run unless PRR_TEST_FIXTURE_SEED_ENABLED is true; the setting defaults to False in config/settings.py and is enabled only in the E2E and casework-performance settings modules, and measure_casework_performance applies the same gate and also requires PostgreSQL.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/management/commands/measure_casework_performance.py#L59-L70",
+          "version": "repo-lines-v1:sha256:26514f25528dbb0e6881060c75bdd4e1d29111f8cd815abde2d9950162298fe3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjZTkxNDY2ZjYwOTc1MzgxZjRlZTY0ZjJlN2ExMjExMWI3NzU1OTc5NDRlMDVlYzE2ODZhZTJkNmJmZDBiNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhZTZhMWEzNmRlMGE0YmYwN2RjNTQ4ODI5YmExZmQ5OGYyNWY4OTY2MmU5NzM0MzU4MDYwMTI4NDE5M2MwN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0YmZlMWQ5ZmMzZWJkMTkyZTY1MTI0ZTdhMjIxNjBkZjYyNzRmMjI5NDE1ZTU4N2M3YTgwZDMzMzRiNTRhMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkMzE0OWQ1M2Q3ZmZkNjA5NmMxNzNjZDNjZGJkZDZlYjk0MjYyYmNkN2RmY2NlNWM4M2FkZjM1MDFhZjAwNzkifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/management/commands/seed_casework_test_fixture.py#L3176-L3182",
+          "version": "repo-lines-v1:sha256:2f63ff368408c7e905003412e6af4072918ebc9946ac0ef267b10a54be187fa9:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODkyNmNlMGRkZGUzOTUyOTA3M2ExNDE4Y2UxMDQzNjgxNmM4MTBkZTgwNjdlMTQ3Y2NmMjRhOGI2YjljMTI4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDlkMmZhNzJlOWUwNGQzNzJhODU0MTlkN2VlZGM3OWUwM2NiNDIxZjU4Zjg2ZDFmMjMxZGVkNGZmYmRiZjU1MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGQyYzZiNmJiMGNjYmQ1YmQ3MTljM2I4MmVlNDJkZDE5NTk3NmNjNTg0NjM3NDQwNTgwZTkzNzUyZDljZTIxMSJ9"
+        },
+        {
+          "resource": "repo://config/e2e_settings.py#L20-L30",
+          "version": "repo-lines-v1:sha256:e91ac9f4e45a9ebd84c445d25d3ab4aa391a24190b27dcf0c0b6ae7fabef7aa5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0OGI3MTJmNGZiZWRlODY4ZjI3ODhkM2JjNTc4ZTZjOTJkOGIyMmFmMGI4YzQ4N2U3ZmE4ZTVkNjZhOTI5NDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyMDFhMGI4Y2VkNzUyNTg4NDNkNTk1Y2Y0NzkwNWZlYzczNDI5NGY5NDQzMDRkNWE2MTE1ZTdjYzc4Y2I3ZjYifQ"
+        },
+        {
+          "resource": "repo://config/settings.py#L380-L386",
+          "version": "repo-lines-v1:sha256:7d201d51b0f78c4800ee43bf4c9ed0ad92fa77484b13c1c3a275b80eb72e03aa:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQyMTVkMDgyZDhjNDUyZjZkMDhhNjJhYTAxYTI1ZTUzZjgzNzUwMGVhOGFjYzYyMmMwYTg1YWJlYzdhZjI1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjgxZDVjNzMwYTRlOTI0ZmI5MTkyMTFkYzY4NmUxOTZkYTUzYzFhODMxMTQxZGRhZGE3OWU2NTU2YTI1MDEzOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDdmZjJlNzRhOWI5Zjk2NzY3OTk1NzRmMjg3Y2VmZTczYzIwMGM2ZDZhY2RjYzg1M2Q1NzYyNDYwZjhlOWIyYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjUxM2Y2ZGRhOTM5OGFiNGU3Mjk0ODVhNGE3ZTE4NGYzYzU3ZDI4MmNiZmZlOGZmNDI0MGU5N2UxYTY2MGNjZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9894a1c31e424ce4bb75ec554e73761b",
+      "statement": "verify_gmail, verify_alta, and verify_advisory_ai are live-integration checks that verify configuration without sending mail or touching request data; verify_alta's optional smoke bookmark is deleted in every case, and its plain run only reads.",
+      "evidence": [
+        {
+          "resource": "repo://apps/integrations/gmail/management/commands/verify_gmail.py",
+          "version": "repo-file-v1:sha256:f604017b80f0e6d489c7880dcfb7486fec00127345c4ad8698267e3e67a26641"
+        },
+        {
+          "resource": "repo://apps/records/management/commands/verify_advisory_ai.py",
+          "version": "repo-file-v1:sha256:a7d52b11d4a3e69e4c2e0d821a4abcefce7f418d2cc8c3c0fb9d5a5e5ea5139f"
+        },
+        {
+          "resource": "repo://apps/records/management/commands/verify_alta.py",
+          "version": "repo-file-v1:sha256:d4f408f56112adba8993ea348932c287634c0a94a7b6cd65a1708c7c94756c4f"
+        }
+      ]
+    },
+    {
+      "id": "claim_0555c7911dfd475195ce3c05d73457e3",
+      "statement": "provision_mcp_readonly provisions a noninteractive read-only token for the MCP server, prints the token once, and with --rotate revokes the current token before printing its replacement.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/provision_mcp_readonly.py",
+          "version": "repo-file-v1:sha256:75fa5e951d36fbf8c9b473a2a54063ddc038007f28df85049f6d99218d75f09b"
+        }
+      ]
+    },
+    {
+      "id": "claim_871b5fb3e8334baeb214256f5fefd150",
+      "statement": "audit_migrated_case_status and export_audit_log are read-only: the first reports migrated cases in a terminal status or with no first response without changing status or writing StatusEvents, and the second streams the append-only AuditLog as canonical JSON Lines.",
+      "evidence": [
+        {
+          "resource": "repo://apps/audit/management/commands/export_audit_log.py",
+          "version": "repo-file-v1:sha256:fc2f03f1f6dc491c5b57df89057e96b5876e2bb5585dcd24b9d78f80618b2f46"
+        },
+        {
+          "resource": "repo://apps/records/management/commands/audit_migrated_case_status.py",
+          "version": "repo-file-v1:sha256:95ffcd847021fd9b0cc4ada19a76ed078e578575169b82df7c0c8523aec89fef"
+        }
+      ]
+    },
+    {
+      "id": "claim_00124a9d52f94836b4d98eea00f617d4",
+      "statement": "check_message_templates reports activated automatic message templates that the current TemplateSpec rules would now reject, and it should be run after any template spec change and against production after a deploy that touches one.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/management/commands/check_message_templates.py",
+          "version": "repo-file-v1:sha256:421e629d7bc543d1dfe65ff12ed606d72905e343cbf83f9b80a926d08fa6e5c8"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

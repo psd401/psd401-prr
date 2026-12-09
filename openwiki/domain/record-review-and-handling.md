@@ -1,21 +1,61 @@
 ---
 type: Domain
 title: Record Review, Handling, and Derivatives
-description: How PSD401 PRR decides what a reviewer can do with each record - handling classification by media type, reading-copy derivatives, human review and second review, redaction rendering, opaque-record dispositions, and audio or video review. Start here before changing record review, redaction, or rendition code.
-tags: [domain, record-review, redaction, derivatives, handling, media, opaque-records]
+description: How PSD401 PRR decides what a reviewer can do with each record - handling classification by media type, reading-copy derivatives, human review and second review, redaction rendering and burn-in, redaction proposal groups, opaque-record dispositions, and audio or video review. Start here before changing record review, redaction, or rendition code.
+tags: [domain, record-review, redaction, derivatives, handling, media, opaque-records, redaction-batches]
 openwiki:
   roles: [domain, workflow]
   change_kinds: [review-workflow, rendering, handling-paths]
-  source_paths: [apps/records/handling.py, apps/records/derivatives.py, apps/records/preview.py, apps/records/readable.py, apps/records/review.py, apps/records/opaque_review.py, apps/records/media_review.py, apps/records/clusters.py, apps/records/review_batches.py, apps/api/resources/records_misc.py, frontend/src/case/RecordClusters.tsx, frontend/src/case/BatchReview.tsx, frontend/src/case/ReviewFlight.tsx, frontend/src/case/RedactWorkspace.tsx, frontend/src/case/redactionCanvas.ts, frontend/src/case/RedactionProposals.tsx]
-  symbols: [handling_for, handling_for_item, build_derivative, readable_text, record_reading_text, review_record, bulk_review_records, bulk_review_selection, bulk_review_confirmed_selection, approve_second_review, render_redacted_record, record_opaque_disposition, create_media_redaction, render_media_redactions, cluster_records, RecordItemViewSet, create_redaction, void_redaction, RedactWorkspace, RedactStage]
-  test_paths: [apps/records/tests/test_handling.py, apps/records/tests/test_derivatives.py, apps/records/tests/test_readable_text.py, apps/records/tests/test_record_review.py, apps/records/tests/test_media_and_opaque_review.py, apps/records/tests/test_review_agreement.py, apps/records/tests/test_undo_review.py, apps/api/tests/test_records_misc.py, apps/api/tests/test_bulk_review_by_filter.py, apps/api/tests/test_record_review.py, apps/api/tests/test_redaction_ai.py, frontend/src/case/ReviewFlight.test.tsx, frontend/src/case/RedactWorkspace.test.tsx]
+  source_paths: [apps/records/handling.py, apps/records/derivatives.py, apps/records/preview.py, apps/records/readable.py, apps/records/review.py, apps/records/redaction_batches.py, apps/records/opaque_review.py, apps/records/media_review.py, apps/records/clusters.py, apps/records/review_batches.py, apps/records/exemption_logs.py, apps/api/resources/records_misc.py, apps/api/resources/redaction_batches.py, frontend/src/case/RecordClusters.tsx, frontend/src/case/BatchReview.tsx, frontend/src/case/ReviewFlight.tsx, frontend/src/case/RedactWorkspace.tsx, frontend/src/case/redactionCanvas.ts, frontend/src/case/RedactionProposals.tsx]
+  symbols: [handling_for, handling_for_item, build_derivative, readable_text, record_reading_text, review_record, bulk_review_records, bulk_review_selection, bulk_review_confirmed_selection, approve_second_review, render_redacted_record, record_opaque_disposition, create_media_redaction, render_media_redactions, cluster_records, RecordItemViewSet, create_redaction, void_redaction, create_redaction_batch, decide_redaction_batch, build_ready_redacted_records, RedactWorkspace, RedactStage]
+  test_paths: [apps/records/tests/test_handling.py, apps/records/tests/test_derivatives.py, apps/records/tests/test_readable_text.py, apps/records/tests/test_record_review.py, apps/records/tests/test_media_and_opaque_review.py, apps/records/tests/test_review_agreement.py, apps/records/tests/test_undo_review.py, apps/records/tests/test_redaction_batches.py, apps/api/tests/test_records_misc.py, apps/api/tests/test_bulk_review_by_filter.py, apps/api/tests/test_record_review.py, apps/api/tests/test_redaction_ai.py, frontend/src/case/ReviewFlight.test.tsx, frontend/src/case/RedactWorkspace.test.tsx]
   invariants:
     - A record's original bytes are never replaced; a reading copy or redacted copy is always a new derived object.
     - A record that cannot be rendered is never marked reviewed by default; a named human records a basis and reasoning.
     - Every redaction cites an exemption, and a second-review exemption needs a distinct second reviewer before burn-in.
     - A filter-driven bulk decision writes only the exact set the reviewer confirmed (same count and digest), or it writes nothing.
     - A reading copy of extracted text is derived for display only; `ocr_text` is never rewritten, and each read is audited.
+    - A redaction group is accepted only as a sampled batch in batch mode, and one sampled rejection blocks the group.
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_handling apps.records.tests.test_derivatives --settings=config.test_settings", "PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_bulk_review_by_filter --settings=config.test_settings"]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-7efdb9e2f96e6e99985ca1d1
+    resource: repo://apps/api/resources/records_misc.py
+  - id: openwiki-source-f2c1a99982982d01ded992db
+    resource: repo://apps/api/tests/test_record_review.py
+  - id: openwiki-source-a2e373d701488b1fa4055bc9
+    resource: repo://apps/records/clusters.py
+  - id: openwiki-source-b4eea50638e72c8fd4530d7d
+    resource: repo://apps/records/derivatives.py
+  - id: openwiki-source-6f43a274fe7cc9d633a5e738
+    resource: repo://apps/records/exemption_logs.py
+  - id: openwiki-source-9c47e3e5f7a4cd8eac36b813
+    resource: repo://apps/records/handling.py
+  - id: openwiki-source-12ffc2f1b76f6d21d35ba0a2
+    resource: repo://apps/records/media_review.py
+  - id: openwiki-source-852c95854b1a353a4176cbe4
+    resource: repo://apps/records/models.py
+  - id: openwiki-source-116438e9efd21c02460569a1
+    resource: repo://apps/records/opaque_review.py
+  - id: openwiki-source-b067b460d1bcf9790c6b4ac9
+    resource: repo://apps/records/preview.py
+  - id: openwiki-source-814e47c433db7181a3c82ca3
+    resource: repo://apps/records/readable.py
+  - id: openwiki-source-681b66eadfaeccdbbe8c820e
+    resource: repo://apps/records/redaction_batches.py
+  - id: openwiki-source-98b0e8f9032016477ac08945
+    resource: repo://apps/records/review.py
+  - id: openwiki-source-6e5cc5c998d16614ca557fc4
+    resource: repo://apps/records/scanned_records.py
+  - id: openwiki-source-fe6c5afe26a9289aec9f536b
+    resource: repo://apps/records/tasks.py
+  - id: openwiki-source-7fe962edc3ab90fa500251fc
+    resource: repo://apps/records/vault_ingest.py
+  - id: openwiki-source-e199e2170ae23cac761c9ee6
+    resource: repo://config/celery.py
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
 # Record Review, Handling, and Derivatives
@@ -46,12 +86,15 @@ reviewer-facing wording for each path are in
 | Audio or video | `MEDIA` | Time-based. Needs a player and timeline, not page rasters. |
 | No renderer available | `OPAQUE` | No renderer can open it. A human decides from other evidence. |
 
-`handling_for(content_type, filename)` classifies by media type. The media type wins over
-a misleading extension, and the extension decides only when the media type says nothing.
-Unknown types are `OPAQUE`, never assumed reviewable. `handling_for_item(item)` applies the
-same rule to a `RecordItem`. Handling is derived, not stored. The staff API filters on it
-with `?handling=` in the record-item list and facets actions (see
-[`apps/api/resources/records_misc.py`](../../apps/api/resources/records_misc.py)).
+`handling_for(content_type, filename)` classifies by media type first. The normalized media
+type is checked against the PDF set, the convertible set (Office, text, email, and any
+`image/` type), and the `video/` and `audio/` prefixes. Only when the media type matches none
+of these, which includes the generic `application/octet-stream` that files from other systems
+routinely carry, does the filename extension decide, through `_EXTENSION_HANDLING`. Unknown
+types and unknown extensions are `OPAQUE`, never assumed reviewable. `handling_for_item(item)`
+applies the same rule to a `RecordItem`. Handling is derived, not stored: the record-item
+serializer in [`apps/api/resources/records_misc.py`](../../apps/api/resources/records_misc.py)
+returns `handling`, `handling_label`, and `handling_detail` computed from it on every read.
 
 ```mermaid
 flowchart TD
@@ -70,24 +113,53 @@ Caption: the four handling paths and how a converted record joins the PDF review
 ## Derivatives (reading copies)
 
 `apps/records/derivatives.py` builds a PDF reading copy for `CONVERT` records.
-`build_derivative(record_item_id, ...)` runs the renderer for the record's type: image,
-text, message, or Office conversion. `needs_derivative(item)` decides whether a rendition
-is required. Three rules hold:
+`build_derivative(record_item_id, ...)` is the only entry point. It returns immediately when the
+record already has a `READY` derivative, so a retry cannot create a second reading copy. For any
+other record it branches on the handling path:
 
-- **The original is never replaced.** It keeps its own key, digest, and length. It is the
-  file produced when a record is released unredacted.
-- **Failure is recorded, not swallowed.** A failed conversion stays visibly unreviewable.
-  A `DerivativeFailure` carries a `permanent` flag, so an empty render is not mistaken for
-  "nothing to withhold".
-- **Conversion is bounded** by a size ceiling and a wall-clock limit, because the input is
-  untrusted.
+- `PREVIEW` records need no rendition and are recorded with state `NONE`.
+- `MEDIA` and `OPAQUE` records are recorded as `UNSUPPORTED` with a stated reason. Time-based
+  media is reviewed with a player, and nothing can render an opaque format.
+- A `CONVERT` record larger than `PRR_DERIVATIVE_MAX_SOURCE_BYTES` is `UNSUPPORTED` before any
+  conversion starts.
+- Otherwise the renderer for the file's suffix or media type runs: an image-to-PDF wrap, a text
+  or HTML-to-text PDF, an email converter shared with Vault ingest, or headless LibreOffice for
+  Office formats. Outlook `.msg` is declined with instructions, because no `.msg` parser is
+  installed.
+
+Three rules hold:
+
+- **The original is never replaced.** The rendition is stored as a new immutable object under
+  its own key and digest, with its own state fields on the record. The original keeps its key,
+  digest, and length, and it is what a record released unredacted delivers.
+- **Failure is recorded, not swallowed.** A `DerivativeError` carries a `permanent` flag.
+  A permanent error (an unopenable file, an unsupported format, a declined `.msg`) sets
+  `UNSUPPORTED`, and a transient one (a missing converter binary, a converter timeout) sets
+  `FAILED`. A renderer exception or an empty render also sets `FAILED`. A failed record stays
+  visibly unreviewable, because an empty document reads to a reviewer as "nothing to withhold".
+- **Conversion is bounded.** The input size ceiling is `PRR_DERIVATIVE_MAX_SOURCE_BYTES`, and
+  LibreOffice runs under `PRR_OFFICE_CONVERTER_TIMEOUT_SECONDS` with a throwaway user profile
+  (its own `HOME` and `-env:UserInstallation`), so concurrent conversions do not share state.
+  The LibreOffice input set is an explicit suffix list, and anything outside it is refused
+  rather than passed to the converter.
+
+Conversion is queued, not run inline. `queue_record_derivative` in
+[`apps/records/scanned_records.py`](../../apps/records/scanned_records.py) sets a `CONVERT`
+record to `PENDING` and enqueues `build_record_derivative`. Vault ingest schedules the same
+call on transaction commit. The safety net is `build_pending_record_derivatives` in
+[`apps/records/tasks.py`](../../apps/records/tasks.py), which the Celery beat schedule runs
+every ten minutes with a limit of 25 records. It picks `CONVERT` records in states `NONE`,
+`PENDING`, or `FAILED` that have no derivative storage key. `UNSUPPORTED` records are not
+retried, so a permanent refusal is not re-attempted every ten minutes. The
+`build_record_derivative` task retries only on an infrastructure fault; conversion outcomes are
+stored on the record.
 
 Video is reported as unsupported rather than rendered, and dead formats get a stated
-reason. Outlook `.msg` files get guidance instead of a fake render. The Celery tasks
-`build_record_derivative` and `build_pending_record_derivatives` in
-[`apps/records/tasks.py`](../../apps/records/tasks.py) drive the queue. `preview.py`
-(`is_previewable`, `has_ready_derivative`, `preview_pdf_metadata`) gives the reviewer a
-verified PDF for the converted or original copy.
+reason. `preview.py` (`is_previewable`, `has_ready_derivative`, `preview_pdf_metadata`) gives the
+reviewer a verified PDF for the converted or original copy. A record is previewable when it has a
+`READY` derivative, or when it is already a PDF within `PRR_RECORD_PREVIEW_MAX_BYTES`. Preview
+rendering is raster-only: `render_pdf_preview_page` returns PNG pages at the configured DPI, each
+verified against its stored digest, and each page render is audited.
 
 ## Reading text without email markup
 
@@ -114,14 +186,25 @@ validation: `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.t
 `apps/records/review.py` owns the reviewer's decisions:
 
 - `review_record` and `bulk_review_records` set a `RecordItem` review state. `_require_reviewer`
-  gates the actor. `bulk_review_records` takes an explicit list of record IDs, capped at
-  `BULK_REVIEW_MAX_ITEMS` (200). It refuses records in the `superseded` state, which a
-  Records Officer sets when an over-broad collection is re-scoped. Those records are decided
-  one at a time through `review_record`. See
+  gates the actor to a reviewer or records officer. A plain review accepts the outcomes
+  `responsive`, `non_responsive`, `duplicate`, and `withheld`. Withholding requires at least one
+  active `ExemptionCitation`, and exemptions may be attached only to a withheld record.
+  Choosing any outcome other than `responsive` requires that no active redaction remains on the
+  record.
+- `bulk_review_records` takes an explicit list of record IDs, capped at `BULK_REVIEW_MAX_ITEMS`
+  (200), and it is all-or-nothing. It covers only `responsive` and `non_responsive`. It refuses
+  the whole action, naming the records, when any selected record is `withheld`, `duplicate`, or
+  `superseded`, because each carries a per-record judgement that one confirmation must not
+  overturn. A `superseded` record left review when a Records Officer re-scoped its collection,
+  and it is decided one at a time through `review_record`. See
   [collection and Vault](collection-and-vault.md#superseding-an-over-broad-collection).
   Filter-driven decisions over larger sets use the preview-then-confirm flow below.
-- `create_redaction` and `void_redaction` add or void a `Redaction`. Every redaction requires
-  an `ExemptionCitation`; a voided redaction keeps its row.
+- Every human decision also writes a `ReviewDecision` row that stores the AI suggestion standing
+  at decision time, so the agreement report can compare human and suggested outcomes. Each
+  decision writes one `record.reviewed` audit row with the record's prior state as `before`.
+- `create_redaction` and `void_redaction` add or void a `Redaction`. A voided redaction keeps its
+  row, its `void_reason`, and its voider. `void_redaction` requires a reason of at least ten
+  characters.
 - `approve_second_review` records the second decision. `RecordItem.second_review_required`
   (in `apps/records/models.py`) is true when a withheld item cites an exemption that
   requires second review, or when any active redaction cites one.
@@ -129,9 +212,22 @@ validation: `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.t
   copy is what the requester receives. Releasing the original `.docx` would ship tracked
   changes and metadata that no box covers, so the reading copy is the thing redacted.
 
+Redaction records carry the citation that the withholding log relies on. `Redaction.exemption`
+and `MediaRedaction.exemption` are non-nullable `ExemptionCitation` foreign keys with
+`on_delete=PROTECT`. The immutable RCW 42.56.210(3) exemption and withholding log is generated
+from these rows and the withheld-record bases by `apps/records/exemption_logs.py`, so a
+redaction without a citation cannot exist to be logged.
+
+Burn-in is a rasterization, not a text overlay. `_rasterize_redactions` applies each active
+redaction as a fill-black annotation on its page, applies the redactions, and renders the page to
+an image that is inserted into a new PDF. The output therefore carries no text layer from the
+original page under a box.
+
 Invariants that tests enforce:
 
 - A redacted record never falls back to original bytes at packaging time.
+- Creating or voiding a redaction, and every review decision, clears the second review and the
+  redacted artifact, so a stale burn-in can never be released.
 - Second review is required before burn-in when the exemption demands it, and the second
   reviewer must be a distinct person. See `test_ferpa_redaction_requires_distinct_second_review_before_burn_in`
   in `apps/records/tests/test_record_review.py`.
@@ -231,8 +327,8 @@ Invariants:
   unchanged set returns the existing render, and a changed set produces a new immutable object.
 - A redacted record never falls back to the original bytes. The original stays as collected
   ([record review](#human-review-and-second-review)).
-- Build refuses when there is no active redaction, and refuses while a required second review
-  is missing. Those are the two `ValidationError`s in `render_redacted_record`.
+- Build refuses when there is no active redaction, and refuses while a required second review is
+  missing. Those are the two `ValidationError`s in `render_redacted_record`.
 
 Focused tests:
 
@@ -254,11 +350,41 @@ Change recipe: a new per-redaction field must pass through `create_redaction` an
 output. Scope: a change to this screen alone does not touch the domain rules, so the backend tests
 above are the ones to run with it. Escalate to the full suite only when a shared service changes.
 
+### Redaction proposal groups
+
+`apps/records/redaction_batches.py` accepts AI-proposed redactions a group at a time, after a
+sampled check. A group is the pending proposals on one case that share one exemption and one
+pattern. It is available only when the in-app setting `PRR_TRUST_REDACTION_MODE` is `batch`, and
+`create_redaction_batch` refuses otherwise. The module has no automatic mode.
+
+- Opening a batch locks the case, draws a random sample of `PRR_TRUST_BATCH_SAMPLE_SIZE`
+  proposals, and decides nothing. A group larger than `MAX_GROUP_PROPOSALS` (2,000) is refused.
+  Opening the same group again returns the open batch. A proposal that already sits in a blocked
+  batch cannot be resampled, so a rejection is never undone by drawing a fresh sample.
+- `decide_redaction_batch` requires a judgment for every sampled proposal and no others. A
+  rejection needs a reason of at least ten characters. Each accepted proposal goes through
+  `accept_redaction_proposal`, and therefore through `create_redaction`, with the proposal's own
+  box and exemption citation.
+- If every sampled proposal is accepted, the batch is `APPLIED` and the remaining proposals are
+  accepted the same way. A proposal that can no longer be accepted is skipped and counted, not
+  forced. If any sampled proposal is rejected, the batch is `BLOCKED`, the sample decisions stand,
+  and the rest stay pending for one-at-a-time review.
+- `build_ready_redacted_records` renders the redacted PDF for every responsive record on a case
+  that has active redactions. It skips a record whose required second review is missing, counts
+  one that cannot be rendered without stopping the others, and writes one
+  `redaction.ready_records_built` audit row even if the run ends early.
+
+The staff API exposes these as the `groups`, `decide`, and `build` actions of
+`apps/api/resources/redaction_batches.py`. `decide` and `build` are human-only handoffs for token
+callers. Focused tests are in `apps/records/tests/test_redaction_batches.py`, which covers the
+sample, the single-rejection block, second review staying required, and token handoff.
+
 ## Keyboard review in the case Review tab
 
 `ReviewFlight` (`frontend/src/case/ReviewFlight.tsx`) is the case workspace's Review stage:
 `CaseWorkspace.tsx` mounts it through `ReviewStage` when the segment is `review`.
 `CASE_TAB_ROLES.review` in `frontend/src/nav.ts` limits the stage to records officers and
+<!-- openwiki: broken internal link [case-workspace.md#case-stage-rail] heading anchor "case-stage-rail" does not exist in "case-workspace.md". Fix the href or restore the target, then delete this comment. -->
 reviewers ([case stage rail](case-workspace.md#case-stage-rail)). The screen lists one
 request's records beside their preview, and each key sends one decision:
 
@@ -397,7 +523,8 @@ The decision is allowed but expensive:
 
 - It refuses a record that *can* be displayed. If a renderer exists, the reviewer must look
   at the contents, not describe them.
-- It needs a named, authenticated actor and one `OpaqueRecordDisposition.Basis` value.
+- It needs a named, authenticated actor and one `OpaqueRecordDisposition.Basis` value. The three
+  bases are `opened_elsewhere`, `described_by_custodian`, and `not_inspectable`.
 - The reasoning must be at least `MIN_OPAQUE_REASONING` characters (80). It is the whole
   evidentiary basis for deciding a record nobody could open.
 - The outcome is `RESPONSIVE`, `NON_RESPONSIVE`, or `WITHHELD`. Withholding requires an
@@ -415,13 +542,19 @@ Time-based media cannot be reduced to pages, so `apps/records/media_review.py` h
 path. The rules mirror paper review:
 
 - Every redaction cites an exemption, and the released copy is a new derived object.
-- Redaction is applied by re-encoding. Obscuring a region or muting audio is applied only to
-  intervals a human marked. `create_media_redaction` validates the interval, region, and
-  citation. `void_media_redaction` voids a mark with a reason.
+- Redaction is applied by re-encoding. A reviewer marks each interval with one treatment:
+  cut the interval, mute its audio, obscure the whole frame, or obscure a normalized region. Obscuring a region or muting audio is
+  applied only to intervals a human marked. `create_media_redaction` validates the interval, the
+  normalized region, and the citation, and it is refused for records that are not audio or video.
+  `void_media_redaction` voids a mark with a reason of at least ten characters.
 - **Face detection is deliberately absent.** An automated blur that misses one frame would
   disclose a person, and no reviewer can verify a negative across thousands of frames.
 - `render_media_redactions` refuses a record that is not media, refuses before a responsive
   verdict, refuses when nothing is marked, and refuses a redaction past the end of the media.
+  It re-encodes with `libx264` and `aac` rather than copying streams, because a stream copy would
+  keep the frames the redaction was meant to remove. Cut intervals are removed from both the
+  video and audio streams. The rendered copy is stored under its own digest, and
+  `_media_redaction_manifest` records the source digest and each applied redaction.
 - `probe_media` uses external media tools. A missing tool raises `MediaToolUnavailable`, so
   nothing can be claimed about a file that was never inspected.
 
@@ -436,7 +569,8 @@ with basename `media-redaction`.
 - Do not make a derivative replace the original, and do not let a failed render look empty.
   Keep `test_derivatives.py` passing for both.
 - Keep second review and citation requirements on the reviewer side. Do not move them into
-  an advisory path.
+  an advisory path. A redaction group may be accepted only through the sampled batch path, not
+  by an advisory run.
 - An opaque disposition should not become a convenience for "cannot open". Keep the reasoning
   floor and the refusal for renderable records.
 - Scope: a change to redaction rendering may touch installment packaging. Run

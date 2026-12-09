@@ -1,5 +1,5 @@
 # gitleaks baseline for the public repository, which starts from the single
-# snapshot commit below. Reviewed 2026-11-01 (Hagel). One fingerprint per line.
+# snapshot commit below. Reviewed (the CIO, 2026-11-01). One fingerprint per line.
 # New findings are NOT covered: anything not listed here still fails security-scan.
 #
 # All 11 are false positives carried over from the private repository's reviewed
@@ -18,7 +18,7 @@
 3a4076f680bd99141be5c2e11682ceeb59b5a2ed:frontend/src/pages/IdentitySettings.test.tsx:generic-api-key:137
 3a4076f680bd99141be5c2e11682ceeb59b5a2ed:frontend/src/pages/IdentitySettings.test.tsx:generic-api-key:55
 #
-# Added 2026-11-09 at Hagel's request: commit 7d409bd (feat/aware-video-holds,
+# Added 2026-11-09 at the CIO's request: commit 7d409bd (feat/aware-video-holds,
 # PR #105) holds a made-up Aware test-double password, since replaced with
 # "not-a-real-password". The scan reads every branch, so main lists it too.
 7d409bdcf71a8425c5dde198d195b0f7a5eb4b6a:apps/integrations/avigilon/tests/fakes.py:generic-api-key:31

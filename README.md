@@ -7,7 +7,7 @@ the product: deadline math, exemption handling, and the audit trail are
 legal artifacts, so they live in code where they can be enforced at the
 database level and proven by tests.
 
-**Owner:** Kris Hagel (@krishagel), CIO. Tier A (production) under the
+**Owner:** the CIO (@krishagel). Tier A (production) under the
 district's [development standards](https://github.com/psd401/psd-dev-standards).
 
 **Status (verified 2026-08-02):** Phase 1, the React staff workspace, direct

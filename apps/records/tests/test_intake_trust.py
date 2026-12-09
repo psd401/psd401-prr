@@ -4,7 +4,7 @@ With a label's trust mode set to ``auto``, an automatic intake classification
 of ``spam`` or ``non_request`` at or above the confidence floor closes an
 email-created case as non-request with no human actor. Nothing is sent to the
 requester, Records Officers are notified, and one click reopens the case.
-No other label can be auto-applied (Hagel, 2026-11-05).
+No other label can be auto-applied (the CIO, 2026-11-05).
 """
 
 from unittest.mock import patch

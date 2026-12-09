@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:25497007f0d82ceeed2e5b6ea66fd19458731c2fc1454e54daa2d176dbd51782",
+  "claims": [
+    {
+      "id": "claim_41489c1e804c45d6a09e00d6f78062c1",
+      "statement": "A presented personal access token has the form prr_pat_<prefix>_<secret>, where the prefix is 12 hex characters and the secret is URL-safe random text; the database stores only a unique prefix and a unique SHA-256 hash of the full presented string, never the raw secret.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/access_tokens.py#L92-L99",
+          "version": "repo-lines-v1:sha256:ca0020b4358d419eff9d0aeb3a1477148caaef6a98d1903323e787ffbd9b1f72:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjgyZGQ5MDQ5NTRkYzg2ODlkMTQ1MWVjMTI5MWQ0ZTc0MDRiMGQxYTQ4N2IyMjA4YTY5MzZiZGM2NGUxYTg4YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjU2OWNiMDkyODBlZTA3ODE5NDVlNDhkNDA0MWJkMmRmYWFlNjkxYWQyZWFiZjVkM2NiYTA4NDZjNzIxNmNhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2IxODQ0ZmFkMjc3Nzg3YzNmOGRmNWIzNDFlY2Y3MjIzZjU1NDljODRmMjcyZTE5N2NiMTQxMjZmMDJjNzc2OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODUzN2JhYmQ3NTcyZjQyYzlkY2JkMzI1M2NjMmE1Y2U1YTE5NWMyOWNjNDE3ZThlODBmNzMxZDdmYmNlMDBhZCJ9"
+        },
+        {
+          "resource": "repo://apps/api/models.py",
+          "version": "repo-file-v1:sha256:9e90f1c7ce77768c3f41dfed1723a4e1be526a394f72ae184692d5fe32c62539"
+        }
+      ]
+    },
+    {
+      "id": "claim_eca32ae6564a4b6f9af56c84e33e3458",
+      "statement": "The full token secret is returned only in the create and rotate responses; the list and metadata serializers expose name, prefix, timestamps, and revocation fields but not the secret, and audit rows omit key material.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/access_tokens.py",
+          "version": "repo-file-v1:sha256:602d8f4463f24e91d569142912efc699105171fed658ddc75b0945231b3dd58d"
+        }
+      ]
+    },
+    {
+      "id": "claim_3b0a9c9231a249849b06e1ab0adf7242",
+      "statement": "Token lifecycle operations (list, create, rotate, revoke) are admitted only for session-authenticated, role-mapped active staff; a token caller, including a scoped service token, is answered with a human_only_handoff requiring role_mapped_staff instead of performing the operation.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/access_tokens.py#L32-L41",
+          "version": "repo-lines-v1:sha256:7c8c18b4f5ac110b684eefe5b6ea7adf47a3e7f3e39047ab9c3330b6a57c845c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyMWE4ZmEyOGY0NzI4YzQzODE1MmUyNGZlM2NmODhkNzY5NzJjMzJmYzk0MDU3NDMyOTQxMDMwODA1OTM1OGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyMGY3ZjUyOTRiNDQ1Yjg4MTIyZDc0MmEyMzIyYmFmZTE2ZjZmZjZmOWMwZjU5YWNjY2Q4MGJkZTdjMGY5OGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5MjZjNmM2NTgyNGI0YTE5YzU4MDM0MDU5NDc4MWQ1ZWNiNGJmZTk2MDAyMGRiYWQxNmZjM2ZlNmVmNTI3YWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4ZTk0NDc0MzJmYzM1YTFkMTJjNTQ5ZTg3ZGViOGQ0ZmUzYzI5YzllOWQ2M2ZmZjdlZjEzNjA1YjczYWIzOTEifQ"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_personal_api_tokens.py#L356-L415",
+          "version": "repo-lines-v1:sha256:c29d2cd677704f28e8d0df265210621472e5a6accbc61f1d07b2143beda53357:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMjZiMjg4OTRmYTZmMTdjMGFlNzRjOTU0OThkMmI0OTAxNTJmNzM3YmQ0NWVjZjcyYzI1YWY2ODAxODJkNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmYmFjNmU0ZGY0ZDQ5MDJkZTNhODc4MmVkMDhkZjk2NDY2NjBiOWExY2U1OGFjNDQ2MDcyMzZlNGIxY2Y3YTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5ZWRhOTVhMDUwOTEyNWU3YmQ3ODcyMjJiNzY1NjkyMDRjMjZkNDZiYjRkZWUxOWVkMzQxOGQzODhjYTNmYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlMGYzZmE5ZTE3ZDY3MWU0MDFmMjI5MmEwM2RiNDdhN2NjNWZmYzA1YzQ2NmQxNTYzNzU0N2ZmNDlmZjY4YTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_de59fd5324d8494fbf13e3fe0f6a0e66",
+      "statement": "Token authentication fails closed: a presented token must match a stored hash (compared in constant time), must not be revoked (token_revoked), must not be expired (token_expired), and its owner must be active; any other mismatch or malformed token is invalid_token.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/authentication.py#L55-L123",
+          "version": "repo-lines-v1:sha256:422afeafe4942d8879c11e7f52a596a5f395dd79e903350785dfbf8110147814:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2OTkwYjkxYWRhZmI4OWVjNTZhYTQyYWEyMGQ1OTgxNjUxMGM1OGY3MGY5NjZhNzBkM2FlNzIxMjA1MDAyNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjYzIzMThiN2Q0OWFmZDFiM2I0NmRhYzhkMjIwNTVkZjA5ZGE4ODkwZWRjZjg2MjU0OGU0NTRhNmIxMjU1MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4MzRjYTliNzEwMmY3MzU5NTU2YTc0MzI2OWEzNDM1MWNhMWNlMjUxMDEyNTdiMDFjYWU3NDUwNjAxM2QwZmYifQ"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_personal_api_tokens.py#L221-L252",
+          "version": "repo-lines-v1:sha256:378db3c47851664e6e8a269586529d1cd29c19ec357d7d51b5fc1e9e14d38b23:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3NmJlYzEyNTg4MWQ1MjQzMjNjZjEwN2JiODk2YTc5MmRjZGJhMmFkOTYzZTQ0MzI0N2NjZGVmNjY2YWJhYjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxOGRiYTAyNjI3OTFhYmQ4ZWI1ZTc1ZDc3ODMyZWE1ODRmNzUxMzcyOWIzNmQ4MGUxMTRkYThiMjBiMGI4YzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkNDZmMmMzMGM3MjRmMThiZTUwMWYxNzZhMjY4MzY0MTgxMmI2MjljMDRlZWQ3MGIwYjg5OGI1NDFhZGZiNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjNDVhMzYzYTM4YWNkYzY3MWExODRmNDgzYWU3OWIxMzQxZjU0M2Q5NjljMTY2MWNhM2I5NzMzNTg0ODU1N2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_34b2d865bca34855a4ebf6cbae659064",
+      "statement": "Per-person token limits are registry settings: lifetime is bounded by PRR_PERSONAL_TOKEN_MAX_LIFETIME_DAYS (default 90), the number of live tokens by PRR_PERSONAL_TOKEN_MAX_ACTIVE (default 5), and creation rate by PRR_PERSONAL_TOKEN_CREATE_RATE through PersonalAccessTokenCreateThrottle; lowering the active limit does not revoke tokens already issued.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/throttles.py",
+          "version": "repo-file-v1:sha256:c33583361b18e3f188ebce5188fc578d7587e02b02908ab3ace21b5437b26093"
+        },
+        {
+          "resource": "repo://apps/configuration/registry.py#L1779-L1830",
+          "version": "repo-lines-v1:sha256:9a073a18f69202aec9cc695667e20d94b4cf97b605022ab950c831c860457679:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmZjk5NzcwMDQxYTE2ZWU5YWI1Yjk2NWFkNzg0NWZlODUxYWU5ZWYxYjIzMmIwNWRmMDVmNDUxYjJkN2VmZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0NWQ3MWRhMGNhNWZmMTlkNjdmOWUxOGNkOTI5OWVmMmQwOGMyOWJjOWRmZGU0NjhhNzM4NmJmZDVmZTQ3MDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxNzUyMzVkYmZkNzI0YTlmZTQ2ZTBkNmEyNDNlNDVjOWMyMzNhZmMzZGM3NWE3NGVmZjMxODlkZDYyYjVjZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2YTg2MGY3NjJkNmQ5NDAwNzg4NzZlODlkYTk4MTk4YjhkMTJjOWNlODJhZjc3NGE1YzI0NWI0Y2I2ODZiNjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9c49e719a43d4737849355767ac17a18",
+      "statement": "Create and rotate lock the owning user row before counting live unexpired tokens, so concurrent creates cannot exceed the active-token limit; a PostgreSQL race test verifies that one of two concurrent creates is rejected at a limit of one.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/access_tokens.py#L122-L139",
+          "version": "repo-lines-v1:sha256:9dc59e6c60811fafe02559a3d87c3112ad54f55ef578699d45e6125a907ba7d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2YTBkMmFkMDY4MTUzOWUxMzgyNGYxNmViNzVlYjcyOTk1Y2Q5N2EyYjc4ZGFmOTdlOTc0NjNiM2RlN2JkMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4ZmQwZmJmYWFmYzlmM2Y3NGQzZjZlNWFkMTkxODkwYTU5YzQ4NjQzNmYzZDgyNDQ2ZmJkNTg5NDBlN2JiMDkifQ"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_personal_api_tokens_concurrency.py",
+          "version": "repo-file-v1:sha256:9b1cfd0da41bec68bb9d2656824db2a91e6a7e39792f0a5973ba24383d81bb5c"
+        }
+      ]
+    },
+    {
+      "id": "claim_2a10bf5c8ace4ff8965eda0d37abb9ec",
+      "statement": "Rotation refuses revoked tokens, revokes the previous token before issuing its replacement, excludes the replaced token from the active-capacity count, and gives the replacement the smaller of the original lifetime (rounded up to whole days) and the current maximum lifetime.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/access_tokens.py#L226-L284",
+          "version": "repo-lines-v1:sha256:1c173ddac800199587f52e08219f040d05974cf971fe26055a178a97d420f3da:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3NjQyNGVkMWY0MzZhNWI5M2I0NzYyNzg0OWI3NzY1ZmZmMDcxNWJlZGUxMjRjN2I2NmJiMjgxMzQ1ZmYxNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzZGYyYWNmMDZlOGMzZjAzYzcxMzVjNmU4YWM1YTljYTU0MzJhYmUwNmE3NGFjYTBmZGQ5YTUzYTAwOGY5ODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1NmMzOWMyYWFmNWQ1ZGU5NDk3ODIxMTNhOWNhMDY3ZTQyMjViMjhhYzY2ZTg3OTAwZDg1ZWNjYjQ2NzE3YTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7cce87f11d3d4e829fdaface78f52d88",
+      "statement": "Revocation sets revoked_at and writes an identity.personal_api_token_revoked audit row only on the first revoke; repeated revokes return 204 without changing the row, and rotations and creations write identity.personal_api_token_rotated and identity.personal_api_token_created audit rows.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/access_tokens.py#L286-L318",
+          "version": "repo-lines-v1:sha256:a1ae0133c1117fba538145345fbc8df25e46f2b061e205ba73a2dee2301258ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ZGZiNTM0MjdkYzNiNWEwMzE2NmIwODhlNTJkMWYzYzkyYTRhMzdkNDU0NGY5ODE4NGU4MzZiNWZjMWQ5NjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxYjQ0OTYxN2U1MTJlNDYzOGQwMTM2NGRiNGVkZjcxNjg2NzkyNjMyZjYwNmJmMzM3MGI0ZmM4Y2IxZjM4M2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2YzcyMjhjMTM4ZWM3MTlmY2I1OTgwMTlhM2RmN2M2Mzg5ODQ5MjA1YzcxNzFhNTJiZTY4MTNlMjhhMTRjNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c37d0a464ccf49c2938f5c07f84a4278",
+      "statement": "Live token names are unique per person case-insensitively, enforced by a partial unique database constraint on non-revoked rows and by a field error in the API.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/access_tokens.py#L192-L205",
+          "version": "repo-lines-v1:sha256:579a6530b704125fb93caaa22c4e78fba7da7db900eda2b9d666fd65b81a60aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxZWYzNTJjMzBkY2NkNTRmMDU1NDMxMjg1OWYyZWQ0N2YzMGRjOTQ3Mzc3OGE2ODgzYmE3YjYzMGQwNGJiYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1YmIyMWFhYzRiNWM3ZDgzZTE4NmQ4NjI3MjA0NTQxY2E4YTNhMGFmMjk4YTIzNjViY2FhOWUxNTFkYTNhZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyZmFlMzZhZDA4ZTM1MzEyYTBmMWY0ODgwMGNmZWUzOWQ4Y2Y3OTBlYTJmMmE2Zjc1ZDk4Yzk1Y2E3ZDAzNDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmMDUwODYwNGRjMTUzOTc5MWY3NDA4ZGU4MzIxODA2MzIwNTcyMTY2MGI3YWUxYTQ1Mzk5ZjNiNDdlN2JjZTEifQ"
+        },
+        {
+          "resource": "repo://apps/api/models.py",
+          "version": "repo-file-v1:sha256:9e90f1c7ce77768c3f41dfed1723a4e1be526a394f72ae184692d5fe32c62539"
+        }
+      ]
+    },
+    {
+      "id": "claim_0c61a960550742f099d3a0b342dd9efd",
+      "statement": "A token's last_used_at is written through a conditional update only when the previous value is older than PRR_PERSONAL_TOKEN_LAST_USED_WINDOW_SECONDS, so frequent calls do not write on every request.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/authentication.py#L113-L123",
+          "version": "repo-lines-v1:sha256:39618dec48df459cad69e9bd23c168a018ca167dcf4a49c0d40548edf71b361c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkY2JiNGNhMWU2NGExMzUxNzg2NTFhZmNlZjdiMTI3ODVhMTlmMjk5ODY0YWIxMDFkNDljODc0Yjk4YTQxYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwYjgwZjRkMjgxNDMxOTI3MGYyNGE0YjdhNWQ3ZmI1MWMxZTk5OGYyYmIzYjk0MTZjMjllNjVkZjRkZjAxNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4MzRjYTliNzEwMmY3MzU5NTU2YTc0MzI2OWEzNDM1MWNhMWNlMjUxMDEyNTdiMDFjYWU3NDUwNjAxM2QwZmYifQ"
+        },
+        {
+          "resource": "repo://apps/configuration/registry.py",
+          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+        }
+      ]
+    },
+    {
+      "id": "claim_121c6a593f4e4eb785941a2208074b6b",
+      "statement": "A personal token does not outlive its owner's staff role: each use re-derives authorization, and a removed Google group membership makes the token request return 403 (test_personal_token_cannot_outlive_google_group_removal).",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_personal_api_tokens.py#L484-L500",
+          "version": "repo-lines-v1:sha256:dd5a65507008a55d88af3eb98b7e2ba461f65cff2add369bcddd61e0061ddd34:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTlhNWEzYzQ3ZjU5NDU1ZWRlNGIzYTViMTEyZTEyMGI4ODI4NTVkMWY4MWI3ZGRhYjk1ZGM0NjJlNmM3OTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5YzEwMjkxMWMwMTZlMzcxNWQwMGZmN2NiZWU1NzY4MmE4YmJkYjNkZjcxNzY4ZWUwNWEyMzJjODZlNTE5ZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlYWRiZWQ0MDY4OTJjMmZiMzM3NTYxZmQ1NWIxZGMwMjExYTUyZjRhNjk3M2VjOTkzZjRkY2M0MDE4N2Q0M2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8c1ad4d516f349d7913b4dc84a2e0473",
+      "statement": "Hosted MCP accepts only a Token-scheme Authorization header, preflights the credential through a safe staff REST read before any MCP handshake or tool runs, returns 401 for rejected credentials and 503 when the staff API faults, and forwards the same credential to each REST call.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/mcp/hosted.py",
+          "version": "repo-file-v1:sha256:88721acc0450c22051afa6462734f1eddaa45d4055e83d5d6153fbd08ac1663d"
+        }
+      ]
+    },
+    {
+      "id": "claim_3943c905a80f4187810ee85344089148",
+      "statement": "Every gated MCP write method requires the caller's credential to carry the prr_pat_ marker of an attributed personal token; any other credential, including the shared read-only MCP identity, raises a PermissionError before any request is made, and the stdio server registers only read methods.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_mcp_write_tools.py#L528-L590",
+          "version": "repo-lines-v1:sha256:6cccce79098a462025fbd8a16f036dced61c459c3de6a94a61d6fe2de3402de0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMTJkZmRlYTBlOGFiYmJkZGQ4M2YyMzI1MTJkYjM2Y2I1YzlmNTAxMjk0ZDdlYzhkZjQ1MzE1MjY4ODZjYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwY2RlZDk0ZmY4NDU5NjhjY2UwYmZmZjUzZGZiM2Y5ZTQ2YThlZjY3NjgxYzMwNzk0MTZmODc4ZmExOTA4ZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhNTZkOWI2YTYxODhmZTAwMzY4NDNlZDMyMGVkZGFhMmYwNDcyMThiMDMwMDNjMjhjZDcyYTE3NTAyMjgzY2UifQ"
+        },
+        {
+          "resource": "repo://integrations/mcp/client.py#L1-L20",
+          "version": "repo-lines-v1:sha256:32c337b86091c17a4d0e5b82848b91880932593f788649b67d500d8c0f966549:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyY2I4MjMxYzYwYjBhMTY2ZjA3MGFmNTcwYzA2NGM4ZmYxM2QzNGE3MDY1ZmJkYmY1Y2JkNjRmOGQ1MjI2OTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzODRiZmRiMmRmMzgwYjY1NTdjYzdhNzFkMTY4OTE0MTViY2NhYTg3Njk5NDA2ZTIzNmY3NTJjNjQxNTM4OWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4Y2ZlNjA4NWY5YjE2NjdmM2U2ZmRiODliOWMxZGMzOTk4ZDY5NDM4NGIzNGUxM2FmYTJhMjFkZDc4OWQwZWYifQ"
+        },
+        {
+          "resource": "repo://integrations/mcp/client.py#L366-L373",
+          "version": "repo-lines-v1:sha256:97b423bb4bf207e2b506cabeb73160c029c33410180b2389c0b4acd6004bbfd6:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODY5MTc4MzFjOGVlNDlhMGRhNGRiYjVhYzNmNmZhZTU2YWIxMDU0NjAwYjhhOTViZDVlZTM0OGU2ZGNiODY2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUwMzJlOTY0ZDA5MzIzNTFlNWQxODUyNjkyODFiMTcxYTNhMDliMDhiMjg2ZTY2MWVhNDcwMzIzYzgyZWI0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGE5YTY2OTEwZWUwZjJjYjk4NGU0ZmExOWJjNTA4NDhmYjk5MGE0M2MzNDQ4ODJkMGE4NGNmZDYzNzliNGFjNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGQyYWMzNGNmYTMxMWI5ZWZhYzgxODA5YjM1OWU0Yjg3NDYzNGNiZTM4NWFkYzhiZTI4NGU4OTg4YTkwNmM2MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e69de3be795d4f6b90917bed14c7c160",
+      "statement": "The shared read-only MCP identity is an exact-scope nonstaff principal: provisioning grants only records.read_staff_api and refuses to repurpose an account that is staff, superuser, has a usable password, belongs to a group, or holds other direct permissions; an exact match check is used on every identity validation.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/service_identities.py",
+          "version": "repo-file-v1:sha256:adae61be6c2966ee0137b0a663797f5fdc0aba4583650006eded6ad8a12f0563"
+        }
+      ]
+    },
+    {
+      "id": "claim_b74faf9f9c3f4eac9e6bf52f2c2537e1",
+      "statement": "Migration 0004 revokes legacy plaintext staff tokens and keeps exact-scope service tokens, and the legacy plaintext self-service route is removed.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_personal_api_tokens.py#L458-L482",
+          "version": "repo-lines-v1:sha256:8964d9d43ff1c8f4543f9229ed17aee36b0ccd6529f8fb2671117598a452c74b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiNzdiNGYyZWFiMTE0OWRiN2NhYzYwZjkxYmE4ODI5ZGY5YTk2NjUzZWVhNDBlZmJjZjk4M2Q2MmJjNjU0YmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmMmFhNDZhODgxMjEyYzU4ZTk3NDU2NDE5ZDBhMDExMGM0YTJhOWViMDdiNWZkNzc3N2Q5ZDk5M2ZmNzkyNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhZGI3MTc2YjVkOGUxZWY1Y2JiODM2ODBmNjY5ZjBiYjUxYmIxZjZhNmRlODU1ODYwODQwZjQwYjM4NWYxMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4MmNmZDIyNWYyMTA2ZGRjMjU5YjBlYTY0ODViZjhiYTY2M2EyYjczYzdjYzFiZDc2Njc0OGI1ZDEwY2U3MzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ce2dd1b0b1a544499366c8a7c124ea80",
+      "statement": "The CLI reads the personal token only from the PRR_API_TOKEN environment variable or an explicit option, and maps invalid, expired, and revoked token responses to messages directing the holder to mint or rotate a token on the Agent access screen.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_cli_client.py",
+          "version": "repo-file-v1:sha256:a8733bf5e4527b9bdcb7be137a9cb40bc063146376780cda5fa75e79b44627bf"
+        },
+        {
+          "resource": "repo://integrations/cli/prr.py#L169-L184",
+          "version": "repo-lines-v1:sha256:4293318c3dbea6eec68bb9c4820d0f5512d519296148b882850de4804a6e645e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhZDBkYWVjY2E3MTFhYzUwMDg5Mjk0NmM1NmQxODc3ZWI3ZTUyOTc3OWNkNzkwMmQxNmRmYWZiYjVlYWVhYzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NjY2ODhlNzMzMzVkYWIyYjg2NTZlNDU2NjQ1NDcxMGRhYTAwYzMyODNjYTAxOTI5YzhhMjgyYjMwMzJmMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiYmIyMGYzYWQxMWJlN2ZjNjY0N2U2NDcyMjcyYjNjNjNiNDJkMTM2NzQwODI3ZGQ1OGUzNjdlMzVmZDA0YjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkNzA2MDNiYmEwODAwNGU2NjI1NWFkMWQ1MDMxMWE1ZDMzNDE4NzJhNWIzMmVhZDVlYTgxYWNjNmJiMmEwMzAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c7cf8f6a31ff45899555b0b4206d6f46",
+      "statement": "Secrets are not committed to the repository: token values are issued at runtime, and source, the CLI and MCP READMEs, and documentation contain only placeholder forms such as prr_pat_…, and the security guidance forbids placing credentials in source control, logs, or query strings.",
+      "evidence": [
+        {
+          "resource": "repo://docs/security.md",
+          "version": "repo-file-v1:sha256:12dfbc08ed2af05b4759212964257e6601fa96b130943644649ab9869224317a"
+        },
+        {
+          "resource": "repo://integrations/cli/README.md",
+          "version": "repo-file-v1:sha256:b16de76e8479a14f6c76434e443abef3c141406993a46dfc180c43172982d6a2"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

@@ -451,3 +451,62 @@ class CaseStateFilterTests(StaffApiTestCase):
             "/api/staff/correspondence/", {"case_state": "sideways"}
         )
         self.assertEqual(response.status_code, 400, response.content)
+
+
+class RequestListFocusTests(CaseInboxViewTests):
+    """The Requests page filters: one list, narrowed by what needs doing."""
+
+    def focused_numbers(self, **params):
+        response = self.client.get("/api/staff/requests/", params)
+        self.assertEqual(response.status_code, 200, response.content)
+        return [row["number"] for row in response.json()["results"]]
+
+    def test_new_email_shows_only_cases_with_unhandled_requester_email(self):
+        self.assertEqual(
+            self.focused_numbers(queue="inbox", focus="new_email"),
+            [self.emailed.number],
+        )
+
+    def test_assigned_to_me_shows_cases_the_officer_owns(self):
+        type(self.web).objects.filter(pk=self.web.pk).update(
+            assigned_officer=self.officer
+        )
+
+        self.assertEqual(
+            self.focused_numbers(queue="inbox", focus="mine"), [self.web.number]
+        )
+
+    def test_focus_also_narrows_the_closed_list(self):
+        self.assertEqual(self.focused_numbers(status="closed", focus="new_email"), [])
+
+    def test_an_unknown_focus_is_refused(self):
+        response = self.client.get(
+            "/api/staff/requests/", {"queue": "inbox", "focus": "nope"}
+        )
+        self.assertEqual(response.status_code, 400)
+
+
+class RequestListQueryShapeTests(CaseInboxViewTests):
+    """The open-requests list must not GROUP BY every row of the case query.
+
+    Counting waiting email with a join + Count() grouped the whole annotated
+    case query (due dates, subject, latest note) by every selected column; on
+    production Postgres that took ~5s for 109 open requests while the same
+    list without it took 0.3s. Correlated subqueries keep it per row.
+    """
+
+    def test_open_requests_list_does_not_group_the_case_query(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get("/api/staff/requests/", {"queue": "inbox"})
+        self.assertEqual(response.status_code, 200, response.content)
+        grouped = [
+            query["sql"]
+            for query in queries.captured_queries
+            # The outer case query grouping by its own columns is the slow
+            # shape; a GROUP BY inside a per-row subquery is not.
+            if 'GROUP BY "records_publicrecordsrequest"' in query["sql"]
+        ]
+        self.assertEqual(grouped, [])
