@@ -78,7 +78,9 @@ class PreservationRefused(ValueError):
         self.message = message
 
 
-BOOKMARK_NAME_MAX_LENGTH = 100
+# Aware refuses a bookmark name over 40 characters with HTTP 400 (the longest
+# of the tenant's 166 names on 2026-12-03 was exactly 40).
+BOOKMARK_NAME_MAX_LENGTH = 40
 BOOKMARK_DESCRIPTION = (
     "Public Records Act preservation hold. Do not delete. "
     "Managed by the PRR system."

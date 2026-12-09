@@ -1,6 +1,6 @@
 # PRR Staff Web UI — Design
 
-Date: 2026-07-07. Approved by Reese in session (design sections 1-4); Reese
+Date: 2026-07-07. Approved by the Server Systems Engineer in session (design sections 1-4); the Server Systems Engineer
 waived the spec-review and plan-review gates ("just get it built so I have a
 demo"). This doc records the approved design for the build. Implementation
 update (2026-07-22): the planned Google identity phase is complete using direct
@@ -20,7 +20,7 @@ application and removed the retired external workflow and webhook surfaces.
 - **Auth**: Django sessions remain the application session layer. Deployed
   sessions start through Google OIDC; local development retains the branded
   password login without cloud credentials.
-- **Architecture**: React SPA + DRF (Reese's call over the server-rendered
+- **Architecture**: React SPA + DRF (the Server Systems Engineer's call over the server-rendered
   recommendation). Compliance logic stays server-side.
 
 ## Shape: one repo, one deploy
