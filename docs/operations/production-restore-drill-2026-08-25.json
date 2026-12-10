@@ -12,7 +12,7 @@
     "host_ingress": "none",
     "production_host": false
   },
-  "operator_arn": "arn:aws:sts::338414773271:assumed-role/AWSReservedSSO_AWSAdministratorAccess_2fafd9a1fbc2f07b/[redacted-operator]",
+  "operator_arn": "arn:aws:sts::123456789012:assumed-role/AWSReservedSSO_AWSAdministratorAccess_2fafd9a1fbc2f07b/[redacted-operator]",
   "schema_version": 2,
   "status": "verified",
   "temporary_stack_deleted": true,

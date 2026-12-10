@@ -361,7 +361,7 @@ class PublicIntakeEndpointTests(TestCase):
 
         request = RequestFactory().get(
             "/",
-            REMOTE_ADDR="172.18.0.5",
+            REMOTE_ADDR="192.0.2.5",
             HTTP_X_FORWARDED_FOR="198.51.100.7, 203.0.113.40",
         )
 
