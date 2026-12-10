@@ -9,7 +9,7 @@ function stateTemplate(): Template {
   const app = new App();
   const stack = new TerraformStateStack(app, "psd401-prr-terraform-state", {
     env: {
-      account: "338414773271",
+      account: "123456789012",
       region: "us-west-2",
     },
   });
@@ -26,7 +26,7 @@ describe("shared Terraform state", () => {
       DeletionPolicy: "Retain",
       UpdateReplacePolicy: "Retain",
       Properties: {
-        BucketName: "psd401-prr-terraform-state-338414773271",
+        BucketName: "psd401-prr-terraform-state-123456789012",
         BucketEncryption: {
           ServerSideEncryptionConfiguration: [
             {

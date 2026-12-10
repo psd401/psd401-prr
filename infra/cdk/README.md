@@ -1,6 +1,10 @@
 # AWS hosting CDK
 
-Three stacks in account `338414773271`, `us-west-2`:
+> Values in angle brackets (`<aws-account-id>`) stand in for internal names and addresses
+> (standards/22 Part E). This repo is not private, so it keeps no `docs/restricted/`;
+> the values are with each system's owner.
+
+Three stacks in account `<aws-account-id>`, `us-west-2`:
 
 - **`psd401-prr-prod`** hosts production at `https://prr.psd401.net`: a
   dedicated t3a.large host in a subnet whose only route leaves through the
@@ -82,7 +86,7 @@ lookup and the subnet tag lookup are cached in the committed
 alongside a maintenance window:
 
 ```text
-bunx cdk context --reset "ssm:account=338414773271:parameterName=/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id:region=us-west-2"
+bunx cdk context --reset "ssm:account=<aws-account-id>:parameterName=/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id:region=us-west-2"
 bunx cdk synth
 ```
 
