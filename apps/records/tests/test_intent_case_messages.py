@@ -399,3 +399,37 @@ class IntentOutputLimitsTests(TestCase):
                 "flood", field="required_search_terms",
                 maximum_items=5, maximum_length=200,
             )
+
+    def test_the_instruction_states_every_text_and_list_limit(self):
+        system_message = _advisory_system_message(AdvisoryRun.Kind.REQUEST_INTENT)
+
+        for limit in (
+            "summary is at most 1000 characters",
+            "each search term is at most 200 characters",
+            "at most 10 clarification_questions",
+            "each at most 500 characters",
+            "each narrowing option has at most 10 terms",
+            "its rationale at most 500 characters",
+            "at most 20 record_system_slugs",
+            "at most 20 custodians",
+            "at most 10 sender_domains",
+            "at most 30 exclude_senders",
+            "scope_rationale is at most 1000 characters",
+        ):
+            self.assertIn(limit, system_message)
+
+    def test_a_long_text_records_its_length_never_its_content(self):
+        from apps.records.advisory_ai import AdvisoryOutputInvalid, _bounded_string
+
+        with self.assertRaises(AdvisoryOutputInvalid) as caught:
+            _bounded_string("secret-summary " * 100, field="summary", maximum=1000)
+
+        message = str(caught.exception)
+        self.assertIn("summary exceeds 1000 characters (got 1,499)", message)
+        self.assertNotIn("secret-summary", message)
+
+    def test_an_empty_text_says_it_is_empty(self):
+        from apps.records.advisory_ai import AdvisoryOutputInvalid, _bounded_string
+
+        with self.assertRaisesMessage(AdvisoryOutputInvalid, "summary is empty."):
+            _bounded_string("   ", field="summary", maximum=1000)

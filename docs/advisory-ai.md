@@ -599,9 +599,12 @@ do not fit, the newest are kept. Either cut marks
 the input as truncated. A new message on the case changes the input
 fingerprint, so a run queued before it arrived fails as `source_changed`.
 
-When the model returns a list the validator rejects, the run's failure detail
-names the list and its shape (its type, or its item count against the limit),
-never its text.
+The instruction states every limit the validator enforces on intent output
+(list sizes, term and question lengths, the 1,000-character summary and scope
+rationale), because one value over any limit discards the whole answer. When
+the model returns a value the validator rejects, the run's failure detail
+names the field and its shape (its type, its item count against the limit,
+empty, or its length against the limit), never its text.
 
 ## Case titles
 
