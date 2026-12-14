@@ -1,9 +1,20 @@
 # ABOUTME: Static contract for the deliberately small Google identity
 # ABOUTME: Terraform root and its documented one-time console bootstrap.
+import re
+
 from django.conf import settings
 from django.test import SimpleTestCase
 
 from apps.api.tests.district_hosts import PRODUCTION_HOST, district_hosts
+
+
+def cdk_account_id() -> str:
+    """The AWS account the CDK app deploys to, from infra/cdk/lib/config.ts."""
+    config = (settings.BASE_DIR / "infra" / "cdk" / "lib" / "config.ts").read_text()
+    match = re.search(r'^\s*account: "(\d{12})",$', config, re.MULTILINE)
+    if match is None:
+        raise AssertionError("infra/cdk/lib/config.ts names no 12-digit account")
+    return match.group(1)
 
 
 class GoogleIdentityTerraformTests(SimpleTestCase):
@@ -71,8 +82,14 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
         readme = (self.root / "README.md").read_text()
 
         self.assertIn('backend "s3"', versions)
-        # The account id is checked by shape, not value: this repo is public.
-        self.assertRegex(versions, r'bucket {7}= "psd401-prr-terraform-state-\d{12}"')
+        # The backend bucket is the one the CDK terraform-state stack creates
+        # (psd401-prr-terraform-state-<account>), for the account the CDK app
+        # deploys to. Read from infra/cdk/lib/config.ts so the test does not
+        # spell out the account id.
+        self.assertIn(
+            f'bucket       = "psd401-prr-terraform-state-{cdk_account_id()}"',
+            versions,
+        )
         self.assertIn('key          = "google-identity/terraform.tfstate"', versions)
         self.assertIn('region       = "us-west-2"', versions)
         self.assertIn("encrypt      = true", versions)
