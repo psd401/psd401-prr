@@ -124,3 +124,16 @@ class OutlookMessageRecipientsAndAttachmentsTests(SimpleTestCase):
             (("Leak photos.pdf", 1234), ("SHORT.TXT", None), ("unnamed", None)),
         )
         self.assertEqual(message.attachment_count, 3)
+
+
+class OutlookMessageBodyCapTests(SimpleTestCase):
+    def test_a_body_longer_than_the_read_cap_is_flagged(self):
+        from unittest.mock import patch
+
+        with patch("apps.records.outlook_msg._MAX_PROPERTY_BYTES", 100):
+            long_body = read_outlook_message(_msg(string_stream(0x1000, "x" * 200)))
+            short_body = read_outlook_message(_msg(string_stream(0x1000, "x" * 20)))
+
+        self.assertTrue(long_body.body_truncated)
+        self.assertEqual(len(long_body.body), 50)
+        self.assertFalse(short_body.body_truncated)

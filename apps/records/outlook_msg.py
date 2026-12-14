@@ -65,6 +65,8 @@ class OutlookMessage:
     #: (None when it carries no binary data, such as an attached email).
     attachments: tuple[tuple[str, int | None], ...]
     body_is_rich_text_only: bool
+    #: The body stream was longer than the read cap, so ``body`` is its start.
+    body_truncated: bool = False
 
     @property
     def attachment_count(self) -> int:
@@ -95,8 +97,10 @@ def _read(ole) -> OutlookMessage:
     else:
         sender = name or address
     body = _string(ole, _BODY)
+    body_truncated = _over_cap(ole, _BODY)
     if not body:
         body = _html_text(_string(ole, _HTML))
+        body_truncated = _over_cap(ole, _HTML)
     times = _times(ole) if _PROPERTIES in names else {}
     attachment_storages = sorted(
         path[0] for path in top_level
@@ -111,6 +115,7 @@ def _read(ole) -> OutlookMessage:
         sent=times.get(_SUBMIT_TIME) or times.get(_DELIVERY_TIME),
         body=body,
         attachments=tuple(_attachment(ole, storage) for storage in attachment_storages),
+        body_truncated=body_truncated,
         body_is_rich_text_only=not body and ole.exists(f"__substg1.0_{_RTF_COMPRESSED:04X}0102"),
     )
 
@@ -124,6 +129,13 @@ def _attachment(ole, storage: str) -> tuple[str, int | None]:
     )
     data = f"{storage}/{_ATTACH_DATA_BINARY}"
     return name, ole.get_size(data) if ole.exists(data) else None
+
+
+def _over_cap(ole, prop_id: int) -> bool:
+    return any(
+        ole.exists(name) and ole.get_size(name) > _MAX_PROPERTY_BYTES
+        for name in (f"__substg1.0_{prop_id:04X}{t}" for t in ("001F", "001E", "0102"))
+    )
 
 
 def _string(ole, prop_id: int, storage: str = "") -> str:

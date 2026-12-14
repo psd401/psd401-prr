@@ -182,6 +182,58 @@ class DerivativeTests(TestCase):
         ):
             self.assertIn(expected, text)
 
+    def _msg_preview_text(self, payload):
+        import pymupdf as fitz
+
+        item = self._item(payload, "mail.msg", "application/octet-stream")
+        built = self._build(item)
+        self.assertEqual(built.derivative_state, RecordItem.DerivativeState.READY)
+        rendered = self.client_stub.objects[built.derivative_storage_key]
+        with fitz.open(stream=rendered, filetype="pdf") as document:
+            return "".join(str(page.get_text("text")) for page in document)
+
+    def test_a_line_break_in_a_header_or_name_cannot_forge_a_line(self):
+        from .outlook_msg_fixture import build_msg, string_stream
+
+        text = self._msg_preview_text(build_msg(
+            dict([
+                string_stream(0x0037, "Budget\r\nFrom: Forged Sender"),
+                string_stream(0x0E04, "Alex\nCc: Forged"),
+                string_stream(0x1000, "Body."),
+            ]),
+            {"__attach_version1.0_#00000000": dict([
+                string_stream(0x3707, "a.pdf\nAttachment: forged.pdf"),
+            ])},
+        ))
+
+        lines = text.splitlines()
+        self.assertIn("Subject: Budget From: Forged Sender", text)
+        self.assertNotIn("From: Forged Sender", [line.strip() for line in lines])
+        self.assertNotIn("Cc: Forged", [line.strip() for line in lines])
+        self.assertNotIn("Attachment: forged.pdf", [line.strip() for line in lines])
+
+    @override_settings(PRR_VAULT_OCR_TEXT_MAX_CHARS=10_000)
+    def test_a_body_over_the_text_cap_says_so_and_keeps_the_attachment_list(self):
+        from .outlook_msg_fixture import build_msg, string_stream
+
+        text = self._msg_preview_text(build_msg(
+            dict([string_stream(0x1000, "word " * 4_000)]),
+            {"__attach_version1.0_#00000000": dict([string_stream(0x3707, "kept.pdf")])},
+        ))
+
+        self.assertIn("[The body is longer than this preview shows; it is cut here.]", text)
+        self.assertIn("Attachment: kept.pdf", text)
+
+    def test_a_body_over_the_reader_cap_says_so(self):
+        from .outlook_msg_fixture import build_msg, string_stream
+
+        with patch("apps.records.outlook_msg._MAX_PROPERTY_BYTES", 5_000):
+            text = self._msg_preview_text(
+                build_msg(dict([string_stream(0x1000, "word " * 2_000)]))
+            )
+
+        self.assertIn("[The body is longer than this preview shows; it is cut here.]", text)
+
     def test_an_unreadable_outlook_msg_is_unsupported_with_a_reason(self):
         item = self._item(b"\xd0\xcf\x11\xe0", "mail.msg", "application/vnd.ms-outlook")
         built = self._build(item)
@@ -290,7 +342,7 @@ class RequeueDeclinedOutlookMessagesTests(TestCase):
     """Records declined before the .msg reader existed are queued again, so
     the ten-minute retry job renders them; nothing else is touched."""
 
-    def test_only_declined_msg_records_without_a_rendition_are_requeued(self):
+    def test_only_unsupported_msg_records_without_a_rendition_are_requeued(self):
         import importlib
 
         from django.apps import apps as live_apps

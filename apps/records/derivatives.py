@@ -112,6 +112,7 @@ def _message_to_pdf(payload: bytes, item) -> bytes:
     return converted.content
 
 
+_BODY_CUT = "[The body is longer than this preview shows; it is cut here.]"
 _MSG_FALLBACK = (
     "Export the message as .eml, or review it outside the application and "
     "record the reasoning."
@@ -145,6 +146,11 @@ def _outlook_message_to_pdf(payload: bytes) -> bytes:
             "This Outlook message's body is stored only as rich text, which "
             f"this application cannot show. {_MSG_FALLBACK}"
         )
+    def one_line(value: str) -> str:
+        # A header or name holding a line break could otherwise forge a line
+        # in the record a reviewer reads; RFC 822 parsing never yields one.
+        return " ".join(value.split())
+
     headers = [
         ("Date", format_datetime(timezone.localtime(message.sent)) if message.sent else ""),
         ("From", message.sender),
@@ -152,13 +158,18 @@ def _outlook_message_to_pdf(payload: bytes) -> bytes:
         ("Cc", message.cc),
         ("Subject", message.subject),
     ]
-    lines = [f"{label}: {value}" for label, value in headers if value]
-    lines += ["", message.body]
-    lines += [
-        f"Attachment: {name} ({size} bytes)" if size is not None else f"Attachment: {name}"
+    head = [f"{label}: {one_line(value)}" for label, value in headers if one_line(value)]
+    tail = [
+        f"Attachment: {one_line(name)} ({size} bytes)"
+        if size is not None
+        else f"Attachment: {one_line(name)}"
         for name, size in message.attachments
     ]
-    text = _CONTROL.sub(" ", "\n".join(lines))[: runtime.get("PRR_VAULT_OCR_TEXT_MAX_CHARS")]
+    room = runtime.get("PRR_VAULT_OCR_TEXT_MAX_CHARS") - len("\n".join([*head, "", "", *tail]))
+    body = message.body
+    if message.body_truncated or len(body) > room - len(_BODY_CUT) - 1:
+        body = body[: max(0, room - len(_BODY_CUT) - 1)] + "\n" + _BODY_CUT
+    text = _CONTROL.sub(" ", "\n".join([*head, "", body, *tail]))
     return _render_text_pdf(text)
 
 

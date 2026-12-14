@@ -47,6 +47,10 @@ read by `apps/records/outlook_msg.py` (on `olefile`, BSD; the common `.msg`
 libraries are GPL-3.0, which the org dependency review refuses here) and
 rendered the same way as `.eml`: Date, From, To, Cc, Subject, the body (plain,
 or the HTML body as text), and one line per attachment with its name and size.
+Each header value and attachment name is flattened to one line, so a value
+holding a line break cannot forge another line. A body longer than the reader
+reads (2 MB a property) or than the preview's text cap is cut with a line
+saying so, and the attachment list is always kept.
 Attachments inside the email are listed, not rendered. A `.msg` the reader
 cannot open, or one whose body exists only as compressed rich text, is
 declined with instructions instead, because a reading copy without its body
