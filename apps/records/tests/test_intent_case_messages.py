@@ -401,21 +401,30 @@ class IntentOutputLimitsTests(TestCase):
             )
 
     def test_the_instruction_states_every_text_and_list_limit(self):
-        system_message = _advisory_system_message(AdvisoryRun.Kind.REQUEST_INTENT)
+        # Built from the validator's own constants, so changing a limit in
+        # one place and not the other fails here.
+        from apps.records import advisory_ai as ai
 
-        for limit in (
-            "summary is at most 1000 characters",
-            "each search term is at most 200 characters",
-            "at most 10 clarification_questions",
-            "each at most 500 characters",
-            "each narrowing option has at most 10 terms",
-            "its rationale at most 500 characters",
-            "at most 20 record_system_slugs",
-            "at most 20 custodians",
-            "at most 10 sender_domains",
-            "at most 30 exclude_senders",
-            "scope_rationale is at most 1000 characters",
-        ):
+        system_message = _advisory_system_message(AdvisoryRun.Kind.REQUEST_INTENT)
+        expected = [
+            f"summary is at most {ai._INTENT_SUMMARY_MAX} characters",
+            f"at most {ai._REQUIRED_TERMS_MAX} required_search_terms",
+            f"at most {ai._SEARCH_TERMS_MAX} search_terms",
+            f"each search term is at most {ai._SEARCH_TERM_MAX_LENGTH} characters",
+            (f"at most {ai._SYSTEM_SLUGS_MAX} record_system_slugs, "
+            f"each at most {ai._SYSTEM_SLUG_MAX_LENGTH} characters"),
+            (f"at most {ai._CLARIFICATION_QUESTIONS_MAX} clarification_questions, "
+            f"each at most {ai._CLARIFICATION_QUESTION_MAX_LENGTH} characters"),
+            f"each narrowing option has at most {ai._NARROWING_TERMS_MAX} terms",
+            f"its rationale at most {ai._NARROWING_RATIONALE_MAX} characters",
+            f"each address or domain at most {ai._ADDRESS_MAX_LENGTH} characters",
+            f"scope_rationale is at most {ai._SCOPE_RATIONALE_MAX} characters",
+        ]
+        expected += [
+            f"at most {maximum} {field}"
+            for field, maximum in ai._SCOPE_SENDER_LIMITS.items()
+        ]
+        for limit in expected:
             self.assertIn(limit, system_message)
 
     def test_a_long_text_records_its_length_never_its_content(self):
