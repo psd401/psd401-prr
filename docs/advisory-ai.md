@@ -569,6 +569,36 @@ the run's input as truncated. Because the pack is in the input fingerprint, an
 edit made between queueing a run and executing it fails that run as
 `source_changed` rather than proposing from stale context.
 
+### Case messages in the intent input
+
+Request-intent input (schema version 8) carries the conversation on the case,
+not only the request as first written, because requesters clarify and narrow
+in later messages and a merge moves a second email onto the case of record.
+`case_messages` lists, oldest first, each with its Pacific date, a direction,
+its subject, and its text:
+
+- `received`: mail the district received on the case, including mail a merge
+  moved here. The email that opened the case is left out, since its body
+  already is the description. Quarantined and unmatched mail is never sent.
+- `sent`: mail the district sent. Drafts are not sent.
+- `received` / `sent` entries migrated from the retired system's timeline
+  (`[legacy timeline] Message from requester` / `Message to requester`).
+  Its invoices, due-date changes, releases, and internal notes are not sent.
+- `clarification_resolution`: the Records Officer's notes on each resolved
+  clarification.
+
+The description stays the legal record of what was asked (rule 9); messages
+travel beside it, and the instruction tells the model to scope to the request
+as the requester now describes it, never wider. One message is cut at 8,000
+characters. Messages are budgeted after the description and before the
+registry context; when they do not fit, the newest are kept. Either cut marks
+the input as truncated. A new message on the case changes the input
+fingerprint, so a run queued before it arrived fails as `source_changed`.
+
+When the model returns a list the validator rejects, the run's failure detail
+names the list and its shape (its type, or its item count against the limit),
+never its text.
+
 ## Case titles
 
 The staff case list needs one line per case saying what it is about. The
