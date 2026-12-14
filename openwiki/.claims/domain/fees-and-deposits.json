@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4c7955440a9a32672d7042e18838070b730a9c4b8422e58a9b751b8a805a35dc",
+  "pageVersion": "sha256:b7caf1b9738a844f5fcffe20d2034fd559bf46100bc4ad17da0231948da27231",
   "claims": [
     {
       "id": "claim_4a7cc989e5484d3eb215138ef178b768",
@@ -18,7 +18,7 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
         },
         {
           "resource": "repo://apps/records/fees.py",
@@ -136,7 +136,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/production.py",
-          "version": "repo-file-v1:sha256:309ed71f57f7eefa6d0ce058a1a96677da2d1dad7cf2886d802a65803b91a571"
+          "version": "repo-file-v1:sha256:50de6a16e935c0b9000b56d907c05857c15ffc2e753d03188d7aa92855185cc1"
         }
       ]
     },
@@ -218,7 +218,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:3082fc9e1b65f567882ff5c496bc5493205558045a3f3b25d7322db2fb236bfd"
+          "version": "repo-file-v1:sha256:856877dcc744958176144033b44a49171602bdd06142a2cd97890f4bd2ff1b75"
         }
       ]
     },
@@ -231,10 +231,40 @@
           "version": "repo-file-v1:sha256:8cea15b609a29480bd2c83d30623471d7e0c1fbe22cd389b680c2ec5958efda1"
         }
       ]
+    },
+    {
+      "id": "claim_65cf204707d54cf68901c0f1cd6be20b",
+      "statement": "The District fee schedule is organized into rate categories: photocopied pages, scanned pages, electronic file bundles, and electronic transmission per gigabyte each have a schedule rate with a statutory ceiling in STATUTORY_CAPS; the flat-fee alternative has a ceiling; media, postage, and customized-service amounts are entered per assessment with no schedule rate or statutory ceiling. The fee basis is RCW 42.56.120.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/fees.py",
+          "version": "repo-file-v1:sha256:8cea15b609a29480bd2c83d30623471d7e0c1fbe22cd389b680c2ec5958efda1"
+        }
+      ]
+    },
+    {
+      "id": "claim_b46a04ac12214880bc51acf8e32bb400",
+      "statement": "Electronic files are charged per bundle of four files, with a partial bundle rounded up, and the electronic transmission rate is applied to the gigabytes entered on the assessment.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/fees.py",
+          "version": "repo-file-v1:sha256:8cea15b609a29480bd2c83d30623471d7e0c1fbe22cd389b680c2ec5958efda1"
+        }
+      ]
+    },
+    {
+      "id": "claim_38bd2f682496465299a145cab51b0192",
+      "statement": "A release of an installment on a request closed as fulfilled is permitted only to renew an expired download link on an already released installment; it re-offers the same package and releases nothing new, and any other release requires an open request.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/production.py",
+          "version": "repo-file-v1:sha256:50de6a16e935c0b9000b56d907c05857c15ffc2e753d03188d7aa92855185cc1"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }

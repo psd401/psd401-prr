@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:81756a177fa04d3a5b939eebaad24298420c168188f9e8dfa0133b4dbdf3b234",
+  "pageVersion": "sha256:3d27e513d485d24517a6facad2fe656de5d32112c76624b5b01f86dcdcc6f473",
   "claims": [
     {
       "id": "claim_42515a3a0b0b4893890606de791fd56b",
@@ -25,7 +25,7 @@
           "version": "repo-lines-v1:sha256:51bc03dd08cbc4fd3bd714f01a9060f93569737351b577fef30a3e44ebf320c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4NzM1Yjc5YTkzZjg3ZmMzNzI1ZjY3M2U4ODkxMzg4MWU3NzAyODRkMTIwNmE3MmQxOTdkMDg2OWQwYTAwOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkOWQzNDVkZjQ1ZGYwMWJhOTkyZmY5ZjQwMjUyMjUzMzBhOWY5ZmE4NWNjODZiYmNiMWZlYmQ0MWY3M2FmY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlNWU1NWVhYjY3YzJmMTQ2MjBiMTBjOTFkMDM0ZThmNTY5YjkwMDA5NzUxY2E5MzhjNjIzNjliMjgzNzhjNDIifQ"
         },
         {
-          "resource": "repo://apps/records/triage.py#L826-L877",
+          "resource": "repo://apps/records/triage.py#L828-L879",
           "version": "repo-lines-v1:sha256:b01e111c8e1d7999ed9125c278a74db377d3e3db1c3d215800ed6c412428935f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyMjY0MmQ1ZGE4N2YzNDg0NDdkYTM0NGI3YWE5MDEyMDcyNTg3Y2Q5ODA0NmU5NjEyNWU4MzZiNDc4Y2FhOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MjQ0YTgyODA5NzBkYWQ2ZjM5NWNiZWQxZTg5ZGJmNTAyYWYyNjZlYTQwMzM4MDVmZDlkZGU3NmI4MDQxNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1MjE1M2QzYzFiY2Q3YjM1NDI2YzM3ZjRmMmExMDRjYzdiNThhOWIyZTkyZmM1MDExM2MxOTc5NTBkMmExMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -194,15 +194,23 @@
     },
     {
       "id": "claim_c2f6788b48e8429c9bff563e1d5866fc",
-      "statement": "The automatic collection path exists only when PRR_TRUST_SCOPE_MODE is auto (default suggest): queue_automatic_vault_collection refuses unless the session is an automatic, complete session whose count is its final count and the request has no Vault collection yet, and it creates tasks with trigger automatic and no actor; scoping.py is the only caller.",
+      "statement": "The automatic collection path exists only when PRR_TRUST_SCOPE_MODE is auto (default suggest): queue_automatic_vault_collection refuses unless the session is an automatic, complete session whose count is its final count and the request has no Vault collection yet; it then creates one CollectionTask per collectable source (Gmail, Drive, and Chat) with trigger automatic and no actor, and scoping.py is the only caller.",
       "evidence": [
         {
           "resource": "repo://apps/configuration/registry.py#L362-L366",
           "version": "repo-lines-v1:sha256:5f5b2d654189217fe31249f84ef16b39c75fa6781bbc6a618e4b019d60320d8a:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTE5YjczODYwNDM0NTMwMzkxMjdlYzZjNmEyOTBiMjRmN2MzM2ZhZDZiNzBiYzhiMTZlMmJlYmQ3MmUwZWQ4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTEzM2Q4ODdkZjc3MjExYjE4ZGFkNGI3Njc2OTRlMTJjZjQzYWEzYjQ5ZjUyNjg2MzZjZDIwODY4ODhmMDViMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODQ4NDg2NTBiN2U0NWE0YjUyN2FhMDgwNWM1NGUzZTU5NmY0ZDVmY2Y0OGRhZWM0MGMzMzYzYjM1ODk2MTc1YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjMwZDViMzBhOTU2YWJlZjIzYmFiMDAzNjYwZDZjOTlkZGVlN2JlZjVkNmQ2ZjBhYmQzMTk4YTdjMmUwYWUxMSJ9"
         },
         {
+          "resource": "repo://apps/records/scoping.py#L231-L245",
+          "version": "repo-lines-v1:sha256:ca58832a05c8abbe0e70534ceb51d253e68699e65225e9bccde4a0d2fd375673:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMjY1OTIzNzU5YzM3NDJiYmE0ZGMyZWRhYzYxN2RlNmE5MDg0NGJhMGNkNWEyOWM4NzU2MDM2NzIxZGZiNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkM2Q5OTVkOTU1OTAwZTNiYjllOTc5ZGJkYjYyZWNhZTE0MTJlMTZjYmEyOTMyNmY2NzViNDgwZGVjYjYzYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmYmRjNzRhOTQxZmVjYTA0ZGQwY2E1OTJkM2RmM2U3OTk3YzUzZTNlMDM5Zjg0NjQ1OTcyMmJhYjhkZmQ0YjQifQ"
+        },
+        {
           "resource": "repo://apps/records/tests/test_compliance.py#L905-L925",
           "version": "repo-lines-v1:sha256:bd07c585f554bb1e6ee5a1b6a9bddb3612cfb83d42faab3d2b03053649680fa0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllZTljMDIxYjEyYmYyYTI2MGFjMDBkNWNiZGY4ZGFkNDZlNDc4YjE3ODNiZGViNWE0NjI3MmVlMGVlYTM3YjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5MGM5NzU5MWI0MDEyZjAxNmZmOGE1MmNkMTJlNGU4ZjBhODBlNGQzN2Y0ODk1MDk0Yzc3MGNlNWNjMjE2MTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5NjAzNmViYTY2MmI0MGUwNTBjNDI0YTJlZjIwNDRiNmQ1NTY0YzVlMmM0YzE3OTk1YmVlZTExYzFhZTA3MDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjNTc5ZmJmNDQ1NGJmYzIzMjg5M2E2ZWZmYjVlMTE1MjE0OWEyZjQ1MDdkOGVkNzY0NDdiMDA1NjE3ZWVmZTAifQ"
+        },
+        {
+          "resource": "repo://apps/records/vault_collections.py#L132-L240",
+          "version": "repo-lines-v1:sha256:bb5f36cb6ac3f7862016391217353efdca8555cf2656a4a5b30c0bb7eec99478:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4YWIzMGZiNjdhZjE2ZTNlYjEwM2ZjYjQwNGU2OGE0NTU5ZDRjZWExM2RiMWZlNjc3NzMwZTFmY2MwYTU3ZmU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjNGRlYzg0MDA0MzZmYTViOTJkOWJhYmQxMzYyMTU2ZDY2MTRhNGIxZmMyNDk5MGI5YWMxOGYwZTkwMzkyZjhiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4Y2M0YTdkMWNjNzk2YWJhM2U0NjcyMzMyN2Y1MTdlOWY4MTE5ODJkMjUwZjA3MDI5ODZlNGI1NzY0YWQ5NTg5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNjhiZTdmNTIyMTRiZTY3NTdjNDg5ZTdjZjY1NTg4Zjg5N2ZiODI2MGM1MjA1ZjNjMzQzMzU1ZWQ1YThiZWRhIn0"
         },
         {
           "resource": "repo://apps/records/vault_collections.py#L84-L130",
@@ -237,6 +245,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8053df34a8807eb3c23297ef7701932406b52be2545befbbfbf9fc7dac633bfd",
+  "pageVersion": "sha256:f41645d39e948f12f30399efae0074fd514cfc8eb41237d2ca1e6757c258d3f3",
   "claims": [
     {
       "id": "claim_8aa4588035814a5abc13b0cafac3bddd",
@@ -40,7 +40,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
         },
         {
           "resource": "repo://integrations/mcp/tools.py",
@@ -196,15 +196,15 @@
     },
     {
       "id": "claim_712c4567745e4047a2b4226d66eac8e4",
-      "statement": "The Decisions queue at /decisions is visible only to records_officer and reviewer roles, and each batch is decided by one Approve or one Reject action with a reason of at least 10 characters, so repeated work is a single bulk decision rather than a per-record draft step.",
+      "statement": "The Decisions queue at /decisions is a linked route, not a menu entry, visible only to records_officer and reviewer roles. Approve takes no reason and decides a whole batch in one action; Reject requires a reason of at least 10 characters. Repeated work is therefore a single bulk decision rather than a per-record draft step.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+          "resource": "repo://apps/records/decision_batches.py",
+          "version": "repo-file-v1:sha256:e0501e5158e14e8dc21f726439c204460dc83f5a65c3ddab52275f5720e95e03"
         },
         {
-          "resource": "repo://frontend/src/nav.ts#L107-L107",
-          "version": "repo-lines-v1:sha256:dd119a8c035d664b2fe49eedf52a2f9898d08820f87f03ae986bbcabba0a5e67:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQxMTlhOGMwMzVkNjY0YjJmZTQ5ZWVkZjUyYTJmOTg5OGQwODgyMGY4N2YwM2FlOTg2YmJjYWJiYTBhNWU2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQxMTlhOGMwMzVkNjY0YjJmZTQ5ZWVkZjUyYTJmOTg5OGQwODgyMGY4N2YwM2FlOTg2YmJjYWJiYTBhNWU2NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzhkZjI2ZTg0Mjk5ZjBlMTEzMzcyMmYwNmExZDA5MGIwZjc4YTRkN2RiNzI4YTUwNDM3NDI2YTZjZGM4ODY0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWM0NTlkYmNiYzhmZjQ1YmZmMWM2ZTBmMGJkNGUzZjEzMmU5ZjMyZDMwMjQzMjAwY2JmNGYwYmUxNjc0OTEzNiJ9"
+          "resource": "repo://frontend/src/nav.ts#L105-L107",
+          "version": "repo-lines-v1:sha256:bc0ecde3be3109e6ae3aa9e89a4026e1ff70267644b7b06ab2dc9d745e1e6b36:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg4YmY3OWZmYjNjZGZkMmMzMzI1MDBkMjY1YzI2MzE0YWI0ODdhYWYyN2Q0MTNmNGI5MWM3NDU5ZjI2Nzg2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQxMTlhOGMwMzVkNjY0YjJmZTQ5ZWVkZjUyYTJmOTg5OGQwODgyMGY4N2YwM2FlOTg2YmJjYWJiYTBhNWU2NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzk0OTM0ZjhmYTlhMTUwZDUxMTRjN2QxNDIzNDMxMTFiOTk3OTMyY2RhZjQwYjdkMjFlMjE0OWQzN2Q5ZjFiOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWM0NTlkYmNiYzhmZjQ1YmZmMWM2ZTBmMGJkNGUzZjEzMmU5ZjMyZDMwMjQzMjAwY2JmNGYwYmUxNjc0OTEzNiJ9"
         },
         {
           "resource": "repo://frontend/src/pages/Decisions.tsx",
@@ -218,7 +218,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
         }
       ]
     },
@@ -235,6 +235,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }

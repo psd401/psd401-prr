@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:55ddb11b610cce18f19e6ed3e6c24b4c3b5c332bebce168d079e5f1e84e88975",
+  "pageVersion": "sha256:d4559793d2c940bc114f6ac4a455a02ae4870901487be3ff124c6b9b4f9c5dd6",
   "claims": [
     {
       "id": "claim_a28596146ad5409097415fcfab886958",
-      "statement": "The thirteen non-negotiable compliance rules are written in full in docs/compliance-rules.md, AGENTS.md carries a one-line index of them, and rule numbers are stable and never renumbered.",
+      "statement": "The thirteen non-negotiable compliance rules are written in full in docs/compliance-rules.md, which is the source of truth for their text. AGENTS.md carries a condensed but operative statement of every rule, including guard names and prohibitions, rather than a one-line index. Rule numbers are stable and never renumbered.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
         },
         {
           "resource": "repo://docs/compliance-rules.md#L1-L12",
@@ -243,7 +243,7 @@
           "version": "repo-lines-v1:sha256:ecae9e71473d353ee6efd2062ad73d84644d62d5478d48bfd5161c0d5c5764ae:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlOTYwODM1MWFmMWM2YWZmYWZhZmMyYzU0OTNhOTBhYjQ4YzA5Yjg5NzhkODc0OGYxNDk5MDMxMmQzNDAxYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NmM1NzhhY2NjZGI4Y2M2ZDM5ZTUxMGZhZWI0OTEwNGVjYzEzOGEzMTE2ZjgxNDgwN2JkNjAzM2UwMDY5MDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MDE3YjFhOTRkMjZmOTEzODAzOGU2MDgxZDVmOWQ0YzJkYmEzYmI4YzYwZmRmNzg5ZTI1ZDM5MzVhNTAxOTEifQ"
         },
         {
-          "resource": "repo://apps/records/triage.py#L581-L615",
+          "resource": "repo://apps/records/triage.py#L583-L617",
           "version": "repo-lines-v1:sha256:8973c12b26cb8f6cd3f0158ad1619e558aa39871d8174384685c8207f1b3e76f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5YTQ1NmMyZTk4YWYxNTM1MDg4ZTNhNzU3Nzc5ODc3NzY5YjkwMWNhNTNlMWEyYjU0MWE0MzM5M2Y5YTUzYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4OTZiMWU1ZTBiYjIxN2RhYmJlNjY1MmYyMGVhZDc3NzU5N2Y0YjA3NDQxZTNhYTJkZDhiMDJhZThkYmU4N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MWZhOGZjMWIyNDRiOGJhNzBkY2Y0M2NlNGZkNDBiZWRmNjU0ODllZmFiOTJjNDJiMDY1ZGZmMGVmZDlhNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwZGE2YTJjOTg2NjVhZmRkMjk1MWI1MzI2MzFlNTQ2YjQyNTc4MzAyMjc5ZjJkNjAzYmUwMzdmYmYzZDhkYjAifQ"
         }
       ]
@@ -253,7 +253,7 @@
       "statement": "Footage release timing is fixed by closure status: fulfilled, withdrawn, duplicate, and non-request closures release at closed_at, while denied, no-records, and abandoned closures release one year later under PRA_SUIT_WINDOW (RCW 42.56.550(6)), and a closed request without closed_at is never released on a guess.",
       "evidence": [
         {
-          "resource": "repo://apps/records/triage.py#L581-L615",
+          "resource": "repo://apps/records/triage.py#L583-L617",
           "version": "repo-lines-v1:sha256:8973c12b26cb8f6cd3f0158ad1619e558aa39871d8174384685c8207f1b3e76f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5YTQ1NmMyZTk4YWYxNTM1MDg4ZTNhNzU3Nzc5ODc3NzY5YjkwMWNhNTNlMWEyYjU0MWE0MzM5M2Y5YTUzYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4OTZiMWU1ZTBiYjIxN2RhYmJlNjY1MmYyMGVhZDc3NzU5N2Y0YjA3NDQxZTNhYTJkZDhiMDJhZThkYmU4N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MWZhOGZjMWIyNDRiOGJhNzBkY2Y0M2NlNGZkNDBiZWRmNjU0ODllZmFiOTJjNDJiMDY1ZGZmMGVmZDlhNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwZGE2YTJjOTg2NjVhZmRkMjk1MWI1MzI2MzFlNTQ2YjQyNTc4MzAyMjc5ZjJkNjAzYmUwMzdmYmYzZDhkYjAifQ"
         }
       ]
@@ -311,10 +311,28 @@
           "version": "repo-file-v1:sha256:5bc868cb3372847c7dfb2f0c050e6736059723b06c6ef32d2dd891b23850d64b"
         }
       ]
+    },
+    {
+      "id": "claim_593950530b6c47c69c7de7ea7a22a776",
+      "statement": "A DirectStaffRoleGrant may only add roles to a staff identity. It is audited, expires sessions on change, and never subtracts a role or bypasses the last-admin guard, as rule 12 requires.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_staff_identity.py#L523-L540",
+          "version": "repo-lines-v1:sha256:ff55380f24c5f606ce3637994a34fc9884f806492166a2773c92b0faa452aacb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMDI3Yjg0ZDQ1OThlYzY5NzJmNWM4ZTUyOTFhNDQ2MTNmN2Q4MjgyZmNmYzc5NDkwMTRmOGNiZGJlM2NhZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2MzQ0NzM4Mjc5NGU0NmM5MTdkNWUwZDcwM2U2M2YyZGNhYWIxZTdhOWFkYmVkNjY5ODA1ZGQ5ZDg5YzBjMzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4Yjc5MzM1NTU5NDE4OWUzYzZiNDk0ZWYwMGM2NTkyZDc0MmRhNzU4NGE5OTJjYWE5N2E2OWI1MTkyYWRiMGEifQ"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md#L1-L12",
+          "version": "repo-lines-v1:sha256:e0adbc75e98de29f1dd7b9eec9bcd808f6bdfc0c597d9b7834af3ae08621b389:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NmRhNjliODY1MzZjOTAwMjZjYWY1OGY2YTUxMGQzYWFkYjljOGJjZjgyY2QyZGVmNGU5NjZlNTZhYmQ4ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzOGM0MTY2MWQxMWU0YWViOTRjMTE2MWY0ZWY3ZDliZTE1YzE1MzdkN2M4YjIwYjU4ODE3NmY0MjM5YThmZWIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }

@@ -13,7 +13,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.correspondence.tests.test_automatic_message_templates apps.correspondence.tests.test_editable_templates --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
   - id: openwiki-source-7186cedf8dd9a024723fe541
     resource: repo://apps/api/capabilities.py
@@ -45,13 +45,15 @@ sources:
     resource: repo://docs/correspondence.md
   - id: openwiki-source-af9b29dc5ddd891ba830c90e
     resource: repo://docs/roadmap-usability.md
+  - id: openwiki-source-e1022ea555bcb34e45f817c7
+    resource: repo://templates/correspondence/acknowledgment/v1.txt
   - id: openwiki-source-438d23ce881253fbdde31ebd
     resource: repo://templates/correspondence/acknowledgment/v2.txt
   - id: openwiki-source-8cb31cb8e3a4c17ac9890747
     resource: repo://templates/correspondence/installment_notice/v3.txt
   - id: openwiki-source-037f6728a47aab9110e6ee94
     resource: repo://templates/correspondence/scope_clarification/v1.txt
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Message Templates
@@ -68,9 +70,12 @@ kind, and every kind falls into one of two families:
 
 - **Structured kinds** (`MANAGED_TEMPLATE_KINDS`, every kind whose spec has a
   `builtin_version`) have a source-controlled built-in version. The built-in is the
-  fallback. An activated managed version replaces it for future drafts of that kind. The
-  renderer is token-only, so structural parts such as search-step lists and conditional
-  paragraphs arrive as pre-rendered tokens, not template logic.
+  fallback. An activated managed version replaces it for future drafts of that kind.
+  Managed text is rendered token-only, so structural parts such as search-step lists and
+  conditional paragraphs arrive as pre-rendered tokens, not template logic. The built-in
+  fallback file is the one exception: it is rendered through Django's template engine (see
+  Versioning), while the token-only default derived from that file is what validation and the
+  editor use.
 - **Free-form kinds** (`FREE_FORM_TEMPLATE_KINDS`: general, responsive-records notice,
   closure, and denial) stay human-authored. Their template is a drafting starting point
   through `render_prefill`. It never becomes the legal snapshot.
@@ -94,6 +99,17 @@ approved snapshot already used. Superseded versions stay allowlisted so historic
 can be reproduced explicitly. A snapshot built from a built-in records the identifier and
 the numeric version.
 
+The registry currently holds 17 version files across 12 identifiers, one file for each
+allowlisted pair. The built-in fallback for a structured kind is rendered from its file by
+`render_versioned_template` through Django's template engine, so the file may keep template
+logic such as conditionals and filters; the token-only default that `TEMPLATE_SPECS` derives
+from the same file is a separate copy used for validation and editing. The
+[requester correspondence](correspondence.md) registry table is out of date: it lists six
+identifiers, omits `fee_estimate`, `interpretation_estimate`, `scope_clarification`,
+`completion_closure`, `nonpayment_closure`, and `third_party_notice`, and shows
+`no_records_closure` at version 1 although version 2 is registered. Treat `rendering.py` and
+the `templates/correspondence/` directory as the authority.
+
 The built-in `TemplateSpec` default is not retyped. `_builtin_default` derives the subject
 and body from the version file at import time, after renaming each Django expression to its
 safe token through `_TOKEN_RENAMES`. It fails closed if any template logic or any unmapped
@@ -108,6 +124,22 @@ activated row records `managed:<uuid>`, which pins the exact row that produced i
 Both are immutable once used. A built-in file is never edited in place to change wording
 that a snapshot already depends on, and an activated managed row cannot change content (see
 below).
+
+## From template to draft
+
+```mermaid
+flowchart TD
+    K["Structured kind and its identifier"] --> Q{"Active managed row for kind?"}
+    Q -- "yes" --> M["render_source token-only with managed uuid"]
+    Q -- "no" --> B["render_versioned_template from built-in file"]
+    M --> R["RenderedMessage subject and body"]
+    B --> R
+    R --> D["Draft preview and approval freeze the snapshot"]
+```
+
+`render_active` chooses the source for a structured kind's draft: the activated managed row when
+one exists, otherwise the built-in version file. Both paths return the same rendered message, and
+the snapshot records `managed:<uuid>` or the built-in identifier and version.
 
 ## Storage and lifecycle
 
@@ -125,6 +157,9 @@ stateDiagram-v2
     draft --> active: activate_automatic_message_template
     active --> retired: a newer version of the same kind and name is activated
 ```
+
+The diagram shows the lifecycle of one template row: drafts stay editable, and activating a
+version retires the previous active row for the same kind and name.
 
 Editing is allowed only while the row is a draft, and it requires the caller's
 `expected_version` to match the row's `revision`. `activate_automatic_message_template`
@@ -217,18 +252,20 @@ two places:
 
 - `docs/architecture.md` lists `templates/correspondence/` as carrying COUNSEL REVIEW REQUIRED
   markers, and `docs/roadmap-usability.md` says that every new template in its correspondence-kinds
-  phase carries the marker. In the built-in files the marker appears as a header comment that says
-  counsel review is required before production use. Fifteen of the seventeen version files
-  carry it. `installment_notice` v2 and v3 do not, so the marker is a convention for the
-  template files, not a guarantee the code enforces.
+  phase carries the marker. In the built-in files the marker appears as a header comment in the file, worded in
+  mixed case as "Counsel review is required before production use." Fifteen of the seventeen
+  version files carry it. `installment_notice` v2 and v3 do not, so the marker is a convention for
+  the template files, not a guarantee the code enforces.
 - Activation does not record a counsel review. `AutomaticMessageTemplate` has no counsel-review
-  field, and the activation path asks for a Records Officer confirmation and a reason. A marked
-  template requires counsel review before its wording is used in production, and nothing in the
-  application confirms that review happened. [Estimates](estimates.md) records the same
+  field, and the activation path asks for a Records Officer confirmation and a reason. Nothing in
+  the application confirms that review happened. [Estimates](estimates.md) records the same
   precondition for the interpretation and scope letters.
 
-Keep any COUNSEL REVIEW REQUIRED marker when you edit or add a template. Do not treat an
-activated district version as counsel-approved on the strength of the application alone.
+Read the marker as a gate that a person must clear before the wording is sent to a requester. A
+marked template's wording is not cleared for sending until counsel has reviewed it, and that
+clearance happens outside the application. Keep any COUNSEL REVIEW REQUIRED marker when you edit
+or add a template. Do not treat an activated district version as counsel-approved on the strength
+of the application alone.
 
 ## Staff API and UI
 
@@ -276,4 +313,5 @@ The staff screen is `frontend/src/pages/MessageTemplates.tsx`, served at
   the built-in defaults, read into `TEMPLATE_SPECS` at import and rendered for drafts with no active
   managed version. Changing an existing file changes future built-in drafts and the derived spec, but
   it does not change an activated district version, which is stored in the database. The registry is
-  listed in [requester correspondence](correspondence.md#template-registry).
+  described in [requester correspondence](correspondence.md), whose registry table is out of
+  date, so check `apps/correspondence/rendering.py` for the current entries.

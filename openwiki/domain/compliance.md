@@ -5,7 +5,7 @@ description: The RCW 42.56 and FERPA compliance model of the PSD401 PRR system -
 tags: [domain, compliance, rcw-42-56, ferpa, deadline-engine, audit-trail, ast-guards]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -17,6 +17,8 @@ sources:
     resource: repo://apps/api/tests/test_exemptions.py
   - id: openwiki-source-6cbcfee02a6ba9d04c62e810
     resource: repo://apps/api/tests/test_hosted_mcp.py
+  - id: openwiki-source-5ae518ca4e44b75e4ec2a30d
+    resource: repo://apps/api/tests/test_staff_identity.py
   - id: openwiki-source-5548c90c5fde3e1724d5e3ea
     resource: repo://apps/append_only.py
   - id: openwiki-source-ed88df3860643694c1cd5dfe
@@ -51,7 +53,7 @@ sources:
     resource: repo://apps/records/triage.py
   - id: openwiki-source-dcaf88e74f4edde4b525f0b9
     resource: repo://docs/compliance-rules.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Compliance Rules and Statutory Guards
@@ -60,8 +62,9 @@ Compliance is the product. Deadline math, exemption handling, and the audit
 trail are legal artifacts, enforced at the database level and by tests. The
 thirteen non-negotiable rules are written in full in
 [`docs/compliance-rules.md`](../../docs/compliance-rules.md), and
-[`AGENTS.md`](../../AGENTS.md) carries a one-line index of them. Rule numbers are
-stable and cited from code, tests, and ADRs; they are never renumbered. This page
+[`AGENTS.md`](../../AGENTS.md) carries a condensed but still operative statement of
+every rule, including its guard names and prohibitions, so an agent working from
+AGENTS.md alone meets the same limits. Rule numbers are stable and cited from code, tests, and ADRs; they are never renumbered. This page
 explains which rule the code enforces, how, and which guard verifies it. The rules
 apply to `public_records` matters unless a rule says otherwise, and every statutory
 query, watchdog, or letter kind must state which matter kinds it applies to, as
@@ -76,14 +79,14 @@ query, watchdog, or letter kind must state which matter kinds it applies to, as
 | 3 | Every redaction or withholding requires an `ExemptionCitation` foreign key; the RCW 42.56.210(3) exemption log is generated from those rows. | `Redaction.exemption` (non-null, `PROTECT`); `apps/records/exemption_logs.py` |
 | 4 | `AuditLog` and `StatusEvent` are append-only, with no update or delete path. | `AppendOnlyModelMixin`, database triggers |
 | 5 | Requester PII is minimized; intake requires only an email and a description. | `test_serializer_requires_only_email_and_description` |
-| 6 | Only two automated requester-facing paths exist: the day-5 safety-net acknowledgment and the non-statutory submission receipt. The interpretation-and-estimate letter and the informational scope letter are system-drafted, never automated, and only a person sends them. | `test_no_automated_path_exists`, `receipt-ast-guard`, `scope-ast-guard`, `scope-letter-ast-guard`, `estimate-letter-ast-guard` |
-| 7 | Footage is auto-held always and never auto-denied; camera exclusion is human-only; release is automatic and runs through one task. | `apps/records/triage.py`, `test_no_automated_path_exists`, footage tests |
+| 6 | Only two automated requester-facing paths exist: the day-5 safety-net acknowledgment (`tasks.auto_acknowledge_safety_net`, switched by the in-app `AUTO_ACK_SAFETY_NET` setting) and the explicitly non-statutory submission receipt, which cannot set `initial_response_delivered`, change status, or satisfy the day-5 response. Estimate revisions and external-response attestations are human-only. The system may draft the interpretation-and-estimate letter and the informational scope letter (`SYSTEM_PREPARED_DRAFT_KINDS`), but a person approves and sends either one, and the clarification form of the scope letter remains a person's choice. | `test_compliance.test_no_automated_path_exists`, `receipt-ast-guard`, `scope-ast-guard`, `scope-letter-ast-guard`, `estimate-letter-ast-guard` |
+| 7 | Footage is auto-held always and never auto-denied. Triage holds every camera at each named site, or district-wide when no site is named; a narrower-than-requested hold sends an URGENT scope notice, and a Records Officer may widen it through `triage.widen_preservation()`. Zero cameras at a named site goes to human adequate-search review, never "held". Camera exclusion is human-only with a reason. Release is automatic and runs only through `tasks.release_due_footage_preservations`. If Aware is unavailable or a hold stalls, the hold degrades to URGENT manual instructions, never to silence or expiry. | `apps/records/triage.py`, `test_only_the_release_task_lets_go_of_footage`, `test_no_automated_exclusion_path`, `test_no_automated_path_exists` |
 | 8 | The system registry routes collection: each matching system opens a manual collection task, and urgent-hold systems also fire a preservation notice. | `RecordSystem`, `triage.route_to_systems` |
-| 9 | `request.description` is never edited after intake; clarifications are new status events; duplicate case numbers merge only through `services.merge_requests()`. | `test_request_description_cannot_change_after_intake`, `test_database_rejects_request_description_rewrite` |
-| 10 | GUI and agent parity: every staff-UI outcome has an agent-accessible atomic REST primitive registered in `apps/api/capabilities.py`. Parity never weakens rules 6 or 7. | Capability catalog and frontend API scan tests |
-| 11 | Every integration fails closed and uses least privilege. The public form is the only anonymous write; hosted MCP exposes five attributed draft or proposal tools; the unattended Vault actions are limited to counts and the scoped automatic collection. | `test_hosted_mcp.py`, `count-export-ast-guard`, `automatic-collection-ast-guard` |
-| 12 | Google group authorization stays keyless and read-only: a group-reader service account with named-user membership lookups, no private key, no domain-wide delegation, and no reuse of the Vault identity. A direct role grant only adds roles. | [`docs/compliance-rules.md`](../../docs/compliance-rules.md) rule 12; role-grant tests |
-| 13 | A case's `matter_kind` decides which law it answers to. It is fixed at intake, immutable in the ORM and the database, and cases governed by different law never merge. | `test_matter_kinds.py`, [ADR 0004](../../docs/decisions/0004-matter-kinds.md) |
+| 9 | `request.description` is never edited after intake; clarifications are new status events; two numbers for one request merge only through `services.merge_requests()`, which closes the duplicate as `CLOSED_DUPLICATE` and keeps the target's own deadline. | `test_request_description_cannot_change_after_intake`, `test_database_rejects_request_description_rewrite` |
+| 10 | GUI and agent parity: every staff-UI outcome has an agent-accessible atomic REST primitive registered in `apps/api/capabilities.py` in the same change. Parity never weakens rules 6 or 7: estimate revisions, denials, and camera exclusions stay accountable-human handoffs. | `apps/api/capabilities.py`; AGENTS.md names `test_agent_capabilities` as the drift check, but no test of that name was found in the repository's test tree at this revision |
+| 11 | Every integration fails closed and uses least privilege. `POST /api/public/requests/` is the sole anonymous operation (write-only, rate-limited, no PII echo). Shared stdio MCP holds only `records.read_staff_api`; hosted MCP exposes exactly five gated draft or proposal tools to attributed personal tokens. Unattended Vault actions are exactly two: automatic intent counts, which never hold, collect, or reach the requester, and, under `PRR_TRUST_SCOPE_MODE=auto`, the export of a finished automatic scoping session's final count. Web-form files are scan-gated `IntakeAttachment`s, never downloadable while pending. | `apps/api/tests/test_hosted_mcp.py` (`test_source_docs_do_not_describe_the_whole_mcp_surface_as_readonly`), `count-export-ast-guard`, `automatic-collection-ast-guard` |
+| 12 | Google group authorization stays keyless and read-only: a group-reader service account with named-user membership lookups, no private key, no domain-wide delegation, no Vault-identity reuse, and no Groups Editor or Administrator role. A `DirectStaffRoleGrant` only adds roles, is audited, and never bypasses the last-admin guard. | [`docs/compliance-rules.md`](../../docs/compliance-rules.md) rule 12; `DirectStaffRoleGrantTests` in `apps/api/tests/test_staff_identity.py` |
+| 13 | A case's `matter_kind` (`public_records`, `litigation_discovery`, or `ferpa_parent`) decides which law it answers to. It is fixed at intake, immutable in the ORM and the database, and cases governed by different law never merge. The RCW 42.56.520 clock and PRA letters are `public_records`-only. Any new statutory query, watchdog, report, or letter kind must name the kinds it applies to. | `test_matter_kinds.py`, [ADR 0004](../../docs/decisions/0004-matter-kinds.md) |
 
 The rule text in `docs/compliance-rules.md` is authoritative. `AGENTS.md` must keep
 each rule's operative prohibition. The hosted-MCP test

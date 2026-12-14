@@ -15,11 +15,11 @@ openwiki:
     - Readiness and status commands print fixed codes and exit nonzero when the dependency is not ready, so a shell gate can branch on the exit code.
     - Legacy timeline import records history only and never changes a request's status.
     - The casework fixture seeder and performance measurement refuse to run unless `PRR_TEST_FIXTURE_SEED_ENABLED` is set.
-    - Settings-store import writes only keys with no stored row and refuses the whole run when a deployed value is invalid.
+    - Settings-store import writes only keys with no stored row and refuses the whole run when a deployed non-secret value for such a key is invalid.
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.correspondence.tests.test_operations apps.records.tests.test_systems --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
   - id: openwiki-source-8f8411897d961f5846a8330f
     resource: repo://apps/audit/management/commands/export_audit_log.py
@@ -27,6 +27,12 @@ sources:
     resource: repo://apps/configuration/management/commands/import_environment_settings.py
   - id: openwiki-source-5998baeb9c6d10c495be9d0d
     resource: repo://apps/configuration/management/commands/verify_settings_secrets.py
+  - id: openwiki-source-81ec69d3e1e6ed250a3faddf
+    resource: repo://apps/configuration/runtime.py
+  - id: openwiki-source-61576f862b5b74c070832d02
+    resource: repo://apps/configuration/services.py
+  - id: openwiki-source-942f073a202e34a40c2c7d06
+    resource: repo://apps/configuration/tests/test_settings_store.py
   - id: openwiki-source-e1a3b756a6b86933346e1051
     resource: repo://apps/correspondence/management/commands/catch_up_inbound_mailbox.py
   - id: openwiki-source-dc6b224d6a9f50fb3eccb12d
@@ -99,7 +105,7 @@ sources:
     resource: repo://docker/entrypoint.sh
   - id: openwiki-source-ecdf6298a0cb124ebc44967d
     resource: repo://infra/cdk/lib/prr-hosting-stack.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Operator management commands
@@ -150,7 +156,7 @@ values are read through `runtime.get()`, not `settings.PRR_*`; see
 
 | Command | Behavior | Source | Tests |
 |---|---|---|---|
-| `import_environment_settings` | One-time import of each deployed application-managed value into the store. Only keys with no stored row are written, so a later deploy never reverts a district decision. If any deployed value is one the registry refuses, the command raises before writing anything and names every refused key. It logs a warning when an imported `True` switch would be refused by the Settings page, and logs an error (without failing) when the imported configuration would leave nobody able to sign in. | `apps/configuration/management/commands/import_environment_settings.py` | `apps/configuration/tests/test_settings_store.py` |
+| `import_environment_settings` | One-time import of each deployed application-managed value into the store. Only keys with no stored row are written, so a later deploy never reverts a district decision, and a second run imports nothing. Only those keys are checked: each deployed non-secret value for a key with no stored row is coerced strictly, and if the registry refuses any of them the command raises before writing anything and names every refused key. Stored keys are never judged. Secrets are not range-checked; each one with no stored row is stored encrypted, and a blank deployed secret imports nothing. It logs a warning when an imported `True` switch would be refused by the Settings page, and logs an error (without failing) when the imported configuration would leave nobody able to sign in. | `apps/configuration/management/commands/import_environment_settings.py` | `apps/configuration/tests/test_settings_store.py` |
 | `verify_settings_secrets` | Deploy gate. Exits nonzero unless every stored secret decrypts under the running key. It prints counts and key names only, never values. A row with empty ciphertext is skipped, and a row whose key the registry no longer has is named as retired rather than failing the deploy. | `apps/configuration/management/commands/verify_settings_secrets.py` | `apps/configuration/tests/test_verify_settings_secrets.py` |
 
 ## Readiness and status gates

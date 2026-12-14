@@ -5,10 +5,12 @@ description: MCP access to the PSD401 PRR staff API for LLM clients. Standalone 
 tags: [integration, mcp, agent, llm, read-only]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
   - id: openwiki-source-c96dbeec456f2fbed400ccb0
     resource: repo://apps/api/tests/test_integration_identities.py
+  - id: openwiki-source-6c6d6f982741dd842b445e9d
+    resource: repo://apps/api/tests/test_mcp_evals.py
   - id: openwiki-source-fde0daea0bbfc387d2aa6a12
     resource: repo://apps/api/tests/test_mcp_tool_contract.py
   - id: openwiki-source-8b1ac56b51a52ff96459d415
@@ -21,6 +23,8 @@ sources:
     resource: repo://docs/compliance-rules.md
   - id: openwiki-source-4dfffceb48cab543949ebbd4
     resource: repo://integrations/mcp/client.py
+  - id: openwiki-source-de96a44036c76c913e98bae9
+    resource: repo://integrations/mcp/evals.py
   - id: openwiki-source-a66ef17a20ad1f89bfa9db10
     resource: repo://integrations/mcp/hosted.py
   - id: openwiki-source-46739b00d1843a9bb8ce055d
@@ -29,7 +33,7 @@ sources:
     resource: repo://integrations/mcp/tools.py
   - id: openwiki-source-1dc440f1c32e4b1aa3404861
     resource: repo://server.json
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # MCP Server
@@ -68,13 +72,18 @@ sequenceDiagram
     Hosted->>Rest: list_capabilities probe, in process
     Rest-->>Hosted: 2xx or refusal
     Agent->>Hosted: gated tool call
-    Hosted->>Rest: POST with caller personal token
-    Rest-->>Agent: draft or proposal, never a legal effect
+    alt personal token
+        Hosted->>Rest: POST with caller personal token
+        Rest-->>Hosted: draft or proposal
+        Hosted-->>Agent: never a legal effect
+    else shared read identity
+        Hosted-->>Agent: PermissionError before any REST call
+    end
 ```
 
 The sequence shows both transports. Stdio only issues GET calls. Hosted authenticates
-each request with a probe before any tool runs, and gated tools POST with the caller's
-own token.
+each request with a probe before any tool runs. A gated tool POSTs or reads with the
+caller's own personal token, and the shared read identity is refused before any REST call.
 
 ### Separation of Concerns
 
@@ -86,7 +95,10 @@ own token.
 - **`server.py`**: the standalone stdio entrypoint. It runs through `uv run` with PEP 723
   inline metadata, so it has its own dependency tree.
 - **`hosted.py`**: `DjangoPRRClient`, `create_hosted_mcp()`, the stateless HTTP app, and
-  `StaffTokenAuthenticationMiddleware`, which guards the `/mcp` route.
+  `StaffTokenAuthenticationMiddleware`, which guards the `/mcp` route. `DjangoPRRClient`
+  does not open a loopback HTTP request. It calls Django's WSGI application in process,
+  so the caller's `Authorization` header passes through Django's own URL, middleware, and
+  token-authentication stack.
 
 Source: [`integrations/mcp/`](../../integrations/mcp/)
 
@@ -265,7 +277,9 @@ Client and tool tests run against a Django test server:
 - [`apps/api/tests/test_mcp_write_tools.py`](../../apps/api/tests/test_mcp_write_tools.py): the five hosted draft and proposal tools, the shared read-only identity rejection, and the absence of approval or legal-effect tools; [`apps/api/tests/test_mcp_decision_batch_tools.py`](../../apps/api/tests/test_mcp_decision_batch_tools.py): the decision-batch read and proposal tools and their filename redaction
 - [`apps/api/tests/test_mcp_client_security.py`](../../apps/api/tests/test_mcp_client_security.py): plaintext-URL refusal before a session is created, loopback-only HTTP, and no redirect following
 - [`apps/api/tests/test_mcp_tool_contract.py`](../../apps/api/tests/test_mcp_tool_contract.py): a static gate on the tool list itself. It checks the tool-name namespace, the tool ceiling, that read and write registries do not overlap, that every tool maps to a real `PRRClient` method, the read-only and destructive hints, and the pinned tool-definition digest and `server.json` inventory (`server.json` at the repository root). A change to a tool name, annotation, or description fails here until the manifest and pin are updated. Tool descriptions are prompts that connected agents follow, so a wording change alters agent behavior even when no code changes. When wording changes on purpose, the failure message prints the new digest, and the `TOOL_DEFINITION_DIGEST` constant in `apps/api/tests/test_mcp_tool_contract.py` is updated in the same commit so review sees the wording diff beside it ([package README](../../integrations/mcp/README.md#tool-contract-and-the-definition-pin)).
-- [`apps/api/tests/test_mcp_evals.py`](../../apps/api/tests/test_mcp_evals.py): runs every case in `integrations/mcp/evals.py` over a real hosted MCP session with an attributed personal token, rather than calling `PRRClient` directly. A case fails when the wire contract breaks, for example a renamed tool, a dropped annotation, a changed argument name, or a serializer that stops returning a field an agent is told to read. The suite also requires that every read tool has an eval case.
+- [`apps/api/tests/test_mcp_evals.py`](../../apps/api/tests/test_mcp_evals.py): runs every case in `integrations/mcp/evals.py` over a real hosted MCP session with an attributed personal token, rather than calling `PRRClient` directly. A case fails when the wire contract breaks, for example a renamed tool, a dropped annotation, a changed argument name, or a serializer that stops returning a field an agent is told to read. The suite requires that every shared read tool has an eval case.
+
+Eval scope: the cases cover the eight shared reads and three hosted write paths, the acknowledgment draft (including its date-format error), the clarification draft, and the collection-task instruction proposal. They do not cover the four hosted-only reads, the exemption-citation suggestion, or the decision-batch proposal. Those are pinned by the unit suites listed above, and the eval suite does not prove their guardrails.
 
 Focused command:
 `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_mcp_client apps.api.tests.test_hosted_mcp apps.api.tests.test_mcp_write_tools apps.api.tests.test_mcp_tool_contract --settings=config.test_settings`

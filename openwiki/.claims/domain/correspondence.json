@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ca77dab17ad1261188b324cda62d703b352cdeac1a1ea4c9f32d06e04c64abc7",
+  "pageVersion": "sha256:a65671af32b448447003f9cdab1150462383a1877c5aaac7c00de5f6ed13aed6",
   "claims": [
     {
       "id": "claim_8f83b4badaca408daec5f2e60f1b5566",
@@ -35,16 +35,20 @@
       "statement": "Queueing creates the CorrespondenceDelivery row in the same transaction as the correspondence queued state and schedules the worker nudge only after commit; duplicate nudges are suppressed by a cache key on delivery and attempt count, while the database lease is the correctness boundary.",
       "evidence": [
         {
-          "resource": "repo://apps/correspondence/services.py#L3420-L3440",
-          "version": "repo-lines-v1:sha256:db53eca24eadbc05ae246335a9ac0855bc34fd013886cc78d127d05c5e814ff9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMTk4ZmRhMjEwMTBlNDE4ZDZlMGRkZmI4ZjFiY2QzZDVjZDE5MWRkZTE5M2RhOWYwMTc0MjRmMWVmNTdiNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmMTUxNzFkYWI2ODZlODc1ZWEzYWNhZGEzZmY3ZDY3ZWIwOTQwNzQyNDg5MjVjZTEyMWVlZTYyMGNkNTE4MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwMDVmNmUxNWJiNzVhNzkyMDMxODY0NDI5MDYxNzUxZGZhODMwYzNlNjc0ZjliMjE0OWZkYmI0ZDY1YjEzMWYifQ"
+          "resource": "repo://apps/correspondence/services.py#L3462-L3481",
+          "version": "repo-lines-v1:sha256:31304418866bb9077be97f27d6de8e7d08320ee2acf977ce4ba661ba2111666f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMTk4ZmRhMjEwMTBlNDE4ZDZlMGRkZmI4ZjFiY2QzZDVjZDE5MWRkZTE5M2RhOWYwMTc0MjRmMWVmNTdiNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmMTUxNzFkYWI2ODZlODc1ZWEzYWNhZGEzZmY3ZDY3ZWIwOTQwNzQyNDg5MjVjZTEyMWVlZTYyMGNkNTE4MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3NTBiNDIxYTM3MjlkNGM2ODhlNTI1YjJkOTE4MmY2ODllY2RlOTY5YjQ0MjBmZjJmY2Q2YWFhYjdlNGU1ZWIifQ"
         },
         {
-          "resource": "repo://apps/correspondence/services.py#L3496-L3600",
-          "version": "repo-lines-v1:sha256:d4961a13f051ac855a9fdbcaa2e3959c0c8159f9e61bf174ae0ad9606ed55628:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NmFjMzBkOWRiYjI3ZGZkNDRmNjZkOTUxZDY2ZTJhY2E4Y2M4MjQzZGI1NmI4YTcwNWQ1ZDMzOGY5ODU0MDRmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4Y2M0YTdkMWNjNzk2YWJhM2U0NjcyMzMyN2Y1MTdlOWY4MTE5ODJkMjUwZjA3MDI5ODZlNGI1NzY0YWQ5NTg5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkMWM2NmUzYzRlNWZhNWNlZmM0ZmI2ODQ1NGZjNDljMDllODM4NTA3YWZmMWI0NWRlYTMzYTYxZGI4NTNlM2MwIn0"
+          "resource": "repo://apps/correspondence/services.py#L3538-L3641",
+          "version": "repo-lines-v1:sha256:f33d25c343b036c3d4c644a0227582fd1f263db6c91de1026b77c1e0e41b380f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NmFjMzBkOWRiYjI3ZGZkNDRmNjZkOTUxZDY2ZTJhY2E4Y2M4MjQzZGI1NmI4YTcwNWQ1ZDMzOGY5ODU0MDRmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4ZDZjZTg3NmY4YTA1ZDZlOGY0NWNkNzYzNTUxNzU2YzgwYWI4Y2VmMzVmNWJjZTNjNTc5MTFhZWE3ODQxNDQ2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4Y2M0YTdkMWNjNzk2YWJhM2U0NjcyMzMyN2Y1MTdlOWY4MTE5ODJkMjUwZjA3MDI5ODZlNGI1NzY0YWQ5NTg5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzNzg1YzI4MDBjNmZlN2RhZmYwMDJhN2JlMmM1NjEyYTQ5NTFkZDYxZDFhNjIwZGYzNTFkMmFjM2UzODMyMGMzIn0"
         },
         {
-          "resource": "repo://apps/correspondence/tasks.py#L80-L130",
-          "version": "repo-lines-v1:sha256:c251099bfb444ad1e69eca858ff4745596bf26aad2e2ee4dd7d8444e9ad88e5d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmZGU4OWFhNjAyMzc5ZTdmOGI0NjdiYmQwMTQ3NjZmYjJkOWUxZmIwYjU1NmY5ZTllYzQ4ZWQyNzMwNTBkNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzYmMxYzY1Y2NlZTA0ZTQ5YjVlZDBkYzYyM2VmZWZmYjcyYmZhMDJkNDcyZWQ5MGEzYWYzZjI0OGRhZjYwYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2MTRjNzIwNTZmYTc5MTRlYjYyNTYxY2RjZWJjZjZhNGVkMTY0ZmI2NmU3NTdlYmM0YWQzMWVmNWRkZjU3MzEifQ"
+          "resource": "repo://apps/correspondence/services.py#L4933-L4965",
+          "version": "repo-lines-v1:sha256:516199a54444284106424e131a1557a24960f84f8b193f4c5dbe188d0b33a3d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhMDRhZDRlYzkxOWZjNTUxY2Q3NmM4MTEzNTE5YmVlNjFjM2I0Y2E4Njg2MjE2YmY4NTAzN2I5MThhNWNmZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxNDY0ZmNkNjk0NTJlYTBmMjA5NTcwNTRmNzg2ZjU4ZTRmMzg4YmE5ZDZhMzk5YzhiN2M3N2JmNDBmZjUyMTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhMDQxYjA4OGM2MDQ2NGZkOWM5ODgxMTYyZDk0M2FiYTQ5YzU2ODQ2YTMyZDkzMmJiN2IyNGRhNzJmODAyYTgifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/tasks.py#L79-L125",
+          "version": "repo-lines-v1:sha256:561da43d4cca562850c55c1e16757dc87a42201a239499473ec72034e763bcd9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkMGExNmJlMTJkMWRmYjFhMzRiNDkzMzIwZmVlYzUzNTY2NDljMWE3OWIyNjk1ODJjMjAwYmZiMDhmOTI1MzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1ZDQzN2JkODU5NGUzODA1N2MxNjAwODEwNjlhZmMwYTRiMjc1M2U4YjI4N2NhM2I2ZjkxZmUzMjliY2I5MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZmMzZmVkYjk0MmNlZTA1ZDgyZGQyYmU3YjAyYmYzOWI3Mzc4Y2RhZjU3MGM1OTc0MjJjMGVjNDY5ZjkyNTMifQ"
         }
       ]
     },
@@ -203,7 +207,7 @@
       "statement": "Exactly two paths send requester mail without a named person approving the specific message: the hourly safety-net acknowledgment (queue_automated_acknowledgment, gated by AUTO_ACK_SAFETY_NET) and the intake submission receipt (queue_submission_receipt); every other requester letter requires a Records Officer approval and queue action.",
       "evidence": [
         {
-          "resource": "repo://apps/correspondence/services.py#L3603-L3718",
+          "resource": "repo://apps/correspondence/services.py#L3645-L3760",
           "version": "repo-lines-v1:sha256:054da9319556c43db15badbbb75ecb9093edae4d06d2262bb549f472534436fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNjcwNDE4ZjcxMmUyZTI3MDk5ZDc1MTE1ZDA4NjAxYzU4M2M1MGU1YmVhNzZjNTk2ODViYzk5ZjYwZGUxNTIzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNzg1YzI4MDBjNmZlN2RhZmYwMDJhN2JlMmM1NjEyYTQ5NTFkZDYxZDFhNjIwZGYzNTFkMmFjM2UzODMyMGMzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxOTZkMWRhNDZkMzRjNmVhM2NmZmQ4NGMwYzVjZGIyMzhhMDMxMmM0OGM3NWFhMGE4YjBjMzJhN2YyNjE2MmY1In0"
         },
         {
@@ -218,19 +222,23 @@
     },
     {
       "id": "claim_758e421ab3ee4ba985b572fed329b286",
-      "statement": "Automated requester delivery is gated again by PRR_CORRESPONDENCE_AUTOMATED_OUTBOUND_ENABLED at queue time, at claim time, and in the send task, so already-queued automatic work stops when the switch is off.",
+      "statement": "Automated requester delivery is gated again by PRR_CORRESPONDENCE_AUTOMATED_OUTBOUND_ENABLED at queue time (when an automated acknowledgment or submission receipt is queued), at claim time, and in the send task, so already-queued automatic work stops when the switch is off.",
       "evidence": [
         {
-          "resource": "repo://apps/correspondence/services.py#L445-L447",
-          "version": "repo-lines-v1:sha256:5694c008ad023ec05539caa8a5d07544c7b21a45cc151b21e4f2fac49cd49963:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTM4NmFmNzU5ZTQ4M2VjMmE5NDIzNjkyMWVhNzk3N2U0MTI5NjQxYTg3ZjljMjkyNzAzNzFlOTNiZjdiN2NmYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGE0Y2ZhYTUxM2E5NDk5MzMwNDExNjk3NDRmODM3MjYxOGMxNDNmODdmMjFjNDAzMjc3NmI5OGJlZTU0MDg4MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjllNmNkMzlhYjdmMDY4MGEyOWQwNDc0MDVmZjQ4YjNiNjBiODI5NGNmNDY3NjQ0NjBjMzI5Nzc1NWM1ZTRiZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjg5MzYwZTRkN2FhYjVjYjEyODc0NTZlMDYyNDEwNzdiMWM0Y2M2NjVhNmYwZDhjMmJhYWNhYWYxZDVjNWViNyJ9"
+          "resource": "repo://apps/correspondence/services.py#L3645-L3650",
+          "version": "repo-lines-v1:sha256:47f4a35cb732298089b8c5c0994670cabed0bae19a4028b96328082506a4d4c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTY3MDQxOGY3MTJlMmUyNzA5OWQ3NTExNWQwODYwMWM1ODNjNTBlNWJlYTc2YzU5Njg1YmM5OWY2MGRlMTUyMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWRkMzdlZjI1ZTkyNjdmYWMyNGFmZjZkMjNiNzY1ZDkyOGRkNWMwYWNhYzc5ZTgyYjIwYTQxNWE1ZTE1MzVkOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzc4NWMyODAwYzZmZTdkYWZmMDAyYTdiZTJjNTYxMmE0OTUxZGQ2MWQxYTYyMGRmMzUxZDJhYzNlMzgzMjBjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODU2MjIwMDA4NTNjMTUxYjE3YWU2MWMyNGJkY2YxYzRhMzczODJlZjNlMzAzYWNmMmM3YWM0NmFlOTBlY2E2YyJ9"
         },
         {
-          "resource": "repo://apps/correspondence/services.py#L4888-L4910",
-          "version": "repo-lines-v1:sha256:5a6cca381063a252376f335340b77479b971d41e14b037452a64dd12e85611b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhMDRhZDRlYzkxOWZjNTUxY2Q3NmM4MTEzNTE5YmVlNjFjM2I0Y2E4Njg2MjE2YmY4NTAzN2I5MThhNWNmZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkMGQ4OGNjZTUyNmNjNWQ1MDA2ZTNkMGRlZTFjMzIzZjUyYTUwMzViMjU4ODI3NjQ5MmFiZTU1YTkzYTRmYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5M2E4MzY1OTQxNTA3ZGM2YWQ4MzgwYzBjNTA1ZmMwYmE2ZDRhMGYzMTgyMjNhMjczNjdkYWM0MWI2OGYzNzMifQ"
+          "resource": "repo://apps/correspondence/services.py#L3712-L3716",
+          "version": "repo-lines-v1:sha256:3fdbf948a7ccaea1e30ee0de787611fde4eb1a0582a608d3292984debf0a8b6b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGFiOWE0MzkzMTlhMTY2OTBmNzRiODc2NGJhNGQ5YmIzMDM0OWE0ZTY0ODY4NWU4YjI1N2E1YzA2NGMxNzliMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjYxOTU4ZDY3YzM3NWE4MmY3NDlkM2RhZDVlNzIzYmJkMWMxOWUyYzg2ZDk1ZTdiYWY4Y2E2ZmJkYTMwYWY0YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzc4NWMyODAwYzZmZTdkYWZmMDAyYTdiZTJjNTYxMmE0OTUxZGQ2MWQxYTYyMGRmMzUxZDJhYzNlMzgzMjBjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzk5ZmIyZTIyYjk2MDY3NmNiZjliY2Y1MjU3ZDUwN2NhZDY2NmRhNGVlYzEwZTIwYTYzMTJhOTE3NjRmZWM0MSJ9"
         },
         {
-          "resource": "repo://apps/correspondence/tasks.py#L179-L215",
-          "version": "repo-lines-v1:sha256:3dcc4ac45ff58de6e11f12d04bbef7b271967fa452a8a4d9b946b2504452a282:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzM2FlMjRmMjA5NjZkNjlkNThhODhkNmU3Y2IwNGQwM2QzZDY2NTUxMmRhZDBlZjIxMGJkN2QzZjgxMWY2ODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlZmE4MDM3NGEyODQ0YTIxN2U2NjQzNDkyOGUwMzE0MzExODJkNTgyMWM0ZmYyZmEwMzYzYzhlNDJlOWQ4MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhYmIxMjc1YjAxOGQ1NzQxMTIwZDVlZGQ1ZDdkNTA1MTA4ZmQwZDFjYWYwMmUyMzM5OTUzMDQ2ZDkzZDc3MTYifQ"
+          "resource": "repo://apps/correspondence/services.py#L4933-L4948",
+          "version": "repo-lines-v1:sha256:7a2ac289e6fc77f983c34da030fe6d0ea957b56acf15a390c525dd94da18df3c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhMDRhZDRlYzkxOWZjNTUxY2Q3NmM4MTEzNTE5YmVlNjFjM2I0Y2E4Njg2MjE2YmY4NTAzN2I5MThhNWNmZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3OTNiZDVmYTMwYTA2ZmE0NTUzN2QyMjEyMDUzMTc0ODhiNjU4MTQxZmYzNWM1ODM5NzQ0YTQxNjdlYmVhMjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExNWMwNGI5Zjc0MGM1NzA4NWZkZWRkNDFlNzg3NTRiYjM1NzM2MmQ3ZjU5ZWU0YTBhYjdmMzNiODdmYjNjZmEifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/tasks.py#L216-L224",
+          "version": "repo-lines-v1:sha256:82346dbd540e1343d49533375e158e6ef6bddf54cd325b6de14947d04e461ce0:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGJlYjdmZTQ1M2Y4NDNkYzBjMWFkYjNlZmMxZjhhNzkyMDk1ZDFjMWQzOTNlYTVhYTA1MWFkNjk0ZTYyNjVkOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTRiZWZkZTIwOGQ2NjM2MzA4ZWE1YzA3OTI4ZmY2ZTYxZDk4OWUwYzFmYjg0MGI0NTBmMjEyNTQ4NjkyNzliZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWUyMmU0YWQ1ZmY2YWE5OGQzNzQzZGIyNmU5Y2Y0YTRmZDAyOTAzMzQxMWEzMjhjNjZhMDJlYmZlZGRkODYxZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGRlNWM0YTVmNTI2ZTQyN2U4ZTE4ODZjNzc0N2JiMTkwNTEyODI1YTdlZjFkMTIzOWY3N2VhOGFlZmIzY2I2YiJ9"
         }
       ]
     },
@@ -239,7 +247,7 @@
       "statement": "The intake submission receipt is non-statutory: it never sets initial_response_delivered or transitions the request, and an OutboundTransportDisabled condition (including the automated-outbound subclass) does not fail an accepted intake.",
       "evidence": [
         {
-          "resource": "repo://apps/correspondence/services.py#L1080-L1125",
+          "resource": "repo://apps/correspondence/services.py#L1111-L1156",
           "version": "repo-lines-v1:sha256:44cc40d3b5f07e0085b824aafe8d47f9c24c0893f976420bb2c26a225becad37:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmQ5MzdmYmRmODBjYTQzNTBkMDY3OGYxODZjNDk0NzBlYzE4OTdiYzc4M2YxZmIwZjBjZWUwNDljYzYwYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNjU3ZmFhOTA3MWRhMGZjNWZjOTE1N2EyMWI1NDYyZmEwNTNmY2FhYjM4NjRjMTAwZThlMmRkN2FlZWQ1NmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhYzAxMzU1ZDZkNGJiOTFkMjcwMDg2ZTE0MDE0ZmFjMGZhYzVkOGIzNGU2ZTA0ZDhjNjRmN2YyNDk0N2QzZjIifQ"
         },
         {
@@ -257,12 +265,16 @@
       "statement": "Delivery of a denial is revalidated against its frozen denial-basis snapshot when it is queued and again when the send is claimed, so citation or taxonomy drift fails closed before anything is sent.",
       "evidence": [
         {
-          "resource": "repo://apps/correspondence/services.py#L3496-L3600",
-          "version": "repo-lines-v1:sha256:d4961a13f051ac855a9fdbcaa2e3959c0c8159f9e61bf174ae0ad9606ed55628:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NmFjMzBkOWRiYjI3ZGZkNDRmNjZkOTUxZDY2ZTJhY2E4Y2M4MjQzZGI1NmI4YTcwNWQ1ZDMzOGY5ODU0MDRmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4Y2M0YTdkMWNjNzk2YWJhM2U0NjcyMzMyN2Y1MTdlOWY4MTE5ODJkMjUwZjA3MDI5ODZlNGI1NzY0YWQ5NTg5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkMWM2NmUzYzRlNWZhNWNlZmM0ZmI2ODQ1NGZjNDljMDllODM4NTA3YWZmMWI0NWRlYTMzYTYxZGI4NTNlM2MwIn0"
+          "resource": "repo://apps/correspondence/denial_basis.py#L206-L206",
+          "version": "repo-lines-v1:sha256:b6c1cb94dec74eda763b1dcdb46a4decf5c4e513042e6adac1b48acd7360aeaf:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjZjMWNiOTRkZWM3NGVkYTc2M2IxZGNkYjQ2YTRkZWNmNWM0ZTUxMzA0MmU2YWRhYzFiNDhhY2Q3MzYwYWVhZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjZjMWNiOTRkZWM3NGVkYTc2M2IxZGNkYjQ2YTRkZWNmNWM0ZTUxMzA0MmU2YWRhYzFiNDhhY2Q3MzYwYWVhZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmU1YmE2NjY3NTU2NmViNmVlOTZmYWI5YTg2NmFhYmFkZmFhYmRlYWMxMThkOGNiYjY0OTg2YjMxYTA1MTI2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzZhZDNkYWZhNTg1Njg0ZTI0MzczY2QwZDE4OTQ1M2RlYWNkYzUwYWU4MTAzNzg2MTBkNDdiNzg3NDlhMzk1ZCJ9"
         },
         {
-          "resource": "repo://apps/correspondence/services.py#L4888-L4960",
-          "version": "repo-lines-v1:sha256:cf379326fe7b251890e9e9f33323b963e0426d59f6bd6d4f090ed9432a9596f4:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhMDRhZDRlYzkxOWZjNTUxY2Q3NmM4MTEzNTE5YmVlNjFjM2I0Y2E4Njg2MjE2YmY4NTAzN2I5MThhNWNmZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NTc0Y2U0OTk3M2JlMTk1YmVkMWU5YzM5NDJkMjA0OTNlYzE1OWJkYThlOWI2YjIzN2Y2ZDAzM2U4NGVkMzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmODA2YjUxOTJlYzM5NTZmNzUwMDk0YmY0Y2E3OWJkODY3MjFhYjJjNDc4ODc1NmRjM2MwYzBjNmQzMmM5MTMifQ"
+          "resource": "repo://apps/correspondence/services.py#L3538-L3580",
+          "version": "repo-lines-v1:sha256:0ac8e1c2244a5573058dc1d6b1e79ca1873a47a1056b054a0d099be2aa82e5a9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2YWMzMGQ5ZGJiMjdkZmQ0NGY2NmQ5NTFkNjZlMmFjYThjYzgyNDNkYjU2YjhhNzA1ZDVkMzM4Zjk4NTQwNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmZDBhYjkzZjQ2NjU4MWM4YzFhYmE3ZGEyNmRjNTU0ZmMxNDUzNTI5NDI5NTg4ZTc5MGI3YzUzMTc0NThjYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1Yzc3N2I3Y2E1YzhkNmJlNzFiNTdjZGM5ZTRhZTNmOTNmYjFmYzdkMWRmMjk1OTZhNzdjYjg0YzY0ZmRiOWQifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/services.py#L4933-L4965",
+          "version": "repo-lines-v1:sha256:516199a54444284106424e131a1557a24960f84f8b193f4c5dbe188d0b33a3d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhMDRhZDRlYzkxOWZjNTUxY2Q3NmM4MTEzNTE5YmVlNjFjM2I0Y2E4Njg2MjE2YmY4NTAzN2I5MThhNWNmZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxNDY0ZmNkNjk0NTJlYTBmMjA5NTcwNTRmNzg2ZjU4ZTRmMzg4YmE5ZDZhMzk5YzhiN2M3N2JmNDBmZjUyMTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhMDQxYjA4OGM2MDQ2NGZkOWM5ODgxMTYyZDk0M2FiYTQ5YzU2ODQ2YTMyZDkzMmJiN2IyNGRhNzJmODAyYTgifQ"
         }
       ]
     },
@@ -271,7 +283,7 @@
       "statement": "Batch drafting and sending of correspondence is capped at 50 cases, requires confirmation and a Records Officer, and isolates per-case refusals so one failing case does not stop the others.",
       "evidence": [
         {
-          "resource": "repo://apps/correspondence/services.py#L2259-L2310",
+          "resource": "repo://apps/correspondence/services.py#L2301-L2352",
           "version": "repo-lines-v1:sha256:b53eacf1a74307085c2137f7bf0adf67c14bc3ed01bcd1058d57bbb6ed210638:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyNWQzYmI4N2MwNWNkNDlhZDFmZWI5MTM0ZWNmZGQxYjFjNDQ0ZjZiODIwODY5YjIwMjY0ZmMwMTJjNzIwMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4MGFkMTE1MTMzOWY1NjdhZTVjNzEyYWU4MGZhMzAwMTM5MDliZGZkNTFhMWJiODAyMWRjNDQ5NTdlMTgxNDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0ZGRkNTZlYjU5N2Q5NDI0MTZmYjFkZjQ3ODQzYzM3ZDNhNzRhNGM0NDVlNTg1ZDY0ZjZmZjYyNzc2YTY2MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3OGVkODNhODFhZjJkMjJmYzZhZDliNGRmZTFjZTUyZWI0OTViYjBiYzBkY2E0M2Y3NzEzYzMyNzMzYzUxYzkifQ"
         }
       ]
@@ -289,10 +301,94 @@
           "version": "repo-file-v1:sha256:bc56b6d99e73ee60ff47ed9dff2498cdaadde4e78cbbd242efdfdbab98de0e9f"
         }
       ]
+    },
+    {
+      "id": "claim_f910f8ed82b84032919531d37dd245ba",
+      "statement": "Held inbound mail is retained rather than discarded: a message the MIME parser refuses is stored as a whole-message quarantine with no correspondence, no case match, and no request opened, and it waits in the staff Inbox under Held for review.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/held_messages.py#L1-L20",
+          "version": "repo-lines-v1:sha256:fe0496d6e69c4e10d09e268680af7e3d8fad2ff1f7b40a464862a0bf32adea48:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjc0NDk1YWY3OGJiYTY3ZTUzOWNjYmMzMWYxODJiYzkwNjRiYjcwNzQ2OTNlYjk0NmRmODFlNTg4ODdlZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzODRiZmRiMmRmMzgwYjY1NTdjYzdhNzFkMTY4OTE0MTViY2NhYTg3Njk5NDA2ZTIzNmY3NTJjNjQxNTM4OWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0NDUwNWI5NWQ0ODk5Nzg0NDY5NDMzNmM2YjE3MTQwNGM0NmQyODFjMzkyYjk4OWQ4MmYyNTQ0Yjc2ZmJlYzYifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/receiving.py#L924-L924",
+          "version": "repo-lines-v1:sha256:6a08fe4c16c1c3b7573ba8b06880ca1bcf772c32afad249ee4b070fca6c1b532:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmEwOGZlNGMxNmMxYzNiNzU3M2JhOGIwNjg4MGNhMWJjZjc3MmMzMmFmYWQyNDllZTRiMDcwZmNhNmMxYjUzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmEwOGZlNGMxNmMxYzNiNzU3M2JhOGIwNjg4MGNhMWJjZjc3MmMzMmFmYWQyNDllZTRiMDcwZmNhNmMxYjUzMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODQ1MzYxN2UxMGU5OTlhYzcxZGQwYzQwOGJhMjQwMTY0ODkwNzU3NThiOWQ2NzdjZmFlMGE4YjNkYWQ3ZWQyZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzNjMmZjOWMzZTFjM2VmODZkOGI5Y2Y2OTUwMzA5YWM4NzI3NDMyYjJjYTQ4MzNhMWFjOTJlMjNjYWUwMzMwYSJ9"
+        },
+        {
+          "resource": "repo://docs/gmail-transport.md#L271-L282",
+          "version": "repo-lines-v1:sha256:80e46783faeb370555683e608982aa941b12e4332335e87e647d3477eda76a7a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3ZTA2NzgxZjQ1YzJhMjg5ZmI2NTFlYTM0N2EzZjc3ODIzZWJiZGM5YmQyOWExYzEzNTQ3ODY2ZjA1YzBlMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNjMwMzQ0ZTA0Zjg3MGMxODU0NWI2ZDYzM2VhYjAzMTRhMjk4OTk1ZWM4NzhmNjQ1MjNlNTIzODI1OWNhZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlYjZkMzU3NTUxYzM5OTI2NGEwYjkzODZjZmQ1NDg0ODg2YjRlZjFiZWNjZTNkNzNjNjA5NTdiOGRjZGRiY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4Y2Y4Mzk0NTZjMDI3NTM1YzBmYWM1MjRlNDNjYzI3ZWNmODgzYTJlZjQ3YzI3N2E0NTQ5ZmE2ZDg5MzhjM2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_aecff9e2cefd4b20811be8d38ac04fec",
+      "statement": "Only a current Records Officer may read or release a held email. Reading renders plain text without executing HTML or opening attachments and is audited; release requires a reason of at least ten characters and the expected receipt version, tries the current parser first, falls back to releasing the plain text the officer read, and never matches the released email automatically.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/held_messages.py#L133-L160",
+          "version": "repo-lines-v1:sha256:7b4b51aa5a032d29ad8544c21d530d784807733a7859f75c19589d020c65230b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYjRjYTA2YzE5MjdhMGQ0NzUyMzMyOWE2ZGI1ZjI5N2M2NWI4M2UwNDkwNDk2MDhlY2FlZDQ1ZTFkMWUxNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmODEzOGE1NTc2MGRmYTE0YzdiMTY0Yzc4OTZiZTcyMDRlNTY0MmEwOTkzMDNiZmJiMzMzNTY5YmRiMGJkM2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlMTBmOTFkMDYyZDdiNDBkZGI2MjBlYjZiZTdlYWE0MDNhNzk0MTU3ODAzZTg1ZDdlOTUxZWY5MmRmMDdhNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3YjRkMDhlYzQ5YzhlYTI0ZDQ1MWRjZGYxMzRhNjBiZmNhN2M0MzE1M2ExYzAxNWUyNzdhOGRhNDY5MGRkZTQifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/held_messages.py#L213-L264",
+          "version": "repo-lines-v1:sha256:69b2d0833f0150b7e0a37eb4e994941878b22e220fbc5d0fc64c3096c22cf5f8:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlMWZmYjNhZjRiMTY3ZGRkMmIxNjZkMjhjZGVhZmUyNGEzOTYzOWQ3MzMzZDFiNDdkYTBiZDE5M2I1YjMzZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExNDM4MGVhYzM2YjQ1ODc5MjlkM2UyYTQ5MGJmMWEyODhlOWZhMGQzYzVkMmY2MDBmZDIwNTVjNDRjMTgzM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3NTg4YTk4ZGZlOGU0YjI3NWIxYjFlOGE3NGZkNzQ1YTU5Yjk5NWU5NjJlODI1NmJmNDg0MmQwYTg2YzBkYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c23adbc525fe49fca9ff57c2b5488021",
+      "statement": "System-prepared drafts (the interpretation-and-estimate letter and the informational scope-clarification letter) are created with no author, the scope letter has no form parameter and is always informational, and the database constraint correspondence_system_prepared_kind_allowed limits system-prepared rows to outbound, non-automated kinds, so a person must approve and send each one.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/models.py#L839-L839",
+          "version": "repo-lines-v1:sha256:c26b44123afb10e4e86acfc098b007aead2f641b8213ee0f72d5921cd6ab4399:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzI2YjQ0MTIzYWZiMTBlNGU4NmFjZmMwOThiMDA3YWVhZDJmNjQxYjgyMTNlZTBmNzJkNTkyMWNkNmFiNDM5OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzI2YjQ0MTIzYWZiMTBlNGU4NmFjZmMwOThiMDA3YWVhZDJmNjQxYjgyMTNlZTBmNzJkNTkyMWNkNmFiNDM5OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWZiMjA2MDE2MGU5MDNkYTM1ZmFmOTc5ZGE1NzM0NjljOWZlZTE4MzhlMGFhNzkyYWQxMzE2ZjY0OGI2ZTEyOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWQxMWJmMzY3NTZmNGU4YTlmNmNjNjc0NTFjZTBjOTQyNjJmZTM1ZTBmM2UxY2Y5YWIwYzY1ZDhjODY1MjIyMyJ9"
+        },
+        {
+          "resource": "repo://apps/correspondence/services.py#L1317-L1347",
+          "version": "repo-lines-v1:sha256:e86502a6d6901d17fd0206b63867294fbecaa89f4c121da0912749a72c1f4e27:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlNTZkNzlhNmRkYTdjOWQ0ZjU5ZjZlMzg4MWEyNGY0MGRmOGY4ZmIzNjU2NjRkNTZhNTY4ZmEwMDAzYTdkNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyYWNmZmFhMmYxNDViNWE5NGM5ODgzZWM5MmUyZTRiYjcxMDQ5NTdmOTYzNjM0MTI4YmMzOGMzMGVmZDgzOWEifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/services.py#L308-L320",
+          "version": "repo-lines-v1:sha256:37fb719bb4a31cbabff3c5471490761072c60122d6625de337715b64c740a272:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxZmFkNDYzOThlMThlMjZkMDdjNGE0NjM4ZjIxMzU3MTQ0YjJjMzRjMTRiMGE2OGQyYTIxODM5N2Q3ZmE4OTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2YmI3NWIyNDIwMGNlMTViYjk1YzNjYjFhYTE1NTRkMTcyNzg3MmQ1NmNmZDFlMWJjOWIyNzI1YTVkNjMzOWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ec39be22c65f40ba986efbd9a175cc2b",
+      "statement": "Queueing a day-5 safety-net acknowledgment does not stop the statutory clock: the request keeps its status and initial-response state until confirmed delivery applies the legal effect.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/services.py#L3645-L3672",
+          "version": "repo-lines-v1:sha256:de3816b24321a110977dcfbcea9bdf924b498488a92d1751291984ed6cd30dc5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2NzA0MThmNzEyZTJlMjcwOTlkNzUxMTVkMDg2MDFjNTgzYzUwZTViZWE3NmM1OTY4NWJjOTlmNjBkZTE1MjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NjUyOTIwZWRlNGQ2MjY1ZGYxZGZmZTJkZWRjOGNlOTIwNzc5MmZiODYyMDQ0Yjg3MjhhNjI4MTNlMTQyMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxZDQ5ZjQ4MjdmNmE0ZWQ0ZTEzY2FmOWUyOWU4YWE5MDM2NTA0MDgzMWRjOGNjZGZkNTUzZTQ1MjU4OTkyZjgifQ"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py#L684-L690",
+          "version": "repo-lines-v1:sha256:de1250a7ef6b188c1afeb84c987947c0543c5a97e0f98ec4b6a7dc480e831796:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ3MmMwNzliNzZjNGVhNzkzNjk2YzQzMzdkYWI0MWE4MzMxYTY3OTM3ZjlhZjY2ZWVhMTFiOTFmZjE2Zjg5OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDRiNjVhZjJhNDU5Y2ZlYWZhOTNhYTMxY2NkN2Q0MDlhMjk0OGM4MTk1YmVmM2ZjNDc2YTk4ZTMyNTRiOWUzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2YyNmZhMWIyNmM0OTljNGZhNjAzMTc3NjhjZTEzY2Q2ZmFmYmI5NmYyYjc2ZTBmNTAyMDRkYmMyMzAyNDc5NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjNhOTY0NTFjOGM1YmRhNDM0ODU4YzM2ZjQwMGFmMzUzMmVkZjIxNTQ1NjcxMjQ0ZjgwOTgxYzI3ZmFiMDRjYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8cadf2374fbd496e8259ae1667e86013",
+      "statement": "An officer may cancel unsent correspondence only while it is approved, queued, or failed, and only with a reason of at least ten characters; once a send succeeds the message can no longer be cancelled.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/services.py#L3762-L3782",
+          "version": "repo-lines-v1:sha256:983b739512885f017f8ebedc38aff4023446787016b9d52f107f1815788e645e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlY2Q1YzQ4ODE5Yjk1NjhhYmNhMmMyOGZlY2JiOTFhNGU2OWNkYWY5Y2MwY2IwYzA3Mjk2NDcyY2ViMjJjMWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMjA1ZDkwM2QzM2I1MDMzZGMxZWZiZGI3NjlmOGM4OGRkNGIwMzliNDA0YTQxMWU3NTAzNWYzNjhlZGFlNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5NWJlNDI3M2RhZDFiMGMzOTYyYjdkMzFlZDdmMmE1MzYxOWZlNDFiNDUxMGI2MjBiZjQzNTA3NzdlMjk5NzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_56ebabaacba043418a085b78376d2616",
+      "statement": "retry_delivery re-queues a delivery only when it is failed or retryable and the latest attempt's recorded evidence matches that state, the correspondence is failed, and a Records Officer performs the retry; it is refused otherwise.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/services.py#L4041-L4120",
+          "version": "repo-lines-v1:sha256:27399f22cb5a284ea15d854fba2c3743c5bbb1cfbfd868df525fc57f5203c4b1:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MmZhMDUyOTkxYzBkMzM4ZDQ4ZDU3NDQ0YzA3YTQ1YjA4NzA5NmJmM2VkMGI2ZDcyOGMzODVjZDcxZjRjY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NmMzZTQyYjZmZTY3OTkxNjg2NTJmNDU3ODVhY2M0MzlkNmEyZGRhNGU4Y2JlNjViYzQzNTQxMDQ0NDQxNDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1MTkzMjUyNzY0ZDQ1OGI4M2UyN2NkOTRkMjA5ZTNhNjRkZmI5ZjM1MjFiOTc0YWU2Y2ZiODViZjU2NDZjNTMifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }

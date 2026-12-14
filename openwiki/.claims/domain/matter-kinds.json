@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5a02b4132aba78537a3235576dbd00299c469316bb3898836998b11fc4633ae1",
+  "pageVersion": "sha256:c52e2da10e33e1d01d47fc02b631968242aca184ba282be359dd8676d7ffa267",
   "claims": [
     {
       "id": "claim_18fc8e47c1b14854a11f6b0c994a5f69",
@@ -140,7 +140,7 @@
       "evidence": [
         {
           "resource": "repo://apps/correspondence/services.py",
-          "version": "repo-file-v1:sha256:ce3e92e4f599829e1cea1d47722581580ab58761cc5ef7e3ee45d553207d1118"
+          "version": "repo-file-v1:sha256:1f7365b14fdadc3acf6b88975851162e291f20cb9a2de6df0cf3125df5ec63e2"
         },
         {
           "resource": "repo://apps/correspondence/tests/test_interpretation_estimate_letter.py",
@@ -218,23 +218,23 @@
     },
     {
       "id": "claim_b87d20457454479ea27daa1dc8966f16",
-      "statement": "Recording a FERPA identity verification is a Records Officer action: record_ferpa_identity_verification() requires a current Records Officer, a FERPA matter, an allowed method, and a substantive note, stores one append-only FerpaIdentityVerification row per case, and writes a timeline event and audit row; the staff API endpoint is a human-only handoff under the requests.verify_ferpa_identity capability.",
+      "statement": "Recording a FERPA identity verification is a Records Officer action: record_ferpa_identity_verification() requires a current Records Officer, a FERPA matter, an allowed method, and a note of at least MIN_FERPA_IDENTITY_NOTE characters, stores one append-only FerpaIdentityVerification row per case, and writes a timeline StatusEvent and an audit row. The staff API view calls human_only_handoff() for the requests.verify_ferpa_identity capability, which is registered as human_confirmation execution with high risk and records_officer_authority and append_only_audit constraints, so an agent cannot record a verification.",
       "evidence": [
         {
-          "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:3082fc9e1b65f567882ff5c496bc5493205558045a3f3b25d7322db2fb236bfd"
+          "resource": "repo://apps/api/capabilities.py#L770-L790",
+          "version": "repo-lines-v1:sha256:084098e810dff05b8f57cd230b717f380235ff9b36d726a4fb12f55a1f5a1e9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMzY2MTQxNjJlOTUxZjI3MGIxNDYxMWQ3YWY2NjU3ODdjNGY5ZDdlNTFjMDJkNGZhMjJkNGZmMDViYTEzZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzMDRlYjY2MjljMWYxYWQ2ZGM4ODg1YzdmYTQ0ZjhjMGEzMjNkOGVjNTAyMzYzNzUxYTg3MDRhMzk4ZWY0ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlNDc3OTA3Y2E2MzA3YjRjOTE3NTgwODcyYjZmZTJhOWE0Yjc2ZmNkMTdjZWVmZWFmNzBkZmUwYmU0MjViYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2NDZlYTQ5NzJmMGUyMGVkZDk5ODk0N2ZmNmJiNDExZGI5ZWFjM2U4ZjM2M2I0MzQyMTYxODkzNmM2MjMwYTIifQ"
         },
         {
-          "resource": "repo://apps/api/resources/requests.py",
-          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+          "resource": "repo://apps/api/resources/requests.py#L2886-L2912",
+          "version": "repo-lines-v1:sha256:7ec43808950e8e7fbb8ae92d4a23fabcfc631c39e48c38bd9f63c6d3695d2d53:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkMmZiNTU4MTMxZmJjMjExMDdiNTM0YTFjODlmMWM0NmYwYTc3NWNjMGU3OGE4YWUwNGJkOTAwNTJlOGVjMzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDMyZTk2NGQwOTMyMzUxZTVkMTg1MjY5MjgxYjE3MWEzYTA5YjA4YjI4NmU2NjFlYTQ3MDMyM2M4MmViNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1NGJjYTY5YjdjNTdhZTQ5MjBhYTM2NGM0NGY2NTlmNzhhZDFiZjU5ZjlhMGJkMWI2MDFiZmMxNzNmZGRhODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmNmE3ODBlYTgxYjliOWM3MzBlMGIyMjIzYzdhOTVkNDY2MDMxZjQyOTMxYjk0OGQzNzViNDRlZmVlMDE5NTYifQ"
         },
         {
-          "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+          "resource": "repo://apps/records/models.py#L2618-L2660",
+          "version": "repo-lines-v1:sha256:fdf7f48e49aed36a183f43dca42d9b6cc9f02951dcaf343ba35ca58f5e19d918:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2YTA1YmZlMjViODg0ODI5ODJkOTJjY2I2YmVhNGUxNzRmMzk3MDFiOTVhNWRmYTNjMjg0MGMxY2MwMjA3ZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZDZkYmI0NmY3ODcyNmI2OGE5NWMwYTNkMjJiYzgxYWFhZDQ3M2FhMDNmYjZmNzk0ZDk5OGQzZTEwMzRkMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjODA1YmNkNTk4NTBjMWQwYWI3OTdlZTA5ZGY3ZGNjMjdkODU1YzNiNzk0MThmZjhmZDhjNWU3ZjRlMTBjOTUifQ"
         },
         {
-          "resource": "repo://apps/records/services.py",
-          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+          "resource": "repo://apps/records/services.py#L1118-L1190",
+          "version": "repo-lines-v1:sha256:7337bf6a2e8a1fe275bcfb8d09bc0c0485bf771a1bef0411f07b1435ba1ac515:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwZGM3NDcyYjdlZGIwZmU0YzliMzMxMDFjM2Q1OWE5ZjFiNTNlOTlmZjU3NTY4MjcxNjM0MjdiNzVkOTdlOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYmVjNDg0ZGMzODQ1NGFiMTg3ZDczZmM1NGRlMGIzODBhZDYyNzMxNTA5ODc1MzgwZTUwYzFjOGUwZDE1YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0ODYxMDFlYjE1M2M2ZDRkMTI1ZWU1OGYxOWFjZGFhYWZhYzBmMzdkZTUxMDRlOTlkYWU1ZTE2OTk1N2NhNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxNDExZDRmMTg0YzhkYTUwZjI5N2IzZGZkMzY0ZWQ1NzQ4YTJlYmFhYzAyNDExM2IyOTFhMGZlNDlkODVkYjIifQ"
         }
       ]
     },
@@ -265,10 +265,20 @@
           "version": "repo-file-v1:sha256:23135f7a29dba4044fa4ee0c5567bb234a34549fc4fb21029cf8d4cc5169a490"
         }
       ]
+    },
+    {
+      "id": "claim_6a2ea47b5da847199f1c17e84c84225e",
+      "statement": "A scheduled task may not record a FERPA identity verification: the matter-kind-ast-guard assertion in test_compliance checks that no tasks.py reaches record_ferpa_identity_verification, so deciding that a requester is the student's parent stays with a named Records Officer.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L750-L762",
+          "version": "repo-lines-v1:sha256:6a4296ab9bb035c4152c435ad2d30e36ca057001ca449f75cda1b817d530e8de:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3MmU1ZDJhNmRiZDRmZmI1OWE1MDQ3Y2RjZTU0MmI5Y2QwYzA4NWUzNzczYTgxNTc1YThlOGE2ZTYyYzU3YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwYjM3Y2MwMmNjM2M4NWU2NzgzNGYxNDM3ZGE2MjZhMTEyODVhOGFiNzZkYjUxYzFmN2M4NjZjZDliZTJiNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmMzVhNWMxMjIzYTUyNTI4MDVmOWI1NmZjODUyYTMwOGRlM2NkZTYxZjBhNjM0NWQwYjg1NTIzOTI3NmEyZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlZDM5OTg5NWViMzkyMTYwYTc4NTgyYmVmZmFlYTdiMjEzNjI1OWM2NjJhOTczZGY3M2MyOWIwYjI4OWQ1NjIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }

@@ -5,7 +5,7 @@ description: Staff sign-in through Google Workspace OIDC, group-derived and dire
 tags: [architecture, authentication, sso, google, rbac, security, authorization]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
   - id: openwiki-source-6c33fa160702f79b0a327022
     resource: repo://apps/api/auth_backends.py
@@ -25,6 +25,8 @@ sources:
     resource: repo://apps/api/resources/identity_config.py
   - id: openwiki-source-e73f4e4fd07287b2307be245
     resource: repo://apps/api/resources/requests.py
+  - id: openwiki-source-3ee89888f7432ffbb162d2df
+    resource: repo://apps/api/tests/test_google_identity_infrastructure.py
   - id: openwiki-source-e64a6fa5c900a6dc9bacea2b
     resource: repo://apps/configuration/registry.py
   - id: openwiki-source-81ec69d3e1e6ed250a3faddf
@@ -47,7 +49,9 @@ sources:
     resource: repo://docs/security.md
   - id: openwiki-source-ae5bde1a24904b39d3c8761d
     resource: repo://infra/terraform/google-identity/main.tf
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+  - id: openwiki-source-1630363a87708fe2a476fe0c
+    resource: repo://infra/terraform/google-identity/versions.tf
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Google Identity and Role-Based Access
@@ -405,7 +409,7 @@ five roles only under `DEBUG`). Production refuses local mode; see
 
 | Path | Purpose |
 |------|---------|
-| [`infra/terraform/google-identity/`](../../infra/terraform/google-identity/) | Terraform root for the Google project, APIs, the group-reader service account, and federation |
+| [`infra/terraform/google-identity/`](../../infra/terraform/google-identity/) | Terraform root (Terraform 1.16, S3 remote state) for the Google project, APIs, the group-reader, Gmail, and Vault service accounts, the production workload-identity federation, and an empty client-secret container |
 | [`infra/cdk/lib/terraform-state-stack.ts`](../../infra/cdk/lib/terraform-state-stack.ts) | S3 bucket for shared, versioned Terraform remote state |
 
 ## Keyless group-reader model
@@ -419,7 +423,8 @@ sets the boundary, and the Terraform root enforces part of it.
   any role group member.
 - **Keyless federation only.** Production's AWS runtime role is federated to the
   service account through Workload Identity; no Google private key is created for it.
-  The Terraform comments state that domain-wide delegation is not used.
+  The Terraform root creates no key for it, and its comments tie domain-wide
+  delegation only to the separate Gmail and Vault identities.
 - **No token-creation or admin privileges.** The service-account token-creator
   binding is granted only to the Gmail and Vault identities, never to the group
   reader. Groups Editor, Groups Administrator, and domain-wide delegation are not
@@ -432,6 +437,12 @@ sets the boundary, and the Terraform root enforces part of it.
   require per-group Google Admin work. That role can read directory-wide group
   membership, so its compensating controls are the exact workload-identity trust, no
   key, the read-only scope, configured-group-only calls, and fail-closed sessions.
+
+The Terraform root is held to this boundary by a static contract test,
+`apps/api/tests/test_google_identity_infrastructure.py`. It asserts that the
+root federates only the production runtime, that no Secret Manager secret
+version or `roles/owner` binding appears in it, that the state backend is
+encrypted and locked, and that the root pins Terraform rather than OpenTofu.
 
 Credential handling is in `GoogleGroupDirectory._api()`. When the credential file
 setting is set, the reader loads that file with the read-only scope. When it is blank,

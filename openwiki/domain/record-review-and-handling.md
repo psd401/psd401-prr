@@ -19,8 +19,10 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_handling apps.records.tests.test_derivatives --settings=config.test_settings", "PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_bulk_review_by_filter --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
   - id: openwiki-source-7efdb9e2f96e6e99985ca1d1
     resource: repo://apps/api/resources/records_misc.py
   - id: openwiki-source-f2c1a99982982d01ded992db
@@ -35,6 +37,8 @@ sources:
     resource: repo://apps/records/handling.py
   - id: openwiki-source-12ffc2f1b76f6d21d35ba0a2
     resource: repo://apps/records/media_review.py
+  - id: openwiki-source-4ded9ed8531d074befdd39ca
+    resource: repo://apps/records/migrations/0011_recorditem_withholding_exemption_and_more.py
   - id: openwiki-source-852c95854b1a353a4176cbe4
     resource: repo://apps/records/models.py
   - id: openwiki-source-116438e9efd21c02460569a1
@@ -55,7 +59,7 @@ sources:
     resource: repo://apps/records/vault_ingest.py
   - id: openwiki-source-e199e2170ae23cac761c9ee6
     resource: repo://config/celery.py
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Record Review, Handling, and Derivatives
@@ -183,6 +187,31 @@ validation: `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.t
 
 ## Human review and second review
 
+The review pipeline runs from the case queue to the copy that leaves the district. Only a
+reviewer's decision changes review state. Advisory suggestions, clusters, and tags never do
+([advisory AI](advisory-ai.md)).
+
+```mermaid
+flowchart TD
+    Q["Record in the case queue"] --> H{"Handling path"}
+    H -->|"PREVIEW or CONVERT ready"| D["Reviewer decision"]
+    H -->|"MEDIA"| MR["Interval marks with citations"]
+    H -->|"OPAQUE"| OD["Recorded opaque disposition"]
+    D -->|"responsive"| R["Responsive"]
+    D -->|"withheld with citation"| W["Withheld in full"]
+    D -->|"non-responsive or duplicate"| N["Other outcome"]
+    R --> RD["Redactions, each with an ExemptionCitation"]
+    RD --> SR{"Second review required"}
+    SR -->|"yes, by a distinct reviewer"| BI["Burn-in render of a new PDF"]
+    SR -->|"no"| BI
+    BI --> RL["Redacted copy goes to release"]
+    MR --> RL
+    OD --> RL
+```
+
+Caption: the review pipeline from the queue through the reviewer decision, redaction or
+disposition, and second review to the copy released to the requester.
+
 `apps/records/review.py` owns the reviewer's decisions:
 
 - `review_record` and `bulk_review_records` set a `RecordItem` review state. `_require_reviewer`
@@ -212,9 +241,10 @@ validation: `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.t
   copy is what the requester receives. Releasing the original `.docx` would ship tracked
   changes and metadata that no box covers, so the reading copy is the thing redacted.
 
-Redaction records carry the citation that the withholding log relies on. `Redaction.exemption`
-and `MediaRedaction.exemption` are non-nullable `ExemptionCitation` foreign keys with
-`on_delete=PROTECT`. The immutable RCW 42.56.210(3) exemption and withholding log is generated
+Every redaction cites an `ExemptionCitation`; this is AGENTS.md rule 3. Redaction records carry
+the citation that the withholding log relies on. `Redaction.exemption`
+(`apps/records/models.py`) and `MediaRedaction.exemption` are non-nullable `ExemptionCitation`
+foreign keys with `on_delete=PROTECT`, so a citation in use cannot be deleted. The immutable RCW 42.56.210(3) exemption and withholding log is generated
 from these rows and the withheld-record bases by `apps/records/exemption_logs.py`, so a
 redaction without a citation cannot exist to be logged.
 
@@ -222,6 +252,12 @@ Burn-in is a rasterization, not a text overlay. `_rasterize_redactions` applies 
 redaction as a fill-black annotation on its page, applies the redactions, and renders the page to
 an image that is inserted into a new PDF. The output therefore carries no text layer from the
 original page under a box.
+
+Request descriptions are never edited after intake (AGENTS.md rule 9). Review, redaction, and
+bulk decisions write only review, redaction, and derived-artifact fields on `RecordItem`, and
+never `PublicRecordsRequest.description`. The model refuses a description change in `save()`
+and in bulk updates, and a database trigger (created in migration `0011`, re-armed in `0046`)
+enforces it as well.
 
 Invariants that tests enforce:
 
@@ -384,8 +420,7 @@ sample, the single-rejection block, second review staying required, and token ha
 `ReviewFlight` (`frontend/src/case/ReviewFlight.tsx`) is the case workspace's Review stage:
 `CaseWorkspace.tsx` mounts it through `ReviewStage` when the segment is `review`.
 `CASE_TAB_ROLES.review` in `frontend/src/nav.ts` limits the stage to records officers and
-<!-- openwiki: broken internal link [case-workspace.md#case-stage-rail] heading anchor "case-stage-rail" does not exist in "case-workspace.md". Fix the href or restore the target, then delete this comment. -->
-reviewers ([case stage rail](case-workspace.md#case-stage-rail)). The screen lists one
+reviewers ([case stage rail](case-workspace.md#the-stage-rail)). The screen lists one
 request's records beside their preview, and each key sends one decision:
 
 - `r` responsive, `n` non-responsive, `d` duplicate, `u` undo, `x` select, and `j` or `k` to move.

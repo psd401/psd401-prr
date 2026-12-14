@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:69876bc16ba597ec654e105e6b36ae364b4253efab1117e0b9d85cf1a3128307",
+  "pageVersion": "sha256:135a11f5009a43e80f2958c717397fb2c72c788aee5c1fee0e407afa3f41b9ea",
   "claims": [
     {
       "id": "claim_9e380b67d9904dcb865dd4cbb70a0085",
@@ -70,15 +70,11 @@
     },
     {
       "id": "claim_c06a587d8b0241deaaebc65abc90e13f",
-      "statement": "Ruff and pyright are pinned to exact versions (ruff 0.17.4 and pyright 1.1.414) in pyproject.toml, and the ruff select list is explicit so a ruff upgrade cannot silently widen or narrow the gate.",
+      "statement": "Ruff and pyright are pinned to exact versions (ruff 0.17.6 and pyright 1.1.414) in the dev dependency group of pyproject.toml, and the ruff select list is explicit so a ruff upgrade cannot silently widen or narrow the gate.",
       "evidence": [
         {
-          "resource": "repo://pyproject.toml#L120-L140",
-          "version": "repo-lines-v1:sha256:bdb087c7aba45edc2a67b2f99335eecafba04691ed9ab3166dff63d5527332cb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4YzkyM2YyZjA4MDc5NWY4YmFkMjZlYzdmNDMzMWY1NmY1OThmNWUzOWQ2MmFjNWEwNWRhZWQ1MzQ2OGJhMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0ODdkNDJiNTMzYmYxOGMzNzVkNzY4NGM2OGY3OWYwNTIwZDgyODI1NzU0NzZhNTRkZmM4ZTJlMGQ4NDgyMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3ODA1MmZjZjAwMDQwZDQxNzYxZWI3ZDAyYjkwNmYzOGQ2MzU3ZmY0ODY0ZjU1NWE5YTBhMDNmY2Y0YmE1MTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhMWYxYWIyMmQzOGQwZTkzNDZjODQ1NzU5YzlmNzliMDc1ZGFmYzMzMGNhMmRmNTUyNmIyZTQ1NzczYjZjZTUifQ"
-        },
-        {
-          "resource": "repo://pyproject.toml#L30-L60",
-          "version": "repo-lines-v1:sha256:5fc20bbf177ee911c0956520c6ad05935de994f25b6145ac455550252ebccea8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3ZGJjNWQ2MjNmMzNjYzQ4ZjIyZjYzOWY3MjQzNTIyNzdkMDRiNmFiMTlkNzU4MWRmMmZmZGNjYjA2MWQ2OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhYzE5ZmVjN2M3Y2NlN2ViZjhmMjJkYmY2YWE0YjVhOWY4MzdmOGM2YmEzMzJiNzQ5YjM2MWU1OWZiOTRjNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4ZTQwZjQ1ZDM0NWZiMDIwZDBjNTI3MmUwZDkxYTkwZDI2NDIwYTVmOGU4YzRhNTFjNTllYjQwNWY4ZGY0M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4OWM1Nzk5YjA5ZGI4NTY4M2NkZTY0N2UyNTU2OTE3YjA0MzI3MDY4NzkwOTE3MzY2ZGYzYjNhMWIyZDhjYmIifQ"
+          "resource": "repo://pyproject.toml",
+          "version": "repo-file-v1:sha256:d8690c9d69b00cc4199673bff5f9bb6e9b181da3161782ad8046dcb6cef1f71c"
         }
       ]
     },
@@ -147,8 +143,8 @@
           "version": "repo-lines-v1:sha256:545d0910703c7eeffd6b680f5e01dee877a53a3b2b7edfaacd0436756d55784a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwN2IzNmMzMGFlMTBiMDQ5NWRhMzk5MTU5ODY1Yjk2NjRiNzkwZjM2NjFiZTViYjgxMDg1NDExYjc0MzU1OTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MWJkMGZhNjMzYzY0ZDQwNTA1ZmQ0ZTI5NDg0YzNiYjE4NDRhNTczYjZjYjJhODEzOGRiZjM4MGYzZDA4YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhNGM3NDY0YWI4MDVkNjc4NDkwNzMxMWRiZmI5NzNhOGMyMTJjYzRkY2Y4ZGNlMmFjYWRjZDU0YWE0NzBmMTIifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci.yml#L690-L715",
-          "version": "repo-lines-v1:sha256:0df8f51c9265060f9d3409bfc93c47dfbb5bcdd2b07cefd366389a432f2bfe31:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmODU0ZGRmMTdkMzgzZDJkN2NhNjhmZWIzYTFlZmU2NGFlNTQxMWVmM2JjMWQwNzI3NWJmMGIwYTZiMzUwOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5ZGVlYTQ5YmRlOGM4OTRiOWU0YzM0ODgyOWI3NDgzM2UzZjU5ZWQxMjIxNWNjYTI5YTAzYWI5YzExNzk2ODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2NGI0OGRiYzMyMTE1OWYwYTdlNWIzOTcyOWFiYTczM2E0NjQyMmQ2YWM3NzA0Y2FjMWMxYjdlMGQzNjM5YjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://.github/workflows/ci.yml#L687-L715",
+          "version": "repo-lines-v1:sha256:02dcd510ab2def466c2bb32811d043687fc6de34f9e0132bfdb0c6e7c2ffd42f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1OGMxY2UwMjRjOGIxNGIyM2JhNzg0ZGE4ZjRmNTViMTUxN2U1OWI0NDYxOTk4ZDE2MzNmMjJiNmQzMWMzYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5ZGVlYTQ5YmRlOGM4OTRiOWU0YzM0ODgyOWI3NDgzM2UzZjU5ZWQxMjIxNWNjYTI5YTAzYWI5YzExNzk2ODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjYThkMDY0OTg0ZGY5ZTA3MWFiMWMzOGE5MThlOTQ3NDRhNmFjMDliNGRkMzMwZGMxN2E0NjQxMDg1MTk4MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -282,7 +278,7 @@
         },
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
         }
       ]
     },
@@ -299,10 +295,30 @@
           "version": "repo-lines-v1:sha256:667a09a93ea2d20115d06f4c05da43b7c70d1fc2ace23d21e094519c25f05fc5:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OTk5MTEwM2Y2YmE4ODhlM2RlNzY1MWM1YTMwNWM3N2U1NTQ3Njc3M2FiYTgzOTU5MWVjYzViZDBmMmFiMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxYWM3NjE3ZmU2YTNkYzZjMDUzY2VjNWVhMTBjYjIwMTI0ZmNhMWUwN2M3YmI5MWRmZTBhMzk2NDQ1NDFjNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkMTcxZDZiZWJjYmMzODZhMjNiNDYxMWI2Y2M0ODMxNTEwZTAzZGM5NDI2Mjk2Mjc2MTEwNTkxMDk0YWQ5MmEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_b45cdbfa740141fca372828f1d86fc12",
+      "statement": "The Playwright config sets retries to 1 when CI is set and to 0 otherwise, and keeps failOnFlakyTests true, so a test that passes only on retry still fails the run.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/playwright.config.ts",
+          "version": "repo-file-v1:sha256:7bc24cae66b013187c1d8633c4a6203ec209254a98aa20348ac1c339c39e14e3"
+        }
+      ]
+    },
+    {
+      "id": "claim_5d72f6e8a6ca4383a9643ef4a8c992ce",
+      "statement": "Claude Code PostToolUse hooks for cdk-synth.sh and terraform-check.sh run after Edit, MultiEdit, and Write tool calls; they are an agent-loop convenience, while CI and the documented local commands are the gates.",
+      "evidence": [
+        {
+          "resource": "repo://.claude/settings.json",
+          "version": "repo-file-v1:sha256:f0fed5b5eebc8261cd3a86eb1e1b7710ce2a7e66d91a20c6eb19ece15eaab4d7"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }

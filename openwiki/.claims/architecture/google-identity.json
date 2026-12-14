@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d71d8cdee5bf061e48b4940d14a81838e6b1d21596e18baf8ba1bb428ac60f8f",
+  "pageVersion": "sha256:51c1ed58f481fa220dcabc86be848f59e738263704bb15f0d5f65543cac98905",
   "claims": [
     {
       "id": "claim_9e296e5be5ee486197e7bf507a0648fb",
@@ -194,7 +194,7 @@
         },
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
         }
       ]
     },
@@ -256,7 +256,7 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
         },
         {
           "resource": "repo://apps/configuration/runtime.py",
@@ -288,7 +288,7 @@
         },
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
         }
       ]
     },
@@ -351,10 +351,28 @@
           "version": "repo-file-v1:sha256:12dfbc08ed2af05b4759212964257e6601fa96b130943644649ab9869224317a"
         }
       ]
+    },
+    {
+      "id": "claim_3123d83bcccc445e8c0c995fa0823d5b",
+      "statement": "A static contract test (apps/api/tests/test_google_identity_infrastructure.py) holds the google-identity Terraform root to its boundary: it asserts production-only federation, no Secret Manager secret version and no roles/owner binding, an encrypted and locked S3 remote-state backend, and Terraform 1.16 with no OpenTofu references.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_google_identity_infrastructure.py",
+          "version": "repo-file-v1:sha256:f1ac6d07166a4989a35150162e5944f2a34d32b44130b2b08f2b6a3479338ea3"
+        },
+        {
+          "resource": "repo://infra/terraform/google-identity/main.tf",
+          "version": "repo-file-v1:sha256:24fdef7906641b9d0fb1f9991a3bc68b4054ebf36f80e05c7889a7f1ed0fc7ee"
+        },
+        {
+          "resource": "repo://infra/terraform/google-identity/versions.tf",
+          "version": "repo-file-v1:sha256:d5d2f951bcb840a9693f3c343bb47b588ae99f41d9e6ca4eb84d9cea5cbfcab9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }

@@ -5,10 +5,8 @@ description: Explains the split between bootstrap settings in config/ (credentia
 tags: [architecture, configuration, settings, secrets, sign-in, runtime]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
-  - id: openwiki-source-2d6421acc489c5d79ddc2898
-    resource: repo://.env.app.example
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
   - id: openwiki-source-7186cedf8dd9a024723fe541
@@ -53,7 +51,7 @@ sources:
     resource: repo://config/runtime_secrets.py
   - id: openwiki-source-9c5fc04f7e107f028c450dc9
     resource: repo://config/settings.py
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Configuration and Settings
@@ -85,7 +83,7 @@ read:
 tunes: switches, limits, rates, timeouts, domain and address lists, the advisory
 model, the Google service identities the application acts as, staff sign-in, and
 write-only secrets. The registry in [`registry.py`](../../apps/configuration/registry.py)
-lists roughly 150 settings in 14 categories.
+lists 149 settings in 14 categories.
 
 The rule for district-tunable values is absolute:
 
@@ -95,8 +93,9 @@ The rule for district-tunable values is absolute:
 
 Two tests enforce this. An AST scan in
 [`test_phase_b_settings.py`](../../apps/configuration/tests/test_phase_b_settings.py)
-fails when a production module reads a managed key from Django settings or
-resolves one at import time. A second check asserts that the only registered
+fails when a module under `apps/`, `config/`, or `integrations/` (outside
+`apps/configuration/` and the test files) reads a managed key from Django settings
+or resolves one at import time. A second check asserts that the only registered
 keys still assigned in `config/settings.py` are the Phase A switches and two
 development-only seeds.
 
@@ -167,7 +166,7 @@ flowchart TD
     C --> D[Lock sign-in rows and read current row]
     D --> E{Turning a switch on}
     E -->|yes| F[Check requires and prerequisite rules]
-    E -->|no| G[Check ordering relations]
+    E -->|no| G[Check ordering relations and reply address]
     F --> G
     G --> H[Check sign-in lockout before and after]
     H -->|refused| R[Refuse with ValidationError]
@@ -192,6 +191,9 @@ write path for ordinary values. It requires:
   spec's prerequisite rule must pass. A refusal names the first unmet requirement;
 - ordering relations between two settings, checked on every save from either
   side, so a combined ceiling cannot fall below its per-item ceiling;
+- the reply-address pairing: the local part and the domain of the requester reply
+  address must each name the district mailbox, judged on every save of either
+  part, so a wrong pair can still be repaired one part at a time;
 - the sign-in lockout check, described below.
 
 Two asymmetries matter. Prerequisites and `requires` run only when a switch is
@@ -227,7 +229,9 @@ row says that a secret was replaced and what its fingerprint became.
   again. The key is never written to the database, returned by the API, or logged.
 - **Fingerprint.** The fingerprint is a truncated HMAC under the same key. An
   administrator can compare it with the value they hold, but holding only the
-  database does not let anyone test a guess.
+  database does not let anyone test a guess. The staff API describes a secret by
+whether it is set, its fingerprint, who installed it, and when, and never returns
+its value.
 - **Clearing.** Clearing a secret empties its row instead of deleting it. A deleted
   row would look like one that never existed, and the read path would then fall back
   to the deployment's environment, which may still hold the credential being
@@ -250,11 +254,13 @@ domain, the sign-in timeout, the break-glass password switch, and the admin-rout
 switch. Changing any of them is checked in both directions, including turning a
 switch off.
 
-`lockout_blocker()` asks whether some Application Admin could still sign in by
-any of three doors: local mode with a usable admin password; Google mode with a
-client ID, client secret, and an admin address in the accepted Workspace domain;
-or the break-glass admin route with both of its switches on and an active
-superuser. The check refuses only when all three are shut.
+`lockout_blocker()` asks whether some Application Admin could still sign in after
+the change. It answers for the sign-in mode the save would leave in place. In local
+mode the door is a usable password on an Application Admin. In Google mode the door
+needs a client ID, a client secret, a Workspace sign-in domain, and an Application
+Admin whose address is in that domain. In either mode the break-glass admin route
+is a second door: both of its switches on and an active superuser to use it. The
+check refuses only when every door for that mode is shut.
 
 It compares before with after. A deployment whose sign-in is already broken can
 still be repaired in several saves, because the guard refuses only a change that

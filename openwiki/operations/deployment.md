@@ -1,10 +1,12 @@
 ---
 type: "Reference"
-title: "Deployment"
+title: "Deployment and Compose Overlays"
+description: "How the PSD401 PRR system is built into one release image, which Compose files describe local development, the production base stack, and the AWS and MinIO overlays, how runtime configuration reaches the app containers, and where the boundary between local development and production sits."
+tags: [deployment, docker-compose, container-image, aws, caddy, release, production, operations]
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -36,16 +38,16 @@ sources:
     resource: repo://infra/aws/prr-compose.sh
   - id: openwiki-source-ecdf6298a0cb124ebc44967d
     resource: repo://infra/cdk/lib/prr-hosting-stack.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 
-# Deployment
+# Deployment and Compose Overlays
 
 This page describes how the system is built into an image, which Compose files
-describe each environment, and how a merged change reaches production. Production
-is `prr.psd401.net`, and it is the only deployed target. Local development is not a
-deployment target.
+describe each environment, how runtime configuration reaches the app containers, and
+how a merged change reaches production. Production is `prr.psd401.net`, and it is the
+only deployed target. Local development is not a deployment target.
 
 ## Deployment model at a glance
 
@@ -116,15 +118,44 @@ therefore carries no required object-store variable, and each deployment layers
 exactly one store on top. The object-store contract is described in
 [object storage and scanning](../architecture/object-storage-and-scanning.md).
 
-Two details of the base file matter when changing it:
+```mermaid
+flowchart LR
+  client["Browser or agent"] -->|"HTTPS 443"| caddy["caddy: AWS overlay, TLS and ACME"]
+  caddy -->|"reverse_proxy to web:8000"| web["web: Gunicorn on port 8000"]
+  dbinit["db-role-init: one-shot role bootstrap"] --> db[("db: Postgres 16")]
+  migrate["migrate: one-shot, owner role"] --> db
+  web -->|"prr_app role"| db
+  worker["worker: Celery worker"] -->|"prr_app role"| db
+  beat["beat: Celery scheduler"] -->|"prr_app role"| db
+  web --> redis["redis: Redis 8"]
+  worker --> redis
+  beat --> redis
+  worker --> clamav["clamav: scanner on TCP 3310"]
+  web -->|"AWS overlay: instance role"| s3["S3 records bucket"]
+  worker -->|"AWS overlay: instance role"| s3
+```
+
+Caption: the production service topology with the AWS overlay. The base file defines
+`db`, `redis`, `clamav`, the one-shot `db-role-init` and `migrate`, and `web`, `worker`,
+and `beat`. The overlay adds `caddy` and the S3 object store.
+
+Several details of the base file matter when changing it:
 
 - The application services (`web`, `worker`, `beat`, `migrate`) mount no source tree.
   The only bind mount in the base file is the read-only `docker/postgres-init`
   directory used by `db` and `db-role-init`.
-- `db-role-init` is a one-shot that re-runs the idempotent role and grant bootstrap
-  for both new and existing database volumes. The owner and application passwords
-  are used only in that one-shot and in the connection URLs, and the long-running
-  services connect as the scoped `prr_app` role.
+- `PRR_RELEASE_IMAGE` is required, so Compose refuses to render without an exact
+  release tag. The base file also sets `PRR_DEPLOYMENT_MODE` to `production` and
+  `DJANGO_DEBUG` to `false` on `migrate`, `web`, `worker`, and `beat`, and it defaults
+  `RUN_MIGRATIONS` and `AUTO_SEED` to `false`.
+- Role separation is part of the stack. `db-role-init` is a one-shot that re-runs the
+  idempotent role and grant bootstrap for both new and existing database volumes. The
+  owner and application passwords are used only in that one-shot and in the connection
+  URLs for `migrate`, and the long-running services connect as the scoped `prr_app`
+  role. `migrate` starts only after `db-role-init` completes successfully.
+- Startup is gated. `web` reports healthy through a TCP probe on `127.0.0.1:8000`, which
+  avoids the intentional HTTP-to-HTTPS redirect. `worker` and `beat` start only after
+  `web` is healthy, and `web` starts only after `migrate` completes successfully.
 - The base file's comment on `migrate` describes recurring releases as running only a
   nonmutating `migrate --check`. That comment is stale. The release script runs
   `migrate --noinput` in that service (see [Production release](#production-release)),
@@ -140,6 +171,12 @@ required MinIO variable from creeping into the base file. The same job runs
 `infra/aws/`. Run the narrow `config -q` form after editing any compose file. Changes
 to `infra/cdk/` or the release path belong to [AWS production release](aws-deployment.md).
 
+The AWS overlay also refuses to render unless `OBJECT_STORE_BUCKET`, `PRR_HOSTNAME`,
+and `ACME_EMAIL` are set. It sets `OBJECT_STORE_ENDPOINT` and both object-store keys to
+empty values so boto3 uses the instance role, and it names its Secrets Manager secret through `PRR_RUNTIME_SECRET_ID`. That secret supplies
+`DJANGO_SECRET_KEY` and `PRR_SETTINGS_ENCRYPTION_KEY` to each Django process, and a
+value for either set in `.env.app` stops the process.
+
 ## TLS front end
 
 On the AWS host, the only public listener is the `caddy` service that
@@ -147,12 +184,6 @@ On the AWS host, the only public listener is the `caddy` service that
 defines one site for the environment's public hostname, obtains its certificate
 automatically, and reverse-proxies to `web:8000`. Port 80 exists so the ACME HTTP-01
 challenge can complete and plain HTTP can redirect; it carries no application traffic.
-
-```mermaid
-flowchart LR
-  client["Browser or agent"] -->|"HTTPS 443"| caddy["caddy service: TLS and ACME"]
-  caddy -->|"reverse_proxy web:8000, sets X-Forwarded-Proto https"| web["web service: Django on port 8000"]
-```
 
 Caddy overwrites `X-Forwarded-Proto` rather than forwarding the client's value. Django
 honors that header only when `DJANGO_TRUST_X_FORWARDED_PROTO` is `true`, which the AWS
@@ -238,22 +269,25 @@ the repository as an immutable asset and the host deploy script unpacks it into
 - takes a deployment lock, then builds `psd401-prr:cdk-<hash>` from the release with
   `PRR_RELEASE_SHA` set to the asset hash;
 - takes an application backup before any schema change. A warm deploy, with all of `web`,
-  `worker`, and `beat` running, takes it before `migrate`. A cold start brings the
-  dependencies up first, then takes it;
+  `worker`, and `beat` running, takes it before `migrate`. A cold start brings `db`,
+  `redis`, and `clamav` up first, starts `web`, `worker`, and `beat` in the disabled Gmail
+  mode, and then takes it;
 - runs `migrate --noinput` in the `migrate` service, then `import_environment_settings`
   in the `worker` service, then `verify_settings_secrets`, all with first-start behavior
   off;
-- replaces `clamav`, then `web`, then `worker` and `beat`, and runs the post-deploy
-  checks, including a Gmail poll continuity proof when inbound polling is enabled in the
-  settings store;
+- replaces `clamav` only when its configuration changed, then replaces `web`, then
+  `beat` and `worker`, and recreates `caddy`. It then runs the post-deploy checks,
+  including a Gmail poll continuity proof when the settings store has inbound polling
+  enabled;
+- probes the public `/request` form over HTTPS and points `/srv/prr/cdk-current` at the
+  new release;
 - installs `prr-compose` and the backup and disk-usage units on the host;
 - runs an `ERR` and signal rollback trap that restores the previous image and runtime
   when a warm deploy fails after mutation.
 
 CDK provisions the stack and owns this path. The step list above is the implementation
 inside that one command, not operator gates. The release steps are detailed in
-<!-- openwiki: broken internal link [aws-deployment.md#what-a-release-verifies] heading anchor "what-a-release-verifies" does not exist in "aws-deployment.md". Fix the href or restore the target, then delete this comment. -->
-[AWS production release](aws-deployment.md#what-a-release-verifies), and the recovery
+[AWS production release](aws-deployment.md#what-one-release-does), and the recovery
 layers it relies on are in [backups](backups.md).
 
 Do not use the base Compose file as a manual production deployment procedure. The
@@ -275,23 +309,22 @@ test is in `infra/cdk/test/prr-hosting-stack.test.ts`. On every call the wrapper
   unless `PRR_COMPOSE_QUIET=1` is set.
 
 The reason for the wrapper is the failure mode in its header: a Compose call that omits
-the overlay changes inbound mail without any error. The CloudWatch alarm
-`psd401-prr-<env>-gmail-inbound-missing-or-failed` is the signal for that failure
-<!-- openwiki: broken internal link [aws-deployment.md#what-a-release-verifies] heading anchor "what-a-release-verifies" does not exist in "aws-deployment.md". Fix the href or restore the target, then delete this comment. -->
-([AWS production release](aws-deployment.md#what-a-release-verifies)). The operator
+the overlay changes inbound mail without any error. The CloudWatch Gmail-inbound alarm for the environment is the signal for that failure
+([AWS production release](aws-deployment.md#what-one-release-does)). The operator
 commands are in [`docs/aws-deploy.md`](../../docs/aws-deploy.md#running-compose-on-the-host).
 
-**Source conflict, unresolved.** The wrapper header, the release script's comments, and
-the alarm description describe the overlay's presence as the enabled state for Gmail
-inbound polling. `docs/aws-deploy.md` says polling is an application setting, that the
-overlay no longer decides anything, and that a later release removes it. The release
-script's post-deploy continuity proof reads the settings store for
-`PRR_GMAIL_ENABLED` and `PRR_GMAIL_INBOUND_POLL_ENABLED`, which is consistent with the
-docs. The overlay file still selects which Compose files a container is started with.
-The application switch that gates polling is `PRR_GMAIL_INBOUND_POLL_ENABLED`
+**Source conflict, unresolved.** The wrapper header and the alarm description treat the
+overlay's presence as the enabled state for Gmail inbound polling, and `prr-compose`
+includes the overlay whenever the file exists. The release script's continuity proof
+reads the settings store for `PRR_GMAIL_ENABLED` and `PRR_GMAIL_INBOUND_POLL_ENABLED`,
+and its comments say the store now decides whether polling is on. `docs/aws-deploy.md`
+agrees with the store and says the overlay no longer decides anything. The overlay file
+still selects which Compose files a container is started with. The application switch
+that gates polling is `PRR_GMAIL_INBOUND_POLL_ENABLED`
 ([correspondence](../domain/correspondence.md#gmail-transport)). Confirm with the release
-owner which description is current before relying on either. A change to the wrapper
-needs the `prr-hosting-stack.test.ts` check below, because the wrapper's install and the
+owner which description is current, and whether the wrapper header and alarm text should
+be corrected, before relying on either. A change to the wrapper needs the
+`prr-hosting-stack.test.ts` check below, because the wrapper's install and the
 release-pin logic are both asserted there.
 
 Narrow checks: `bash -n infra/aws/prr-compose.sh` for syntax, and

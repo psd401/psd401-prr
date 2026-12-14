@@ -17,8 +17,10 @@ openwiki:
   validation_commands: ["bash scripts/verify-fast.sh --backend-only"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
+  - id: openwiki-source-1fe463fcf07912e5cdbb5a91
+    resource: repo://.claude/settings.json
   - id: openwiki-source-1e075575622e1a77a3dc46e6
     resource: repo://.github/pull_request_template.md
   - id: openwiki-source-164e2da859b5277df81c7d94
@@ -43,6 +45,8 @@ sources:
     resource: repo://config/test_settings.py
   - id: openwiki-source-2fd821e726e3b6f54b24dffc
     resource: repo://FLAKY.md
+  - id: openwiki-source-2090dca405aa9c3acd6c7ff8
+    resource: repo://frontend/playwright.config.ts
   - id: openwiki-source-05ccef8d4cf1698187f20464
     resource: repo://pyproject.toml
   - id: openwiki-source-d3ee2dee220ae4c44b26c3de
@@ -59,7 +63,7 @@ sources:
     resource: repo://scripts/run-postgres-contract-tests.sh
   - id: openwiki-source-048f50fce1853a39ad1f301b
     resource: repo://scripts/verify-fast.sh
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Testing and Quality Gates
@@ -73,7 +77,7 @@ per-domain focused commands live in the [quickstart routing table](../quickstart
 
 | Lane | Command | What it proves | When it is needed |
 |---|---|---|---|
-| Focused Django labels | `PYTHON_DOTENV_DISABLED=1 python manage.py test <dotted labels> --settings=config.test_settings` | One module's behavior, with complete failure output | Default for any change |
+| Focused Django labels | `PYTHON_DOTENV_DISABLED=1 uv run python manage.py test <dotted labels> --settings=config.test_settings` | One module's behavior, with complete failure output | Default for any change |
 | Full backend (AGENTS.md form) | `PYTHON_DOTENV_DISABLED=1 uv run python manage.py test apps --settings=config.test_settings` | The whole backend in one process, without the shard split | Final check a reviewer can reproduce from `AGENTS.md`. Slower than the shards |
 | Backend shards | `bash scripts/verify-fast.sh --backend-only` | Lint and the pyright ratchet first, then the four Django shards (`apps.correspondence`, `apps.api`, `apps.records`, and `apps.audit apps.configuration apps.integrations apps.work_queue`) run concurrently | A change crosses modules, or touches a shared symbol such as `services.transition()`, `runtime.get()`, or the capability registry |
 | Default gate | `bash scripts/verify-fast.sh` | The backend lane above, then the frontend suite (`bun run test`, `lint`, `typecheck`, `build`) run alone | Before a merge that touches the frontend or the API contract |
@@ -82,7 +86,7 @@ per-domain focused commands live in the [quickstart routing table](../quickstart
 | Casework acceptance smoke | `bash scripts/run-casework-acceptance.sh --smoke` | The six `SMOKE_SPECS` Playwright flows, which are the flows that gate a merge in CI | A change touches a staff workflow end to end |
 | Lint and typecheck | `uv run ruff check .` and `uv run python scripts/pyright_baseline.py` | Ruff reports zero findings, and pyright's per-file error counts match `pyright-baseline.json` exactly | Any Python change. `scripts/verify-fast.sh` also runs both |
 | Infrastructure | `cd infra/cdk && bun test` and `bunx cdk synth --quiet` | CDK stack tests, and a credential-free synth | A change touches `infra/cdk`. Patch coverage does not instrument it |
-| IaC policy scan (CI only) | Checkov over the synthesized templates in `infra/cdk/cdk.out` and over the Terraform root, at the version in `PRR_CHECKOV_VERSION`. In the `terraform` job, `fmt`, `validate`, and tflint run first | The rule packs run, and no rule is disabled for every resource. Suppressions are per resource, in `Metadata.checkov.skip` or inline `checkov:skip`. `apps/api/tests/test_iac_gates.py` asserts this wiring | A change touches `infra/cdk`, `infra/terraform`, or the CI workflow that runs them. Minimal local check: `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_iac_gates --settings=config.test_settings` |
+| IaC policy scan (CI only) | Checkov over the synthesized templates in `infra/cdk/cdk.out` and over the Terraform root, at the version in `PRR_CHECKOV_VERSION`. In the `terraform` job, `fmt`, `validate`, and tflint run first | The rule packs run, and no rule is disabled for every resource. Suppressions are per resource, in `Metadata.checkov.skip` or inline `checkov:skip`. `apps/api/tests/test_iac_gates.py` asserts this wiring | A change touches `infra/cdk`, `infra/terraform`, or the CI workflow that runs them. Minimal local check: `PYTHON_DOTENV_DISABLED=1 uv run python manage.py test apps.api.tests.test_iac_gates --settings=config.test_settings` |
 | Terraform google-identity root | `terraform fmt -check -recursive`, then `terraform init -backend=false -input=false` and `terraform validate` in `infra/terraform/google-identity` | Formatting and provider-schema validity without touching remote state | A change touches the Terraform identity root. `init -backend=false` never reaches the remote state, as [development](../../docs/development.md) specifies |
 
 `verify-fast.sh` prints one `PASS` or `FAIL` line per lane. On failure it prints the last 40
@@ -90,8 +94,10 @@ lines of each failing log. Use `--backend-only` while iterating on Python, and d
 output through a filter.
 
 Claude Code also runs two infrastructure checks after agent edits. `.claude/settings.json`
-runs `.claude/hooks/cdk-synth.sh` after edits under `infra/cdk/bin/` or `infra/cdk/lib/`, and
-`.claude/hooks/terraform-check.sh` after edits to Terraform files under `infra/terraform/`. Both
+registers `.claude/hooks/cdk-synth.sh` and `.claude/hooks/terraform-check.sh` as `PostToolUse`
+hooks on `Edit`, `MultiEdit`, and `Write`. [Development](../../docs/development.md#local-guards)
+says the CDK hook covers `infra/cdk/bin/`, `infra/cdk/lib/`, `cdk.json`, and `cdk.context.json`, and
+the Terraform hook covers `.tf` and `.tfvars` files under `infra/terraform/`. Both
 hooks are a convenience for the agent loop; CI and the commands above are the gates. The
 [development guide](../../docs/development.md#local-guards) describes their behavior.
 
@@ -122,7 +128,7 @@ lint, typecheck, test, and e2e commands, the required Playwright flows, and one 
 per flow written to `.verification/`. `test_verify_gate_is_blocking_and_covers_every_required_surface`
 in `apps/api/tests/test_casework_verification_foundation.py` fails when the flow list, the
 screenshot map, or the commands drift. Run that test after you edit `.psd/verify.json` or add
-a flow under `frontend/e2e/`, with `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_casework_verification_foundation --settings=config.test_settings`.
+a flow under `frontend/e2e/`, with `PYTHON_DOTENV_DISABLED=1 uv run python manage.py test apps.api.tests.test_casework_verification_foundation --settings=config.test_settings`.
 
 The Playwright browser lane is defined in `frontend/playwright.config.ts`. Its first web
 server runs `scripts/run-e2e-server.sh`, which resolves the interpreter through
@@ -145,7 +151,7 @@ environment cannot reach either one:
   bucket. Its focused test is `apps/records/tests/test_filesystem_object_store.py`. See
   [object storage and scanning](../architecture/object-storage-and-scanning.md#local-acceptance-store).
 
-Focused command: `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_vault_e2e_stand_in apps.records.tests.test_filesystem_object_store --settings=config.test_settings`.
+Focused command: `PYTHON_DOTENV_DISABLED=1 uv run python manage.py test apps.records.tests.test_vault_e2e_stand_in apps.records.tests.test_filesystem_object_store --settings=config.test_settings`.
 
 ## Compliance guards are tests
 
@@ -200,7 +206,7 @@ and do not weaken an AST check to make a new code path pass.
   schema. Its header says the cases were written before the fixes they describe, so a
   failure can mean a fix is still outstanding rather than a new regression. Check the
   file's history and the owning page before you change a case. Focused command:
-  `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_feature_inventory_regressions --settings=config.test_settings`.
+  `PYTHON_DOTENV_DISABLED=1 uv run python manage.py test apps.api.tests.test_feature_inventory_regressions --settings=config.test_settings`.
 
 ## Test-writing rules the gates enforce
 
@@ -233,7 +239,7 @@ and do not weaken an AST check to make a new code path pass.
   has never seen. It also fails when a file has fewer errors than the baseline records, because
   a fix that is not recorded leaves slack that a later change could spend. The fix is to rerun
   with `--update` and commit the baseline. The comparison is per file, never a whole-tree total.
-  `pyproject.toml` pins `pyright==1.1.414` and `ruff==0.17.4`, and the baseline states the
+  `pyproject.toml` pins `pyright==1.1.414` and `ruff==0.17.6`, and the baseline states the
   pyright version it was produced with.
 - **Mutation testing.** `.github/workflows/mutation-testing.yml` runs mutmut monthly over the
   deadline engine, identity, and the intake path that fixes `matter_kind`. `scripts/mutation_score.py`
@@ -269,8 +275,8 @@ skipped, or `.only`-ed into silence.
   without a row, or when the gating lanes stop excluding the tag. The register currently has no
   active quarantines.
 - **Budget.** Suite flake above 2% of runs is an incident. Stop adding quarantines and fix the suite.
-- **Retries are a signal.** Playwright keeps `retries: 1` with `failOnFlakyTests`, so a test that
-  needs its retry still fails the run.
+- **Retries are a signal.** Playwright sets `retries` to 1 when `CI` is set and to 0 locally, and
+  keeps `failOnFlakyTests: true`, so a test that needs its retry still fails the run.
 - **Leaving quarantine** means removing the tag and the row, and recording the root cause in the
   triage log of `FLAKY.md`.
 
@@ -290,6 +296,24 @@ The lanes above are what an agent runs locally. GitHub Actions runs them from th
 | `dependabot-auto-merge.yml` (Dependabot auto-merge) | `pull_request` | Auto-merges only patch-level dev-dependency Dependabot updates, under `permissions: contents: write`, `pull-requests: write` | `test_only_patch_level_dev_dependency_updates_auto_merge` in `apps/api/tests/test_security_boundaries.py` pins the trigger and the write permissions. Do not switch the trigger to `pull_request_target`, which would lose the write token |
 | `claude.yml` (Claude Code) | Owner or member comments or reviews that mention `@claude`, or an issue opened or assigned | Not a merge gate | Runs a bounded agent session, one run per issue or PR |
 | `claude-code-review.yml` (Claude Review) | Pull request events | Provides the `claude-review` check | Calls the reusable Claude review workflow. Dependabot pull requests get a no-op job that reports the same check name |
+
+```mermaid
+flowchart LR
+    BA["backend-audit"] --> G["psd-ci / psd-ci"]
+    BS["backend-static"] --> G
+    BE["backend, four shards"] --> PC["patch-coverage"]
+    FE["frontend"] --> PC
+    PC --> G
+    PG["postgres-concurrency"] --> G
+    FE --> G
+    AC["acceptance, smoke"] --> G
+    IN["infrastructure"] --> G
+    TF["terraform"] --> G
+    DC["deployment-compose"] --> G
+    BE --> G
+```
+
+Caption: every gate job in `ci.yml` feeds the `psd-ci / psd-ci` check. Patch coverage waits for the backend shards and the frontend job. The quarantined steps inside `backend-audit` and `acceptance` are non-gating, so they are not nodes here.
 
 Inside `ci.yml`, the gate shape matters:
 
@@ -313,7 +337,7 @@ The workflow shape is itself under test. `apps/api/tests/test_quality_gates.py` 
 nightly acceptance run, and `MutationTestingTests` for the monthly mutation job. Their
 `PatchCoverageGateTests` and `SharedSetupActionTests` cover the patch-coverage gate and the
 shared setup action. When you change a workflow file, run
-`PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_quality_gates --settings=config.test_settings`
+`PYTHON_DOTENV_DISABLED=1 uv run python manage.py test apps.api.tests.test_quality_gates --settings=config.test_settings`
 before you rely on the change. Do not run the nightly or mutation workflows to check a
 single-file change; they are scheduled runs with their own cost.
 
