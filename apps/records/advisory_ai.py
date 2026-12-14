@@ -48,6 +48,7 @@ from .models import (
     RedactionProposal,
     StatusEvent,
 )
+from .outlook_msg import OutlookMessageUnreadable, read_outlook_message
 
 logger = logging.getLogger(__name__)
 
@@ -127,7 +128,13 @@ _BEDROCK_EXTENSION_TYPES = {
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",
     ".png": "image/png",
+    ".msg": "application/vnd.ms-outlook",
 }
+#: An Outlook email is sent as its text (``outlook_msg``), never as the file,
+#: which Bedrock cannot read. Only its text travels, so the file may be larger
+#: than a document Bedrock reads directly.
+_OUTLOOK_MESSAGE_TYPE = "application/vnd.ms-outlook"
+_OUTLOOK_MESSAGE_MAX_BYTES = 25 * 1024 * 1024
 _BEDROCK_MAX_DOCUMENTS = 5
 _BEDROCK_MAX_DOCUMENT_BYTES = int(4.5 * 1024 * 1024)
 _BEDROCK_MAX_IMAGES = 20
@@ -481,6 +488,13 @@ def _request_intent_attachments(request) -> tuple[
                 attachment.size <= _BEDROCK_MAX_DOCUMENT_BYTES
                 and document_count < _BEDROCK_MAX_DOCUMENTS
             )
+        elif content_type == _OUTLOOK_MESSAGE_TYPE:
+            kind = "email"
+            bedrock_format = "txt"
+            within_provider_limit = (
+                attachment.size <= _OUTLOOK_MESSAGE_MAX_BYTES
+                and document_count < _BEDROCK_MAX_DOCUMENTS
+            )
         elif content_type in _BEDROCK_IMAGE_FORMATS:
             kind = "image"
             bedrock_format = _BEDROCK_IMAGE_FORMATS[content_type]
@@ -494,7 +508,7 @@ def _request_intent_attachments(request) -> tuple[
             and within_provider_limit
         )
         if included:
-            if kind == "document":
+            if kind in {"document", "email"}:
                 document_count += 1
             else:
                 image_count += 1
@@ -1079,7 +1093,17 @@ def _attachment_content_blocks(
             or hashlib.sha256(content).hexdigest() != source.attachment.sha256
         ):
             raise AdvisorySourceChanged
-        if source.kind == "document":
+        if source.kind == "email":
+            blocks.append(
+                {
+                    "document": {
+                        "format": "txt",
+                        "name": source.name,
+                        "source": {"bytes": _outlook_message_text(content).encode("utf-8")},
+                    }
+                }
+            )
+        elif source.kind == "document":
             blocks.append(
                 {
                     "document": {
@@ -1099,6 +1123,39 @@ def _attachment_content_blocks(
                 }
             )
     return blocks
+
+
+def _outlook_message_text(content: bytes) -> str:
+    """A forwarded Outlook email as plain text for the model.
+
+    The file name never travels. An email the reader cannot open is sent as a
+    note saying so, so the model knows the attachment exists and was not read.
+    """
+    try:
+        message = read_outlook_message(content)
+    except OutlookMessageUnreadable:
+        return "This attachment is an Outlook email file that could not be read."
+    lines = ["This attachment is an Outlook email."]
+    if message.sender:
+        lines.append(f"From: {message.sender}")
+    if message.sent:
+        lines.append(f"Sent: {timezone.localtime(message.sent).isoformat(timespec='minutes')}")
+    if message.subject:
+        lines.append(f"Subject: {message.subject}")
+    if message.attachment_count:
+        noun = "attachment" if message.attachment_count == 1 else "attachments"
+        lines.append(
+            f"It carried {message.attachment_count} {noun} of its own, not included."
+        )
+    body = message.body
+    if message.body_is_rich_text_only:
+        body = "[The email body is stored only as rich text, which is not read.]"
+    elif len(body) > _CASE_MESSAGE_TEXT_LIMIT:
+        body = (
+            body[:_CASE_MESSAGE_TEXT_LIMIT]
+            + f"\n[The email body is cut here at {_CASE_MESSAGE_TEXT_LIMIT:,} characters.]"
+        )
+    return "\n".join(lines) + "\n\n" + body
 
 
 def _queue(run: AdvisoryRun) -> AdvisoryRun:

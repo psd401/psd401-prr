@@ -500,3 +500,141 @@ class IntentAttachmentTypeTests(TestCase):
         self._attach("clip.pdf", "video/mp4")
 
         self.assertEqual(self._selected(), ([], True))
+
+
+@override_settings(
+    PRR_AI_ADVISORY_ENABLED=True,
+    PRR_AI_AWS_REGION="us-west-2",
+    PRR_AI_MODEL="district-approved-model-v1",
+    PRR_AI_MAX_INPUT_CHARACTERS=50_000,
+)
+class IntentOutlookEmailAttachmentTests(TestCase):
+    """A forwarded Outlook .msg reaches intent as the email's text."""
+
+    def setUp(self):
+        self.officer = User.objects.create_user(
+            "msg-officer", "officer@psd401.net", "pw", is_staff=True
+        )
+        apply_staff_roles(self.officer, {StaffRole.RECORDS_OFFICER})
+        self.request = PublicRecordsRequest.objects.create(
+            requester=Requester.objects.create(email="requester@example.org"),
+            description="See the attached email for what I need.",
+            received_at=RECEIVED,
+            channel="email",
+        )
+
+    def _attach(self, data, *, filename="Forwarded request.msg",
+                content_type="application/octet-stream"):
+        import hashlib
+
+        from apps.records.models import IntakeAttachment
+
+        return IntakeAttachment.objects.create(
+            request=self.request,
+            original_filename=filename,
+            content_type=content_type,
+            size=len(data),
+            sha256=hashlib.sha256(data).hexdigest(),
+            storage_key="intake/forwarded",
+            scan_status=IntakeAttachment.ScanStatus.CLEAN,
+        )
+
+    def _sent_blocks(self, data):
+        import hashlib
+        import io
+
+        from apps.records.advisory_ai import _canonical_json
+
+        with patch("apps.records.advisory_ai.open_clean_attachment") as opener, patch(
+            "apps.records.advisory_ai.invoke_advisory_model"
+        ) as invoke:
+            opener.return_value = io.BytesIO(data)
+            invoke.return_value = {
+                "summary": "Water damage records.",
+                "required_search_terms": [],
+                "search_terms": ["leak"],
+                "record_system_slugs": [],
+                "clarification_questions": [],
+                "complexity_flags": [],
+                "date_range": {"start": None, "end": None},
+                "narrowing_options": [],
+            }
+            run = AdvisoryRun.objects.create(
+                kind=AdvisoryRun.Kind.REQUEST_INTENT,
+                request=self.request,
+                requested_by=self.officer,
+                model_identifier="district-approved-model-v1",
+                input_sha256="placeholder",
+            )
+            advisory_input = _build_advisory_input(run)
+            run.input_sha256 = hashlib.sha256(
+                _canonical_json(advisory_input.fingerprint)
+            ).hexdigest()
+            run.input_truncated = advisory_input.truncated
+            run.save(update_fields=["input_sha256", "input_truncated"])
+            execute_advisory_run(run.pk)
+            run.refresh_from_db()
+            self.assertEqual(run.state, AdvisoryRun.State.COMPLETE)
+            self.assertFalse(run.input_truncated)
+            return advisory_input.payload, invoke.call_args.kwargs["attachment_blocks"]
+
+    def test_an_outlook_email_is_listed_and_sent_as_its_text(self):
+        from .outlook_msg_fixture import build_msg, properties_stream, string_stream
+
+        data = build_msg(dict([
+            string_stream(0x0037, "Narrowed request"),
+            string_stream(0x0C1A, "Pat Example"),
+            string_stream(0x1000, "Only the high school gym, 2023 to 2024."),
+            properties_stream({0x0039: datetime(2026, 1, 3, 18, 0, tzinfo=UTC)}),
+        ]), {"__attach_version1.0_#00000000": dict([string_stream(0x3707, "x.pdf")])})
+        self._attach(data)
+
+        payload, blocks = self._sent_blocks(data)
+
+        self.assertEqual(
+            payload["request_attachments"],
+            [{"name": "attachment 1", "kind": "email", "format": "txt"}],
+        )
+        self.assertEqual(len(blocks), 1)
+        document = blocks[0]["document"]
+        self.assertEqual((document["format"], document["name"]), ("txt", "attachment 1"))
+        text = document["source"]["bytes"].decode("utf-8")
+        self.assertIn("Subject: Narrowed request", text)
+        self.assertIn("From: Pat Example", text)
+        self.assertIn("Sent: 2026-01-03", text)
+        self.assertIn("Only the high school gym, 2023 to 2024.", text)
+        self.assertIn("1 attachment of its own, not included", text)
+        self.assertNotIn("Forwarded request", text)
+
+    def test_an_outlook_content_type_is_recognized_without_the_extension(self):
+        from .outlook_msg_fixture import build_msg, string_stream
+
+        data = build_msg(dict([string_stream(0x1000, "Body text.")]))
+        self._attach(data, filename="noextension", content_type="application/vnd.ms-outlook")
+
+        _, blocks = self._sent_blocks(data)
+
+        self.assertIn("Body text.", blocks[0]["document"]["source"]["bytes"].decode())
+
+    def test_an_unreadable_outlook_file_is_sent_as_a_note_saying_so(self):
+        data = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\0" * 600
+        self._attach(data)
+
+        _, blocks = self._sent_blocks(data)
+
+        self.assertEqual(
+            blocks[0]["document"]["source"]["bytes"].decode(),
+            "This attachment is an Outlook email file that could not be read.",
+        )
+
+    def test_a_long_email_body_is_cut_and_says_so(self):
+        from .outlook_msg_fixture import build_msg, string_stream
+
+        data = build_msg(dict([string_stream(0x1000, "word " * 3000)]))
+        self._attach(data)
+
+        _, blocks = self._sent_blocks(data)
+
+        text = blocks[0]["document"]["source"]["bytes"].decode()
+        self.assertIn("[The email body is cut here at 8,000 characters.]", text)
+        self.assertLess(len(text), 8_500)
