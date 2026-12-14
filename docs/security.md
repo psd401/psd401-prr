@@ -160,6 +160,19 @@ CI runs the application tests, Bandit at medium-or-higher severity,
 Python, npm, and GitHub Actions dependencies. Every third-party action is pinned
 to an immutable commit, and the Claude comment workflow accepts triggers only
 from repository owners, members, or collaborators.
+
+Dependabot auto-merge (psd-dev-standards standards/04 Tier 1 rule 4) is a
+caller of the org reusable `reusable-dependabot-auto-merge.yml` in
+PSD401/.github, pinned to a release SHA in
+`.github/workflows/dependabot-auto-merge.yml`. The reusable owns the rule: it
+turns on auto-merge only when the base branch enforces a required check,
+Dependabot wrote and signed every commit, and every update is a patch to a
+direct development dependency. Those cases are tested in PSD401/.github by
+`scripts/iac/test_reusable_dependabot_auto_merge.py` at the pinned release.
+This repo's
+`test_dependabot_auto_merge_calls_the_org_reusable_at_a_tagged_sha`
+(`apps/api/tests/test_security_boundaries.py`) pins only the caller: trigger,
+permissions, author check, pin and merge method.
 Correspondence row-lock and idempotency race tests also run against PostgreSQL
 16 in a dedicated CI job rather than relying on SQLite's locking behavior.
 
