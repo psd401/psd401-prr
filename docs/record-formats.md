@@ -42,9 +42,15 @@ comments, and author metadata that no box on a page ever covered.
 Images and text render with PyMuPDF. Office formats go through headless
 LibreOffice (`libreoffice-core/-writer/-calc/-impress` in the image) in a
 throwaway user profile, so concurrent conversions cannot collide. Email renders
-through the same searchable-PDF converter Vault ingest uses; Outlook `.msg` is
-declined with instructions rather than rendered as a header dump, because no
-`.msg` parser is installed.
+through the same searchable-PDF converter Vault ingest uses. Outlook `.msg` is
+read by `apps/records/outlook_msg.py` (on `olefile`, BSD; the common `.msg`
+libraries are GPL-3.0, which the org dependency review refuses here) and
+rendered the same way as `.eml`: Date, From, To, Cc, Subject, the body (plain,
+or the HTML body as text), and one line per attachment with its name and size.
+Attachments inside the email are listed, not rendered. A `.msg` the reader
+cannot open, or one whose body exists only as compressed rich text, is
+declined with instructions instead, because a reading copy without its body
+would read as "nothing to withhold".
 
 Conversion runs when a record is created and is retried by
 `build_pending_record_derivatives` every ten minutes. It is queued rather than

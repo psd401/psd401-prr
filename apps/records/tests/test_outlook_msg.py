@@ -93,3 +93,34 @@ class OutlookMessageReaderTests(SimpleTestCase):
     def test_a_compound_file_that_is_not_an_email_is_refused(self):
         with self.assertRaises(OutlookMessageUnreadable):
             read_outlook_message(build_msg({"WordDocument": b"\0" * 100}))
+
+
+class OutlookMessageRecipientsAndAttachmentsTests(SimpleTestCase):
+    def test_reads_to_cc_and_each_attachment_name_and_size(self):
+        data = build_msg(
+            dict([
+                string_stream(0x0E04, "Alex Staff; Sam Staff"),
+                string_stream(0x0E03, "Records Office"),
+                string_stream(0x1000, "Body."),
+            ]),
+            {
+                "__attach_version1.0_#00000000": dict([
+                    string_stream(0x3707, "Leak photos.pdf"),
+                    binary_stream(0x3701, b"x" * 1234),
+                ]),
+                "__attach_version1.0_#00000001": dict([
+                    string_stream(0x3704, "SHORT.TXT"),
+                ]),
+                "__attach_version1.0_#00000002": {},
+            },
+        )
+
+        message = read_outlook_message(data)
+
+        self.assertEqual(message.to, "Alex Staff; Sam Staff")
+        self.assertEqual(message.cc, "Records Office")
+        self.assertEqual(
+            message.attachments,
+            (("Leak photos.pdf", 1234), ("SHORT.TXT", None), ("unnamed", None)),
+        )
+        self.assertEqual(message.attachment_count, 3)

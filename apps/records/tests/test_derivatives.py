@@ -136,13 +136,79 @@ class DerivativeTests(TestCase):
         )
         self.assertIn("No available renderer", built.derivative_detail)
 
-    def test_outlook_msg_says_what_to_do_instead_of_faking_a_render(self):
+    def test_an_outlook_msg_is_rendered_with_headers_body_and_attachments(self):
+        import datetime as dt
+
+        import pymupdf as fitz
+
+        from .outlook_msg_fixture import (
+            binary_stream,
+            build_msg,
+            properties_stream,
+            string_stream,
+        )
+
+        payload = build_msg(
+            dict([
+                string_stream(0x0037, "Gym floor damage"),
+                string_stream(0x0C1A, "Pat Example"),
+                string_stream(0x5D01, "pat@example.org"),
+                string_stream(0x0E04, "Alex Staff"),
+                string_stream(0x0E03, "Records Office"),
+                string_stream(0x1000, "The leak started in March."),
+                properties_stream({0x0039: dt.datetime(2026, 3, 2, 17, 30, tzinfo=dt.UTC)}),
+            ]),
+            {"__attach_version1.0_#00000000": dict([
+                string_stream(0x3707, "Leak photos.pdf"),
+                binary_stream(0x3701, b"x" * 1234),
+            ])},
+        )
+        item = self._item(payload, "mail.msg", "application/octet-stream")
+
+        built = self._build(item)
+
+        self.assertEqual(built.derivative_state, RecordItem.DerivativeState.READY)
+        rendered = self.client_stub.objects[built.derivative_storage_key]
+        with fitz.open(stream=rendered, filetype="pdf") as document:
+            text = "".join(str(page.get_text("text")) for page in document)
+        for expected in (
+            "Date: Mon, 02 Mar 2026 09:30:00 -0800",
+            "From: Pat Example <pat@example.org>",
+            "To: Alex Staff",
+            "Cc: Records Office",
+            "Subject: Gym floor damage",
+            "The leak started in March.",
+            "Attachment: Leak photos.pdf (1234 bytes)",
+        ):
+            self.assertIn(expected, text)
+
+    def test_an_unreadable_outlook_msg_is_unsupported_with_a_reason(self):
         item = self._item(b"\xd0\xcf\x11\xe0", "mail.msg", "application/vnd.ms-outlook")
         built = self._build(item)
         self.assertEqual(
             built.derivative_state, RecordItem.DerivativeState.UNSUPPORTED
         )
+        self.assertIn("could not be read", built.derivative_detail)
         self.assertIn(".eml", built.derivative_detail)
+        self.assertFalse(is_previewable(built))
+
+    def test_a_rich_text_only_outlook_msg_is_not_shown_without_its_body(self):
+        # A reading copy missing the body would read as "nothing to withhold".
+        from .outlook_msg_fixture import binary_stream, build_msg, string_stream
+
+        payload = build_msg(dict([
+            string_stream(0x0037, "Rich text only"),
+            binary_stream(0x1009, b"compressed-rtf-bytes"),
+        ]))
+        item = self._item(payload, "mail.msg", "application/vnd.ms-outlook")
+
+        built = self._build(item)
+
+        self.assertEqual(
+            built.derivative_state, RecordItem.DerivativeState.UNSUPPORTED
+        )
+        self.assertIn("rich text", built.derivative_detail)
+        self.assertFalse(is_previewable(built))
 
     def test_a_renderer_fault_is_recorded_not_swallowed(self):
         # An empty or broken render must never look like a clean, blank

@@ -1,15 +1,16 @@
 """Read an Outlook ``.msg`` email's headline fields and body as text.
 
 A ``.msg`` file is a Microsoft compound file holding MAPI properties as named
-streams ([MS-OXMSG]). This reads the few a person needs to understand the
-email: subject, sender, sent time, body, and how many attachments it carried.
+streams ([MS-OXMSG]). This reads what a person needs to understand the email:
+subject, sender, recipients, sent time, body, and each attachment's name and
+size.
 It uses ``olefile`` (BSD) only; the common ``.msg`` libraries are GPL-3.0,
 which the district's dependency review refuses in this public repo.
 
 The input is untrusted. Every read is bounded, any parsing failure raises
 ``OutlookMessageUnreadable``, and nothing is executed or followed. A body
 stored only as compressed rich text is reported, not decoded. Attachments
-inside the email are counted, not opened.
+inside the email are listed, not opened.
 """
 
 from __future__ import annotations
@@ -32,6 +33,12 @@ _DELIVERY_TIME = 0x0E06
 _SENDER_NAME = 0x0C1A
 _SENDER_EMAIL = 0x0C1F
 _SENDER_SMTP = 0x5D01
+_DISPLAY_TO = 0x0E04
+_DISPLAY_CC = 0x0E03
+_ATTACH_LONG_FILENAME = 0x3707
+_ATTACH_FILENAME = 0x3704
+_DISPLAY_NAME = 0x3001
+_ATTACH_DATA_BINARY = "__substg1.0_37010102"
 _BODY = 0x1000
 _RTF_COMPRESSED = 0x1009
 _HTML = 0x1013
@@ -50,10 +57,18 @@ class OutlookMessageUnreadable(ValueError):
 class OutlookMessage:
     subject: str
     sender: str
+    to: str
+    cc: str
     sent: dt.datetime | None
     body: str
-    attachment_count: int
+    #: Each attachment's name ("unnamed" when it has none) and byte size
+    #: (None when it carries no binary data, such as an attached email).
+    attachments: tuple[tuple[str, int | None], ...]
     body_is_rich_text_only: bool
+
+    @property
+    def attachment_count(self) -> int:
+        return len(self.attachments)
 
 
 def read_outlook_message(data: bytes) -> OutlookMessage:
@@ -83,26 +98,42 @@ def _read(ole) -> OutlookMessage:
     if not body:
         body = _html_text(_string(ole, _HTML))
     times = _times(ole) if _PROPERTIES in names else {}
+    attachment_storages = sorted(
+        path[0] for path in top_level
+        if path[0].startswith(_ATTACHMENT_PREFIX)
+        and ole.get_type(path[0]) == olefile.STGTY_STORAGE
+    )
     return OutlookMessage(
         subject=_string(ole, _SUBJECT),
         sender=sender,
+        to=_string(ole, _DISPLAY_TO),
+        cc=_string(ole, _DISPLAY_CC),
         sent=times.get(_SUBMIT_TIME) or times.get(_DELIVERY_TIME),
         body=body,
-        attachment_count=sum(
-            1 for path in top_level
-            if path[0].startswith(_ATTACHMENT_PREFIX) and ole.get_type(path[0]) == olefile.STGTY_STORAGE
-        ),
+        attachments=tuple(_attachment(ole, storage) for storage in attachment_storages),
         body_is_rich_text_only=not body and ole.exists(f"__substg1.0_{_RTF_COMPRESSED:04X}0102"),
     )
 
 
-def _string(ole, prop_id: int) -> str:
+def _attachment(ole, storage: str) -> tuple[str, int | None]:
+    name = (
+        _string(ole, _ATTACH_LONG_FILENAME, storage)
+        or _string(ole, _ATTACH_FILENAME, storage)
+        or _string(ole, _DISPLAY_NAME, storage)
+        or "unnamed"
+    )
+    data = f"{storage}/{_ATTACH_DATA_BINARY}"
+    return name, ole.get_size(data) if ole.exists(data) else None
+
+
+def _string(ole, prop_id: int, storage: str = "") -> str:
+    prefix = f"{storage}/" if storage else ""
     for prop_type, decode in (
         ("001F", lambda raw: raw.decode("utf-16-le", errors="replace")),
         ("001E", _decode_bytes),
         ("0102", _decode_bytes),
     ):
-        name = f"__substg1.0_{prop_id:04X}{prop_type}"
+        name = f"{prefix}__substg1.0_{prop_id:04X}{prop_type}"
         if ole.exists(name):
             with ole.openstream(name) as stream:
                 raw = stream.read(_MAX_PROPERTY_BYTES)
