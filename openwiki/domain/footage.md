@@ -19,7 +19,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_footage apps.api.tests.test_preservations --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -55,7 +55,7 @@ sources:
     resource: repo://config/celery.py
   - id: openwiki-source-a1a0bba855f0eb10f58fa4ed
     resource: repo://docs/custodian-gap-analysis.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Footage Preservation
@@ -95,8 +95,9 @@ The comment there says the footage hold happens before anything else.
   enqueues a second broad hold.
 - `extract_dates()` reads ISO dates, `M/D/YYYY`, and `Month D, YYYY` from the
   description. The requested window runs from the first date through the last,
-  covering whole calendar days in the district timezone. The requested window is
-  stored unclamped.
+  covering whole calendar days in the district timezone. The stored window is that
+  requested window and is not clamped to the retention setting. Only the span cap
+  below shortens it, and the clipped window is what the hold stores.
 - If no date parses, the window is the full retention period through now. The
   detected-dates note says a human must refine it.
 
@@ -115,12 +116,15 @@ elementary, middle, and high schools, the district program and office groups, an
 two non-school Aware groups. Each code carries a citable source. Abbreviations match
 only when written in capitals, and common acronyms are left out on purpose.
 A region or city name never resolves to a site. A false match would hold the wrong
-building, so the table errs toward the missed match, and a missed match falls back
-to a district-wide hold.
+building, so the table errs toward the missed match. When a request names no site at
+all, a missed match therefore falls back to a district-wide hold. When it names
+another site, only the recognized site is held, and a human must widen the hold.
 
 - **Named sites.** When the description names one or more sites, the hold covers the
   cameras in those Aware groups only. `site_codes` records them. The request
   description is never edited after intake, so the resolution can be reproduced from it.
+  Naming the Educational Service Center holds both its own group and the Technology
+  Services group, because that camera sits in the same building.
 - **No site named.** The hold covers every camera district-wide.
 - **Narrowed scope is announced.** A named-site hold, or one whose span was clipped,
   is narrower than the request. `record_scope_narrowed()` writes a `HOLD SCOPE`
@@ -133,7 +137,9 @@ to a district-wide hold.
 `CAMERA_RETENTION_DAYS` is app-managed configuration read through `runtime.get()`,
 as described in [configuration](../architecture/configuration.md). It sets the
 retention floor used for the no-date window and for the note on pre-retention
-windows. It does not decide whether a request gets a hold.
+windows. It does not decide whether a request gets a hold. While Aware cannot be
+read, a window that predates this floor only adds a note to the manual hold. It never
+becomes EXPIRED.
 
 ## Hold execution
 
@@ -170,6 +176,11 @@ progress. A run writes its result only if the preservation is still in the state
 started from (`_finish_hold_run`). If the sweeper has already set MANUAL, the run
 loses the race and records `footage.hold_result_superseded`.
 
+If the preservation is released while a run is still bookmarking, which can only
+happen after the sweeper has cleared that run's marker, the run stops after the
+current camera. It marks that camera's bookmark `RELEASE_FAILED` so the next release
+deletes it (`_released_during_run`).
+
 ## Outcome states
 
 The preservation roll-up has these outcomes:
@@ -177,10 +188,10 @@ The preservation roll-up has these outcomes:
 | State | When | What the system sends or records |
 |---|---|---|
 | `HELD` | Every in-scope camera is held, no named site is missing or empty | Completion timeline entry and notice |
-| `PARTIAL` | Some camera is held, but some camera is a gap, failed, or pending, or a named site is missing or empty | URGENT notice naming each short camera |
+| `PARTIAL` | At least one camera is bookmarked (held or gap), and some camera is a gap, failed, or pending, or a named site is missing or empty | URGENT notice naming each short camera |
 | `NO_CAMERAS` | A named site has no cameras in Aware and nothing else is in scope | Adequate-search review and URGENT notice. Never described as held |
 | `EXPIRED` | No in-scope camera retains the window, with no failure and no missing group | Adequate-search review checklist. No requester response is drafted or queued |
-| `MANUAL` | Aware cannot be read, returns zero cameras, every camera fails, a run stalls, or a run stops before finishing | URGENT facilities instructions, with the reason and error |
+| `MANUAL` | Aware cannot be read, returns zero cameras, every camera fails, a named site has no Aware device group and nothing else is in scope, a run stalls, or a run stops before finishing | URGENT facilities instructions, with the reason and error |
 
 Two notes keep the outcomes honest. An EXPIRED outcome is decided after Aware reports
 each camera's retention, never before. A window that predates the retention setting
@@ -206,7 +217,7 @@ flowchart TD
     F -- "in scope" --> H["Per camera: claim, bookmark, read back coverage"]
     H --> I{"Roll-up across in-scope cameras"}
     I -- "every camera held" --> J["HELD"]
-    I -- "some short or failed" --> K["PARTIAL and URGENT notice per camera"]
+    I -- "some short or failed" --> K["PARTIAL and URGENT notice naming each short camera"]
     I -- "no camera retains window" --> L["EXPIRED and adequate-search review, no response drafted"]
 ```
 
@@ -249,7 +260,8 @@ stateDiagram-v2
     HELD --> RELEASE_FAILED: exclusion or release starts delete
     GAP --> RELEASE_FAILED: exclusion or release starts delete
     RELEASE_FAILED --> RELEASED: Aware confirms delete
-    HELD --> RELEASED: no bookmark id to delete
+    PENDING --> RELEASED: excluded with no bookmark id
+    FAILED --> RELEASE_FAILED: release deletes a crashed bookmark
     RELEASED --> [*]
 ```
 
@@ -278,12 +290,14 @@ landed is never repeated.
 If a widen cannot run because Aware cannot be listed, the hold keeps its state and its
 held cameras. It sends the URGENT district-wide notice and restores the scope to the
 sites it actually held, so the confirmation does not claim district-wide cameras. A
-widen that stops mid-run is reported by the sweeper, which sends an URGENT
-widen-stopped notice and keeps the state. A widen's completion report covers only the cameras it added.
+widen whose run raises is reported at once with an URGENT widen-stopped notice. A
+widen that stops without raising is reported by the sweeper, which sends the same
+notice and keeps the state. A widen's completion report covers only the cameras it added.
 
 The staff endpoint is `POST /api/staff/preservations/<id>/widen/`. Its capability is
-`preservations.widen`, which is registered as non-handoff with the constraints
-`records_officer_authority`, `substantive_reason`, and `append_only_audit`.
+`preservations.widen`. It uses the default `direct` execution, not `human_only`, and
+its constraints are `records_officer_authority`, `substantive_reason`, and
+`append_only_audit`.
 
 ## Camera exclusion (human only)
 
@@ -381,7 +395,8 @@ code.
   a log or exception message.
 - **Configuration.** `ALTA_API_BASE` must be an HTTPS tenant origin with no path,
   credentials, query, or fragment. `ALTA_API_USERNAME` and the `ALTA_API_PASSWORD`
-  secret are required. Without them, footage holds become manual tasks.
+  secret are required. Without them, a footage hold degrades to MANUAL with an URGENT
+  facilities notice.
 
 The `verify_alta` management command runs `checks()`, which is read-only, and reports
 device and group counts. With `--smoke-bookmark`, it creates one short bookmark,

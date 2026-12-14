@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f9f806ff131f861e8cf99dd64d8ab87efa8dd85b65d43c7ae02f61e7b2a78b18",
+  "pageVersion": "sha256:bf205c069c6e703980ba1cc2846f8ec6cfe2b56129290081f13d8344c7f28ab3",
   "claims": [
     {
       "id": "claim_1b3a19c86d9a4b3db5dd03f58b34e17f",
-      "statement": "Configuration is split between config/, which holds credentials, identity, infrastructure addresses, deployment mode, and the eleven Phase A on/off switches kept only as a bootstrap seed, and apps/configuration/, which holds every district-tunable value (switches, limits, rates, timeouts, domain and address lists, advisory model, Google identities, sign-in, and write-only secrets).",
+      "statement": "config/ holds the process-start credentials (the Django signing key and the settings-store encryption key, loaded from one runtime secret), infrastructure addresses, the Google OIDC endpoints, deployment mode and environment name, the eleven Phase A on/off switches kept only as bootstrap seeds, and code-level constants; apps/configuration/ holds every other registered district-tunable value, including switches, limits, rates, timeouts, domain and address lists, the advisory model, Google service identities, sign-in settings, and write-only secrets.",
       "evidence": [
         {
-          "resource": "repo://.env.app.example",
-          "version": "repo-file-v1:sha256:fa7f228df4547b56ce59f3c0e01c5144f2925195a8152f5da298c7d9a7b43661"
-        },
-        {
-          "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+          "resource": "repo://AGENTS.md#L136-L143",
+          "version": "repo-lines-v1:sha256:3eba0971792122cca432d5f8f88980992b84195eced5219ff22c0c05966a5539:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJhMjczOGQyNTA0NmJhN2VlOTMwNjU3YzFmYzkxN2RjYjdkMWQ4NGE5NWRhNDVmYzQ0OTk4MzdjMWRkMjFjOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2FjMmI4MGUzNDhmMTBmZjNkZTMzOGUyZTNkZThiNWEwZTQ5Yzg4NDVjYTMyMzNlNjczNjFlNDkxZWFmNTMwNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjA0NzI2MGU0YzlmZjkyZDZlZDBiMTE4ODFkN2YyNGU2NzBmZmMwZTg2MDQwN2E5NTY4Y2YzZDc2NzFlY2VkYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDcxMzgwYTFjMzU5YjVhZTBlZGQwNDE0MmYxZjRhN2RkNmJkMjBiODQzODY1ODUwYTViZGQ2YWQxZmVmMDliZSJ9"
         },
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
+        },
+        {
+          "resource": "repo://config/runtime_secrets.py",
+          "version": "repo-file-v1:sha256:e613add84a90a270cfb889f26d07b4dd29ad45144efe2672e7061b78bbe71346"
         },
         {
           "resource": "repo://config/settings.py",
@@ -26,15 +26,15 @@
     },
     {
       "id": "claim_5b5776995b624aa893b9f3125ed6cf3d",
-      "statement": "Exactly eleven Phase A boolean switches remain assigned in config/settings.py, and a test fails if any other registered managed key is still defined there, so each managed key has a single source of truth in the store.",
+      "statement": "Exactly eleven Phase A boolean switches remain assigned in config/settings.py; the Phase B test suite fails if any other registered managed key is assigned there, the only exceptions being two development-only sign-in seeds assigned solely inside the DEBUG branch, so no managed key outside those bootstrap seeds has a second definition in Django settings.",
       "evidence": [
         {
-          "resource": "repo://apps/configuration/tests/test_phase_b_settings.py",
-          "version": "repo-file-v1:sha256:ec569f3b3e753d304569ea4964e0b7dbdc94a5d38d51310585e0f53949bc5d61"
+          "resource": "repo://apps/configuration/tests/test_phase_b_settings.py#L596-L628",
+          "version": "repo-lines-v1:sha256:37d9b3c4517b7b65b2b13c50e00630ae994c1c9731a63411f3e5954461510031:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ZDQ3ZTIxMzJiMTgwODBjN2JiMzc1YzNkYjc2MzNhOGU5NDFjNjhmZTU5NDNkMjQwZmMwZmIzNDc4YzY0NDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4MTQ3YWM5YmNiMDc0NTI2NmVkYzFjYjRmOGYyOGJjNjkyZjMxYjlmYzAwZDUzZmFjNDUzMmE5MGQ3YmE3NDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkYjM3YTA4OGJmNzlmNmEzM2JmZTcwNGUwYmFhYzkzNTRmNTVjNmQwNTkwZmNmNmQxY2I1MDFkMjM2OTc1YzQifQ"
         },
         {
-          "resource": "repo://apps/configuration/tests/test_settings_store.py",
-          "version": "repo-file-v1:sha256:a94b8067b0c4370cdf18476fafcfd3a7518d6c88113033fa4628892adf261565"
+          "resource": "repo://apps/configuration/tests/test_settings_store.py#L36-L47",
+          "version": "repo-lines-v1:sha256:e23f9323af930c5023f74c2f87a83e0df11196dd8c45c2fb960dd51ab58d4e79:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1NjcyNGRiNmZkYzA4MGUzMzFlNjM0NDk0NWRkMTc3NTAwYzg3Mzg0NWI5OTM1NGFmYzlkNmU2MjU0ZmI3YTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0OGJmY2Q3NmQ2OTMzNjRmZjQ5ZWIxMGZlZTg2MjE2NDQwOTE2NDA2YzIzODIwYjY4ZTk2MTJkM2I3ZWIyZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4OTI2ZTZmYWI5MWEyOTFiZDUwNzJhMmE4YmRjMDMyODhlZTRkOTlmODc2YzMzN2ZhZDkzOTBmYzNiOWVlNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljZWUzNGYyMjIyMTQ1OTg5OTU4ZTI0Y2JkYmY4MGY1YmY3YzA2MGRlNWU3YWVkNmIyZjE0M2FkNDk2YTVjMGUifQ"
         },
         {
           "resource": "repo://config/settings.py",
@@ -44,11 +44,11 @@
     },
     {
       "id": "claim_1f36542f455e49a2a3a05100c33b50c1",
-      "statement": "The registry is a typed list of SettingSpec entries, each declaring a type, a safe default, bounds, a category, a consequence sentence, and optional dependencies; the registry holds roughly 150 settings across 14 categories, and a secret spec may not carry a default.",
+      "statement": "The registry is a list of 149 SettingSpec entries across 14 categories, each declaring a type, a safe default, a category, and a consequence sentence, with bounds, requires, and prerequisite rules optional; at import, a secret spec that carries a default is refused, and every default must pass the save-path coercion.",
       "evidence": [
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
         }
       ]
     },
@@ -78,7 +78,7 @@
     },
     {
       "id": "claim_439bf5e7646f44fb91e018f136dd714b",
-      "statement": "runtime.get raises ValueError for a secret key, so write-only secrets cannot reach the ordinary cached read; runtime.get_secret is never cached, resolves an unreadable or missing secret to the empty string, and treats a cleared secret row as an explicit unset that outranks the environment.",
+      "statement": "runtime.get raises ValueError for a secret key, so write-only secrets cannot reach the ordinary cached read; runtime.get_secret is never cached, resolves a missing row to the deployment's bootstrap value, resolves an unreadable ciphertext or a store error to the empty string, and treats a cleared secret row as an explicit unset that outranks the environment.",
       "evidence": [
         {
           "resource": "repo://apps/configuration/runtime.py",
@@ -86,7 +86,7 @@
         },
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
         }
       ]
     },
@@ -96,7 +96,7 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
         }
       ]
     },
@@ -110,11 +110,11 @@
         },
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
         },
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
         }
       ]
     },
@@ -128,7 +128,7 @@
         },
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
         }
       ]
     },
@@ -148,7 +148,7 @@
     },
     {
       "id": "claim_3d421b2ead8747f0a9d4e1651647a908",
-      "statement": "A secret is never recorded or returned: set_secret writes history and audit rows that carry only a fingerprint, an HMAC under the encryption key, and the staff API describes a secret by its set state and fingerprint only.",
+      "statement": "A secret's value is never recorded or returned: set_secret writes history and audit rows carrying only the set state and a fingerprint (an HMAC under the encryption key), and the staff API describes a secret by whether it is set, its fingerprint, who installed it, and when, never by its value.",
       "evidence": [
         {
           "resource": "repo://apps/api/resources/app_settings.py",
@@ -160,7 +160,7 @@
         },
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
         }
       ]
     },
@@ -170,7 +170,7 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
         }
       ]
     },
@@ -180,7 +180,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:3082fc9e1b65f567882ff5c496bc5493205558045a3f3b25d7322db2fb236bfd"
+          "version": "repo-file-v1:sha256:856877dcc744958176144033b44a49171602bdd06142a2cd97890f4bd2ff1b75"
         },
         {
           "resource": "repo://apps/api/handoffs.py",
@@ -194,11 +194,11 @@
     },
     {
       "id": "claim_a61198fc06374166a1a36f770edf82e4",
-      "statement": "The sign-in lockout guard runs on every change to a sign-in key in both directions and refuses only a change that closes the last open door among local password sign-in, Google sign-in with an admin address in the Workspace domain, and the break-glass admin route; it compares before and after state so an already-broken sign-in can still be repaired.",
+      "statement": "The sign-in lockout guard runs on every change to a sign-in key in both directions and refuses only a change that closes the last open door for the sign-in mode the save would leave in place: in local mode a usable Application Admin password, in Google mode a client ID, client secret, Workspace sign-in domain, and admin address in that domain; the break-glass admin route counts as a door in either mode. It compares before and after state, so an already-broken sign-in can still be repaired.",
       "evidence": [
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
         },
         {
           "resource": "repo://apps/configuration/signin.py",
@@ -212,7 +212,7 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
         }
       ]
     },
@@ -226,7 +226,7 @@
         },
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
         },
         {
           "resource": "repo://apps/configuration/verification.py",
@@ -240,11 +240,11 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/management/commands/import_environment_settings.py",
-          "version": "repo-file-v1:sha256:cc0ddbf579221ca0f05abb4e96abc064bf00df11e87e470917fa49fdfd01b2c4"
+          "version": "repo-file-v1:sha256:6814040a3f0493a3ec027483472ed1b1967ab0c36c76a60d6b4aaae4a0ccf169"
         },
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:151ae187bc4784ded259a85bb0a360cba20699a40f4a0eb36fbab0c108bf416b"
+          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
         }
       ]
     },
@@ -302,17 +302,31 @@
     },
     {
       "id": "claim_ee2024cf1f1c4473badef3c19c33259e",
-      "statement": "Production modules may not read a managed setting from Django settings or resolve one at import time; an AST scan in the Phase B test suite enforces this, so a change in the store always reaches the reader without a restart.",
+      "statement": "Production modules outside apps/configuration may not read a managed setting from Django settings or resolve one at import time; a Phase B AST scan over apps, config, and integrations enforces this, so a saved change reaches the reader on its next read without a restart.",
       "evidence": [
         {
-          "resource": "repo://apps/configuration/tests/test_phase_b_settings.py",
-          "version": "repo-file-v1:sha256:ec569f3b3e753d304569ea4964e0b7dbdc94a5d38d51310585e0f53949bc5d61"
+          "resource": "repo://apps/configuration/tests/test_phase_b_settings.py#L512-L610",
+          "version": "repo-lines-v1:sha256:57e6208ee3c6270b89f2580c313a39e2b17ce665245d2184864f57c64382e9c6:eyJzZWxlY3RlZExpbmVDb3VudCI6OTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5OGI1OTY2MWUzZjVkNTQyODJhODFkMTQ1YWZlMDgwN2FhYmY2ODhhNTk3NjE2ZTFlOTliMjliYTJiZjY3NGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhMWYwMzkzNDc2Mjg0M2YyYzc3MTAyYTE0M2E0ODI4YzVmMTQ1MWU0YTQ2MzJlZTIwYzY1M2RiZDI3MjQ1OWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjMWZlZTJjMWMyYTg5YTdhYmVhYTJkMGViNWY2YWY5ZDhmMzdlYzJhNzM5OTk5NGViODNjOGU3NDJlNDA5MDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzNGE3OWI3MzI3MzM5NDE4ZGQ4ZTE3ODljNjExYTRhYTg2YTE5OGZkZjg2NDBmOTVmMzgwMTY0YWNkMWE3ZDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_36a38b1ac3804611a0a96977bb7500e8",
+      "statement": "Requester reply-address parts are checked on every save: each save of PRR_CORRESPONDENCE_REPLY_LOCAL_PART or PRR_CORRESPONDENCE_REPLY_DOMAIN is refused unless that part matches the corresponding part of the district mailbox, so requester replies reach the mailbox that is polled; the one-time import keeps a non-matching deployed value and logs a warning instead of refusing it.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/management/commands/import_environment_settings.py",
+          "version": "repo-file-v1:sha256:6814040a3f0493a3ec027483472ed1b1967ab0c36c76a60d6b4aaae4a0ccf169"
+        },
+        {
+          "resource": "repo://apps/configuration/services.py",
+          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }

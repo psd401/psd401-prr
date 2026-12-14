@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8fbb7ff84d165a855256288bb1d458b4549e8aa5c443692397c8b10817de366a",
+  "pageVersion": "sha256:f943438aaa76835d25fbb89d0ab2932d453f2a2e3691912b10660ed095e8c179",
   "claims": [
     {
       "id": "claim_c5220647a974472ab7c607cc383b1b31",
@@ -58,7 +58,7 @@
         },
         {
           "resource": "repo://integrations/mcp/client.py",
-          "version": "repo-file-v1:sha256:4634f85324b7344db9b6246b7fc1a8d7d31209435b152da25020194281974549"
+          "version": "repo-file-v1:sha256:2ab38a2b34343d0e95cb81bf1bfa38e44f61d4c715235ccfa11e21424b29e9c4"
         }
       ]
     },
@@ -86,7 +86,7 @@
         },
         {
           "resource": "repo://integrations/mcp/client.py",
-          "version": "repo-file-v1:sha256:4634f85324b7344db9b6246b7fc1a8d7d31209435b152da25020194281974549"
+          "version": "repo-file-v1:sha256:2ab38a2b34343d0e95cb81bf1bfa38e44f61d4c715235ccfa11e21424b29e9c4"
         },
         {
           "resource": "repo://integrations/mcp/tools.py",
@@ -124,7 +124,7 @@
       "evidence": [
         {
           "resource": "repo://integrations/mcp/client.py",
-          "version": "repo-file-v1:sha256:4634f85324b7344db9b6246b7fc1a8d7d31209435b152da25020194281974549"
+          "version": "repo-file-v1:sha256:2ab38a2b34343d0e95cb81bf1bfa38e44f61d4c715235ccfa11e21424b29e9c4"
         }
       ]
     },
@@ -134,7 +134,7 @@
       "evidence": [
         {
           "resource": "repo://integrations/mcp/client.py",
-          "version": "repo-file-v1:sha256:4634f85324b7344db9b6246b7fc1a8d7d31209435b152da25020194281974549"
+          "version": "repo-file-v1:sha256:2ab38a2b34343d0e95cb81bf1bfa38e44f61d4c715235ccfa11e21424b29e9c4"
         }
       ]
     },
@@ -206,7 +206,7 @@
       "evidence": [
         {
           "resource": "repo://integrations/mcp/client.py",
-          "version": "repo-file-v1:sha256:4634f85324b7344db9b6246b7fc1a8d7d31209435b152da25020194281974549"
+          "version": "repo-file-v1:sha256:2ab38a2b34343d0e95cb81bf1bfa38e44f61d4c715235ccfa11e21424b29e9c4"
         },
         {
           "resource": "repo://integrations/mcp/tools.py",
@@ -233,10 +233,24 @@
           "version": "repo-file-v1:sha256:7b97805e30666aa29ba617bc5d3bc2f6abc5d00b12f085f6509fb832e2e61337"
         }
       ]
+    },
+    {
+      "id": "claim_bac9452b4f4344a4a9ca94fc50d02e40",
+      "statement": "The eval suite runs the eight shared reads and three hosted write paths (the acknowledgment draft including its date-format error, the clarification draft, and the collection-task instruction proposal) through a real hosted MCP session; it does not cover the four hosted-only reads, the exemption-citation suggestion, or the decision-batch proposal, and it requires every shared read tool to have an eval case.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_mcp_evals.py",
+          "version": "repo-file-v1:sha256:5d904aade731190bb1a4c40a72514f645ef95a9e6d0fae264dfea8e9cc97233a"
+        },
+        {
+          "resource": "repo://integrations/mcp/evals.py",
+          "version": "repo-file-v1:sha256:3d3b8c07f223034f066829a39333d5af9b1a896958d959ba7456b03a45131c83"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }

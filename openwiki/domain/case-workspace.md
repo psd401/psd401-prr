@@ -6,8 +6,8 @@ tags: [domain, casework, case-workspace, stage-rail, case-tabs, activity-feed, c
 openwiki:
   roles: [domain, workflow]
   change_kinds: [case-notes, record-upload, next-due, staff-intake, time-entries]
-  source_paths: [apps/records/stages.py, apps/records/response_due.py, apps/records/record_uploads.py, apps/records/scanned_records.py, apps/records/services.py, apps/records/models.py, apps/records/legacy_timeline.py, apps/api/resources/requests.py, apps/api/resources/records_misc.py, frontend/src/case/CaseWorkspace.tsx, frontend/src/pages/TimeEntries.tsx]
-  symbols: [case_stages, STAGE_IDS, next_response_due, annotate_next_response_due, CaseNote, add_case_note, upload_records, create_scanned_record_item, StaffIntakeSubmission, RequestsViewSet, CaseActivitySerializer, compliance_flagged_note, TimeEntry, TimeEntryViewSet]
+  source_paths: [apps/api/case_scope.py, apps/records/stages.py, apps/records/response_due.py, apps/records/record_uploads.py, apps/records/scanned_records.py, apps/records/services.py, apps/records/models.py, apps/records/legacy_timeline.py, apps/api/resources/requests.py, apps/api/resources/records_misc.py, frontend/src/case/CaseWorkspace.tsx, frontend/src/pages/TimeEntries.tsx]
+  symbols: [scope_case_queryset, case_stages, STAGE_IDS, next_response_due, annotate_next_response_due, CaseNote, add_case_note, upload_records, create_scanned_record_item, StaffIntakeSubmission, RequestsViewSet, CaseActivitySerializer, compliance_flagged_note, TimeEntry, TimeEntryViewSet]
   test_paths: [apps/records/tests/test_case_stages.py, apps/records/tests/test_case_notes.py, apps/records/tests/test_next_response_due.py, apps/api/tests/test_case_notes_api.py, apps/api/tests/test_record_uploads.py, apps/api/tests/test_staff_intake.py, apps/api/tests/test_case_workspace.py, apps/api/tests/test_case_activity.py, apps/api/tests/test_records_misc.py, frontend/src/case/CaseWorkspace.test.tsx]
   invariants:
     - "The stage rail is a read model: the current stage is the earliest stage with open work, and a closed case reads done throughout. Status still changes only through services.transition()."
@@ -20,8 +20,10 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_case_notes apps.records.tests.test_next_response_due apps.api.tests.test_case_activity --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
+  - id: openwiki-source-d5814ad4a444eed6cd1a97d1
+    resource: repo://apps/api/case_scope.py
   - id: openwiki-source-7efdb9e2f96e6e99985ca1d1
     resource: repo://apps/api/resources/records_misc.py
   - id: openwiki-source-e73f4e4fd07287b2307be245
@@ -30,6 +32,8 @@ sources:
     resource: repo://apps/api/tests/test_agent_capabilities.py
   - id: openwiki-source-73218e8ebf90c55efd520ab7
     resource: repo://apps/api/tests/test_case_workspace.py
+  - id: openwiki-source-2d469a6994845f26fea9b7f3
+    resource: repo://apps/records/jlarc.py
   - id: openwiki-source-7c2bffbb4d4a6449f68c3b53
     resource: repo://apps/records/record_uploads.py
   - id: openwiki-source-5502667f4dfaccb754cd7d0a
@@ -60,7 +64,7 @@ sources:
     resource: repo://frontend/src/pages/Today.tsx
   - id: openwiki-source-eb9e1e5675ed46649d213ddb
     resource: repo://frontend/src/today.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Case Workspace and Stage Rail
@@ -210,6 +214,14 @@ URLs, and `roleCanOpen()` in `CaseWorkspace.tsx` applies it to the rendered page
 server enforces the same boundaries through its own role policies, so a hidden link is not
 the protection.
 
+Which cases a user can reach at all is a separate rule from the tab list. For a user who
+holds the Liaison role and not the Records Officer role, `scope_case_queryset()` in
+[`apps/api/case_scope.py`](../../apps/api/case_scope.py) limits the case queryset to cases
+that carry a collection task assigned to that user or a correspondence-draft work item
+assigned to that user. `RequestsViewSet` applies this filter to its case queryset, so a case
+outside that set is not reachable through the case screen. Records Officers and users without
+the Liaison role are not filtered by it.
+
 | Tab (URL segment) | Label | Who may open it | Main content |
 | --- | --- | --- | --- |
 | `intake` | Intake | Records Officer, Liaison, Reviewer, Admin | Request description and overview (`RequestDetail` in `overview` mode), owner assignment, deadlines, lifecycle, the Running log, internal notes, intake attachments, time entries |
@@ -258,6 +270,10 @@ The undo lines state only what the services guarantee. The "why" line is the sta
 blocked reason, its open-work summary, or a state sentence such as "Nothing is open at
 this stage."
 
+The Intake and Close undo lines describe reopening in general. Reopening is a Records Officer
+action, and a merged duplicate cannot be reopened at all; see
+[Merged requests and matter kind](#merged-requests-and-matter-kind).
+
 ### Stage behavior in detail
 
 - **Intake.** Mounts `RequestDetail` in overview mode, then `TimeEntries` for the case. The
@@ -297,6 +313,40 @@ which fails if a capability names a stage the frontend does not authorize.
 
 Focused validation: `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_case_stages apps.api.tests.test_case_workspace --settings=config.test_settings`.
 Frontend: `cd frontend && bun run test -- src/case/CaseWorkspace.test.tsx`.
+
+## Merged requests and matter kind
+
+Two case facts change what the workspace shows. Both are enforced in the services layer; the
+workspace only reads them. The rules are AGENTS.md rules 9 (merges) and 13 (matter kind).
+
+### Merged duplicates
+
+A duplicate is closed as `Closed – Duplicate` with `merged_into` set to its case of record.
+Only `services.merge_requests()` sets that link. On the case screen:
+
+- The stage rail reads every stage done, because a closed duplicate is a terminal status. The
+  header's next step reads "View case".
+- The duplicate's own Intake overview says "This case was merged into" and links to the case of
+  record. It shows no next-action control and no close control. Its five-day plan reads
+  `merged`: the obligation is tracked on the case of record.
+- Reopening is refused. `reopen_request()` raises a validation error for a merged duplicate and
+  points to the case of record. Requester emails and the five-day clock stay with the case of
+  record.
+- The case of record's Intake overview lists its merged sources, oldest receipt first, under
+  "Includes merged case". The workspace of each merged duplicate points back to it.
+
+### Matter kind
+
+`matter_kind` is fixed at intake and cannot be changed. It shapes the workspace in these ways:
+
+- The rail serves every matter kind. Only `public_records` reads "Received and not yet
+  acknowledged" at Intake and offers "Send acknowledgment" as its next step. Other kinds read
+  "Received and not yet triaged" and offer "Triage".
+- The due phrase in the header comes from the next-due rule, which differs by matter kind. A
+  litigation matter has no requester clock.
+- Case notes apply to every matter kind.
+- `merge_requests()` refuses to merge cases of different matter kinds. A merged duplicate
+  therefore always shares its case of record's kind.
 
 ## Running log (timeline)
 
@@ -462,9 +512,11 @@ the estimated staff-time line of JLARC annual reporting
   the viewset).
 - **Whose entries are visible.** A caller who is neither a Records Officer nor an Admin sees
   only the entries they created (`get_queryset`).
-- **Liaison scope.** A liaison may log time only to a request with a `CollectionTask` assigned
-  to that liaison. `perform_create` checks this under `select_for_update` and refuses
-  otherwise, so the scope check and the insert are one transaction.
+- **Liaison scope.** A caller who holds the Liaison role and not the Records Officer role may
+  log time only to a request with a `CollectionTask` assigned to that caller. A Records Officer
+  who also holds the Liaison role is not checked. `perform_create` checks this under
+  `select_for_update` and refuses otherwise, so the scope check and the insert are one
+  transaction.
 - **Ownership.** The `staff` field is set from the session in `perform_create`, never from the
   request body.
 

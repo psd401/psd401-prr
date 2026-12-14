@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3034c81a09cc29a352ea474703b04af1d68dd9a5fa6a810cd06344a8cb16ff8e",
+  "pageVersion": "sha256:20402b390119e54e68cda8dd52bcf6e3e243cb6b64c1860dc2b7b103943c3838",
   "claims": [
     {
       "id": "claim_cff8f68e5bbb4bf3970cf0c6b7116301",
@@ -36,7 +36,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
         },
         {
           "resource": "repo://infra/cdk/lib/app.ts#L102-L102",
@@ -50,7 +50,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
         },
         {
           "resource": "repo://docs/development.md",
@@ -74,7 +74,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:198a151959b2c80fb16bebad3e5f956f0ce00423cbcfe90fbc09212f47992a7a"
+          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
         }
       ]
     },
@@ -113,10 +113,30 @@
           "version": "repo-lines-v1:sha256:9b2f19c0d77b06eacb368b91936a95f89d41797eb15af539f807ba0de31fee84:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNmY0ZTQ2YmM2ODIxMGU3ZmUzMTIwODdiNWNiZWNhMTU3Zjk2ZDZhMDRiZTExNzk2MGJkOGNiNjU1Yzk5NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYmVjNDg0ZGMzODQ1NGFiMTg3ZDczZmM1NGRlMGIzODBhZDYyNzMxNTA5ODc1MzgwZTUwYzFjOGUwZDE1YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxNDExZDRmMTg0YzhkYTUwZjI5N2IzZGZkMzY0ZWQ1NzQ4YTJlYmFhYzAyNDExM2IyOTFhMGZlNDlkODVkYjIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_4d96761af0594b289ea81769bc402015",
+      "statement": "Phase 2 application workflows (public, email, and staff intake; Vault ingest; human review and redaction; exemption logs; installment release; fees; JLARC; migration; advisory-only AI; human-only no-records closure) are implemented in the repository, but the repository being complete does not make the system production-ready; district credentials, approvals, rehearsals, backup/restore validation, and cutover remain governed operational handoffs.",
+      "evidence": [
+        {
+          "resource": "repo://docs/development.md",
+          "version": "repo-file-v1:sha256:f1f3f37c019f8c84d507548786668665bcd24c4563989da6201daf9016300f7e"
+        }
+      ]
+    },
+    {
+      "id": "claim_3556f8bc882b4dca9e68e5113801cd00",
+      "statement": "scripts/verify-fast.sh runs ruff and the pyright ratchet, then the Django suite as four concurrent shards (correspondence, api, records, and the remaining apps), then the frontend alone; --backend-only skips the frontend, --full adds the Postgres contract tests and the browser acceptance suite, and --patch-coverage runs both suites under coverage and enforces the 80% patch-coverage gate.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/verify-fast.sh#L1-L122",
+          "version": "repo-lines-v1:sha256:02ee4545779ed3d94ba9af373422e92447473d2f01f67d24be35850483d4b637:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZDk1ZmMwNGE4MGM5NTJmNDljZTQxODg2MjdjNTNiMGZiZThjNDQwNDFiOTUyZDU5MmFjZDFkZTk5ODYxNDY2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwYzY4NjhjMmM0NGYwNTM2MTljZWYxY2MzODNlMWQ1MzA3NDNiNTc0Y2ExOTJhY2U5MTY4YTljY2Y0NmE4NmUzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }

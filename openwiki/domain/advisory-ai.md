@@ -1,6 +1,6 @@
 ---
 type: Domain
-title: Advisory AI Proposals
+title: Advisory AI
 description: The advisory-only Amazon Bedrock features - request intent, case titles, intake classification (new request, follow-up, duplicate, related, non-request, spam), record responsiveness, and grounded redaction candidates - their proposal-only boundary, persistence (AdvisoryRun, AdvisoryFeedback, and RedactionProposal), switches, per-kind models, prerequisites, where the model calls live, and what they may never change. Start here before touching any advisory or model-facing code.
 tags: [domain, advisory-ai, bedrock, redaction, responsiveness, intake-classification, safety]
 openwiki:
@@ -19,7 +19,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_advisory_ai apps.records.tests.test_redaction_ai apps.records.tests.test_intake_classification --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
   - id: openwiki-source-1a420b04c2267096b8ede1f6
     resource: repo://apps/api/resources/advisory_agreement.py
@@ -45,6 +45,8 @@ sources:
     resource: repo://apps/records/redaction_ai.py
   - id: openwiki-source-98b0e8f9032016477ac08945
     resource: repo://apps/records/review.py
+  - id: openwiki-source-523e968c38ffb7bfe320c53c
+    resource: repo://apps/records/services.py
   - id: openwiki-source-fe6c5afe26a9289aec9f536b
     resource: repo://apps/records/tasks.py
   - id: openwiki-source-afc982ac6bda70ae08d60abe
@@ -55,10 +57,10 @@ sources:
     resource: repo://config/celery.py
   - id: openwiki-source-b29acd87238b24577ade73bb
     resource: repo://docs/advisory-ai.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
-# Advisory AI Proposals
+# Advisory AI
 
 The application uses Amazon Bedrock (the Converse API, in the district's AWS
 account) for five bounded proposals. Every proposal is advisory, and the
@@ -78,7 +80,11 @@ change must keep.
 
 ## Boundary
 
-Model output is untrusted data. The worker validates it against the
+Model output is untrusted data, and advisory output never decides, sends, or
+changes status without a person. The one exception is the intake trust
+ladder's `auto` mode for spam and non-request labels, which an Application Admin
+must choose in configuration and which is described in the intake bullet below.
+The worker validates the output against the
 `_validate_proposal` rules and the bounded field shapes. It also checks each
 span and exemption against the vocabularies it issued. Unknown or inactive
 identifiers, unexpected fields, invalid confidence, and unsearchable PDFs fail
@@ -100,6 +106,11 @@ closed.
   on a label that names no case. The label merges, closes, and sends nothing, with
   one exception: a `spam` or `non_request` label in its `auto` trust mode closes an
   email-created case with no officer, under the [trust ladder](trust-ladder.md#automatic-intake-closure).
+  `apps/records/intake_trust.py` makes that call only for the latest, unanswered,
+  automatic classification at or above the confidence floor. The closure itself is
+  refused unless the case is still `received` and was auto-created from email, a rule
+  enforced in `services.auto_close_non_request`. A refusal leaves the case with a
+  person.
   Otherwise the officer applies it through the ordinary merge, close, or
   add-to-case action in [requests](requests.md), then records the answer as an
   `AdvisoryFeedback` row (`confirmed` or `dismissed`, one per run). Only a Records

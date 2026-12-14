@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4e2cc382b1cb17072433901dc06e122acb06aae39a83f2bd490937379bc97bb6",
+  "pageVersion": "sha256:723329e24443d9dc55095f7ae9781a4de4ef2cc9c1b2ab3d07d912815cca046a",
   "claims": [
     {
       "id": "claim_c4922256d6794f26a6ea6c3fa1190618",
@@ -286,11 +286,11 @@
     },
     {
       "id": "claim_1b4ffece953d4cfe8e2bcf308644b57d",
-      "statement": "Time entries are visible to the logging staff member unless the caller is a Records Officer or Admin, only Records Officers may update or delete them, and a Liaison may log time only to a request with a collection task assigned to that Liaison, checked under select_for_update.",
+      "statement": "Time entries are visible to the logging staff member unless the caller holds the Records Officer or Admin role; only Records Officers may update or delete them; and a caller who holds the Liaison role and not the Records Officer role may log time only to a request with a CollectionTask assigned to that caller, checked under select_for_update in the same transaction as the insert.",
       "evidence": [
         {
-          "resource": "repo://apps/api/resources/records_misc.py",
-          "version": "repo-file-v1:sha256:37f54daa48be4d84ffdf4e3d454d112c003eff39858631626beb5470872135b0"
+          "resource": "repo://apps/api/resources/records_misc.py#L2372-L2420",
+          "version": "repo-lines-v1:sha256:7629fade0a8dd32f45b00c1c4ed9418179746877725e32b97ea8d340657da7a5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmM2ZiMmE5Mzk0NWMxMTgwM2RiMTA1ZGM1MmRjNDdkZjY4ZTZiOWIyZTUyM2E2N2Q2N2M3ZWRhOTAwMTNlNzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjOWUzNTcxODM2OWJmOWU1NWI3NmQwZWY0ZjdkNDdmNjA2ZTcxMmVlM2M3ODI2MDRlNWViNGExNDA1NDJiZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjMGFhMWM3ZDdjZjQyYmQwYjM3YTlmODg0NmYwMTRjMDFiZmI1ZDNiYjUwZmY3NDFjZjBkYzk5ZWVhNTFmODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkYmMyNmQ5NWY5Y2MwNzQ5MDU1ZTA3NWU4NGY4Mjk5M2RlZThlOGQ5ODAwYzQwMmVmMzZiMGQ2MGMwZDBhYzkifQ"
         }
       ]
     },
@@ -325,10 +325,86 @@
           "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
         }
       ]
+    },
+    {
+      "id": "claim_e9fd69162a574fcd8b7457f77b9d4761",
+      "statement": "A merged duplicate's case screen has no next step: its header reads View case, its Intake overview links to the case of record and shows no close or next-action control, and the rail reads every stage done because the closed duplicate is a terminal status.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/jlarc.py#L36-L51",
+          "version": "repo-lines-v1:sha256:56c7eae319cee3332036ca51c852af697f0ee8f0e3e2fbfcf084dbc5d1e9f08a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5YTQ1NmMyZTk4YWYxNTM1MDg4ZTNhNzU3Nzc5ODc3NzY5YjkwMWNhNTNlMWEyYjU0MWE0MzM5M2Y5YTUzYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlYTZlMWRlZGRmM2QxM2YwZmFlYmQ3NjFiNzc2Y2VkNzVjMmI1NTBjYTUzZGJlOWZjMDI4NDgwOGJmNzIyMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNmMyMDcwNjEwZjAyZGI5N2I3NDM2NmY4NjU1ZTRjY2M2Y2EzNzJhNTcxNTJmMDVlMzcxOTVjZWE3YTkxN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1ZjYzYzQ3ZTg1ZjNiYzZjNzVhNjYwZTU2ZjhmNjkxZjUxMGVjZWJiYWIzNDRmYjQ5MzE5Y2EzMzhkNTRmYjQifQ"
+        },
+        {
+          "resource": "repo://apps/records/stages.py#L1-L25",
+          "version": "repo-lines-v1:sha256:a4b0c28fe088335d5c1740bafcb31f49a9135ffb3e91be8ada8c6e86f566dc53:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhODgwNTZmMGNmMjEzYmE0NzVjNGY2YzM0ZjliZjcxMmE0MjBkNTE1MjljZWVmYTNmODllYmMyZTU3NmFiZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMDNlY2RkNGE0ZDEwZjE5YzczZmQ0MmZkMTI0MzdmZDMzNTRhODI2ODE2MDVkYTUyNTVhOTdhMzkwNjhkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2ODgxNmMxNzEwODkzMzdiMzc0MWYyNjg4M2RjNDQ2ZDM2NDYzOTM2Mjg5NGJmOWUwMzc3MTU5YjIzMWMyNDkifQ"
+        },
+        {
+          "resource": "repo://frontend/src/pages/RequestDetail.tsx#L1115-L1126",
+          "version": "repo-lines-v1:sha256:baf4b94b6840a68e68d1d098f806945a98f6c7aaea9b5a27a7b8bbbe29ef012f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhMTk5YWY2ZGI0YTY5NjhlNjdkMjc2ZDRlZWE1YmI2MTdjMjU5MzYwNGViZDQ5NWRmZGZmMTI5YjdhN2NlMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNzk0OGI2MDlkN2NhNmZhYTEwY2UxZTQ5MDQyOWQxNmZiYzEzYzE5Y2FjYzQ0OTEzOWUzZDdkNjRiYzI1YTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyNDhmMjMwZjI5OWU1NzljYzJlNTkwMjcyZjc0YjhkMDg1ZGI3ZTViZWI1YWI4ODRjNTI0NDNiMDA3NDRlNDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1YTQ3ZWE3NzA5ODlhNTdlY2ViZWMxMGFhM2JkZmQ1ODNkYTYwZGQyZDdkNjg1Yzg2ZDY0ZjBiNzU1NDAyOTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6c1200a7a1d54fea9ee407b85e1194db",
+      "statement": "reopen_request requires a current Records Officer and a substantive reason, and refuses to reopen a merged duplicate, directing the caller to reopen the case of record instead.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py#L810-L850",
+          "version": "repo-lines-v1:sha256:b252c3eb126a8cc531618466de030810bec0add579fa5f4b15cb3e6839cf3a4b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NjIzNTA2ZmQzYThiNGNlNmNlYjY3OTVhMTJkNmU4MGIxNGM4Mjk5MjFjNGExZjlmMzE4MTM5YzI1NTljNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3MTM4ZjgwYmY3NzA1Y2VjNTI1ZGU2YjYyYWRkMTNhYzM1NzMxYjFhM2QzODM2MWRjZDgxOTlmNDBkZjg0ZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3YTU3ZTUwYWQ4N2I1MWZjMWJlY2E5NDRkNGI2M2QxNWQ3ZDA5OTAwM2VhYTE3ZGE3Mzk1ZjFmMDBjNTNhM2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ab0c3e56431d4f59ad6c4a8af6001b8b",
+      "statement": "The case of record's overview lists its merged duplicates, oldest receipt first, and each merged duplicate exposes the number of the case it was merged into.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py#L565-L575",
+          "version": "repo-lines-v1:sha256:77f4a685fe11a446fe186290a812357af0a0418c8287ac35222c1557b05b0978:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMzkxMTFmOGFkNWQ2YmZjYzljYzM2ZDI0NjI3Zjc4ZGU1ZDI0MDFjMzgyMjQ5YmQyYWNjMDU2ZGViMDA4ZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0MzY3N2I3Mjc4MTI3NmEwZDI4MzcwYjQ0NDcyZGRhZTdmNDM5MzRiNzkyNDAzOThiMTE2NTVmOGQwYjYxNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2MDQ2MjkzMTlmNjhiMGM2M2E0N2E1MTY5YjA5Y2E1ZTZiYmNhYjdiZDk0NzhhNTUyNGI4Y2I5OTVlMWZmODEifQ"
+        },
+        {
+          "resource": "repo://frontend/src/pages/RequestDetail.tsx#L970-L980",
+          "version": "repo-lines-v1:sha256:7dc84194246f3d3e46d7b26eee72158db389a897bb6df8ca97ab492e8a96c6b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NGQ0ZGUwNjBiZGU4YzY3NjhlYjUwOWY4NDhkNWNkMjdkOTYzMWFmNDgxMmJhYzAyYjQ1YTAxNWJhMzZjNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjYjEyMmQ3MWNmZjY3NDE0NmFjMDA5Yjk5NzJiNjE0NjU4YmJjZjhkMzc0NTVjMGU0MjY1M2NiNDE2MmFhMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllZDcyZDIyYmJkZDYwM2JlNTJkNGY2OTgxZTliMjAwOWZhZTk2MDQzOTlmZjNhZTliN2Q3YWFjMzIxZGQxNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiNTQ5ZDA3ZGE2ZmMxMGY0MzZiMGIzYmJhZjAyYzdkOTc5Mjk2MmNmNWJkZTRlMzAzMmJmMGI0MGVmOTQ4ZDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9aabae13362f4063965499b9094b298a",
+      "statement": "The rail's acknowledgment reading (Received and not yet acknowledged, with Send acknowledgment as the next step) applies only to public_records cases; other matter kinds read Received and not yet triaged.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/stages.py#L110-L125",
+          "version": "repo-lines-v1:sha256:015bc6700f8372c1ff8f79e61f4d1208bad796a2177ba528d9da11c842eb98f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NTE4NzEzMmIzNjUyNTUwZGU3Mjc0MDM0NDQ1MmFiODUzMTljMTgzZWMwOTM5YTVkYWFjNGE1NjY4NmYxNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlYjk3NTU4YTE1ZjJiM2ZhYzc3NWQzY2MzZDJiODgwZTdmYmE5MGVlNTYxNmZhNzYxY2E4NjdjNmU3YWVhOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkYzI3NTQxZGM2YmM5MGI3YTZlNjkyOTNiYzJjY2Y1MTRkZWY5MzE1Y2UxNGI3MWYxNGQxYmY1ODEyMTYxOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2ODU1NmZmNmQzOWEyMGFkNWUxYWQ5ZjExZTY5NGI3ZjUwYTIwZjQwYWE2ZDU3YTYwNzNiMWFkYWZmZjg2ZWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_02df389ea7e4422c8188a82da3636099",
+      "statement": "merge_requests refuses to merge two cases whose matter kinds differ, so a merged duplicate always shares its case of record's matter kind.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py#L1388-L1400",
+          "version": "repo-lines-v1:sha256:245f5f8ec02e3e930fd7788afcbab038200999814adb6b6e1e7f74ab4b796d5e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYTJiM2M4Mjk5NmZmMmU4NmNmMjM4MDM5YmVmYzFiZDdjMzc5ZGZlNTgxYmYxYzg2NDdjOTA1NjNkMWYzN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4ZjAwMmUyMGM5ZTUyNTRiMjczZDcwZmE2M2RhYWFmMDY3ZGZjZjI3YzY0ODA2NGQzNzk1OGExNzY5MDMzYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllODMwYWY4ZDdiMWU1NGYwNmFkNDAxYTcxMDY2OTAwOTlmMjZhMGViZGUwYWY4MDEyNjgzYjQ5NGM4MzFjNzAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ab18ee09e16a42dead77e9350c4454b2",
+      "statement": "For a user with the Liaison role and not the Records Officer role, the case queryset is limited to cases with a collection task assigned to that user or a collection or correspondence-draft work item assigned to that user; other users are not filtered by this scope.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/case_scope.py#L1-L31",
+          "version": "repo-lines-v1:sha256:f7604f092771d31c48cee0e8ba992197fea78421acf5579db4157fd25134e23e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5MmY4YWQxNmIwMjExNTFlMzI2OTkyZGY5OTUwYTc1MGEyMzUyNjY1Yjg4ZDUwMjdiMmJhNWVhYzQ1MThjYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZWZmM2E0NjFhNjNkNGZlMmFlNTY3ODBhNzc1NGUyYzAxNWMwYjFlZTc1MTA5YzM1ZWZhNGRhMTEwMmM2NWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://apps/api/resources/requests.py#L1775-L1778",
+          "version": "repo-lines-v1:sha256:39c8342aa08e8daf30f869cc5e87e536b29890b9b62c117b9de21493b8842e25:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjBkOWY3MzRiZTVhYTAzOTM1YzQ5OWI3MTQxMTM1NWNlZmFjMmEyYmY1Nzk4OWUxMjQ2ZDM1YTczNTJjN2U5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTU4YzFmNzc3YzlhNTQyMDE5YWE2ZDE4MjNjNTlkZjZjOTg3ZjgyZjM2MWI3MDkyYmQ0MTU1YTVmYTFkZWMxMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGRlNGNlMGJhYjExY2NmYmJmZjBmMmE5NWFhYzNlMzQ1NzdlNDRhMjgxMjY3MDliNDM4MGY0ZTYyMTUzNDkxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGY4YzY5NjVkOGZjMTU3OWVkY2E1NmFmMGM3NDU1ZmY3ZGM1YzdmNGU3MzgyNGExZDFhYzlmMjNkYmVmNjgzYyJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }

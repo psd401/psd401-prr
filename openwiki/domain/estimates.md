@@ -5,7 +5,7 @@ description: How the estimate engine computes a responsive range, fee, and compl
 tags: [domain, estimates, rcw-42-56, correspondence, scope-letter]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
   - id: openwiki-source-e73f4e4fd07287b2307be245
     resource: repo://apps/api/resources/requests.py
@@ -33,7 +33,7 @@ sources:
     resource: repo://templates/correspondence/interpretation_estimate/v1.txt
   - id: openwiki-source-037f6728a47aab9110e6ee94
     resource: repo://templates/correspondence/scope_clarification/v1.txt
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Estimates and the Interpretation Letter
@@ -43,8 +43,10 @@ A count is not an estimate. The estimate engine answers three questions for a
 what the copying charge would be, and when review could finish. It stores the
 answer and every input behind it. A separate drafter turns the stored estimate
 into an interpretation-and-estimate letter. The system may also draft an
-informational scope letter after a Vault count. Neither reaches a requester
-unless a person approves and sends it.
+informational scope letter after a Vault count. Both letters are system-prepared
+drafts only. The system never approves, queues, or sends them, and every estimate
+revision and every send is a human action ([AGENTS.md](../../AGENTS.md) rule 6).
+Neither reaches a requester unless a Records Officer approves and sends it.
 
 ## Components
 
@@ -70,8 +72,9 @@ percent. It answers three questions:
   agreement rate from `latest_decisions()` in `apps/records/agreement.py`. The
   low and high values are the 95% Wilson interval for that rate (`wilson_interval`).
   A group with no measured decisions spans zero to all of its records. Records with
-  no suggestion use the overall measured rate, or 0.5 with no history. Superseded
-  and duplicate records are excluded.
+  no suggestion also span zero to all of their records, and take the overall measured
+  rate, or 0.5 with no history, as their expected value. Superseded and duplicate
+  records are excluded.
 - **Fee.** The fee schedule adopted on `as_of` (`current_fee_schedule` in
   `apps/records/fees.py`) is applied to the records that would be released:
   responsive and not withheld. Files are billed in bundles of four, plus a per-GB
@@ -231,7 +234,8 @@ complete.
 - `estimate_request()` changes no status, no `estimated_completion`, and sends nothing.
   `estimated_completion` moves only through the `EstimateRevision` that a confirmed
   delivery creates.
-- A system-prepared draft is never approved or queued by the system.
+- A system-prepared draft is never approved or queued by the system, and the
+  estimate revision and the send are human actions ([AGENTS.md](../../AGENTS.md) rule 6).
   `estimate-letter-ast-guard` (`test_a_system_prepared_letter_is_drafted_never_sent`
   in `test_compliance`) checks the interpretation-letter drafting path for calls to
   approval, queueing, transition, estimate-revision, or fee functions.
@@ -253,7 +257,9 @@ complete.
 
 ## Where estimates meet other concepts
 
-- The case's statutory next-due date uses the human-set `estimated_completion`, not
+- The statutory response period is set by RCW 42.56.520. The estimate engine neither
+  sets nor stops that clock, and an informational scope letter does not stop it either.
+- The case's displayed next-due date uses the human-set `estimated_completion`, not
   `RecordsEstimate`. See [requests](requests.md#next-response-due) and
   [correspondence](correspondence.md#template-registry).
 - The agreement rates used for the responsive range come from the AI-human

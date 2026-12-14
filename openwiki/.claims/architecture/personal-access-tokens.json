@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:25497007f0d82ceeed2e5b6ea66fd19458731c2fc1454e54daa2d176dbd51782",
+  "pageVersion": "sha256:ae90242263a900932aa46a47bce5fa333a622f9460f403533721039d7da44dda",
   "claims": [
     {
       "id": "claim_41489c1e804c45d6a09e00d6f78062c1",
@@ -63,7 +63,7 @@
           "version": "repo-file-v1:sha256:c33583361b18e3f188ebce5188fc578d7587e02b02908ab3ace21b5437b26093"
         },
         {
-          "resource": "repo://apps/configuration/registry.py#L1779-L1830",
+          "resource": "repo://apps/configuration/registry.py#L1781-L1832",
           "version": "repo-lines-v1:sha256:9a073a18f69202aec9cc695667e20d94b4cf97b605022ab950c831c860457679:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmZjk5NzcwMDQxYTE2ZWU5YWI1Yjk2NWFkNzg0NWZlODUxYWU5ZWYxYjIzMmIwNWRmMDVmNDUxYjJkN2VmZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0NWQ3MWRhMGNhNWZmMTlkNjdmOWUxOGNkOTI5OWVmMmQwOGMyOWJjOWRmZGU0NjhhNzM4NmJmZDVmZTQ3MDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxNzUyMzVkYmZkNzI0YTlmZTQ2ZTBkNmEyNDNlNDVjOWMyMzNhZmMzZGM3NWE3NGVmZjMxODlkZDYyYjVjZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2YTg2MGY3NjJkNmQ5NDAwNzg4NzZlODlkYTk4MTk4YjhkMTJjOWNlODJhZjc3NGE1YzI0NWI0Y2I2ODZiNjEifQ"
         }
       ]
@@ -118,15 +118,15 @@
     },
     {
       "id": "claim_0c61a960550742f099d3a0b342dd9efd",
-      "statement": "A token's last_used_at is written through a conditional update only when the previous value is older than PRR_PERSONAL_TOKEN_LAST_USED_WINDOW_SECONDS, so frequent calls do not write on every request.",
+      "statement": "A token's last_used_at is written through a conditional update only when the previous value is missing or older than PRR_PERSONAL_TOKEN_LAST_USED_WINDOW_SECONDS (registry default 60, bounded 0 to 3600), so frequent calls do not write on every request.",
       "evidence": [
         {
           "resource": "repo://apps/api/authentication.py#L113-L123",
           "version": "repo-lines-v1:sha256:39618dec48df459cad69e9bd23c168a018ca167dcf4a49c0d40548edf71b361c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkY2JiNGNhMWU2NGExMzUxNzg2NTFhZmNlZjdiMTI3ODVhMTlmMjk5ODY0YWIxMDFkNDljODc0Yjk4YTQxYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwYjgwZjRkMjgxNDMxOTI3MGYyNGE0YjdhNWQ3ZmI1MWMxZTk5OGYyYmIzYjk0MTZjMjllNjVkZjRkZjAxNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4MzRjYTliNzEwMmY3MzU5NTU2YTc0MzI2OWEzNDM1MWNhMWNlMjUxMDEyNTdiMDFjYWU3NDUwNjAxM2QwZmYifQ"
         },
         {
-          "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+          "resource": "repo://apps/configuration/registry.py#L1822-L1832",
+          "version": "repo-lines-v1:sha256:c840b74f29507d6b07e295f82baffd960c043a4e4e5edf50088bca469782dc9e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNTQ1ZjEyMDYyMDZkZWJjMzM0YWQxMDk3OWM2MDMwNTI2NmQxMmI4ZDkzNmI0ZWJlZjBmNWNmZjQ0YmY3NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0NWQ3MWRhMGNhNWZmMTlkNjdmOWUxOGNkOTI5OWVmMmQwOGMyOWJjOWRmZGU0NjhhNzM4NmJmZDVmZTQ3MDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0ODQ4NjUwYjdlNDVhNGI1MjdhYTA4MDVjNTRlM2U1OTZmNGQ1ZmNmNDhkYWVjNDBjMzM2M2IzNTg5NjE3NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2YTg2MGY3NjJkNmQ5NDAwNzg4NzZlODlkYTk4MTk4YjhkMTJjOWNlODJhZjc3NGE1YzI0NWI0Y2I2ODZiNjEifQ"
         }
       ]
     },
@@ -219,6 +219,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }

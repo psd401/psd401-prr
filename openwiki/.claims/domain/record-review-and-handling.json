@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1862f8541f22bcab6fc64d5693f44bf21e3354914c56d5679ed6a08b9dfad372",
+  "pageVersion": "sha256:e88715805b1fc96387d1c786e32fede5039c117d92150da16323397984be264f",
   "claims": [
     {
       "id": "claim_f6dc0b422a7b43e1ac4ae785da22d404",
@@ -18,7 +18,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/records_misc.py",
-          "version": "repo-file-v1:sha256:37f54daa48be4d84ffdf4e3d454d112c003eff39858631626beb5470872135b0"
+          "version": "repo-file-v1:sha256:e8df0f4dc514784b481fb7e884686be0b78d6b2dad47d14573038dae861a4e1b"
         },
         {
           "resource": "repo://apps/records/handling.py",
@@ -196,7 +196,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/records_misc.py",
-          "version": "repo-file-v1:sha256:37f54daa48be4d84ffdf4e3d454d112c003eff39858631626beb5470872135b0"
+          "version": "repo-file-v1:sha256:e8df0f4dc514784b481fb7e884686be0b78d6b2dad47d14573038dae861a4e1b"
         },
         {
           "resource": "repo://apps/records/review.py",
@@ -210,7 +210,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/records_misc.py",
-          "version": "repo-file-v1:sha256:37f54daa48be4d84ffdf4e3d454d112c003eff39858631626beb5470872135b0"
+          "version": "repo-file-v1:sha256:e8df0f4dc514784b481fb7e884686be0b78d6b2dad47d14573038dae861a4e1b"
         },
         {
           "resource": "repo://apps/records/review.py",
@@ -319,10 +319,46 @@
           "version": "repo-file-v1:sha256:411c73a640340bed81aec728076ac1396fa6b49fb2d235127e5b243251157168"
         }
       ]
+    },
+    {
+      "id": "claim_515bac3fbe6b43c6b84dcc6768e55746",
+      "statement": "Every redaction cites an ExemptionCitation: Redaction.exemption and MediaRedaction.exemption are non-nullable foreign keys with on_delete=PROTECT, so a redaction cannot exist without a citation and a citation in use cannot be deleted. This is AGENTS.md rule 3.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L38-L39",
+          "version": "repo-lines-v1:sha256:bcaf36189eb3a0d2d69879eac242a61a7a51280f02b268464de850dc198a3669:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTQ3YWM5NzU2OGEzNjFkMjBmYjQ4MjQ5NmE2NzJkYzJjZGM5OTJhYjUwZGJkODM4NTdhYmNiZTdhYTQwNmU3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDBiMmJjZjdiNDgxOTA1NDc0YzNmZWExMmY1NDNhMDMzMDg4ZmI2NTNkZDcwYmI4N2JjM2U0MjQ3ZTU0MGI3NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzI3YzczODRhZmZmYTQ4NmNiYjRhZTJlYzQ3MDMxNzhiODY1ZjBiYjdkNTJkOWE2MmI1YjY0ZWQwNTgxNWY1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmRlZjQ5MDhmMmQyNDY1MzYxOWM2YmZlNWMwOWE4OTdlMmVkM2I0MDk3ZjExMWY4OThmODg1OWFjMzg1ZGU3ZSJ9"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L1712-L1740",
+          "version": "repo-lines-v1:sha256:dccf71a7d2b8825ee0f8132c8b6c8dfd5fa6234b64c0d05106bfb0c6f5dfdee0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkZTIwNjI4YmFkZWY5MmVkZmExNmExNDgxMjU5ZTIzMTA4NTI5MmI1MTY3MDFiZWM1Mjk0YmJlYmM0N2NlMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ZThiN2I1NjhmNDg2Yzg0NTA4OGFlNWJiNmMzYjEyNjFiYjk2YjlhMDYyNDYyOTQ0ZWQ1Nzk3MjBmZjJmMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZDZkYmI0NmY3ODcyNmI2OGE5NWMwYTNkMjJiYzgxYWFhZDQ3M2FhMDNmYjZmNzk0ZDk5OGQzZTEwMzRkMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhNDNlN2U3M2Y3NzE3OWRhODJiMGFhZGY5Mzg5MDVhNzNiNDQyZTg2YjBiOTkzNjk3NGRlNDdkYzkyMTRlYzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_69d2ff86706349568bf33195feb534b6",
+      "statement": "Request descriptions are never edited after intake (AGENTS.md rule 9). The PublicRecordsRequest model refuses a description change in save() and in bulk update paths, and a database trigger created in migration 0011 and re-armed in migration 0046 enforces the same rule. Review, redaction, and bulk decisions never write the description.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L95-L97",
+          "version": "repo-lines-v1:sha256:54f14f1fb94101540fb9c85744e2b8be34f3d123db6a96736282c23522260a11:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2MzOWRiMGRlMTUxYTczYzA4NWQ0OGU3MzM1ZGU2MjFkNTk5ZWUxOGQ1Y2RkMjBmN2QxYTc4Yjk1NWM5OWY3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTQ2NWUyNzI4MzY0YjU2NGVkNThmZTRhYzhhZDE0NjBiYzZmMjBiYjNkZDQ5ZDM5YzA0OTMyNDcyNzUwMWM3NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmY3NWUzYWJjZjMyODg2MDIxNjI3YmY3NzQ0OTYzYzlmMzM4YjU2NzMyNzZiMDJlYjdkNWRjYjcxODk3ZmM1NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTAzODg0ZDQyNDliZTY5MTcyZGUyN2FjYTIyN2M3YTgzZTU4N2JlMzU5MDNlZDdlYjQ3M2E5MTQ5OTM0ZWUyYSJ9"
+        },
+        {
+          "resource": "repo://apps/records/migrations/0011_recorditem_withholding_exemption_and_more.py#L218-L242",
+          "version": "repo-lines-v1:sha256:a41ea676480b5dacd323239354f4e4506faf35829382a07b102bc7022eae5094:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5YjBiYzIyYzdmZjRlMzg3MDY0NjY4MTYzMzhiY2YzMGQwYmFmYTczNTFlNTZiYTk1YWZlZjMzZDU2OGM2YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ZjlhMjlkZTc3ZWQ2ZjEzNTk3YzNkY2M3NjhkMzM1YTk4NTkwMjE4N2Q0NzA4YTZiOTNjZmFiNzg0ZmY5MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhYzNkYzExMTI5MzNkNzU0YzlmZmIyZjkyNTQwMDM4NzAxYjI3M2Y4YjllNmQ1MmVkMjRkMGVlZmMxOGM3NjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0ZGYxODU5NGJmZTM5M2M3YTBlMDZmN2M2N2Y4NTEzM2Y2ZTM0MGU0MzU0NzAxNzNiMGI5M2FlM2ZiYzExYzEifQ"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L155-L175",
+          "version": "repo-lines-v1:sha256:d78aa26b92f3361f3a8ecfb6d3a916332538a52b2bc5a3141ce5ad49110db1a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiYjZmOTAyMDBhYWE2YzEwNjRmMjBlMDFlODAzMWUxMGM5YjFhNzM4YTMwYTEzODdlZDBhYzM1NjdhYjkyYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMjhlNzVlOTFkMjViMTRmMjIzMzIyMTFiOTZhZjMzM2FhNzU5ZDY5ZWRmMmUyOWRiYTY5MDMwZDIzNTRiNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5OGIwNjNkOWI0N2U2NTM3OTYyNTU3MmNjZTE5NzY2OWQ1NzY3ZTEyYzE4YmUwNzU2NTJiOGNkOTgxY2U4ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhNWVlOTZmNTcxNDA4ZTcwNjNlYmU4ZGI1MjU2ZWE1M2EyNGIxMzcyMWM2Y2ZhMDdjNzAyOGUyZDZmZDMzODYifQ"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L240-L265",
+          "version": "repo-lines-v1:sha256:a2d8659510cf0cf6408a90237951cd7a0ac6f026239bed91ce1d621ab059ebf8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3NjVkNDUzOTE2ODE5Y2YxZDhkYzIyMDZhZmY1NTViYzY3ZjIzNGU1Y2I4N2M3NzY5ZWEyNTMyZGI3NjM1Y2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlYmRjZjE3NzQ0NjYwZmU4OTgwZjg4NGYxMTVkOGEwMTM0YzQzNzkxOTM3NzBmMTI5ODAyMzBhZWZiOGIzODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhZGRmZjdiOGQ3ZGZlYmRlOTNhMWVkZjM3M2MyNzdiNDJjN2I5NzFiODJlODgzYjE1ZGUxMGM3MGU1NTJkMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2NTcxMjU3MWViMzk1MTZmMTY4NzFkZjZmZjZlOWFhYjY0NGJlOTY4NTc0NjQzNmJkNTg1NzBhMjczZDEwNGQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }
