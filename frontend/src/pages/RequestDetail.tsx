@@ -561,7 +561,6 @@ export function RequestDetail({
       qc.invalidateQueries({ queryKey: ['vault-counts', number] })
       qc.invalidateQueries({ queryKey: ['scoping', number] })
     },
-    onError: (error) => toast('error', error.message),
   })
   const vaultCountRunning = ['pending', 'running'].includes(latestVaultCount?.state ?? '')
 
@@ -1333,6 +1332,8 @@ export function RequestDetail({
               onSubmit={(event) => {
                 event.preventDefault()
                 if (vaultCountRunning) {
+                  // A search that finished just now cannot be stopped; count
+                  // anyway. Any other refusal surfaces from the count itself.
                   stopVaultCount.mutate(undefined, { onSettled: () => requestVaultCount.mutate() })
                 } else {
                   requestVaultCount.mutate()
@@ -1460,6 +1461,7 @@ export function RequestDetail({
                     disabled={stopVaultCount.isPending}
                     onClick={() => stopVaultCount.mutate(undefined, {
                       onSuccess: () => toast('success', 'Search stopped. Change the terms and count again.'),
+                      onError: (error) => toast('error', error.message),
                     })}
                   >
                     {stopVaultCount.isPending ? 'Stopping…' : 'Stop search'}

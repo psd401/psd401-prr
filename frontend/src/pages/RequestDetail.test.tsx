@@ -760,6 +760,28 @@ describe('RequestDetail', () => {
         ['/api/staff/requests/PRR-2026-0001/vault-counts/', '"field project" contractor'],
       ])
     })
+
+    it('counts the new terms without an error when the search finished first', async () => {
+      const fetchMock = stubSearch()
+      const base = fetchMock.getMockImplementation()!
+      fetchMock.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (String(input).endsWith('/vault-counts/stop/')) {
+          return fakeResponse(['No search is running for this request; it may have just finished.'], 400)
+        }
+        return base(input, init)
+      })
+      const user = userEvent.setup()
+
+      renderScope()
+      await screen.findByText('Vault count in progress…')
+      await user.click(screen.getByRole('button', { name: 'Stop and count these terms' }))
+
+      await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(
+        '/api/staff/requests/PRR-2026-0001/vault-counts/',
+        expect.objectContaining({ method: 'POST' }),
+      ))
+      expect(screen.queryByText(/No search is running/)).not.toBeInTheDocument()
+    })
   })
 
   it('labels a completed Vault result as possible Gmail messages', async () => {

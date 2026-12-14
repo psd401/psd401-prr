@@ -32,6 +32,7 @@ from apps.records.scoping import continue_scoping, rerun_scoping, start_scoping
 from apps.records.vault_counts import (
     STOPPED_BY_OFFICER,
     request_vault_count,
+    runs_waiting_on_sources,
     start_vault_count,
     stop_vault_count,
 )
@@ -73,7 +74,7 @@ class _Fixture(TestCase):
         )
 
     def gmail_back_chat_counting(self, **overrides):
-        """The case Hagel hit: Gmail counted, Chat still exporting."""
+        """The case an officer hit: Gmail counted, Chat still exporting."""
         data = {
             "request": self.request,
             "requested_by": self.officer,
@@ -160,6 +161,18 @@ class StopVaultCountTests(_Fixture):
         run.refresh_from_db()
         self.assertEqual(run.state, VaultCountRun.State.COMPLETE)
         self.assertFalse(AuditLog.objects.filter(action="vault.count.stopped").exists())
+
+    def test_a_delete_vault_refuses_is_left_for_the_poller(self, delete_export):
+        delete_export.side_effect = RuntimeError("Vault unavailable")
+        run = self.gmail_back_chat_counting()
+
+        stop_vault_count(self.request.pk, actor=self.officer)
+
+        run.refresh_from_db()
+        self.assertEqual(run.state, VaultCountRun.State.FAILED)
+        self.assertFalse(run.source_counts["chat"]["export_deleted"])
+        # The export poller retries a count-only export still to delete.
+        self.assertIn(run.pk, list(runs_waiting_on_sources()))
 
     def test_stopping_needs_an_accountable_officer(self, _delete):
         self.gmail_back_chat_counting()
