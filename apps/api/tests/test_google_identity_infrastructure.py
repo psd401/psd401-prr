@@ -1,7 +1,20 @@
 # ABOUTME: Static contract for the deliberately small Google identity
 # ABOUTME: Terraform root and its documented one-time console bootstrap.
+import re
+
 from django.conf import settings
 from django.test import SimpleTestCase
+
+from apps.api.tests.district_hosts import PRODUCTION_HOST, district_hosts
+
+
+def cdk_account_id() -> str:
+    """The AWS account the CDK app deploys to, from infra/cdk/lib/config.ts."""
+    config = (settings.BASE_DIR / "infra" / "cdk" / "lib" / "config.ts").read_text()
+    match = re.search(r'^\s*account: "(\d{12})",$', config, re.MULTILINE)
+    if match is None:
+        raise AssertionError("infra/cdk/lib/config.ts names no 12-digit account")
+    return match.group(1)
 
 
 class GoogleIdentityTerraformTests(SimpleTestCase):
@@ -26,8 +39,9 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
         self.assertEqual(
             SETTINGS_BY_KEY["PORTAL_BASE_URL"].default, "https://prr.psd401.net"
         )
-        self.assertNotIn("records.psd401.net", settings_source)
-        self.assertNotIn("records.psd401.net", env_example)
+        # No other district host (the retired records portal among them).
+        self.assertLessEqual(district_hosts(settings_source), {PRODUCTION_HOST})
+        self.assertLessEqual(district_hosts(env_example), {PRODUCTION_HOST})
         self.assertIn('resource "google_iam_workload_identity_pool" "aws_runtime"', main)
         self.assertIn('resource "google_iam_workload_identity_pool_provider" "aws_runtime"', main)
         self.assertIn("attribute.aws_role", main)
@@ -49,7 +63,7 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
 
         self.assertIn("application_hosts = {", main)
         self.assertIn('prod = "prr.psd401.net"', main)
-        self.assertNotIn("dev-prr.psd401.net", main)
+        self.assertEqual(district_hosts(main), {PRODUCTION_HOST})
         self.assertIn('variable "aws_runtimes"', variables)
         self.assertIn('contains(["prod"], name)', variables)
         self.assertIn("oidc_callback_urls", outputs)
@@ -68,7 +82,14 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
         readme = (self.root / "README.md").read_text()
 
         self.assertIn('backend "s3"', versions)
-        self.assertIn('bucket       = "psd401-prr-terraform-state-338414773271"', versions)
+        # The backend bucket is the one the CDK terraform-state stack creates
+        # (psd401-prr-terraform-state-<account>), for the account the CDK app
+        # deploys to. Read from infra/cdk/lib/config.ts so the test does not
+        # spell out the account id.
+        self.assertIn(
+            f'bucket       = "psd401-prr-terraform-state-{cdk_account_id()}"',
+            versions,
+        )
         self.assertIn('key          = "google-identity/terraform.tfstate"', versions)
         self.assertIn('region       = "us-west-2"', versions)
         self.assertIn("encrypt      = true", versions)
