@@ -54,7 +54,8 @@ are. Attachments inside the email are counted and named as not included; a
 body stored only as compressed rich text is said to be unread; an email the
 reader cannot open is sent as a one-line note saying so. The file may be up to
 25 MB, since only its text travels, and it uses one of the five document slots.
-Record previews of `.msg` files are unchanged
+Record previews of `.msg` files use the same reader and do show the sender
+and recipients, since the preview is the record
 ([record-formats.md](record-formats.md)).
 
 It is off by default. Activation is an Application Admin's decision at

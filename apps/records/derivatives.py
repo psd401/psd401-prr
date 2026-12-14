@@ -107,16 +107,70 @@ def _message_to_pdf(payload: bytes, item) -> bytes:
     from .vault_ingest import convert_message_to_searchable_pdf
 
     if _suffix(item) == ".msg":
-        # Outlook's own container is not RFC822 and needs a dedicated parser
-        # that is not installed. Saying so is better than rendering a header
-        # dump and calling it the message.
-        raise DerivativeError(
-            "Outlook .msg files need a dedicated parser that is not installed. "
-            "Export the message as .eml, or review it outside the application "
-            "and record the reasoning."
-        )
+        return _outlook_message_to_pdf(payload)
     converted = convert_message_to_searchable_pdf(payload)
     return converted.content
+
+
+_BODY_CUT = "[The body is longer than this preview shows; it is cut here.]"
+_MSG_FALLBACK = (
+    "Export the message as .eml, or review it outside the application and "
+    "record the reasoning."
+)
+
+
+def _outlook_message_to_pdf(payload: bytes) -> bytes:
+    """Render an Outlook .msg the way an .eml is rendered: headers, body, and
+    the attachment list, as a searchable text PDF.
+
+    Outlook's container is not RFC822, so ``outlook_msg`` reads it. A file it
+    cannot open, or one whose body exists only as compressed rich text, is
+    refused rather than rendered without its body: a reading copy with the
+    body missing would read as "nothing to withhold".
+    """
+    from email.utils import format_datetime
+
+    from django.utils import timezone
+
+    from .outlook_msg import OutlookMessageUnreadable, read_outlook_message
+    from .vault_ingest import _CONTROL, _render_text_pdf
+
+    try:
+        message = read_outlook_message(payload)
+    except OutlookMessageUnreadable as exc:
+        raise DerivativeError(
+            f"This Outlook .msg file could not be read. {_MSG_FALLBACK}"
+        ) from exc
+    if message.body_is_rich_text_only:
+        raise DerivativeError(
+            "This Outlook message's body is stored only as rich text, which "
+            f"this application cannot show. {_MSG_FALLBACK}"
+        )
+    def one_line(value: str) -> str:
+        # A header or name holding a line break could otherwise forge a line
+        # in the record a reviewer reads; RFC 822 parsing never yields one.
+        return " ".join(value.split())
+
+    headers = [
+        ("Date", format_datetime(timezone.localtime(message.sent)) if message.sent else ""),
+        ("From", message.sender),
+        ("To", message.to),
+        ("Cc", message.cc),
+        ("Subject", message.subject),
+    ]
+    head = [f"{label}: {one_line(value)}" for label, value in headers if one_line(value)]
+    tail = [
+        f"Attachment: {one_line(name)} ({size} bytes)"
+        if size is not None
+        else f"Attachment: {one_line(name)}"
+        for name, size in message.attachments
+    ]
+    room = runtime.get("PRR_VAULT_OCR_TEXT_MAX_CHARS") - len("\n".join([*head, "", "", *tail]))
+    body = message.body
+    if message.body_truncated or len(body) > room - len(_BODY_CUT) - 1:
+        body = body[: max(0, room - len(_BODY_CUT) - 1)] + "\n" + _BODY_CUT
+    text = _CONTROL.sub(" ", "\n".join([*head, "", body, *tail]))
+    return _render_text_pdf(text)
 
 
 def _office_to_pdf(payload: bytes, item) -> bytes:
