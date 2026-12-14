@@ -583,15 +583,19 @@ its subject, and its text:
 - `sent`: mail the district sent. Drafts are not sent.
 - `received` / `sent` entries migrated from the retired system's timeline
   (`[legacy timeline] Message from requester` / `Message to requester`).
-  Its invoices, due-date changes, releases, and internal notes are not sent.
+  Only the message body after the importer's header line is sent; a note
+  with no body sends nothing. Its invoices, due-date changes, releases, and
+  internal notes are not sent.
 - `clarification_resolution`: the Records Officer's notes on each resolved
   clarification.
 
 The description stays the legal record of what was asked (rule 9); messages
 travel beside it, and the instruction tells the model to scope to the request
 as the requester now describes it, never wider. One message is cut at 8,000
-characters. Messages are budgeted after the description and before the
-registry context; when they do not fit, the newest are kept. Either cut marks
+characters. Messages are budgeted after the description and after room
+for each system's slug, name, and keywords, which are always sent; the rest
+of the registry context and knowledge pack fills what is left. When messages
+do not fit, the newest are kept. Either cut marks
 the input as truncated. A new message on the case changes the input
 fingerprint, so a run queued before it arrived fails as `source_changed`.
 

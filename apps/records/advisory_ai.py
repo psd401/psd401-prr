@@ -514,7 +514,8 @@ def _request_intent_case_messages(
     opened it, whose body already is the description), mail the district
     sent, the requester and district messages migrated from the retired
     system's timeline, and each resolved clarification's officer notes.
-    Not carried: drafts, quarantined or unmatched mail, and internal notes.
+    Not carried: drafts, quarantined or unmatched mail, case notes, and every
+    other timeline entry.
     When the budget is short the newest messages are kept, since a later
     clarification supersedes an earlier one. Returns the messages and
     whether anything was cut.
@@ -591,11 +592,11 @@ def _request_intent_case_messages(
             value for prefix, value in legacy.items()
             if event.note.startswith(prefix)
         )
-        # The first line is the importer's attribution header; the body
-        # follows the first blank line.
+        # The first line is the importer's attribution header, which can
+        # name a person; only the body after the first blank line is sent.
         _, _, body = event.note.partition("\n\n")
         add(event.occurred_at, 1 if direction == "received" else 0,
-            direction, "", body or event.note)
+            direction, "", body)
     resolved = ClarificationCycle.objects.filter(
         request=request, resolved_at__isnull=False
     ).only("resolved_at", "resolution_notes")
@@ -877,8 +878,17 @@ def _build_advisory_input(run: AdvisoryRun) -> _AdvisoryInput:
     if run.kind == AdvisoryRun.Kind.REQUEST_INTENT:
         description = run.request.description
         remaining = max(0, limit - len(description[:limit]))
+        # The systems' slug, name and keywords are always sent, so reserve
+        # their room before the messages take the rest.
+        vocabulary, empty_knowledge, _ = _request_intent_context(0)
+        reserved = _json_length(
+            {
+                "available_record_systems": vocabulary,
+                "district_knowledge": empty_knowledge,
+            }
+        )
         case_messages, messages_truncated = _request_intent_case_messages(
-            run.request, remaining
+            run.request, max(0, remaining - reserved)
         )
         systems, knowledge, context_truncated = _request_intent_context(
             max(0, remaining - _json_length(case_messages))

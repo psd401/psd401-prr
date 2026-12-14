@@ -7,6 +7,7 @@ legal record of what was asked (compliance rule 9); later messages travel
 beside it, never in place of it.
 """
 
+import json
 from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
@@ -29,6 +30,7 @@ from apps.records.legacy_timeline import MARKER
 from apps.records.models import (
     AdvisoryRun,
     PublicRecordsRequest,
+    RecordSystem,
     Requester,
     StatusEvent,
 )
@@ -70,7 +72,8 @@ class IntentCaseMessagesTests(TestCase):
 
     def _inbound(self, body, *, at, subject="Re: records", status=None,
                  match_method=InboundCorrespondenceReceipt.MatchMethod.REPLY_TOKEN,
-                 receipt=True, kind=Correspondence.Kind.GENERAL):
+                 receipt=True, kind=Correspondence.Kind.GENERAL,
+                 matched_by=None):
         self._message_number += 1
         message_id = f"case-message-{self._message_number}"
         correspondence = Correspondence.objects.create(
@@ -101,6 +104,7 @@ class IntentCaseMessagesTests(TestCase):
             match_method=match_method,
             matched_request=self.request,
             matched_correspondence=correspondence,
+            matched_by=matched_by,
             matched_at=at,
             quarantined=False,
             raw_message_size=128,
@@ -270,7 +274,59 @@ class IntentCaseMessagesTests(TestCase):
         system_message = _advisory_system_message(AdvisoryRun.Kind.REQUEST_INTENT)
 
         self.assertIn("case_messages", system_message)
-        self.assertIn("clarif", system_message)
+        self.assertIn("clarification_resolution", system_message)
+
+    def test_mail_a_merge_moved_onto_the_case_reaches_intent(self):
+        self._inbound(
+            "Second email: only the middle school gym.",
+            at=RECEIVED + timedelta(days=2),
+            match_method=InboundCorrespondenceReceipt.MatchMethod.MANUAL,
+            matched_by=self.officer,
+        )
+
+        messages = self._payload()["case_messages"]
+
+        self.assertEqual(
+            [m["text"] for m in messages],
+            ["Second email: only the middle school gym."],
+        )
+
+    def test_a_migrated_message_with_no_body_sends_nothing(self):
+        StatusEvent.objects.create(
+            request=self.request,
+            occurred_at=RECEIVED + timedelta(days=4),
+            note=f"{MARKER} Message from requester by Pat (source request 26-1).",
+        )
+
+        self.assertEqual(self._payload()["case_messages"], [])
+
+    @override_settings(PRR_AI_MAX_INPUT_CHARACTERS=1_000)
+    def test_long_messages_leave_room_for_the_system_vocabulary(self):
+        RecordSystem.objects.update(active=False)
+        RecordSystem.objects.create(
+            slug="budget-reserve-system",
+            name="Budget reserve system",
+            triage_keywords=["reserve-keyword-" + str(n) for n in range(10)],
+            active=True,
+        )
+        self._inbound("x " * 400, at=RECEIVED + timedelta(days=2))
+        self._inbound("y " * 400, at=RECEIVED + timedelta(days=3))
+
+        payload = self._payload()
+        used = (
+            len(payload["request_description"])
+            + len(json.dumps(payload["case_messages"]))
+            + len(json.dumps({
+                "available_record_systems": payload["available_record_systems"],
+                "district_knowledge": payload["district_knowledge"],
+            }))
+        )
+
+        self.assertEqual(
+            [s["slug"] for s in payload["available_record_systems"]],
+            ["budget-reserve-system"],
+        )
+        self.assertLessEqual(used, 1_000)
 
 
 @override_settings(
