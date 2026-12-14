@@ -442,3 +442,61 @@ class IntentOutputLimitsTests(TestCase):
 
         with self.assertRaisesMessage(AdvisoryOutputInvalid, "summary is empty."):
             _bounded_string("   ", field="summary", maximum=1000)
+
+
+class IntentAttachmentTypeTests(TestCase):
+    """A mail client that labels a file with a generic type -- the
+    ``application/octet-stream`` "unknown file" label, or none -- says nothing
+    about it, so its extension decides, as ``handling.handling_for`` does for
+    records. A specific type still wins over the extension."""
+
+    def setUp(self):
+        self.request = PublicRecordsRequest.objects.create(
+            requester=Requester.objects.create(email="requester@example.org"),
+            description="Records about water damage in district gyms.",
+        )
+
+    def _attach(self, filename, content_type):
+        from apps.records.models import IntakeAttachment
+
+        return IntakeAttachment.objects.create(
+            request=self.request,
+            original_filename=filename,
+            content_type=content_type,
+            size=512,
+            sha256="d" * 64,
+            storage_key=f"intake/{filename}",
+            scan_status=IntakeAttachment.ScanStatus.CLEAN,
+        )
+
+    def _selected(self):
+        from apps.records.advisory_ai import _request_intent_attachments
+
+        selected, _, omitted = _request_intent_attachments(self.request)
+        return [(a.kind, a.format) for a in selected], omitted
+
+    def test_an_unknown_type_word_file_is_sent_by_its_extension(self):
+        self._attach("Damage report.DOC", "application/octet-stream")
+
+        self.assertEqual(self._selected(), ([("document", "doc")], False))
+
+    def test_a_blank_type_image_is_sent_by_its_extension(self):
+        self._attach("roof.jpg", "")
+
+        self.assertEqual(self._selected(), ([("image", "jpeg")], False))
+
+    def test_a_type_with_parameters_is_still_recognized(self):
+        self._attach("letter.pdf", "Application/PDF; name=letter.pdf")
+
+        self.assertEqual(self._selected(), ([("document", "pdf")], False))
+
+    def test_an_unknown_type_with_an_unsupported_extension_stays_out(self):
+        self._attach("archive.zip", "application/octet-stream")
+        self._attach("no-extension", "application/octet-stream")
+
+        self.assertEqual(self._selected(), ([], True))
+
+    def test_a_specific_type_wins_over_the_extension(self):
+        self._attach("clip.pdf", "video/mp4")
+
+        self.assertEqual(self._selected(), ([], True))

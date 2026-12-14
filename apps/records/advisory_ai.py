@@ -10,6 +10,7 @@ import math
 import re
 from dataclasses import dataclass
 from email.utils import parseaddr
+from pathlib import PurePosixPath
 from typing import Any
 
 import boto3
@@ -34,6 +35,7 @@ from apps.configuration import prerequisites, runtime
 from apps.correspondence.automatic_templates import MAX_NARROWING_OPTIONS
 
 from .attachments import open_clean_attachment
+from .handling import normalized_content_type
 from .models import (
     AdvisoryRun,
     ExemptionCitation,
@@ -109,6 +111,22 @@ _BEDROCK_IMAGE_FORMATS = {
     "image/gif": "gif",
     "image/jpeg": "jpeg",
     "image/png": "png",
+}
+#: A generic or missing type says nothing about a file, so its extension
+#: decides, as ``handling.handling_for`` does for records.
+_GENERIC_CONTENT_TYPES = frozenset({"", "application/octet-stream"})
+_BEDROCK_EXTENSION_TYPES = {
+    ".pdf": "application/pdf",
+    ".doc": "application/msword",
+    ".xls": "application/vnd.ms-excel",
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".csv": "text/csv",
+    ".txt": "text/plain",
+    ".gif": "image/gif",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
 }
 _BEDROCK_MAX_DOCUMENTS = 5
 _BEDROCK_MAX_DOCUMENT_BYTES = int(4.5 * 1024 * 1024)
@@ -429,6 +447,15 @@ def _require_actor(actor, *, records_officer_only: bool) -> None:
         )
 
 
+def _intent_attachment_type(attachment) -> str:
+    """The attachment's media type, from its extension when the label is generic."""
+    content_type = normalized_content_type(attachment.content_type)
+    if content_type in _GENERIC_CONTENT_TYPES:
+        suffix = PurePosixPath(attachment.original_filename or "").suffix.lower()
+        return _BEDROCK_EXTENSION_TYPES.get(suffix, content_type)
+    return content_type
+
+
 def _request_intent_attachments(request) -> tuple[
     tuple[_AdvisoryAttachment, ...],
     list[dict[str, Any]],
@@ -446,16 +473,17 @@ def _request_intent_attachments(request) -> tuple[
         kind = ""
         bedrock_format = ""
         within_provider_limit = False
-        if attachment.content_type in _BEDROCK_DOCUMENT_FORMATS:
+        content_type = _intent_attachment_type(attachment)
+        if content_type in _BEDROCK_DOCUMENT_FORMATS:
             kind = "document"
-            bedrock_format = _BEDROCK_DOCUMENT_FORMATS[attachment.content_type]
+            bedrock_format = _BEDROCK_DOCUMENT_FORMATS[content_type]
             within_provider_limit = (
                 attachment.size <= _BEDROCK_MAX_DOCUMENT_BYTES
                 and document_count < _BEDROCK_MAX_DOCUMENTS
             )
-        elif attachment.content_type in _BEDROCK_IMAGE_FORMATS:
+        elif content_type in _BEDROCK_IMAGE_FORMATS:
             kind = "image"
-            bedrock_format = _BEDROCK_IMAGE_FORMATS[attachment.content_type]
+            bedrock_format = _BEDROCK_IMAGE_FORMATS[content_type]
             within_provider_limit = (
                 attachment.size <= _BEDROCK_MAX_IMAGE_BYTES
                 and image_count < _BEDROCK_MAX_IMAGES
