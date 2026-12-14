@@ -1623,8 +1623,13 @@ def _bounded_string(value, *, field: str, maximum: int, allow_blank: bool = Fals
     if not isinstance(value, str):
         raise AdvisoryOutputInvalid(f"{field} must be text.")
     normalized = value.strip()
-    if (not normalized and not allow_blank) or len(normalized) > maximum:
-        raise AdvisoryOutputInvalid(f"{field} is empty or exceeds {maximum} characters.")
+    # The failure says which bound failed and the length, never the text.
+    if not normalized and not allow_blank:
+        raise AdvisoryOutputInvalid(f"{field} is empty.")
+    if len(normalized) > maximum:
+        raise AdvisoryOutputInvalid(
+            f"{field} exceeds {maximum} characters (got {len(normalized):,})."
+        )
     return normalized
 
 
@@ -1929,6 +1934,15 @@ def _advisory_system_message(kind: str) -> str:
             "required_search_terms and at most 19 search_terms. An anchor is "
             "only what every responsive record must contain; places, topics, "
             "and kinds of event are alternatives, not anchors. "
+            "Every limit is checked and an answer over any of them is "
+            "discarded whole: summary is at most 1000 characters (two or "
+            "three plain sentences); each search term is at most 200 "
+            "characters; at most 20 record_system_slugs; at most 10 "
+            "clarification_questions, each at most 500 characters; each "
+            "narrowing option has at most 10 terms, each at most 200 "
+            "characters, and its rationale at most 500 characters; at most "
+            "20 custodians, at most 10 sender_domains, and at most 30 "
+            "exclude_senders; scope_rationale is at most 1000 characters. "
             "The supplied request_received_date is the date the district received "
             "the request; only records already in existence on that date can be "
             "responsive, so never propose terms that reach past it. Set "
