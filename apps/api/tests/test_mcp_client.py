@@ -215,7 +215,7 @@ class PRRClientTests(LiveServerTestCase):
             response_format="detailed",
         )
 
-        # The data owner (Hagel, CIO) signed off on 2026-10-19 that MCP tool
+        # The data owner (the CIO) signed off on 2026-10-19 that MCP tool
         # results may carry the subject and requester contact to the
         # caller's model provider, so the concise view returns them; see
         # docs/phase-2-production-handoffs.md.

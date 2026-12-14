@@ -319,6 +319,37 @@ SYSTEM_PREPARED_DRAFT_KINDS = frozenset(
     }
 )
 
+def _closed_case_permits(correspondence) -> bool:
+    """Whether this message may still go out on a closed request.
+
+    Only the notice for a renewed link: renewing an expired link re-offers
+    records already released after a case closed as fulfilled (CIO decision
+    2026-12-07). So the case must be closed as fulfilled, the notice must be
+    an installment notice drafted after the case closed (a renewal is always
+    drafted then; a first-release notice left over from before closure is
+    not), and its installment must be released and not revoked. Every other
+    message stays refused once a case closes.
+    """
+    if correspondence.kind != Correspondence.Kind.INSTALLMENT_NOTICE:
+        return False
+    prr = correspondence.request
+    if (
+        prr.status != RequestStatus.FULFILLED
+        or prr.closed_at is None
+        or correspondence.created_at <= prr.closed_at
+    ):
+        return False
+    installment_id = (correspondence.draft_metadata or {}).get("installment_id")
+    if isinstance(installment_id, bool) or not isinstance(installment_id, int):
+        return False
+    return Installment.objects.filter(
+        pk=installment_id,
+        request_id=correspondence.request_id,
+        released_at__isnull=False,
+        revoked_at__isnull=True,
+    ).exists()
+
+
 REQUEST_LIFECYCLE_EFFECT_KINDS = frozenset(
     {
         Correspondence.Kind.ACKNOWLEDGMENT,
@@ -1353,6 +1384,7 @@ def create_installment_notice_draft(
     installment,
     is_final: bool,
     actor,
+    _renewing_on_closed_case: bool = False,
 ) -> Correspondence:
     """Draft one installment notice from the installment itself.
 
@@ -1360,9 +1392,19 @@ def create_installment_notice_draft(
     the composer was one transcription error away from sending a requester to
     somewhere that was not this installment -- or to somewhere that was not
     the District at all.
+
+    On a closed case the only notice that may be drafted is the one for an
+    expired link just renewed (``release_installment_with_notice`` passes
+    ``_renewing_on_closed_case``); that keeps ``_closed_case_permits`` to
+    renewals alone.
     """
     if installment.request_id != prr.pk:
         raise ValidationError("The installment must belong to this request.")
+    if prr.status in CLOSED_STATUSES and not _renewing_on_closed_case:
+        raise ValidationError(
+            "This request is closed; an installment notice is drafted on a "
+            "closed case only when an expired link is renewed."
+        )
     metadata = _validated_installment_release_snapshot(
         installment,
         is_final=is_final,
@@ -2196,6 +2238,51 @@ BATCH_SENDABLE_KINDS = frozenset(
     }
 )
 
+#: RCW 42.56.080(3) lets the District deny a bot request that is one of
+#: several from the same requester within 24 hours, when answering them would
+#: cause excessive interference with its other essential functions. That is
+#: one determination about a set of requests, not an exemption over specific
+#: records, so a denial whose only basis is this statute is the one denial
+#: that may be drafted and sent as a batch. The system attaches the statute
+#: as the denial basis; the officer never picks it.
+BOT_REQUEST_CITATION = "RCW 42.56.080(3)"
+BOT_REQUEST_CITATION_SHORT_NAME = (
+    "Bot request — excessive interference with essential functions"
+)
+
+
+def bot_request_citation() -> ExemptionCitation:
+    """The RCW 42.56.080(3) basis row, created on first use if not seeded."""
+    citation, _created = ExemptionCitation.objects.get_or_create(
+        citation=BOT_REQUEST_CITATION,
+        defaults={
+            "short_name": BOT_REQUEST_CITATION_SHORT_NAME,
+            "description": (
+                "Denial of a bot request that is one of multiple requests "
+                "received within 24 hours, where responding would cause "
+                "excessive interference with other essential District "
+                "functions."
+            ),
+        },
+    )
+    if not citation.active:
+        raise ValidationError(
+            f"{BOT_REQUEST_CITATION} is deactivated in Exemptions; reactivate "
+            "it before sending bot-request denials."
+        )
+    return citation
+
+
+def _is_bot_request_denial(correspondence: Correspondence) -> bool:
+    if correspondence.kind != Correspondence.Kind.DENIAL:
+        return False
+    citations = set(
+        CorrespondenceDenialCitation.objects.filter(
+            correspondence=correspondence,
+        ).values_list("exemption__citation", flat=True)
+    )
+    return citations == {BOT_REQUEST_CITATION}
+
 #: Kinds an officer may draft for many cases from one form. A non-payment
 #: closure is batch-sendable but not batch-draftable: the amount owed differs
 #: per case, and one amount typed once and applied to fifty letters is a
@@ -2204,6 +2291,8 @@ BATCH_DRAFTABLE_KINDS = frozenset(
     {
         Correspondence.Kind.COMPLETION_CLOSURE,
         Correspondence.Kind.GENERAL,
+        # Only ever as a bot-request denial under RCW 42.56.080(3).
+        Correspondence.Kind.DENIAL,
     }
 )
 
@@ -2269,6 +2358,7 @@ def batch_create_closure_drafts(
     production_summary: str = "",
     subject: str = "",
     body: str = "",
+    template_name: str = "",
 ) -> BatchOutcome:
     """Draft the same notice for several cases from one form.
 
@@ -2277,17 +2367,26 @@ def batch_create_closure_drafts(
     an officer can read every one of them before anything leaves the
     District, which is exactly the review a bulk send would otherwise skip.
     """
-    actor = _require_records_officer(actor)
+    # The officer check locks the staff row with select_for_update, which
+    # Postgres refuses outside a transaction (SQLite silently allows it).
+    with transaction.atomic():
+        actor = _require_records_officer(actor)
     if confirmed is not True:
         raise ValidationError(
             "Confirm the selected cases before drafting for all of them."
         )
     if kind not in BATCH_DRAFTABLE_KINDS:
         raise ValidationError(
-            "Only completion closures and general correspondence can be "
-            "drafted for several cases from one form."
+            "Only completion closures, general correspondence, and "
+            "bot-request denials can be drafted for several cases from one "
+            "form."
         )
     numbers = _batch_selection(request_numbers, noun="case")
+    bot_citation = (
+        bot_request_citation()
+        if kind == Correspondence.Kind.DENIAL
+        else None
+    )
     batch_id = str(uuid.uuid4())
     succeeded: list[tuple[str, Correspondence]] = []
     failed: list[tuple[str, str]] = []
@@ -2300,6 +2399,28 @@ def batch_create_closure_drafts(
                         prr,
                         production_summary=production_summary,
                         actor=actor,
+                    )
+                elif bot_citation is not None:
+                    # Each letter is rendered against its own case from the
+                    # chosen denial template, with the statute as its basis.
+                    rendered = render_free_form_prefill(
+                        prr,
+                        kind=Correspondence.Kind.DENIAL,
+                        name=template_name,
+                    )
+                    if BOT_REQUEST_CITATION.lower() not in rendered.body.lower():
+                        raise ValidationError(
+                            "The chosen denial template does not cite "
+                            f"{BOT_REQUEST_CITATION}; choose the bot-request "
+                            "denial template."
+                        )
+                    correspondence = create_authored_draft(
+                        prr,
+                        kind=Correspondence.Kind.DENIAL,
+                        subject=rendered.subject,
+                        body=rendered.body,
+                        actor=actor,
+                        denial_exemption_citation_ids=[bot_citation.pk],
                     )
                 else:
                     correspondence = create_authored_draft(
@@ -2347,7 +2468,9 @@ def batch_approve_and_send(
     authorized together, and rolling back a message that has already reached
     a requester is not something this system can do anyway.
     """
-    actor = _require_records_officer(actor)
+    # Locks with select_for_update; Postgres needs a transaction around it.
+    with transaction.atomic():
+        actor = _require_records_officer(actor)
     if confirmed is not True:
         raise ValidationError(
             "Confirm the exact messages before sending them to requesters."
@@ -2368,6 +2491,7 @@ def batch_approve_and_send(
             draft.get_kind_display()
             for draft in drafts
             if draft.kind not in BATCH_SENDABLE_KINDS
+            and not _is_bot_request_denial(draft)
         }
     )
     if refused:
@@ -3434,7 +3558,7 @@ def _queue_approved(
     _check_version(correspondence, expected_version)
     if correspondence.status != Correspondence.Status.APPROVED:
         raise ValidationError("Only approved correspondence may be queued.")
-    if prr.status in CLOSED_STATUSES:
+    if prr.status in CLOSED_STATUSES and not _closed_case_permits(correspondence):
         raise ValidationError(
             "Correspondence cannot be queued after the request is closed."
         )
@@ -3927,7 +4051,10 @@ def retry_delivery(
         _require_automated_outbound_enabled()
     actor = _require_records_officer(actor)
     _check_version(delivery, expected_version)
-    if correspondence.request.status in CLOSED_STATUSES:
+    if (
+        correspondence.request.status in CLOSED_STATUSES
+        and not _closed_case_permits(correspondence)
+    ):
         raise ValidationError(
             "Correspondence cannot be retried after the request is closed."
         )
@@ -4822,6 +4949,7 @@ def claim_delivery(
     if (
         correspondence.request.status in CLOSED_STATUSES
         and delivery.status == CorrespondenceDelivery.Status.PENDING
+        and not _closed_case_permits(correspondence)
     ):
         raise DeliveryNotClaimable(delivery.status)
     if (

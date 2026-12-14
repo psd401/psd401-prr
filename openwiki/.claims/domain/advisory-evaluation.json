@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:4ed493ec58f4a21ca4332a97f4584671f62d55a09a2c87ab07f8f2d908dee62e",
+  "claims": [
+    {
+      "id": "claim_f863704e979043d9bfaa184c4e42a3b2",
+      "statement": "build_evaluation_set labels intake examples from staff decisions (an officer's answer to an intake suggestion outranks the case outcome; undecided received cases are excluded) and labels responsiveness examples from reviewed record states, storing only references and labels with no request or record text.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/evaluation.py#L134-L185",
+          "version": "repo-lines-v1:sha256:a352a6ed573ec2d850b87157485c4ed0e60f0066a8be0201a0a27e8f944ae247:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYjZlMWIzMjA4MWRjYjA2MzliYzk0ZDBiYzhkY2RlZTUxOWYxNWEwNmM3ZTA4ZDNkZTY3NDUzNzE1NjhlMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2ODk4ZWE0NGJkYzE2YWFjMzVhYzQ2NDIwOTI4YzI5ZWU1YWE1NGZjMjlmNTgzNjVjYTg1OTE3ZDBmYTdkNDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4YmY1ZWIxZWIyOWJhNDlkYzJjMmM0ZjE5ODVmMmVhOWM4MmJiNTgyMjMyNThkNzA2ZDZjYjFhNDU4ZTJjODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiNjFhNTQyZjRmY2FkZGU2ZDI3ZDhjODU4YzQ1YjQ4OTM5MWYyNmRjYjRmYzUzYjUxN2RmZWY4N2Q5MGEyMDcifQ"
+        },
+        {
+          "resource": "repo://apps/records/evaluation.py#L40-L131",
+          "version": "repo-lines-v1:sha256:eaf22bf376e13e209cd1f5c6003f101ba265a2505c33e62c6ef3072393bea81d:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlMzUwZjVlN2RiYjcyMTFmMTk3NGQ5MzBjNGM5MGQzZDQ1M2U1YWIyY2VlZmYzMGY4ZjZjNmVlNmM2ZTBlODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExMDU0YjMyNTQxMDE1M2ViYWEyNDQxMjg3MjFmOTI4ZTk1NWRiZTJkOWIzZWJlNjQyM2Y1NjhiODliY2VlYmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzMDk3ZTM3MjVhN2YwYTlhZmY1YzQ0YTk5YjcyNTA3NjllZGQ4ZWU0ZTA4MTM2NzcyNWY4YWQwYjQxYTU2MDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2ZjU0ODk4ZjEyYjM2NmYxZDA4ZWY4YjY5NmNlZjJlYWE2YTVmMDQ2MGM1Mjc2YTRjNjBjOGE1NWJhZDE4MjUifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_evaluation.py#L63-L100",
+          "version": "repo-lines-v1:sha256:321b1c8c6d2fcfa8e95e30af62d62c7689c18a860ff0c8b7bc753da4fc001864:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2ZDVlMTUxYzFmNDg2MjEyNDk5Yjg4ZjgxMTQ3MTQ1ZWJkM2M0ZjI3YmZhN2U2ZTI5ZDUyZGI1MmE1ZTAzNTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwMGVjNzRmZjZmNWMxNDk3ZWNlODhiMjJlMDZhMWE2MjUyNzQ1ZWU0ZTU0MDBhM2VkNjc1MWI3OGYzMzMwYTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5YjBlYTI0MGY1NWIzYWU3MDBmNzQzYWNjYTJjYmUxMzE0ZTk5ZGM3ZjE3OGQ4ZTUwM2VlMWI0ZDdjZjQ3OTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlYjFiYjQ2OWJhNzI5NDhjYzE2YzYyM2Q4MDM1YTEzNjYzM2M1ZTQ5NWQ4ZTM4Yzg0ZDZhNGViNGIzNGQ3YzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9b8ff407563f44ca904d6a007162bacc",
+      "statement": "evaluate_models calls _feature_enabled before any model is invoked, so with advisory AI off or no approved model configured no example is sent to a provider and no EvaluationRun is stored.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py#L362-L378",
+          "version": "repo-lines-v1:sha256:8da52513baab2868c4152c362bdfbe5dbab599bd22dcfa94ca6caa91837c3db3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkNDU0N2MyMjRmNTVlN2NkMWMzOWFjMzViZjljOGUwZWQ0MGQ3ZWU0NDU2ZWNkMmU4MmUyYzlmYTJlNTUyNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0MzZiYzE2NWIwZWZlZGNjNzZjYmQyNzM4MTRmNmI3ZDllOTE2NTM3MzIzZTBhNzMwMjE4ZWJkNzhmZmRlNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhZmQ1MGNmZDYzYjE3ZDA5ZDFiN2Q2MDNlYWJmNjAxYjlhNjBmMmMxZTJhODQxNzk2NmZiZjg1NmU5YTZkYzMifQ"
+        },
+        {
+          "resource": "repo://apps/records/evaluation.py#L285-L296",
+          "version": "repo-lines-v1:sha256:153481af7b5e4e068adeed6964c5902769114ec467b2b8995829e6d75fc091aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViMDk3NDMwNWU2ZGU4NmY4ZGNhYjhiMzY4YmFmNGQ2ZjIwMGFiYTNmYjMwOGM2MzczNmIxZWI4ZTMwNDg5MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMjBlNzBiNzEyZjUyYTUyYmNhODg3YjBkMmZlYzdmYzkzM2U3ZGU5OTRjNzc4ODZjYzViODhhNzkwNmU3M2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwOTdhMTMwOTVjMDBlN2FmOTgzMDgzNWI3M2ExMmJlZjY2YTVlZTc2N2Y2OWQ3MWI4MjZkZWViZGVlYzJlMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5Yzg2NWFhNzk4ZDJmNWUwNjExZjY2YTI0M2YyMTM4YTRjYzNkYmQ5MmIzYzgxYmI1M2ZkMDc0MWQwOWVlNDgifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_evaluation.py#L195-L203",
+          "version": "repo-lines-v1:sha256:81474b588ede3744ad2ce6dcd8e7e9dcb5be3b40f2f707f7e2837b965ca8ad97:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc1YjE2YTkxYjYzYzBiOGZlZWU5YTc2MDNkMGEyNTNjNWZhOTNkNGRiZmVkMmMwNDAyOGQ0NjNiNTExYWYxMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjgxNmIzYzYxYWJmYTUxOTNkNGQ1MTY3OGQzM2Y2MDgxN2M2OTJmNWViODA3ZGU0OWMwODBjODFiZmZmMzM3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTcwNzcxZDhkYmIzYjg4Yjc2NTc5NmQ1ZGYyMmVkZTQwMzUwZDE4MjdjODFmNWQ1YWIxMzQ0ZmU3MzEzMzcxMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f432c608f2c8436080ebbba2705b124f",
+      "statement": "Each evaluation example's input is rebuilt from live rows with the same builder and validator a live advisory uses, and a provider error, output-validation failure, or ValidationError is recorded as the label error (a miss), while other exceptions are not caught.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/evaluation.py#L219-L240",
+          "version": "repo-lines-v1:sha256:64254ecea3be23f6712328a823d65bb1424d0350504b586933a2cf45f7c9633d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwNjE3MDgyYTZlODEyZTViMzUxM2ExYzY0YjMwODAxNjNiMWVjM2Q3MWNjZThmZjEwYzcyYzcyYzQ0MDYyODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0YjM4M2U1MDU5MDYwY2JmNmMxYzgyYWZlYzJjZGEyOTE0NjJjZGM2OGY1OWRlOGExOTIwNzhiNTIxNTA3YmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5NzA3NThmYWRlZTRlNDc1YzFmNTQzY2Q5ZWY0M2U2MjY0OWI5MjY4ODAzZGYwMTRjZGJhNzk4MzcxMTViNGQifQ"
+        },
+        {
+          "resource": "repo://apps/records/evaluation.py#L296-L318",
+          "version": "repo-lines-v1:sha256:686758570162ea23eb7992036b49ee617769f2083a3a3be15138558209e18418:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMjBlNzBiNzEyZjUyYTUyYmNhODg3YjBkMmZlYzdmYzkzM2U3ZGU5OTRjNzc4ODZjYzViODhhNzkwNmU3M2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MWZiYTI4MzcyNmNmOWMyNmMxNzZhYzZkMzUyZTNmOTQ5YjE5NjQ4ZjM5OGUwMDdiOTc1NzI0NTUyZThhZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5M2VkOWQ3NDhlMTczZDc0ODM4M2FhODMxNWM4Y2IxMzI2ODRhYmUyODk5MWRmZDkxYmEwYzg5NzNlNDRiYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwNDA1NTg2NmUzZjE5ZDMyM2E3YzAzOWFjMjhjZDkyMWVlYTY0NmM3ZGRlYTg4YTJjMDA5NzEyMjNlZWY0Y2UifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_evaluation.py#L185-L193",
+          "version": "repo-lines-v1:sha256:9437790d5740ec5d7d12f70283475a380ba7232e883617896fd1fb91b3540711:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2IwNjAwMDIxNTc4NThjZWU2NTRkNDc4ZTdlZDc5YmRhNzM3YzcyMGYzZWZiZWU0MWE5YmU3ZmVhYWJmNzgwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmI1ZTIzODM5MDliNzVlNjgwYmQyODRlNTAwNGQ1MDcyMDcyZWI5Mjc1OTkyZDdlZGY5MjYzNTRhYjlhNmZkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTc0ZWZkOTFlOGQzMGM4YTcxMDJlOTJkOWRiZmFkZTI5ZDU2ZTg0Zjc2YzAxYmU3NGEzNDFmMjZmNGFmODQyZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWRjNWQwMDFmNWJiZGNiZTNjZWFmNjBjYjI1NDNhN2VjMGM3YTM2ZTY5YjA5N2MwZDNjYzJjM2NmMDRiMWRkNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_99e143c2315745cb93729d08c6fb4e2c",
+      "statement": "Per-model scoring reports accuracy with errors counted as misses, safety_recall where uncertain responsive answers count as kept but not as accurate, target_accuracy for existing intake cases, a confusion matrix, token means, p50/p95 latency over non-error calls, and cost only when a price was supplied for that model.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/evaluation.py#L188-L216",
+          "version": "repo-lines-v1:sha256:8779c1bedacd78fe41fa7d0bcd59267fc70e8de2f2154f4693cbc3941f7901e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YTkzZmVmYmM4MzNkZGQwYzhkMzkxZjQyNmUxNjkxZjgzMTkzZjIzMTQyZGM1NmFiNWI1NjY3YWM3OTI2YWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkYWVjMDI5ZjUxZTY4ZmQ0OGY4M2U1MTA0N2RmMTU4YmMxZDM0NGU0MzE1ZTgyMDE1ZTBiZjk4Nzg5MmViNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiMTdjYzA3NmQ3MjRiOWJlOWE0OWZiNWI4NjFlNjg5NGM3OWI5NTJiODQ0ZjE5ZmJjMDI4YzgzNjUzYmE5MmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0YmZiYmIxYTExZGRmMzZlZmY5YjA0NTg3NjcxMmNlYzJkYTAzZWI1YjFlNmEwMjA3NDY5ZTUzNDlhMjc0YTYifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_evaluation.py#L150-L183",
+          "version": "repo-lines-v1:sha256:495fbd76b860a3111451cff13892f02e45e5413faf0357813190158d3b9410ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwMjU1MjMyNGQ2OTgyMzY1MDUyN2QyMGYxZTU5OGM4OGU5NTE1YjhhYWVlZWFmOWZiYjIxY2U5OTczY2JlNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4MmQxMzZmMDhkM2I4Mjk0YWRkNTUzMGUzNzA5ODk1YzJhM2RiZjc3ZjVkNmVmYjZkM2Y3Njg0YTJiZDVkNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5MmMxZjVhMWUxZDRhZWJhYjg3YjZiYjg1ZTk0ZjkyMmZkYWRiNzkxMjc1M2U2MDNlZTI3MDBjNDQ3Njc5NzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9213e7b06d76495389446f209e405113",
+      "statement": "The evaluation writes no advisory run, proposal, status, or message; it stores an EvaluationRun and audit rows advisory.evaluation_set_built and advisory.evaluation_completed.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/evaluation.py#L1-L20",
+          "version": "repo-lines-v1:sha256:13aad1624e958e5082958ff599536fc50c1ae907fcb2e1f9dbc1c22dbd5251b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhOTg0Nzg3NzBhZjE2YTVmZjUwZjcwOWJlYWI2ZTA4ZGYxMTg1N2JjNWQyZWY1N2UwNmUwYmIyZTRlZjE0ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4ZWVjODE1YjIyM2E0OGQ5ZDRkYmJkOWJmY2MyY2M3MGI4YTNmMTUwMmZjYzVkYTA0NTA2MmFhNDJjNGVlNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5YzhmNWI4MWJhNTA4ZjczODkzOTkyNWY1NTIxNDgyNTIxZTEwYzA4MjgzMGEyY2I1NGVjMjI1NmJhNjJjMmUifQ"
+        },
+        {
+          "resource": "repo://apps/records/evaluation.py#L255-L262",
+          "version": "repo-lines-v1:sha256:15a6cc967b7592e5e1f00856798e020faf010b6ed2cd1b445ef2eb3b694eb5d5:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjJjMTFjZmUxMWEyZGQyODlmMDE2YWZkNDhhMTY3MTZiMzNiNWY4MzQ0NGM1NTNmYjVmNTAxZGNmYjYwZTg5OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjhjMmIzMmY0OTk2YTY3ZTlhMmI3YmY2NzIzOTFiNTJkMGQ5NTQ0NTU0YWM3ZDVmYWQxZTExMjg0ZmNkYjE1NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTg2ODkwMzE4NmU3YzM1MTllZDIzM2ZkNTdhZmUzOTE4OWMxOGI3NjkyNGRhMTc5YTFlZDVkYjY4M2IxODQyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmRiZWFmNGUxNzQyN2U5NTJhOGRkYTliZDQxZWM4ZTlhYWMyM2VmMTk1OGUyNzhhZjkzNTVjNGZmODk3NjE2ZiJ9"
+        },
+        {
+          "resource": "repo://apps/records/evaluation.py#L320-L338",
+          "version": "repo-lines-v1:sha256:d3951d5628515265ce2b5b8a01b6cf4ca23d40192323538b139cb534567c381f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MTdlOGMzMDk5N2IyYTFiZTgzYjQxOTA5YWZkNTM4NjhhMGZiYmUyOGU4NzRjYjJhZGYzNWUwN2FkYTM0MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjNDI1ODNiZGRhOTYwOGM4MzFmMTQ1ZWE0YTYxOGRlMjAzNTg0ZjMxNWJjYmQxNjNiNDI2YmZiODk0NzI0NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkNTZiYzcyNzVlNmExNDY3NzViMjJjNTIyN2IyNmQ0OWUwZmQyNzlkNWFjOWFmNDU1MDEyYzM1ZjE2OTg3MzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_294b67e4f9eb4e58b1dd2c007a02f8c1",
+      "statement": "The production model allow-list is the Bedrock grant in infra/cdk, not application code: evaluation does not validate candidate model identifiers, so a model outside the grant scores every example as an error.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/evaluation.py#L1-L12",
+          "version": "repo-lines-v1:sha256:862c368166aebb242f9c1995ba1c6a7739b5f467af9c002ea567027579b2145b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhOTg0Nzg3NzBhZjE2YTVmZjUwZjcwOWJlYWI2ZTA4ZGYxMTg1N2JjNWQyZWY1N2UwNmUwYmIyZTRlZjE0ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NjBjYWY5NGE2NTM1ZmIzZGY3N2VlYzU3ZDU2ZjA0YWEzM2JjMDUxN2I2OWVjNWE5MjFiNWFjNzI0YzAwZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwNzM5M2FmY2QxYzkyMzAzYWUzY2EwZjczNjAyYzIzNWMxZThmMDViMDYxOWI4YzRjNmNkYmQxYTQ1YjE4ZWUifQ"
+        },
+        {
+          "resource": "repo://docs/advisory-ai.md#L300-L340",
+          "version": "repo-lines-v1:sha256:e0c1a4bbe966cb682ad99284e0a2bfba8fa343bd5d88763d80c24623af1789c5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczYWMzNzJmNmMxNzY3NjljNDE4NjhiZTYwOTcxZjY3MDRiZDg2NTM4NjI3MjVlN2I2MWNjOGZkYzYxM2Q5NDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkOGZjMTVkYWM5MmQ3N2Q3ZGY0OTdmZTI5NGQ2NmNhNGQzODQ1NjhlZTI1NzBmMGU0ZDcxMWQ5MzljNjFhY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiZWE1NzYzZTQ2M2I4NWEwMjYzNzE1ZTg2NmM2OGFmNjk5NjVjMTU5MGU5NjRjNmVmYzBjZDE0NmZkN2IwODQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a41d8222a3da4697910ff782ffbd204f",
+      "statement": "The EvaluationRunViewSet is list-only, restricted to RECORDS_OFFICER, unpaginated, and returns the 50 most recent runs with item counts computed from the set's examples.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/advisory_evaluations.py#L1-L40",
+          "version": "repo-lines-v1:sha256:567d558a02afd84abf604c248eb7caa653f42cff031505faaec07ed450c3c76e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NjhkYjdkMTY5OGZjOGNiNjM4MmQwYzY4MzU3ZDlmZWMzMTk4ZDAwNzEyZDMyZDE2MmNiZDAxZTRjMTI5MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZTdmYmM0MGY4YmIyZDQ4ZjU3NTFjMmI2YjZkN2QwMTEwNTliMWViZmFiNmQzNTFhMDU4N2UyMTI3MGUwMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_evaluation.py#L318-L333",
+          "version": "repo-lines-v1:sha256:325ee2e7614114789b114ae8726eb2d0af32fec099f9af93cf57f5fb434789a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3Y2Y2NTRiNmNkOGJkYmY4OWQ4ODRjNDVkZWU3NThiMWZkNjllYzExZDA1YWNmMTkwMzQxMWI2Yjg0NzI1ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5OGExZGQwZGU4NGU0N2E2YTA4NjEyNzFhOTNjYjQ4NDkwNDA3MDRiZjUwYzIyYjg0ZjFmMWEyNDk4MTFlZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3NGRiODZhMjllZDRmZDU2YmI0ZTRkMDBkZDIzYTJkNzc2MDZhNzMzYmQ5NDgyYTU2NTZjYzM1NTg5YjYxYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fe4e5a99856e4f608d2f53d8c5e67a8d",
+      "statement": "The build_eval_set and evaluate_models management commands require an accountable staff email; evaluate_models refuses an unknown set or empty model list, and its prices are parsed as MODEL=INPUT/OUTPUT per million tokens.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/build_eval_set.py#L1-L33",
+          "version": "repo-lines-v1:sha256:37a947dd0b751a56f4e3d0d317fc3f4f798fa11ad92bed36b357e8d87ad22b2d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MzM5OTkzN2M0ODEwYzM4NTczNWQ4YmQ3NjE3NTU3OGE0MWNkMWJjOTJkNDlmM2EzOTVhM2U2MzQ2MjcyMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxNmEzODc0NjRhY2RlZGFlMDMyN2Q0MzdmMTFjMTQzNzYwY2U5OTQ2NGJjODRhODE0NWU2YjJjMGE2ZDdmNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://apps/records/management/commands/evaluate_models.py#L1-L60",
+          "version": "repo-lines-v1:sha256:048d2ee935fb449eeeba94b7b1d7f36ef5d3ffa1ac2ee0c1f9390548c954c532:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMjA3NmViMjJhODY0Y2E2Y2MzNjc1MGJiOTUxMWMwNjU0N2ViNjUxNDJmMTkwMDAzZTA5MDBkODc0NGQ1ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MzViODU5MGUwZjk1MDVkMTM5NzFkNmI3ZWY3YmM1ODliOTc0ODlkNTY2ODMxZWY0ODQ4NmM5MjgzNzNkYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a87683986ed45199d1ed1b26a808b4b",
+      "statement": "The staff screen at /oversight/ai-evaluation is read-only and states that runs start from manage.py evaluate_models.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx#L99-L99",
+          "version": "repo-lines-v1:sha256:b01deddce572f905e6d2a8da13364fde975934de2a974be5ed99dbb2c33057ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjAxZGVkZGNlNTcyZjkwNWU2ZDJhOGRhMTMzNjRmZGU5NzU5MzRkZTJhOTc0YmU1ZWQ5OWRiYjJjMzMwNTdhZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjAxZGVkZGNlNTcyZjkwNWU2ZDJhOGRhMTMzNjRmZGU5NzU5MzRkZTJhOTc0YmU1ZWQ5OWRiYjJjMzMwNTdhZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzIzYmIxNjBkZWU5YzA1NzQyNzQxYWY1ZDQyNDM4NzY5MWRiMmMxMWU5ZTcyNGQzNWEwOGEyM2QwMjRmYjU1ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2I2NGI0NmU4YWIzZGJhYjc5MzQ4YzM2NzQ1YzkzNWQwYWVlOWRmYWY1NDkwNWQ5ZmJhNjg1NjY4OWI2ZWYzOSJ9"
+        },
+        {
+          "resource": "repo://frontend/src/pages/AiEvaluation.tsx#L104-L104",
+          "version": "repo-lines-v1:sha256:253d6ca6506f79d9abf82b33ba87f8816a7fa8f08453d8738247d39cb0802ec5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjUzZDZjYTY1MDZmNzlkOWFiZjgyYjMzYmE4N2Y4ODE2YTdmYThmMDg0NTNkODczODI0N2QzOWNiMDgwMmVjNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjUzZDZjYTY1MDZmNzlkOWFiZjgyYjMzYmE4N2Y4ODE2YTdmYThmMDg0NTNkODczODI0N2QzOWNiMDgwMmVjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDk5ZWFlYzdmNmJiMjUxNGM0NDFkZDY1NWI1MDM0NWYzMDJhZGFlNTY0NGIyYTYxNjllMWUyYTg2MWE3NTNhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTNjNzdmMTE0MTUzODk4OTE4MjEzOTNmNmU4ZjA2OWM5MDVjOTMzYzdjYWIxMjc3NzZiODNkNTgwNWQ5ODRkNSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

@@ -1,8 +1,37 @@
 ---
 type: Overview
 title: PSD401 Public Records Request System
-description: Entrypoint for the PSD401 PRR knowledge base. Routes engineers and agents to the request lifecycle, statutory deadline rules, matter kinds, work queue, Vault collection, advisory AI, correspondence, settings, identity, agent parity, MCP, and deployment.
-tags: [overview, psd401, public-records, compliance]
+description: Entrypoint and task router for the PSD401 PRR knowledge base. Gives setup, test, and deploy commands, a routing table from common change tasks to the owning pages (request lifecycle, compliance rules, matter kinds, work queue, Vault collection, correspondence, configuration, identity, agent parity, MCP, and operations), and the list of every architecture, domain, integration, and operations page.
+tags: [overview, psd401, public-records, compliance, routing, entrypoint]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-14T08:21:12.744Z
+sources:
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
+  - id: openwiki-source-e73f4e4fd07287b2307be245
+    resource: repo://apps/api/resources/requests.py
+  - id: openwiki-source-3e39676975e3cadac586b48c
+    resource: repo://apps/records/installments.py
+  - id: openwiki-source-852c95854b1a353a4176cbe4
+    resource: repo://apps/records/models.py
+  - id: openwiki-source-523e968c38ffb7bfe320c53c
+    resource: repo://apps/records/services.py
+  - id: openwiki-source-e199e2170ae23cac761c9ee6
+    resource: repo://config/celery.py
+  - id: openwiki-source-4118108a3dc3b6a1f7b979ce
+    resource: repo://config/test_settings.py
+  - id: openwiki-source-b79fbbd921df689b4bbdc82f
+    resource: repo://docker-compose.yml
+  - id: openwiki-source-70991026f1538e8215a8789e
+    resource: repo://docs/development.md
+  - id: openwiki-source-9d3ff5e157e729d55d439c78
+    resource: repo://docs/project-status.md
+  - id: openwiki-source-e2fbade91419226c970833fb
+    resource: repo://infra/cdk/lib/app.ts
+  - id: openwiki-source-048f50fce1853a39ad1f301b
+    resource: repo://scripts/verify-fast.sh
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # PSD401 Public Records Request System
@@ -10,222 +39,176 @@ tags: [overview, psd401, public-records, compliance]
 Custom-built Public Records Act request management for Peninsula School District
 No. 401 (WA). Governing law: **RCW 42.56** and **FERPA**. Compliance is the product:
 deadline math, exemption handling, and the audit trail are legal artifacts, enforced
-at the database level and by focused tests.
-
-## Overview
-
-The application is a Django 6 and DRF backend (`apps/`, `config/`) with a React and
-TypeScript staff workspace (`frontend/`) and two MCP transports (`integrations/mcp/`).
-Postgres 16 is the runtime database, and tests run on SQLite. Celery with Redis runs
-deadlines, watchdogs, Gmail transport, and Vault work. Production is `prr.psd401.net`,
-deployed by one CDK command ([aws-deployment.md](operations/aws-deployment.md)).
-
-Compliance rules are enforced in code, not in policy text. The statutory state machine
-goes through `services.transition()`, and every redaction cites an exemption. The
-audit log and status history are append-only. Footage is auto-held and never
-auto-denied. A case's matter kind decides which law it answers to.
+at the database level and by focused tests. Start with the
+[architecture overview](architecture/overview.md) for the system map and ownership
+boundaries.
 
 ## Current status
 
-[`docs/project-status.md`](../docs/project-status.md) is a dated ledger (review of 2026-08-02) that its own header says is not a current status page. For the current gate, use `bash scripts/verify-fast.sh --full` ([testing and quality gates](operations/testing.md)). Phase 2 is implemented in the repository,
-including Vault ingest, review and redaction, exemption logs, release, fees, JLARC
-reporting, and advisory AI. What remains is operational: district credentials,
-approvals, rehearsals, and cutover, tracked in the Phase 2 production handoff document
-(an operational document outside this wiki).
+Phase 2 workflows are implemented in the repository. What remains is operational
+(district credentials, approvals, rehearsals, and cutover), tracked in a handoff
+document outside this wiki. [`docs/project-status.md`](../docs/project-status.md) is a
+dated ledger, not a current status page. The current validation gate is
+`bash scripts/verify-fast.sh --full`; see [testing and quality gates](operations/testing.md).
 
 ## Quick start
 
+These commands are taken from [`AGENTS.md`](../AGENTS.md) and
+[`docs/development.md`](../docs/development.md).
+
 ```bash
-docker compose up -d db redis minio clamav    # backing services; clamav scans intake attachments
-uv sync --locked && source .venv/bin/activate  # Python 3.12 deps from uv.lock
-PYTHON_DOTENV_DISABLED=1 python manage.py test apps --settings=config.test_settings
-python manage.py runserver                     # host-run Django
+docker compose up -d db redis minio          # backing services (add clamav for intake scanning)
+uv sync --locked                             # Python deps from uv.lock
+PYTHON_DOTENV_DISABLED=1 uv run python manage.py test apps --settings=config.test_settings
+uv run ruff check . && uv run python scripts/pyright_baseline.py   # lint and typecheck ratchet
+uv run celery -A config worker -l info       # separate terminal, for async work
+uv run celery -A config beat -l info         # exactly one beat process per database
+bash scripts/verify-fast.sh                  # backend and frontend gates together
 ```
 
-Local development uses Django sessions and never needs Google or AWS access. Production
-deploys only with `cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod`.
+- Create local configuration from `.env.example` yourself. Coding agents must never
+  read, write, or commit `.env`.
+- Local development needs no Google or AWS access. Local setup, host overrides, and
+  local sign-in are in [development](../docs/development.md) and
+  [deployment](operations/deployment.md).
+- `verify-fast.sh` runs the backend shards and the frontend by default, `--backend-only`
+  skips the frontend, `--full` adds Postgres and browser suites, and `--patch-coverage`
+  enforces the 80% patch-coverage gate. See [testing and quality gates](operations/testing.md).
 
-## Where to read next
+## Deployment
 
-- **Architecture:** [overview](architecture/overview.md), [staff frontend](architecture/staff-frontend.md), [configuration](architecture/configuration.md), [agent parity](architecture/agent-parity.md), [Google identity and RBAC](architecture/google-identity.md), [integration identities](architecture/integration-identities.md), [background jobs and staff alerts](architecture/background-jobs.md), [object storage, quarantine, and scanning](architecture/object-storage-and-scanning.md), [personal access tokens](architecture/personal-access-tokens.md)
-- **Domain, request and law:** [requests](domain/requests.md), [five-day initial response](domain/initial-response.md), [estimates and the interpretation letter](domain/estimates.md), [matter kinds](domain/matter-kinds.md), [compliance](domain/compliance.md), [footage](domain/footage.md)
-- **Domain, staff work:** [work queue](domain/work-queue.md), [case workspace and stage rail](domain/case-workspace.md), [collection and Vault](domain/collection-and-vault.md), [advisory AI](domain/advisory-ai.md), [decision batches: agent proposals and human approval](domain/decision-batches.md)
-- **Domain, record review:** [record review, handling, and derivatives](domain/record-review-and-handling.md), [trust ladder: sampled batch approval and automatic intake closure](domain/trust-ladder.md), [record email facts, custodians, and review tags](domain/record-facts-and-tags.md)
-- **Domain, requester mail:** [correspondence](domain/correspondence.md), [message templates](domain/message-templates.md)
-- **Domain, legacy data:** [NextRequest migration](domain/nextrequest-migration.md)
-- **Domain, delivery and money:** [installments and release](domain/installments-and-release.md), [fee schedules and deposit gates](domain/fees-and-deposits.md)
-- **Domain, statutory reporting:** [JLARC annual reporting](domain/jlarc-reporting.md)
-- **Integrations:** [MCP server](integrations/mcp.md), [staff command-line client](integrations/cli.md)
-- **Operations:** [deployment](operations/deployment.md), [AWS production release](operations/aws-deployment.md), [backups and restore](operations/backups.md), [testing and quality gates](operations/testing.md), [operator management commands](operations/operator-commands.md)
+Production is the only deployed environment (`prr.psd401.net`); there is no dev
+environment. After a change merges to `main`, the single CDK command documented in
+[AWS production deployment](operations/aws-deployment.md) is the whole release path:
+
+```bash
+cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile <production profile>
+```
+
+Do not add steps between merge and that command, and do not treat local or CI test
+runs as deploy prerequisites. Container and Compose layering are described in
+[deployment](operations/deployment.md).
 
 ## Task routing
 
-Start from the change you are making. Each row names the first files to open, the
-symbols that own the behavior, and the narrowest focused test. In the table, `… test`
-abbreviates `PYTHON_DOTENV_DISABLED=1 python manage.py test <labels> --settings=config.test_settings`.
-Pass dotted module labels, not the whole `apps` suite, unless a change crosses modules.
-The Django runner prints complete failure output, so no output filter is needed.
+Find the change you are making, open the owning page first, then the entry points.
+Each page names its own focused tests. The most-used tests are labelled with their
+module path. Pass dotted module labels to `manage.py test`, not the whole `apps`
+suite, unless the change crosses modules.
 
-| Change area or intent | Wiki page | Entry points | Key symbols | Focused tests | Minimal validation |
-|---|---|---|---|---|---|
-| Status transitions, closure, reopen, merge | [requests](domain/requests.md) | `apps/records/services.py`, `apps/api/resources/requests.py` | `transition`, `transition_manually`, `close_case`, `reopen_request`, `merge_requests`, `RequestsViewSet` | `apps/records/tests/test_services.py`, `apps/api/tests/test_requests.py` | `… test apps.records.tests.test_services apps.api.tests.test_requests` |
-| Case owner assignment, requester identity correction | [requests](domain/requests.md#accountability-corrections) | `apps/records/services.py`, `apps/api/resources/requests.py` | `assign_request_owner`, `correct_requester_identity`, `refresh_drafts_for_requester_correction`, `RequestsViewSet.correct_requester` | `apps/records/tests/test_case_owner.py`, `apps/records/tests/test_requester_correction.py`, `apps/api/tests/test_requester_correction_api.py` | `… test apps.records.tests.test_case_owner apps.records.tests.test_requester_correction apps.api.tests.test_requester_correction_api` |
-| Statutory clock, holidays, tolling | [compliance](domain/compliance.md) | `apps/records/deadlines.py`, `apps/records/tasks.py` | `compute_due_date`, `add_business_days`, `ferpa_access_due`, `deadline_watchdog` | `apps/records/tests/test_deadlines.py` (real WA dates), `test_deadlines_properties.py` (Hypothesis properties) | `… test apps.records.tests.test_deadlines apps.records.tests.test_deadlines_properties` |
-| Next response due on case lists | [requests](domain/requests.md#next-response-due) | `apps/records/response_due.py` | `next_response_due`, `annotate_next_response_due` | `apps/records/tests/test_next_response_due.py` | `… test apps.records.tests.test_next_response_due` |
-| Records estimate: responsive range, fee and deposit, completion date; system-drafted interpretation-and-estimate letter and its approval | [estimates](domain/estimates.md) | `apps/records/estimates.py`, `apps/records/estimate_letters.py`, `apps/correspondence/services.py` (`create_interpretation_estimate_draft`), `apps/api/resources/requests.py` (`estimate_letter`), `frontend/src/case/EstimateLetterCard.tsx` | `estimate_request`, `RecordsEstimate`, `prepare_estimate_letters`, `ready_requests`, `SYSTEM_PREPARED_DRAFT_KINDS` | `apps/records/tests/test_estimates.py`, `apps/correspondence/tests/test_interpretation_estimate_letter.py`, `frontend/src/case/EstimateLetterCard.test.tsx` | `… test apps.records.tests.test_estimates apps.correspondence.tests.test_interpretation_estimate_letter` |
-| System-drafted informational scope letter after a Vault count (drafts only; never sent or clock-stopping) | [correspondence](domain/correspondence.md#scope-conversation-letter) | `apps/records/scope_letters.py`, `apps/records/tasks.py` (`prepare_scope_letters`), `apps/correspondence/services.py` (`create_system_scope_letter_draft`), `config/celery.py` (`prepare-scope-letters`) | `prepare_scope_letters`, `ready_requests`, `create_system_scope_letter_draft`, `SYSTEM_PREPARED_DRAFT_KINDS`, `PRR_AI_AUTOMATIC_SCOPE_LETTER_ENABLED` | `apps/correspondence/tests/test_scope_letter_draft.py`, `apps/records/tests/test_compliance.py` (`test_a_system_scope_letter_is_drafted_never_sent_or_clock_stopping`) | `… test apps.correspondence.tests.test_scope_letter_draft` |
-| AI first pass on every record (default-on switch), "AI has read N of M" progress in the case summary | [advisory AI](domain/advisory-ai.md#automatic-runs) | `apps/records/advisory_ai.py` (`first_pass_progress`), `apps/api/resources/requests.py` (`CaseWorkspaceFirstPassSerializer`), `apps/configuration/registry.py` (`PRR_AI_AUTOMATIC_RECORD_REVIEW_ENABLED`) | `first_pass_progress`, `CaseWorkspaceFirstPassSerializer`, `DEFAULT_ON_SWITCHES` (a constant in the test module) | `apps/api/tests/test_case_workspace.py`, `apps/configuration/tests/test_settings_store.py` (`test_the_record_first_pass_is_on_by_default`) | `… test apps.api.tests.test_case_workspace apps.configuration.tests.test_settings_store` |
-| Five-day initial response plan: ladder steps, plan states, safety-net eligibility | [initial response](domain/initial-response.md) | `apps/api/resources/requests.py`, `apps/records/tasks.py` (`auto_acknowledge_safety_net`) | `compute_initial_response_plan`, `initial_response_guidance`, `INITIAL_RESPONSE_STEPS`, `initial_response_delivered`, `awaiting_initial_response`, `record_external_initial_response` | `apps/api/tests/test_requests.py` (`RequestsDetailTests`), `apps/records/tests/test_migrated_case_status_audit.py`, `apps/api/tests/test_officer_receipt_and_templates.py` (`GuidedStatutoryResponseTests`), `apps/api/tests/test_external_initial_response_api.py` | `… test apps.api.tests.test_requests apps.records.tests.test_migrated_case_status_audit apps.api.tests.test_external_initial_response_api` |
-| Staff frontend mirrors of server contracts: statutory labels, case sort keys, Vault query text, Vault source counts, scope-count notice, queue-count announcements | [staff frontend](architecture/staff-frontend.md#helpers-that-mirror-server-contracts) | `frontend/src/statutory.ts`, `frontend/src/caseSort.ts`, `frontend/src/vaultQuery.ts`, `frontend/src/vaultSources.ts`, `frontend/src/scopeCountNotice.ts`, `frontend/src/queueCounts.tsx` | `STATUTORY_ROW_LABELS`, `outstandingStatutoryStep`, `CASE_SORT_KEYS`, `proposedVaultQuery`, `sourceCountText`, `scopeCountNotice`, `QueueCountStatus` | `frontend/src/caseSort.test.ts`, `frontend/src/vaultQuery.test.ts`, `frontend/src/vaultSources.test.ts`, `frontend/src/scopeCountNotice.test.ts`, `frontend/src/queueCounts.test.tsx` | `cd frontend && bun run test -- src/vaultQuery.test.ts` |
-| Vault query text shared by the Count button and automatic intake count | [collection and Vault](domain/collection-and-vault.md#query-construction) | `apps/records/vault_counts.py`, `frontend/src/vaultQuery.ts` | `vault_query_from_intent`, `proposedVaultQuery` | `apps/records/tests/test_scope_conversation.py` (`VaultQueryFromIntentTests`), `frontend/src/vaultQuery.test.ts` | `… test apps.records.tests.test_scope_conversation` |
-| Matter kinds, intake channel rules, FERPA verification | [matter kinds](domain/matter-kinds.md) | `apps/records/models.py` (`MatterKind`), `apps/records/intake.py` | `MatterKind`, `MATTER_KIND_NUMBER_PREFIXES`, `record_ferpa_identity_verification` | `apps/records/tests/test_matter_kinds.py` | `… test apps.records.tests.test_matter_kinds` |
-| Public intake, form tokens, intake rate limits | [requests](domain/requests.md#intake-and-triage) | `apps/records/public_views.py`, `apps/records/public_serializers.py`, `apps/records/public_tokens.py`, `apps/records/throttles.py`, `apps/records/triage.py` | `PublicIntakeView`, `PublicIntakeSerializer`, `verify_public_form_token`, `PublicIntakePerIpThrottle`, `route_to_systems`, `triage_footage` | `apps/records/tests/test_public_intake.py` | `… test apps.records.tests.test_public_intake` |
-| Denial exemption citations frozen at approval and before send | [correspondence](domain/correspondence.md#denial-exemption-citations) | `apps/correspondence/denial_basis.py`, `apps/correspondence/services.py` | `denial_basis_evidence`, `require_approved_denial_basis_snapshot`, `require_recipient_visible_denial_citations` | `apps/correspondence/tests/test_denial_basis_migrations.py`, `test_services.py`, `test_outbound_delivery.py` | `… test apps.correspondence.tests.test_denial_basis_migrations apps.correspondence.tests.test_services` |
-| Exemption and withholding log generation | [installments and release](domain/installments-and-release.md) | `apps/records/exemption_logs.py` | `generate_exemption_log`, `current_exemption_log_manifest_sha256` | `apps/records/tests/test_exemption_logs.py` | `… test apps.records.tests.test_exemption_logs` |
-| Human-only actions and AST guards | [compliance](domain/compliance.md#human-only-actions-and-ast-guards) | `apps/records/letters.py`, `apps/api/handoffs.py` | `revise_estimate`, `human_only_handoff` | `apps/records/tests/test_compliance.py` (`test_no_automated_path_exists`) | `… test apps.records.tests.test_compliance` |
-| Footage holds and camera exclusion | [footage](domain/footage.md) | `apps/records/triage.py`, `apps/api/resources/preservations.py` | `triage_footage`, `exclude_camera` | `apps/records/tests/test_compliance.py`, `apps/api/tests/test_preservations.py` | `… test apps.api.tests.test_preservations` |
-| Installments: membership, packaging, release, revoke, access codes, requester download pages | [installments and release](domain/installments-and-release.md) | `apps/records/installments.py`, `apps/records/production.py`, `apps/records/requester_downloads.py`, `apps/api/resources/records_misc.py` | `create_installment`, `set_installment_items`, `prepare_installment`, `release_installment`, `release_installment_and_send_notice`, `revoke_installment`, `InstallmentDownloadPageView` | `apps/records/tests/test_installment_lifecycle.py`, `test_installment_production.py`, `test_installment_downloads.py` | `… test apps.records.tests.test_installment_lifecycle apps.records.tests.test_installment_production apps.records.tests.test_installment_downloads` |
-| One-step "Build package": blockers and the tab that fixes them, open-installment finish, exemption log, prepare (never releases) | [installments and release](domain/installments-and-release.md#the-one-step-package-build) | `apps/records/release_package.py`, `apps/api/resources/requests.py` (`RequestsViewSet.release_package`), `frontend/src/pages/Installments.tsx` | `build_release_package`, `ReleasePackageBlocked`, `installments.build_package` | `apps/records/tests/test_release_package.py` | `… test apps.records.tests.test_release_package` |
-| Fee schedules, waiver floor, deposit gates, unpaid-fee attention | [fees and deposits](domain/fees-and-deposits.md) | `apps/records/fees.py`, `apps/records/tasks.py` (`unpaid_fee_watchdog`) | `activate_fee_schedule`, `activate_fee_waiver_floor`, `apply_deposit_gate`, `record_deposit_payment`, `lift_deposit_gate`, `assert_deposit_gate_clear` | `apps/records/tests/test_fees.py` | `… test apps.records.tests.test_fees` |
-| Handling paths, derivatives, human and second review, redaction rendering, opaque and media review | [record review](domain/record-review-and-handling.md) | `apps/records/handling.py`, `derivatives.py`, `review.py`, `opaque_review.py`, `media_review.py` | `handling_for_item`, `build_derivative`, `review_record`, `approve_second_review`, `render_redacted_record`, `record_opaque_disposition` | `apps/records/tests/test_handling.py`, `test_derivatives.py`, `test_record_review.py`, `test_media_and_opaque_review.py` | `… test apps.records.tests.test_handling apps.records.tests.test_derivatives` |
-| Bulk review: explicit IDs (200 max) or a filter decision with preview, count, digest, and 409 on change | [record review](domain/record-review-and-handling.md#bulk-decisions-over-a-filter) | `apps/api/resources/records_misc.py` (`RecordItemViewSet.bulk_review`, `bulk_selection`), `apps/records/review.py`, `apps/api/capabilities.py` (`record_items.bulk_review`) | `bulk_review_selection`, `bulk_review_confirmed_selection`, `BulkSelectionChanged`, `BULK_REVIEW_FILTER_MAX_ITEMS`, `BULK_FILTER_KEYS` | `apps/api/tests/test_bulk_review_by_filter.py`, `apps/api/tests/test_review_throughput_api.py` | `… test apps.api.tests.test_bulk_review_by_filter` |
-| Trust ladder: cluster approval after a sampled judgment, Ready-to-discard elusion check, trust-policy settings | [trust ladder](domain/trust-ladder.md) | `apps/records/review_batches.py`, `apps/api/resources/review_batches.py`, `frontend/src/case/BatchReview.tsx` | `create_cluster_batch`, `create_discard_batch`, `decide_batch`, `discard_candidates`, `policy`, `ReviewBatchViewSet` | `apps/records/tests/test_review_batches.py`, `frontend/src/case/BatchReview.test.tsx` | `… test apps.records.tests.test_review_batches` |
-| Automatic intake closure of spam or non-request email cases (trust-scope `auto` only), its undo by reopening | [trust ladder](domain/trust-ladder.md#automatic-intake-closure) | `apps/records/intake_trust.py`, `apps/records/advisory_ai.py` (`execute_advisory_run` hook), `apps/records/services.py` (`auto_close_non_request`) | `auto_apply_intake_label`, `AUTO_LABEL_SETTINGS`, `IntakeAutoApplication` | `apps/records/tests/test_intake_trust.py`, `apps/records/tests/test_compliance.py` (`test_only_the_intake_trust_ladder_closes_a_case_without_a_person`) | `… test apps.records.tests.test_intake_trust` |
-| Decision batches: an agent proposes review, supersede, collect-scope, redaction-group, or intake-label batches; a person approves or rejects them in the Decisions queue | [decision batches](domain/decision-batches.md) | `apps/records/decision_batches.py`, `apps/api/resources/decision_batches.py`, `frontend/src/pages/Decisions.tsx`, `integrations/mcp/tools.py` (`DECISION_BATCH_PROPOSE`) | `propose_decision_batch`, `approve_decision_batch`, `reject_decision_batch`, `_KIND_ROLES`, `_VALIDATORS`, `DecisionBatchViewSet` | `apps/records/tests/test_decision_batches.py`, `apps/api/tests/test_mcp_decision_batch_tools.py`, `frontend/src/pages/Decisions.test.tsx` | `… test apps.records.tests.test_decision_batches apps.api.tests.test_mcp_decision_batch_tools` |
-| Redaction proposal groups: sampled group acceptance, one rejection blocks the group, building ready redacted PDFs | [trust ladder](domain/trust-ladder.md#redaction-proposal-groups) | `apps/records/redaction_batches.py`, `apps/api/resources/redaction_batches.py`, `frontend/src/case/RedactionProposals.tsx` | `create_redaction_batch`, `decide_redaction_batch`, `proposal_groups`, `build_ready_redacted_records`, `RedactionBatchViewSet` | `apps/records/tests/test_redaction_batches.py` | `… test apps.records.tests.test_redaction_batches` |
-| Redact stage: drawing a box, saving with an active exemption, second-review gate, building the redacted PDF | [record review](domain/record-review-and-handling.md#the-redact-stage) | `frontend/src/case/RedactWorkspace.tsx`, `apps/records/review.py`, `apps/api/resources/records_misc.py` (`RecordItemViewSet.second_review`, `render_redactions`) | `RedactWorkspace`, `create_redaction`, `void_redaction`, `approve_second_review`, `render_redacted_record` | `frontend/src/case/RedactWorkspace.test.tsx`, `apps/api/tests/test_record_review.py`, `apps/records/tests/test_record_review.py` | `cd frontend && bun run test -- src/case/RedactWorkspace.test.tsx` |
-| Undo your own latest record decision (not withheld, not with active redactions) | [record review](domain/record-review-and-handling.md#undoing-your-own-decision) | `apps/records/review.py`, `apps/api/resources/records_misc.py` (`RecordItemViewSet.undo_review`) | `undo_review`, `record.review_undone` | `apps/records/tests/test_undo_review.py` | `… test apps.records.tests.test_undo_review` |
-| Keyboard review in the case Review stage: decision keys, undo stack, palette, selection, paging | [record review](domain/record-review-and-handling.md#keyboard-review-in-the-case-review-tab) | `frontend/src/case/ReviewFlight.tsx`, `frontend/src/case/CaseWorkspace.tsx` (`ReviewStage`), `frontend/src/nav.ts` (`CASE_TAB_ROLES.review`) | `ReviewFlight`, `CASE_TAB_ROLES` | `frontend/src/case/ReviewFlight.test.tsx` | `cd frontend && bun run test -- src/case/ReviewFlight.test.tsx` |
-| Reading copy of a record's extracted text with email markup removed; audited like a page preview | [record review](domain/record-review-and-handling.md#reading-text-without-email-markup) | `apps/records/readable.py`, `apps/api/resources/records_misc.py` (`RecordItemViewSet.text`), `apps/api/capabilities.py` (`record_items.read_text`) | `readable_text`, `record_reading_text`, `READABLE_TEXT_LIMIT` | `apps/records/tests/test_readable_text.py`, `apps/api/tests/test_record_review.py` | `… test apps.records.tests.test_readable_text` |
-| Iterative Vault scoping from intake intent, trust-scope `auto` collection, re-scoping an approved collection | [collection and Vault](domain/collection-and-vault.md#iterative-scoping-from-intake-intent) | `apps/records/scoping.py`, `apps/records/vault_collections.py` (`queue_automatic_vault_collection`) | `start_scoping`, `continue_scoping`, `rerun_scoping`, `rescope`, `ScopingSession`, `ScopeIteration` | `apps/records/tests/test_scoping.py`, `apps/records/tests/test_approve_and_collect.py` | `… test apps.records.tests.test_scoping apps.records.tests.test_approve_and_collect` |
-| Group by cluster on the Records tab: thread, sender or list, tag, AI label band (read-only view) | [record review](domain/record-review-and-handling.md#record-clusters) | `apps/records/clusters.py`, `apps/api/resources/records_misc.py` (`RecordItemViewSet.clusters`), `frontend/src/case/RecordClusters.tsx` | `cluster_records`, `GROUPINGS`, `RecordItemViewSet.clusters` | `apps/records/tests/test_review_agreement.py` (cluster tests) | `… test apps.records.tests.test_review_agreement` |
-| Email header facts, custodians, review tags and their filters | [record facts and tags](domain/record-facts-and-tags.md) | `apps/records/email_metadata.py`, `record_tags.py`, `vault_metadata.py` | `parse_email_metadata`, `EmailMetadata`, `tag_queries`, `annotate_tags`, `filter_by_tag` | `apps/records/tests/test_review_throughput.py`, `test_vault_custodian_metadata.py` | `… test apps.records.tests.test_review_throughput apps.records.tests.test_vault_custodian_metadata` |
-| Requester correspondence drafting, approval, delivery | [correspondence](domain/correspondence.md) | `apps/correspondence/services.py`, `apps/correspondence/tasks.py` | `_create_draft`, `send_queued_delivery` | `apps/correspondence/tests/test_services.py`, `test_outbound_delivery.py` | `… test apps.correspondence.tests.test_services apps.correspondence.tests.test_outbound_delivery` |
-| Non-statutory submission receipt on intake (automated) or drafted by staff | [correspondence](domain/correspondence.md#submission-receipt) | `apps/correspondence/services.py`, `apps/records/intake.py` | `queue_submission_receipt`, `create_officer_submission_receipt_draft` | `apps/correspondence/tests/test_submission_receipt.py`, `apps/api/tests/test_officer_receipt_and_templates.py` | `… test apps.correspondence.tests.test_submission_receipt apps.correspondence.tests.test_rendering` |
-| Batch closure drafts and batch approve-and-send (up to 50 cases) | [correspondence](domain/correspondence.md#batch-drafting-and-sending) | `apps/correspondence/services.py`, `apps/api/resources/correspondence.py` | `batch_create_closure_drafts`, `batch_approve_and_send`, `BatchOutcome`, `BATCH_MAX_CASES` | `apps/correspondence/tests/test_batch_correspondence.py`, `apps/api/tests/test_correspondence.py` (`test_batch_drafts_then_sends_and_refuses_a_denial`) | `… test apps.correspondence.tests.test_batch_correspondence` |
-| District message wording: template versions, activation, guardrail overrides, drift check | [message templates](domain/message-templates.md) | `apps/correspondence/automatic_templates.py`, `apps/correspondence/models.py` (`AutomaticMessageTemplate`), `apps/api/resources/automatic_message_templates.py`, `apps/correspondence/guardrails.py` | `TEMPLATE_SPECS`, `render_active`, `create_automatic_message_template_draft`, `activate_automatic_message_template`, `GuardrailOverrideRequired`, `AutomaticMessageTemplateViewSet` | `apps/correspondence/tests/test_automatic_message_templates.py`, `apps/correspondence/tests/test_editable_templates.py` | `… test apps.correspondence.tests.test_automatic_message_templates apps.correspondence.tests.test_editable_templates` |
-| Inbound Gmail poll, reconciliation, catch-up | [correspondence](domain/correspondence.md#gmail-transport) | `apps/correspondence/gmail_sync.py`, `management/commands/catch_up_inbound_mailbox.py` | `poll_inbound_mailbox`, `reconcile_inbound_mailbox`, `catch_up_messages` | `apps/correspondence/tests/test_inbound_mailbox_hardening.py`, `test_inbound_receiving.py` | `… test apps.correspondence.tests.test_inbound_mailbox_hardening` |
-| Gmail poll health and failure metrics in CloudWatch | [background jobs](architecture/background-jobs.md#gmail-poll-telemetry) | `apps/correspondence/gmail_observability.py`, `apps/correspondence/tasks.py` (`poll_inbound_gmail`) | `publish_inbound_poll_metrics`, `_failure_category` | `apps/correspondence/tests/test_gmail_observability.py` | `… test apps.correspondence.tests.test_gmail_observability` |
-| Unmatched plain email becomes an intake case, email-intake redirect | [correspondence](domain/correspondence.md#inbound) | `apps/records/email_intake.py`, `apps/correspondence/inbound.py` | `create_request_from_unmatched_email`, `_eligible_unmatched_email`, `redirect_email_intake_receipt`, `match_email_intake_receipt` | `apps/correspondence/tests/test_internal_gmail_poller.py` (`test_unmatched_bare_email_creates_request_through_canonical_intake`), `apps/api/tests/test_email_intake_redirect.py` | `… test apps.correspondence.tests.test_internal_gmail_poller apps.api.tests.test_email_intake_redirect` |
-| Forwarded plain email opens under the original sender and sent date | [correspondence](domain/correspondence.md#inbound) | `apps/records/email_forwards.py`, `apps/records/email_intake.py` | `original_sender`, `ForwardedOrigin`, `_eligible_unmatched_email` | `apps/records/tests/test_email_forwards.py`, `apps/correspondence/tests/test_internal_gmail_poller.py` (`test_forwarded_request_opens_under_the_original_sender_and_date`) | `… test apps.records.tests.test_email_forwards apps.correspondence.tests.test_internal_gmail_poller` |
-| Exemption citation taxonomy, in-use immutability, deactivation | [compliance](domain/compliance.md#exemption-taxonomy) | `apps/api/resources/exemptions.py`, `apps/records/models.py` (`ExemptionCitation`) | `ExemptionViewSet`, `ExemptionSerializer`, `ExemptionCitation.is_in_use` | `apps/api/tests/test_exemptions.py` | `… test apps.api.tests.test_exemptions` |
-| Production outbound mail guard (generic Django email refused) | [correspondence](domain/correspondence.md#gmail-transport) | `config/mail_backends.py`, `config/settings.py` (`EMAIL_BACKEND`) | `ProductionDenyEmailBackend` | `apps/api/tests/test_security_boundaries.py` (`test_production_has_no_parallel_django_smtp_transport`, `test_application_code_cannot_bypass_gmail_with_django_mail`) | `… test apps.api.tests.test_security_boundaries` |
-| Celery beat schedule, watchdogs, recovery loops, backfills | [background jobs](architecture/background-jobs.md) | `config/celery.py`, `apps/records/tasks.py`, `apps/correspondence/tasks.py`, `apps/work_queue/tasks.py` | `deadline_watchdog`, `estimate_watchdog`, `stall_detector`, `poll_inbound_gmail`, `reconcile_case_work_item_backfill` | `apps/records/tests/test_compliance.py`, `apps/correspondence/tests/test_internal_gmail_poller.py` (`test_minute_beat_entry_is_registered`) | `… test apps.records.tests.test_compliance apps.correspondence.tests.test_internal_gmail_poller` |
-| Internal staff alert emails and their gates | [background jobs](architecture/background-jobs.md#staff-alerts) | `apps/records/notifications.py` | `enqueue_staff_notification`, `build_notification`, `_block_notification`, `SIGNAL_TYPES` | `apps/records/tests/test_staff_notifications.py` | `… test apps.records.tests.test_staff_notifications` |
-| Staff command-line client, attributed writes, human handoffs | [staff CLI](integrations/cli.md) | `integrations/cli/prr.py` | `COMMAND_CAPABILITIES`, `CLIError`, `HumanApprovalRequired` | `apps/api/tests/test_cli_client.py` | `… test apps.api.tests.test_cli_client` |
-| NextRequest export import, attachments, timeline notes, cutover | [NextRequest migration](domain/nextrequest-migration.md) | `apps/records/nextrequest_migration.py`, `nextrequest_files.py`, `legacy_timeline.py`, management command `nextrequest_import` | `plan_nextrequest_import`, `commit_nextrequest_plan`, `activate_legacy_request`, `assess_nextrequest_cutover` | `apps/records/tests/test_nextrequest_migration.py`, `test_nextrequest_files.py`, `test_legacy_timeline.py` | `… test apps.records.tests.test_nextrequest_migration apps.records.tests.test_nextrequest_files` |
-| Work queue, Inbox ownership and dispositions | [work queue](domain/work-queue.md) | `apps/work_queue/services.py`, `source_reconciliation.py`, `apps/api/resources/work_items.py` | `assign_work_item`, `set_work_item_disposition`, `set_no_action_required`, `reopen_work_item`, `WorkItemViewSet` | `apps/work_queue/tests/test_domain.py`, `apps/api/tests/test_work_items.py` | `… test apps.work_queue apps.api.tests.test_work_items` |
-| Case stage rail: current stage, open counts, blocked reasons, stage routes and roles, legacy tab redirects | [case workspace](domain/case-workspace.md#case-stage-rail) | `apps/records/stages.py`, `apps/api/resources/requests.py` (`RequestsViewSet.workspace_summary`), `frontend/src/case/CaseWorkspace.tsx`, `frontend/src/nav.ts` | `case_stages`, `STAGE_IDS`, `_open_work`, `CASE_TAB_ROLES`, `LEGACY_CASE_TABS`, `caseTabPath` | `apps/records/tests/test_case_stages.py`, `apps/api/tests/test_case_workspace.py`, `frontend/src/case/CaseWorkspace.test.tsx` | `… test apps.records.tests.test_case_stages apps.api.tests.test_case_workspace` |
-| Case notes, record uploads, staff intake | [case workspace](domain/case-workspace.md) | `apps/records/services.py` (`add_case_note`), `record_uploads.py`, `scanned_records.py` | `add_case_note`, `upload_records`, `create_scanned_record_item` | `apps/records/tests/test_case_notes.py`, `apps/api/tests/test_record_uploads.py` | `… test apps.records.tests.test_case_notes apps.api.tests.test_record_uploads` |
-| Staff time entries: logging, liaison scope, edit and delete, Intake stage panel | [case workspace](domain/case-workspace.md#time-entries) | `apps/api/resources/records_misc.py` (`TimeEntryViewSet`), `apps/records/models.py` (`TimeEntry`), `frontend/src/pages/TimeEntries.tsx` | `TimeEntry`, `TimeEntryViewSet`, `perform_create` | `apps/api/tests/test_records_misc.py` (`TimeEntryApiTests`) | `… test apps.api.tests.test_records_misc` |
-| Case message browser: thread view, server paging, search, bounded query cache | [staff frontend](architecture/staff-frontend.md#case-message-workspace) | `frontend/src/messages/MessageWorkspace.tsx`, `frontend/src/messages/boundedInfiniteCache.ts`, `apps/api/resources/correspondence.py` | `MessageWorkspace`, `invalidateBoundedInfiniteQueries`, `thread_messages` | `frontend/src/messages/MessageWorkspace.test.tsx`, `apps/api/tests/test_correspondence_workspace.py` | `cd frontend && bun run test -- src/messages` |
-| Case activity feed: lifecycle, work, and delivery timeline; role visibility; flagged migration notes | [case workspace](domain/case-workspace.md#case-activity-feed) | `apps/api/resources/requests.py` (`RequestsViewSet.activity`), `apps/records/legacy_timeline.py` | `RequestsViewSet.activity`, `CaseActivitySerializer`, `compliance_flagged_note` | `apps/api/tests/test_case_activity.py`, `apps/api/tests/test_case_workspace.py` | `… test apps.api.tests.test_case_activity` |
-| Superseding an over-broad collection, restore on re-collection, superseded records in review and release | [collection and Vault](domain/collection-and-vault.md#superseding-an-over-broad-collection) | `apps/records/collection_supersession.py`, `apps/api/resources/collection_tasks.py` (`CollectionTaskViewSet.supersede`), `apps/records/vault_ingest.py` (`_mark_duplicate`), `frontend/src/case/CollectionCards.tsx` (Collect-stage Supersede action) | `supersede_collection`, `restore_superseded_record`, `CollectionSupersession`, `RecordItem.ReviewState.SUPERSEDED` | `apps/records/tests/test_collection_supersession.py` | `… test apps.records.tests.test_collection_supersession` |
-| Vault counts, collection, export ingest | [collection and Vault](domain/collection-and-vault.md) | `apps/records/vault_counts.py`, `vault_collections.py`, `vault_ingest.py`, `apps/integrations/vault/client.py` | `request_vault_count`, `queue_vault_collection`, `ingest_completed_export` | `apps/records/tests/test_vault_counts.py`, `test_vault_collections.py`, `test_vault_ingest.py` | `… test apps.records.tests.test_vault_counts apps.records.tests.test_vault_collections` |
-| Vault Gmail, Drive, and Chat sources: per-source counts, one collection task per collectable source, hold rules, district-wide org-unit scope, Drive and Chat ingest | [collection and Vault](domain/collection-and-vault.md#count) | `apps/records/vault_counts.py` (`run_sources`, `_advance_source`, `source_count_summary`, `collectable_sources`), `apps/records/vault_collections.py` (`SOURCE_KINDS`, `_queue_vault_collection`), `apps/integrations/vault/client.py` (`SOURCES`, `source_query`, `ensure_count_export`), `apps/records/vault_ingest.py` (`_process_drive_file`) | `run_sources`, `collectable_sources`, `source_count_summary`, `SOURCE_KINDS`, `StaffOrgUnitMissing`, `PRR_VAULT_STAFF_ORG_UNIT_ID` | `apps/records/tests/test_vault_source_counts.py`, `test_vault_source_collections.py`, `test_vault_source_ingest.py`, `test_vault_client_sources.py` | `… test apps.records.tests.test_vault_source_counts apps.records.tests.test_vault_source_collections` |
-| Intake classification: suggested label for a new case, officer confirm or dismiss, agreement feedback | [advisory AI](domain/advisory-ai.md#boundary) | `apps/records/advisory_ai.py` (`_intake_candidates`, `_validate_proposal`, `_request_intake_classification`), `apps/records/intake.py`, `apps/api/resources/requests.py` (`advisory_intake`, `advisory_intake_feedback`), `frontend/src/case/IntakeClassificationCard.tsx` | `request_intake_classification`, `defer_automatic_intake_classification`, `INTAKE_LABELS`, `AdvisoryFeedback` | `apps/records/tests/test_intake_classification.py`, `frontend/src/case/IntakeClassificationCard.test.tsx` | `… test apps.records.tests.test_intake_classification` |
-| District knowledge pack: role accounts, noise senders, search notes, and the intent advisory input | [district knowledge pack](domain/knowledge-pack.md) | `apps/records/models.py` (`KnowledgeRoleAccount`, `KnowledgeNoiseSender`, `KnowledgeSystemNote`), `apps/api/resources/knowledge.py`, `apps/records/advisory_ai.py` (`_request_intent_context`), `frontend/src/pages/Knowledge.tsx` | `_AuditedKnowledgeViewSet`, `_request_intent_context`, `_build_advisory_input` | `apps/api/tests/test_knowledge_pack.py`, `apps/records/tests/test_advisory_knowledge.py`, `frontend/src/pages/Knowledge.test.tsx` | `… test apps.api.tests.test_knowledge_pack apps.records.tests.test_advisory_knowledge` |
-| AI-human agreement: stored review decisions, agreement by label and confidence band, Oversight screen | [advisory AI](domain/advisory-ai.md#ai-human-agreement) | `apps/records/agreement.py`, `apps/records/review.py` (`_store_decision`), `apps/api/resources/advisory_agreement.py`, `frontend/src/pages/AiAgreement.tsx` | `agreement_report`, `latest_suggestion_runs`, `ReviewDecision`, `AdvisoryAgreementViewSet` | `apps/records/tests/test_review_agreement.py` | `… test apps.records.tests.test_review_agreement` |
-| Candidate advisory model scoring: evaluation sets, safety recall and accuracy, model runs, AI evaluation screen | [advisory model comparison](domain/advisory-evaluation.md) | `apps/records/evaluation.py`, `apps/records/management/commands/build_eval_set.py`, `evaluate_models.py`, `apps/api/resources/advisory_evaluations.py`, `frontend/src/pages/AiEvaluation.tsx` | `build_evaluation_set`, `evaluate_models`, `_score`, `_SAFE`, `EvaluationRunViewSet` | `apps/records/tests/test_evaluation.py` | `… test apps.records.tests.test_evaluation` |
-| Advisory AI proposals (intent, title, intake classification, responsiveness, redaction), case-title backfill | [advisory AI](domain/advisory-ai.md) | `apps/records/advisory_ai.py`, `redaction_ai.py`, `apps/api/advisory.py`, `management/commands/backfill_case_titles.py` | `request_request_intent_advisory`, `request_automatic_case_title_advisory`, `execute_advisory_run`, `request_record_redaction_advisory` | `apps/records/tests/test_advisory_ai.py`, `test_automatic_record_advisory.py`, `test_redaction_ai.py`, `test_case_titles.py`, `test_backfill_case_titles.py` | `… test apps.records.tests.test_advisory_ai apps.records.tests.test_automatic_record_advisory apps.records.tests.test_backfill_case_titles` |
-| Host root-disk usage reporter and alarm | [backups](operations/backups.md#host-disk-usage-reporter) | `infra/aws/report-disk-usage.sh`, `infra/aws/prr-disk-usage@.timer`, `infra/cdk/lib/prr-hosting-stack.ts` (`RootDiskUsageAlarm`) | `RootDiskUsedPercent` | `infra/cdk/test/prr-hosting-stack.test.ts` | `cd infra/cdk && bun test test/prr-hosting-stack.test.ts` |
-| District settings, switches, secrets | [configuration](architecture/configuration.md) | `apps/configuration/registry.py`, `runtime.py`, `services.py` | `runtime.get`, `set_value`, `SettingSpec` | `apps/configuration/tests/test_settings_store.py`, `apps/api/tests/test_app_settings.py` | `… test apps.configuration apps.api.tests.test_app_settings` |
-| Google sign-in, role refresh, direct grants | [Google identity](architecture/google-identity.md) | `apps/api/oidc.py`, `apps/api/identity.py`, `apps/api/middleware.py`, `apps/api/resources/identity_config.py` | `validate_google_claims`, `expire_google_authorizations`, `DirectStaffRoleGrant` | `apps/api/tests/test_staff_identity.py`, `test_google_identity_infrastructure.py` | `… test apps.api.tests.test_staff_identity` |
-| Liaison case visibility (assigned collection or draft work) | [Google identity](architecture/google-identity.md#liaison-case-scope) | `apps/api/case_scope.py`, `apps/api/resources/requests.py`, `correspondence.py`, `work_items.py` | `scope_case_queryset`, `LIAISON_CASE_WORK_KINDS` | `apps/api/tests/test_staff_roles.py`, `apps/api/tests/test_case_notes_api.py` | `… test apps.api.tests.test_staff_roles apps.api.tests.test_case_notes_api` |
-| Write-time re-check of staff role under lock (work queue, correspondence) | [Google identity](architecture/google-identity.md#locked-authority-checks) | `apps/work_queue/authorization.py`, `apps/correspondence/authorization.py` | `lock_authorized_staff`, `require_current_human_staff` | `apps/work_queue/tests/test_concurrency.py`, `apps/api/tests/test_security_remediations.py` | `… test apps.work_queue.tests.test_concurrency apps.api.tests.test_security_remediations` |
-| Integration principals: exact scope, provisioning, token rotation, Gmail transport accounts | [integration identities](architecture/integration-identities.md) | `apps/records/service_identities.py`, `apps/api/resources/integration_identities.py`, `apps/records/management/commands/provision_mcp_readonly.py` | `provision_integration_identity`, `is_exact_service_identity_row`, `require_exact_inbound_identity`, `IntegrationIdentityProvisionError` | `apps/api/tests/test_integration_identities.py`, `apps/correspondence/tests/test_internal_gmail_sender.py` | `… test apps.api.tests.test_integration_identities apps.correspondence.tests.test_internal_gmail_sender` |
-| Counsel email domains (privilege-queue tagging), staff-user assignee picker | [record facts and tags](domain/record-facts-and-tags.md#review-tags), [requests](domain/requests.md#case-owner) | `apps/api/resources/counsel_domains.py`, `apps/api/resources/staff_users.py`, `apps/records/record_tags.py` | `CounselDomainViewSet`, `StaffUserChoiceViewSet`, `tag_queries` | `apps/api/tests/test_review_throughput_api.py`, `apps/api/tests/test_workflow_choices.py` | `… test apps.api.tests.test_review_throughput_api apps.api.tests.test_workflow_choices` |
-| Staff UI theme choice, Nexus design tokens and vendored CSS | [staff frontend](architecture/staff-frontend.md#themes-and-design-tokens) | `frontend/src/theme.ts`, `frontend/src/ui/ThemePicker.tsx`, `frontend/src/index.css`, `frontend/src/nexus/SOURCE.txt` | `THEMES`, `resolveTheme`, `applyTheme`, `startTheme`, `ThemePicker` | `frontend/src/theme.test.ts`, `frontend/src/nexus-foundation.test.ts` | `cd frontend && bun run test -- src/theme.test.ts` |
-| Frontend copies of server rules: request status labels and tones, statutory labels and outstanding step, Vault query text, count notice, case sort keys, queue-count announcements | [staff frontend](architecture/staff-frontend.md#helpers-that-mirror-server-contracts) | `frontend/src/caseStatus.ts`, `statutory.ts`, `vaultQuery.ts`, `scopeCountNotice.ts`, `caseSort.ts`, `queueCounts.tsx` | `statusLabel`, `statusTone`, `STATUTORY_ROW_LABELS`, `outstandingStatutoryStep`, `proposedVaultQuery`, `scopeCountNotice`, `CASE_SORT_KEYS`, `QueueCountStatus` | `frontend/src/pages/RequestDetail.test.tsx`, `frontend/src/pages/Inbox.test.tsx`, `frontend/src/vaultQuery.test.ts`, `frontend/src/scopeCountNotice.test.ts`, `frontend/src/caseSort.test.ts`, `frontend/src/queueCounts.test.tsx` | `cd frontend && bun run test -- src/vaultQuery.test.ts` |
-| Staff home screen (Today): open-case list, one next step per case, due labels, needs-you chips | [staff frontend](architecture/staff-frontend.md#today-the-home-screen) | `frontend/src/pages/Today.tsx`, `frontend/src/today.ts`, `frontend/src/nav.ts` (`defaultLanding`) | `Today`, `nextStep`, `dueLabel`, `defaultLanding` | `frontend/src/pages/Today.test.tsx`, `frontend/src/nav.test.ts` | `cd frontend && bun run test -- src/pages/Today.test.tsx` |
-| Personal access tokens: create, rotate, revoke, expiry and active-count limits, Agent access screen | [personal access tokens](architecture/personal-access-tokens.md) | `apps/api/access_tokens.py`, `apps/api/urls.py`, `apps/api/authentication.py`, `frontend/src/pages/AgentAccess.tsx` | `_create_token`, `_ensure_active_capacity`, `PersonalAccessTokenAuthentication`, `AgentAccess` | `apps/api/tests/test_personal_api_tokens.py`, `apps/api/tests/test_personal_api_tokens_concurrency.py`, `frontend/src/pages/AgentAccess.test.tsx`, `frontend/src/pages/CredentialConfirmations.test.tsx` | `… test apps.api.tests.test_personal_api_tokens` |
-| Staff screen routes, navigation roles, case stage and view visibility, retired-URL redirects, staff API client, screen map | [staff frontend](architecture/staff-frontend.md) | `frontend/src/App.tsx`, `frontend/src/nav.ts`, `frontend/src/api/client.ts`, `apps/api/spa.py` | `routeIsAuthorized`, `ROUTE_ROLES`, `CASE_TAB_ROLES`, `defaultLanding`, `api`, `ApiError`, `index` | `frontend/src/nav.test.ts`, `frontend/src/App.test.tsx`, `frontend/src/AppAuthorizedRoutes.test.tsx`, `frontend/src/case/CaseWorkspace.test.tsx` | `cd frontend && bun run test -- src/nav.test.ts` |
-| Staff audit log: read-only list, filters, Oversight Audit screen, append-only ledger | [compliance](domain/compliance.md#audit-trail) | `apps/api/resources/audit.py`, `frontend/src/pages/Audit.tsx`, `apps/audit/models.py`, `frontend/src/nav.ts` (`OVERSIGHT_NAV`) | `AuditLogViewSet`, `AuditLogPagination`, `AuditLogSerializer`, `AuditLog` | `apps/api/tests/test_audit.py` | `… test apps.api.tests.test_audit` |
-| GUI/agent parity, capability catalog | [agent parity](architecture/agent-parity.md) | `apps/api/capabilities.py`, `apps/api/handoffs.py` | `CAPABILITIES`, `capability_catalog`, `human_only_handoff` | `apps/api/tests/test_agent_capabilities.py` | `… test apps.api.tests.test_agent_capabilities` |
-| MCP tools and transports | [MCP](integrations/mcp.md) | `integrations/mcp/tools.py`, `client.py`, `hosted.py`, `config/asgi.py` | `create_mcp_server`, `PRRClient`, `create_hosted_mcp` | `apps/api/tests/test_mcp_client.py`, `apps/api/tests/test_hosted_mcp.py`, `apps/api/tests/test_mcp_write_tools.py`, `apps/api/tests/test_mcp_decision_batch_tools.py`, `apps/api/tests/test_mcp_tool_contract.py` (names, annotations, `server.json` pins) | `… test apps.api.tests.test_mcp_client apps.api.tests.test_hosted_mcp apps.api.tests.test_mcp_write_tools apps.api.tests.test_mcp_decision_batch_tools apps.api.tests.test_mcp_tool_contract` |
-| Correspondence queue counts and readiness API | [correspondence](domain/correspondence.md#operations-and-readiness) | `apps/api/resources/correspondence_operations.py`, `apps/correspondence/operations.py` | `CorrespondenceOperationsViewSet`, `operations_snapshot`, `readiness_snapshot` | `apps/api/tests/test_correspondence_operations.py`, `apps/correspondence/tests/test_operations.py` | `… test apps.api.tests.test_correspondence_operations` |
-| Post-import evidence: Vault scope, document reconciliation, response gaps, Inbox repair, status audit | [NextRequest migration](domain/nextrequest-migration.md#companion-imports) | `apps/records/management/commands/record_vault_scope.py`, `record_document_reconciliation.py`, `annotate_legacy_response_gap.py`, `retire_closed_case_inbox_rows.py`, `audit_migrated_case_status.py` | `scope_note`, `reconciliation_note`, `legacy_response_gap_note` | `apps/records/tests/test_vault_scope_recovery.py`, `test_document_reconciliation.py`, `test_legacy_response_gap.py`, `test_retire_closed_case_inbox_rows.py` | `… test apps.records.tests.test_vault_scope_recovery apps.records.tests.test_document_reconciliation` |
-| Quarantine, malware scan, generated object keys, verified reads | [object storage and scanning](architecture/object-storage-and-scanning.md) | `apps/secure_files.py`, `apps/records/storage.py`, `apps/records/attachments.py` | `scan_object_for_malware`, `promote_clean_object`, `open_private_object`, `generated_record_storage_key`, `load_verified_object` | `apps/records/tests/test_record_storage.py`, `apps/records/tests/test_intake_attachments.py` | `… test apps.records.tests.test_record_storage apps.records.tests.test_intake_attachments` |
-| Operator management commands: readiness and status gates, dry-run imports and digest-pinned commits, live activation, registry seed | [operator commands](operations/operator-commands.md) | `apps/correspondence/management/commands/check_correspondence_readiness.py`, `gmail_inbound_status.py`, `apps/records/management/commands/check_nextrequest_cutover.py`, `activate_nextrequest_import.py`, `nextrequest_import_files.py`, `seed_systems.py` | `readiness_snapshot`, `gmail_inbound_status_snapshot`, `plan_nextrequest_import`, `assess_nextrequest_cutover`, `activate_legacy_request`, `commit_plan`, `build_plan` | `apps/correspondence/tests/test_operations.py`, `apps/records/tests/test_systems.py`, `apps/records/tests/test_nextrequest_migration.py`, `apps/records/tests/test_nextrequest_files.py` | `… test apps.correspondence.tests.test_operations apps.records.tests.test_systems` |
-| Backups and restore drills | [backups](operations/backups.md) | `infra/aws/run-app-backup.sh`, `infra/aws/backup_manifest.py` | `backup_manifest` | `apps/api/tests/test_backup_system.py` | `… test apps.api.tests.test_backup_system` |
-| JLARC annual worksheet: per-request classification, annual supplement, fifteen metrics, CSV export | [JLARC annual reporting](domain/jlarc-reporting.md) | `apps/records/jlarc.py`, `apps/api/resources/jlarc.py`, `apps/api/resources/requests.py` (`jlarc_classification`) | `build_jlarc_report`, `record_jlarc_annual_supplement`, `classify_request_for_jlarc`, `JlarcReportViewSet` | `apps/records/tests/test_jlarc.py`, `apps/api/tests/test_jlarc.py` | `… test apps.records.tests.test_jlarc apps.api.tests.test_jlarc` |
-| CDK production stack | [AWS release](operations/aws-deployment.md) | `infra/cdk/bin/prr.ts`, `infra/cdk/lib/prr-hosting-stack.ts` | `psd401-prr-prod` | `infra/cdk/test/prr-hosting-stack.test.ts` | `cd infra/cdk && bun test test/prr-hosting-stack.test.ts` |
-| Host Compose wrapper: release resolution, Gmail activation overlay on the AWS host | [deployment](operations/deployment.md#host-compose-wrapper) | `infra/aws/prr-compose.sh`, `infra/cdk/lib/prr-hosting-stack.ts` | `prr-compose` | `infra/cdk/test/prr-hosting-stack.test.ts` | `bash -n infra/aws/prr-compose.sh` |
-| Container startup: database wait, deploy check, migrations, seeding, superuser bootstrap | [deployment](operations/deployment.md#container-startup) | `docker/entrypoint.sh`, `Dockerfile` (`ENTRYPOINT`), `apps/api/checks.py` | `RUN_MIGRATIONS`, `AUTO_SEED`, `DJANGO_SUPERUSER_*`, `production_security_checks` | `apps/api/tests/test_deployment_settings.py` (`DeploymentReadinessTests`), `apps/api/tests/test_security_boundaries.py` (`ProductionSecurityCheckTests`) | `bash -n docker/entrypoint.sh` |
-| Compose file layering, object-store overlays, AWS host Compose wiring | [deployment](operations/deployment.md#compose-files) | `docker-compose.yml`, `docker-compose.deploy.yml`, `docker-compose.aws.yml`, `docker-compose.minio.yml` | `x-object-store`, `x-app-runtime`, `OBJECT_STORE_BUCKET` | `apps/api/tests/test_deployment_settings.py`, `apps/api/tests/test_backup_system.py` (`BackupDeploymentContractTests`) | `docker compose -f docker-compose.deploy.yml -f docker-compose.aws.yml config -q` (with the CI placeholder environment) |
-| TLS front end: Caddy listener, reverse proxy, forwarded-proto trust | [deployment](operations/deployment.md#tls-front-end) | `docker/Caddyfile`, `docker-compose.aws.yml` (`caddy` service, `web` environment), `config/settings.py` | `DJANGO_TRUST_X_FORWARDED_PROTO`, `SECURE_PROXY_SSL_HEADER` | None asserts the Caddy wiring. Review the `web` environment and the Caddyfile together | `docker compose -f docker-compose.deploy.yml -f docker-compose.aws.yml config -q` (with the CI placeholder environment) |
-| Infrastructure policy scans (Checkov, tflint) and their CI wiring | [testing](operations/testing.md#lanes) | `.github/workflows/psd-ci-jobs.yml`, `infra/cdk/lib/suppressions.ts` | `PRR_CHECKOV_VERSION` | `apps/api/tests/test_iac_gates.py` | `… test apps.api.tests.test_iac_gates` |
-| Editing `AGENTS.md`, the compliance-rules text, or the rule anchors they cite | [compliance](domain/compliance.md#guarantee-table) | `AGENTS.md`, `docs/compliance-rules.md`, `CLAUDE.md` | `test_source_docs_do_not_describe_the_whole_mcp_surface_as_readonly`, `test_no_automated_path_exists` | `apps/api/tests/test_hosted_mcp.py`, `apps/records/tests/test_compliance.py` | `… test apps.api.tests.test_hosted_mcp apps.records.tests.test_compliance` |
-| CI workflow files: caller, reusable jobs, nightly, mutation, MCP scan | [testing and quality gates](operations/testing.md#ci-workflows) | `.github/workflows/ci.yml`, `psd-ci-jobs.yml`, `nightly.yml`, `mutation-testing.yml`, `mcp-scan.yml` | `CiShapeTests`, `NightlyFullSuiteTests`, `MutationTestingTests` | `apps/api/tests/test_quality_gates.py` | `… test apps.api.tests.test_quality_gates` |
-| Choosing a validation lane, quality gates, Postgres contract lane, flaky-test quarantine | [testing and quality gates](operations/testing.md) | `scripts/verify-fast.sh`, `scripts/run-postgres-contract-tests.sh`, `scripts/patch_coverage.py`, `FLAKY.md` | `verify-fast.sh --backend-only`, `patch_coverage.py`, `mutation_score.py` | `apps/api/tests/test_quality_gates.py`, `apps/api/tests/test_flaky_register.py` | `bash scripts/verify-fast.sh --backend-only` |
-| E2E-only Vault and object-store stand-ins, selected by `config/e2e_settings.py` and gated by the test-fixture switch | [testing](operations/testing.md) | `apps/integrations/vault/client.py` (`_e2e_stand_in`), `apps/secure_files.py` (`_object_store_client`, `_FilesystemObjectStore`), `config/e2e_settings.py` | `PRR_E2E_FAKE_VAULT`, `PRR_E2E_FILESYSTEM_OBJECT_STORE`, `PRR_TEST_FIXTURE_SEED_ENABLED` | `apps/records/tests/test_vault_e2e_stand_in.py`, `apps/records/tests/test_filesystem_object_store.py` | `… test apps.records.tests.test_vault_e2e_stand_in apps.records.tests.test_filesystem_object_store` |
+| Change area or intent | Read first | Start in code | Focused test |
+|---|---|---|---|
+| Request status, transitions, closure, reopen, merge | [requests](domain/requests.md), [compliance](domain/compliance.md) | `apps/records/services.py` (`transition`), `apps/api/resources/requests.py` | `apps/records/tests/test_services.py`, `apps/api/tests/test_requests.py` |
+| Statutory clock, holidays, tolling | [compliance](domain/compliance.md) | `apps/records/deadlines.py`, `apps/records/tasks.py` | `apps/records/tests/test_deadlines.py` (real WA dates) |
+| Initial-response plan and day-5 safety net | [initial response](domain/initial-response.md) | `apps/api/resources/requests.py`, `apps/records/tasks.py` | `apps/api/tests/test_requests.py` |
+| Matter kinds and FERPA intake rules | [matter kinds](domain/matter-kinds.md) | `apps/records/models.py` (`MatterKind`), `apps/records/intake.py` | `apps/records/tests/test_matter_kinds.py` |
+| Public intake, form tokens, rate limits | [requests](domain/requests.md) | `apps/records/public_views.py`, `apps/records/throttles.py` | `apps/records/tests/test_public_intake.py` |
+| Work queue and Inbox ownership | [work queue](domain/work-queue.md) | `apps/work_queue/services.py`, `apps/api/resources/work_items.py` | `apps/work_queue/tests/test_domain.py` |
+| Case screen, stage rail, notes, time entries | [case workspace](domain/case-workspace.md) | `apps/records/stages.py`, `frontend/src/case/CaseWorkspace.tsx` | `apps/records/tests/test_case_stages.py` |
+| Record review, redaction, handling paths | [record review and handling](domain/record-review-and-handling.md) | `apps/records/review.py`, `apps/records/handling.py` | `apps/records/tests/test_record_review.py` |
+| Record email facts and review tags | [record facts and tags](domain/record-facts-and-tags.md) | `apps/records/email_metadata.py`, `apps/records/record_tags.py` | `apps/records/tests/test_review_throughput.py` |
+| Decision batches (agent proposal, person approves) | [decision batches](domain/decision-batches.md) | `apps/records/decision_batches.py` | `apps/records/tests/test_decision_batches.py` |
+| Trust ladder: sampled batch approval, automatic intake closure | [trust ladder](domain/trust-ladder.md) | `apps/records/review_batches.py`, `apps/records/intake_trust.py` | `apps/records/tests/test_review_batches.py` |
+| Advisory AI proposals and first-pass review | [advisory AI](domain/advisory-ai.md) | `apps/records/advisory_ai.py` | `apps/records/tests/test_advisory_ai.py` |
+| Advisory model scoring | [advisory evaluation](domain/advisory-evaluation.md) | `apps/records/evaluation.py` | `apps/records/tests/test_evaluation.py` |
+| District knowledge pack | [knowledge pack](domain/knowledge-pack.md) | `apps/api/resources/knowledge.py` | `apps/api/tests/test_knowledge_pack.py` |
+| Collection, Vault counts, holds, exports | [collection and Vault](domain/collection-and-vault.md) | `apps/records/vault_counts.py`, `apps/records/vault_collections.py` | `apps/records/tests/test_vault_counts.py` |
+| Footage holds, widening, exclusion, release | [footage](domain/footage.md) | `apps/records/triage.py`, `apps/api/resources/preservations.py` | `apps/api/tests/test_preservations.py` |
+| Estimates and the interpretation letter | [estimates](domain/estimates.md) | `apps/records/estimates.py` | `apps/records/tests/test_estimates.py` |
+| Fees, deposits, unpaid-fee watchdog | [fees and deposits](domain/fees-and-deposits.md) | `apps/records/fees.py` | `apps/records/tests/test_fees.py` |
+| Installments, package build, release, exemption log | [installments and release](domain/installments-and-release.md) | `apps/records/installments.py`, `apps/records/release_package.py` | `apps/records/tests/test_installment_lifecycle.py` |
+| Requester correspondence, Gmail transport, delivery | [correspondence](domain/correspondence.md) | `apps/correspondence/services.py`, `apps/correspondence/gmail_sync.py` | `apps/correspondence/tests/test_services.py`, `apps/correspondence/tests/test_internal_gmail_poller.py` |
+| Versioned requester message templates | [message templates](domain/message-templates.md) | `apps/correspondence/automatic_templates.py`, `templates/correspondence/` | `apps/correspondence/tests/test_automatic_message_templates.py` |
+| Exemption citations | [compliance](domain/compliance.md) | `apps/api/resources/exemptions.py`, `apps/records/models.py` (`ExemptionCitation`) | `apps/api/tests/test_exemptions.py` |
+| Audit log | [compliance](domain/compliance.md) | `apps/audit/models.py`, `apps/api/resources/audit.py` | `apps/api/tests/test_audit.py` |
+| JLARC annual worksheet | [JLARC reporting](domain/jlarc-reporting.md) | `apps/records/jlarc.py` | `apps/records/tests/test_jlarc.py` |
+| NextRequest import and cutover | [NextRequest migration](domain/nextrequest-migration.md) | `apps/records/nextrequest_migration.py` | `apps/records/tests/test_nextrequest_migration.py` |
+| District settings and switches | [configuration](architecture/configuration.md) | `apps/configuration/registry.py`, `runtime.py`, `services.py` | `apps/configuration/tests/test_settings_store.py` |
+| Google sign-in, group roles, role revalidation | [Google identity](architecture/google-identity.md) | `apps/api/oidc.py`, `apps/api/identity.py` | `apps/api/tests/test_staff_identity.py` |
+| Service identities and integration principals | [integration identities](architecture/integration-identities.md) | `apps/records/service_identities.py` | `apps/api/tests/test_integration_identities.py` |
+| Personal access tokens | [personal access tokens](architecture/personal-access-tokens.md) | `apps/api/access_tokens.py`, `apps/api/authentication.py` | `apps/api/tests/test_personal_api_tokens.py` |
+| GUI and agent parity, capability catalog | [agent parity](architecture/agent-parity.md) | `apps/api/capabilities.py`, `apps/api/handoffs.py` | `apps/api/tests/test_agent_capabilities.py` |
+| Staff screens, routes, navigation, API client | [staff frontend](architecture/staff-frontend.md) | `frontend/src/App.tsx`, `frontend/src/nav.ts`, `frontend/src/api/client.ts` | `frontend/src/nav.test.ts` |
+| Hosted and stdio MCP tools | [MCP](integrations/mcp.md) | `integrations/mcp/tools.py`, `integrations/mcp/hosted.py` | `apps/api/tests/test_mcp_client.py`, `apps/api/tests/test_mcp_tool_contract.py` |
+| Staff command-line client | [staff CLI](integrations/cli.md) | `integrations/cli/prr.py` | `apps/api/tests/test_cli_client.py` |
+| Object storage, quarantine, malware scan | [object storage and scanning](architecture/object-storage-and-scanning.md) | `apps/secure_files.py`, `apps/records/storage.py` | `apps/records/tests/test_record_storage.py` |
+| Celery beat schedule, watchdogs, staff alerts | [background jobs](architecture/background-jobs.md) | `config/celery.py`, `apps/records/tasks.py` | `apps/correspondence/tests/test_internal_gmail_poller.py` |
+| Compose files, container startup, TLS front end | [deployment](operations/deployment.md) | `docker-compose.yml`, `docker/entrypoint.sh` | `apps/api/tests/test_deployment_settings.py` |
+| Production CDK stack and release | [AWS production deployment](operations/aws-deployment.md) | `infra/cdk/bin/prr.ts`, `infra/cdk/lib/prr-hosting-stack.ts` | `cd infra/cdk && bun test test/prr-hosting-stack.test.ts` |
+| Backups and restore | [backups](operations/backups.md) | `infra/aws/run-app-backup.sh` | `apps/api/tests/test_backup_system.py` |
+| Operator management commands | [operator commands](operations/operator-commands.md) | `apps/*/management/commands/` | `apps/correspondence/tests/test_operations.py`, `apps/records/tests/test_systems.py` |
+| Test lanes, CI gates, quality rules | [testing and quality gates](operations/testing.md) | `scripts/verify-fast.sh`, `.github/workflows/ci.yml` | `apps/api/tests/test_quality_gates.py` |
 
-Broad checks are conditional, and [testing and quality gates](operations/testing.md)
-explains each lane. The full Django suite (`python manage.py test apps
---settings=config.test_settings`) is necessary when a change crosses several
-modules or touches a shared symbol such as `services.transition()`, `runtime.get()`,
-or the capability registry. `scripts/verify-fast.sh --backend-only` runs the Django
-shards concurrently, and `--full` also runs Postgres and browser suites. Use
-them before a large merge, not for a one-file change.
+Broad checks are conditional. The full Django suite is needed when a change crosses
+modules or touches a shared symbol such as `services.transition()`, `runtime.get()`, or
+the capability registry. The lane choices are in [testing and quality gates](operations/testing.md).
 
-## Key repository documents
+## Verification gaps
 
-| Path | Use it for |
-|---|---|
-| [`AGENTS.md`](../AGENTS.md) | Architecture rules 1–13, layout, and working rules; `CLAUDE.md` imports it |
-| [`docs/development.md`](../docs/development.md) | Local setup and quality gates |
-| [`docs/architecture.md`](../docs/architecture.md) | Original architecture spec; partly superseded by this wiki |
-| [`docs/security.md`](../docs/security.md) | Security model and controls |
-| [`docs/casework-staff-guide.md`](../docs/casework-staff-guide.md) | Staff-facing workspace guide |
-| [`docs/correspondence.md`](../docs/correspondence.md) | Correspondence contract and REST detail |
-| [`docs/gmail-transport.md`](../docs/gmail-transport.md) | Gmail kill switches, verification, and mail recovery runbook |
-| [`docs/advisory-ai.md`](../docs/advisory-ai.md) | AI boundary and approval prerequisites |
-| [`docs/agentic-integration.md`](../docs/agentic-integration.md) | API, MCP, and agent guardrails for a live instance |
-| [`docs/compliance-rules.md`](../docs/compliance-rules.md) | Full text of the thirteen compliance rules; [compliance](domain/compliance.md) explains how the code enforces them |
-| [`docs/no-records-closure.md`](../docs/no-records-closure.md) | Search standard behind no-records and out-of-retention closures; see [compliance](domain/compliance.md#no-records-closure-evidence) |
-| [`docs/record-formats.md`](../docs/record-formats.md) | Per-format review paths; see [record review](domain/record-review-and-handling.md#handling-paths) |
-| [`docs/aws-deploy.md`](../docs/aws-deploy.md) | The single CDK production deploy command and what a release verifies; see [AWS production release](operations/aws-deployment.md) |
-| [`docs/backups.md`](../docs/backups.md) | Backup layers and restore runbook; see [backups](operations/backups.md) |
-| [`docs/nextrequest-migration.md`](../docs/nextrequest-migration.md) | Evidence-preserving NextRequest import and cutover runbook; see [NextRequest migration](domain/nextrequest-migration.md) |
-| [`docs/decisions/`](../docs/decisions/) | ADRs 0001 identity, 0002 production-only deployment, 0003 work queue, 0004 matter kinds |
-| [`docs/custodian-gap-analysis.md`](../docs/custodian-gap-analysis.md) | Record locations and custodians; `AGENTS.md` requires reading it before changing the system registry or triage scope ([collection and Vault](domain/collection-and-vault.md#the-system-registry-and-triage)) |
-| [`docs/roadmap-usability.md`](../docs/roadmap-usability.md) | Next phased usability work; a plan, not a description of current behavior |
+Unresolved items are recorded on their owning pages, not here. Check the owner before
+relying on them:
 
-## Open verification items
+- FERPA disclosure gate for `ferpa_parent` matters: [matter kinds](domain/matter-kinds.md).
+- Meaning of the Gmail activation overlay on the AWS host: [deployment](operations/deployment.md).
+- Restore-drill gate before migration-bearing releases: [backups](operations/backups.md).
 
-- **FERPA disclosure gate.** ADR 0004 and AGENTS.md rule 13 say nothing is disclosed on a
-  `ferpa_parent` matter until a named officer records identity verification. Recording
-  is implemented (`apps/records/services.py`, `record_ferpa_identity_verification`), but
-  no release, installment, or production check consumes the verification row that the
-  source inspection found, and no test asserts that refusal. The installment packaging,
-  release, and requester download code has no such reference
-  ([installments and release](domain/installments-and-release.md#invariants)). Treat it as
-  unverified. See [matter kinds](domain/matter-kinds.md#enforcement-status).
-- **Meaning of the Gmail activation overlay.** `infra/aws/prr-compose.sh` and the CDK alarm text
-  treat the overlay file on the host as the enabled state for inbound polling. `docs/aws-deploy.md`
-  says the application setting decides, and the overlay is kept only for a one-time import. The
-  source does not settle which applies to a given release. See
-  [deployment](operations/deployment.md#host-compose-wrapper) before changing either.
-- **Restore-drill release gate.** `docs/backups.md` says the recurring deploy rejects pending
-  migrations unless the reviewer pins a completed drill's evidence. The current release script
-  in `infra/cdk/lib/prr-hosting-stack.ts` takes an application backup and then runs `migrate`,
-  and no drill or migration-digest check was found in `infra/`. The restore verifier
-  (`infra/aws/verify-app-backup-restore.sh`) is installed on the host as a command, but nothing in
-  `infra/` invokes it during a release. `docs/project-status.md` says
-  the release-gate machinery was retired. The status section of `docs/backups.md` (verified
-  2026-08-25) also reports a retained isolated drill and a migration-digest check; the evidence
-  it cites is outside this wiki, and no such check exists in `infra/`. Treat the drill as a manual procedure until the
-  owner confirms. See [backups](operations/backups.md#restore-verifier-and-the-release-ordering).
+## Page index
 
-## Backlog
+Every page in the architecture, domain, integrations, and operations sections.
 
-Areas identified in this knowledge base but not documented to the same depth yet.
-Each has a source anchor and the reason it is deferred.
+**Architecture**
 
-- **Full REST endpoint reference** — `apps/api/resources/*.py` (each module's `register()`) and the OpenAPI schema. Deferred: the capability catalog ([agent parity](architecture/agent-parity.md)) and the routing table cover the operations an agent needs.
-- **CDK stack internals and rehearsal** — `infra/cdk/lib/prr-hosting-stack.ts`, `infra/cdk/rehearsal/`. Deferred: the release procedure is covered; the stack's resource-level design is not.
-- **Frontend screen components and hooks** — `frontend/src/NoActionModal.tsx`, `frontend/src/useQueueCounts.ts`, `frontend/src/inbox/`, `frontend/src/layout/`, and the case panels `frontend/src/case/RecordHandlingPanel.tsx`, `ScopingTrail.tsx`, `CaseNotesPanel.tsx`, `RecordUploadPanel.tsx`, `AddToExistingCaseModal.tsx`. Deferred: these are component internals. Each route's screen is named in the [staff frontend screen map](architecture/staff-frontend.md#screen-map); the server rules they call are in [work queue](domain/work-queue.md), and the shell contracts are in [staff frontend](architecture/staff-frontend.md).
-- **Design, UX, and sourcing records** — `docs/ux/casework-uat.md`, `docs/ux/case-workspace-research.md`, `docs/ux/casework-rollout-readiness.md`, `docs/superpowers/specs/`, `docs/build-vs-buy.md`, `docs/plans/ux-processing-flow.md`. Deferred: these record the rationale and UAT for past decisions, or a proposed plan (`docs/plans/ux-processing-flow.md`, status "proposed", 2026-11-06), rather than current runtime behavior. Read them directly when a UX or sourcing question arises, and confirm proposals against source before relying on them.
+- [Architecture overview](architecture/overview.md): system map, owned-system boundaries.
+- [Staff frontend](architecture/staff-frontend.md): React and Vite workspace, routes, role guards.
+- [Configuration](architecture/configuration.md): bootstrap config versus district-tunable settings.
+- [GUI and agent parity](architecture/agent-parity.md): capability catalog and human-only handoffs.
+- [Google identity](architecture/google-identity.md): staff OIDC sign-in and keyless group lookup.
+- [Integration identities](architecture/integration-identities.md): service principals and least privilege.
+- [Personal access tokens](architecture/personal-access-tokens.md): attributed staff API tokens.
+- [Object storage and scanning](architecture/object-storage-and-scanning.md): scan-gated files and verified reads.
+- [Background jobs](architecture/background-jobs.md): beat schedule, watchdogs, recovery loops, staff alerts.
 
+**Domain**
 
+- [Requests](domain/requests.md): request model, lifecycle, single transition gate.
+- [Compliance](domain/compliance.md): the thirteen rules and how code and tests enforce them.
+- [Matter kinds](domain/matter-kinds.md): which law a case answers to.
+- [Initial response](domain/initial-response.md): RCW 42.56.520 initial-response plan.
+- [Case workspace](domain/case-workspace.md): per-request screen and stage rail.
+- [Work queue](domain/work-queue.md): ownership projection and Inbox.
+- [Record review and handling](domain/record-review-and-handling.md): review, redaction, media.
+- [Record facts and tags](domain/record-facts-and-tags.md): email facts and review tags.
+- [Trust ladder](domain/trust-ladder.md): sampled batch approval and intake closure.
+- [Decision batches](domain/decision-batches.md): agent proposals and human approval.
+- [Advisory AI](domain/advisory-ai.md): proposal-only AI assistance.
+- [Advisory evaluation](domain/advisory-evaluation.md): candidate model scoring.
+- [Knowledge pack](domain/knowledge-pack.md): district role accounts and search notes.
+- [Collection and Vault](domain/collection-and-vault.md): record-system routing and Google Vault.
+- [Footage](domain/footage.md): camera preservation, auto-hold, never auto-deny.
+- [Estimates](domain/estimates.md): fee and time estimates and the estimate letter.
+- [Fees and deposits](domain/fees-and-deposits.md): fee schedules and deposit gates.
+- [Installments and release](domain/installments-and-release.md): packaging, release, exemption log.
+- [Correspondence](domain/correspondence.md): requester mail, Gmail transport, drafts.
+- [Message templates](domain/message-templates.md): governed requester wording.
+- [JLARC reporting](domain/jlarc-reporting.md): annual metrics worksheet.
+- [NextRequest migration](domain/nextrequest-migration.md): legacy import and cutover.
 
+**Integrations**
+
+- [MCP](integrations/mcp.md): stdio read client and hosted attributed tools.
+- [Staff CLI](integrations/cli.md): token-authenticated command-line client.
+
+**Operations**
+
+- [AWS production deployment](operations/aws-deployment.md): the single CDK release path.
+- [Deployment and Compose overlays](operations/deployment.md): images, Compose layering, runtime config.
+- [Operator commands](operations/operator-commands.md): management commands and their guards.
+- [Backups](operations/backups.md): recovery layers and restore verifier.
+- [Testing and quality gates](operations/testing.md): test lanes, CI gates, quarantine, mutation testing.
+
+## Related sources
+
+- [`AGENTS.md`](../AGENTS.md): the rule index and repository map; `CLAUDE.md` imports it.
+- [`docs/development.md`](../docs/development.md): local setup and quality gates.
+- [`docs/compliance-rules.md`](../docs/compliance-rules.md): full text of the compliance rules.
+- [`docs/architecture.md`](../docs/architecture.md): original architecture spec, partly superseded by this wiki.

@@ -139,7 +139,7 @@ OVERDUE_MAX_PAGES = 40
 #: `subject`, `requester_name` and `requester_email` are here by the data
 #: owner's decision. A tool result leaves for the caller's model provider,
 #: and `subject` can be the opening of the requester's own wording (when
-#: `subject_source` is "description"), which can name a student. Hagel (CIO,
+#: `subject_source` is "description"), which can name a student. The CIO (
 #: data owner) signed off on 2026-10-19 that MCP tool results may carry all
 #: three; the sign-off is recorded in docs/phase-2-production-handoffs.md.
 #: The staff serializer still nulls requester contact for callers who are

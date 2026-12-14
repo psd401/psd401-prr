@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:ed58536878311a8572b95087ff86c9aa49e9738264c9b9f5303c55c5ced17501",
+  "claims": [
+    {
+      "id": "claim_c5041c7a9199406eb07ae61fe12456b3",
+      "statement": "The statutory due date for a public_records request is the fifth business day after its effective receipt date plus any tolled business days; business days are Monday to Friday excluding Washington state holidays and district closures read from the DISTRICT_HOLIDAYS setting on each computation.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/deadlines.py",
+          "version": "repo-file-v1:sha256:d2230b8005b236943e8921f3e7ca5f55e6ed450100e4711a799a666a034b4047"
+        }
+      ]
+    },
+    {
+      "id": "claim_c137bf538e764b38ab1178f209f0b87f",
+      "statement": "Receipt at or after 17:00 Pacific, or on a non-business day, rolls the effective receipt date to the next business day, and all hour and calendar-date reads are converted to America/Los_Angeles before use.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/deadlines.py",
+          "version": "repo-file-v1:sha256:d2230b8005b236943e8921f3e7ca5f55e6ed450100e4711a799a666a034b4047"
+        }
+      ]
+    },
+    {
+      "id": "claim_38da3716c27a4d2b9f104551c150fa90",
+      "statement": "The compute_statutory_deadline task sets the RCW 42.56.520 due date only for public_records requests and writes a status event recording it; FERPA and litigation matters never acquire this clock.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/intake.py",
+          "version": "repo-file-v1:sha256:7632bcf6003be7b66519e4d7911ae7256943e48791ba8de10aa3d9327fb35822"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py#L328-L345",
+          "version": "repo-lines-v1:sha256:46d5532b11dfcbe4626814cb8030ab2c6c0008292623677acb091e03a8def287:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhMTY1NjliNmZhZDY5NjNhMmUzMmFkOTk3ZDQ1MjJlZjJlNDM1NjJlMjg4OTZkZGVmYTI2Yjk5NjNkNGRiM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiYWQzZTZkOGRlMjVlNmQ0NmZmZWY0ZTRmN2IzOGQxZTIxMTExMWFjZWI3MjUxNWE3MjlhODI2YzIyMWU0NDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlZmE4MDM3NGEyODQ0YTIxN2U2NjQzNDkyOGUwMzE0MzExODJkNTgyMWM0ZmYyZmEwMzYzYzhlNDJlOWQ4MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a572f75b0c3c43a9a3511afccb3e29ba",
+      "statement": "Leaving CLARIFICATION for a public_records request adds the business days paused since the last clarification event to tolled_business_days and recomputes the statutory due date inside services.transition().",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py#L700-L722",
+          "version": "repo-lines-v1:sha256:d44f79cf80cbeb1c6745975d0f594cbd45fe2b62c1c534d3d1b21551b0d87590:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5OTAxN2I5YjFiMTBjMThmOTRmOTE4MTlkZjAyZmYyZDlhNDI1ODU4NjFhZjYwZmJmYTcxOGJiZmZhZWNhNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjYjU3Mzc1OTAxNGQ4NGY2ZTIyM2I0Y2ZjNDJjNzYyODlhZDg1ODM2ZjUwOGYzYmY1MTIyZTdhNzYyMWRhYjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBiYjg3NTBlNGY3M2IwYWU5OTRlZTI2YzU0YTEzZTE0MTE5NzJjMTFmNWRiMGY5Zjc4N2FhMmZkYjE4ZmNlNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4Y2ZmZTFjZGY5ZDU3N2ZiNWI0MWJjOGU4NGViOTkwMTMxMjNkZTdlNDhmNTk1MjhiNjg2MjY2MzJkNmRjYTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e7de0e82037f40f29b31562baa6e67a7",
+      "statement": "The initial-response plan is computed on read from delivery evidence and writes nothing; a draft, an approval, and a queued message never satisfy the five-day response, only the delivered state does.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py#L693-L698",
+          "version": "repo-lines-v1:sha256:1528c998fda902e4f7b6ce1036d120ae3e415726434dc984845ec10db073dd72:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGI4YjllMWVhZjU3MzNiNWYzYjdmOGE4ZDY4ODJjNzRlYTUwNWQ1MDliNzU0NTI1ODc5MDg1NmJlYzlkYzBkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFmYmEwNTI3YzM5NTNjNGI2ZTBlNWI1NzM5YmE4MzYxMmY4MDUzYmNkYzk0NjY3MzAxOTNjZDFkNTkwYjQwOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDc4ZTQ5ZjYwY2NmNTc1NDE5ODIzZmM3NDMxZTAzMTE4MWMzMjdlNjU4NmM1ZWY1YTdiOTQxNjY2NDVhNmE2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2MzNTI5NTJhZjVhZDY2MDBlZTYxNzAxMGUxMjBkNWU3YTA0OTAxZjIzMTBmYzg3OGU3ZmZhZjEwYzkwNDU4NCJ9"
+        },
+        {
+          "resource": "repo://apps/api/resources/requests.py#L840-L1019",
+          "version": "repo-lines-v1:sha256:867ab5cfc083de3895892c47f31cd3cffc147f4d7b21ca263630ff322d86d1ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4N2MxYTk0OWFjNWQ3MTg4YWMyZjFlNjhjZDczOGFhNzE2YzM0MGIyMWQ3ZTIxOTM0NTA1MDg3NTUyYzc2YTRkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4Y2M0YTdkMWNjNzk2YWJhM2U0NjcyMzMyN2Y1MTdlOWY4MTE5ODJkMjUwZjA3MDI5ODZlNGI1NzY0YWQ5NTg5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5MjM5ZGRiOWNlOWY1ZTk1NzNlZmQ1ODgxYjYxZjNlZGE2Mzg1ZWRhYmQ4MmIwZjBiMDlmZDM4NTg4MmU4ZWZmIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_9b8f59ef8eb640359e0675832068baf9",
+      "statement": "A request counts as initially responded when acknowledgment_sent_at is set, a legacy NextRequest first response exists, an InitialResponseAttestation exists, or an ACKNOWLEDGED or CLARIFICATION status event exists.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/models.py#L135-L147",
+          "version": "repo-lines-v1:sha256:1d963bfe47df32a808388086c8c1cd94b51fecb525a16dac65e61e4249c6b831:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NWFjNDA4OTg4NmQ2NTgxZTRjZGM1MmE3MTIxMTJlYjlhYjgyMmE2YTY3NGI0MDVjZjE3M2RkYWM4MzJmYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2YzgzMjI2ZWZjYzAwZWExMGM4YmZmZTc3YzVhNDA0OGEzNDZmYzdjYjE0MzAyZjNhZjQ1YzkxZjU0YmFkOWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5OGIwNjNkOWI0N2U2NTM3OTYyNTU3MmNjZTE5NzY2OWQ1NzY3ZTEyYzE4YmUwNzU2NTJiOGNkOTgxY2U4ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmODQxYWJjZDkyMGNiMjk3OWRlMWY3ZjhjZDM0ODc0NjFhMGU4YzQ1MTM0MGE3ZTIwZjM4NjNmY2Q0MWUwMmIifQ"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L321-L345",
+          "version": "repo-lines-v1:sha256:71e6f147b088937e3fc719eb10e576c18852303a27ac80e577d22743782ba025:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2NWRmMjRhOWMyYzEzYzg1MThlYzIyMDZmMzVlMDVkMmYyYTJiZmMwNTdiN2I0ZTBjNzQ3YmU4MGU0ZGRlYjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlOTQxY2I0NzIxNjA2YjYzNWE1MDNiNWNmMGExMTc0YTNjNjY5NTUwOTEwZjczOGFjMDVmMzIzNGRhNzllYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmNTMyZGZmYjc0Y2IyMGFiZjllMmU3M2Y2NzYxMDM4MjZmMmIxNGI4N2NjNTZmMDgyMDYwOWUwY2U0NmZmYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2MzA1NjA1ZTNiNWQyNzlkMzVkZWM1N2FjNzNhZTg3YzUyYWM1OWEzMzA4NWNkODY1ZjQxN2JiNTcyODE2NTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2f89a2a867b2436c840c4c47f87fd756",
+      "statement": "acknowledgment_sent_at is written by record_acknowledgment only after a correspondence delivery is confirmed, and the ACKNOWLEDGED transition must match that persisted timestamp.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py#L1808-L1830",
+          "version": "repo-lines-v1:sha256:519b6e6f8638a7ec91b63ccc7d7c9b666f8ad2833aee87189ac196d69bde5369:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjMTlhODMxZWNjNTA3NWZhNDlhYjRiNmQ5OWEzNjEwZDJlMDU5ZmQxNDgzZjg4YTEzN2RmMDUwMmEzZTVkMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5MDE1MWY5ZDI2NTIzZTZkODg1ODQ1YWRlMWE0ZWRjOWI0NjNhY2EwNTEwN2Y1NDRmOGFkODU1MmU0MWYyMDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkZGUyYWM5YzYzOTNjOTc2NmQ3ZmNlZmQ1YTRlOTQwMmVmMDVmMDhlMDIwMmI2NmE0NzcxMWM4YmU5ODk1MDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlYmU0ZGE5NzM5ODY4NjcxMmI5YWVhNmVjMjM4ZGQ2MzdmNDc1NjAwM2VmMmViODRjOWEwYzUzMTYzOTFmZTEifQ"
+        },
+        {
+          "resource": "repo://apps/records/services.py#L661-L680",
+          "version": "repo-lines-v1:sha256:690a9b0d13bdc87ba06100315b6ae6d0feb3f8cbe8fd064204d7200a4e4866a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwMzI1NDMxZTZjODNiZWZjNDQ5ZWI5YzQ3NzEzMTE5ZjFiZmE3ZGE3NTdmNDIzOGNkNjE4ZDk5YmQzNDEzNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwZWViNTEwODlkYmRkNzE1YTE3YTlkZmNiYjA4ZTJjYjE1ZTZjY2M3NjNmZjU1NmUwMWQ5ODRmMDgyOTliMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmZGJhNzE1YjNjN2U5NTc3NDBjNjZmN2NlOTlmOTQyMzBlOGIyOGYyNmQ1OGRiNjI1YWM0NjBiYTFkMTRiNTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExNWNmY2U2MTcwODA1NjQ5MGI5YmI2NTFiZDQ3YTk3MDUwMTcwZjI3Y2UzNTQxOTZkZTE5OTkwYzNhZTJmYzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9e323f6fdfed4d99a8a244ea01feedd2",
+      "statement": "A closed public_records request with no first response on record reports terminal_unverified, while only CLOSED_NON_REQUEST reports the settled terminal_excluded state; merged duplicates report merged and non-public-records matters report not_applicable.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py#L840-L1019",
+          "version": "repo-lines-v1:sha256:867ab5cfc083de3895892c47f31cd3cffc147f4d7b21ca263630ff322d86d1ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4N2MxYTk0OWFjNWQ3MTg4YWMyZjFlNjhjZDczOGFhNzE2YzM0MGIyMWQ3ZTIxOTM0NTA1MDg3NTUyYzc2YTRkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4Y2M0YTdkMWNjNzk2YWJhM2U0NjcyMzMyN2Y1MTdlOWY4MTE5ODJkMjUwZjA3MDI5ODZlNGI1NzY0YWQ5NTg5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5MjM5ZGRiOWNlOWY1ZTk1NzNlZmQ1ODgxYjYxZjNlZGE2Mzg1ZWRhYmQ4MmIwZjBiMDlmZDM4NTg4MmU4ZWZmIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_d3842f0ff4c94994ac846b47a1301902",
+      "statement": "The auto_acknowledge_safety_net task runs hourly at minute 30 in the configured Celery timezone, reads the AUTO_ACK_SAFETY_NET setting with raise_on_store_error=True, returns without queuing when the switch is off, and fails the run visibly when the settings store is unreadable.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py#L685-L702",
+          "version": "repo-lines-v1:sha256:1ee8f324f80e3e3d6b098eae50cba7c78679b316ec82a519ec327a12a6135280:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkOWNlMTU5OTQyODk2MzVjMDY1OTVhZDNkMDQ1ZjIyNjZiMzM3ZGIyMWZhZTFlNTM1N2EwMGQ2ZGU4ZDFkOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MzM1ZDMzYjUyODEyOGQ2MDZhZWYxZjExN2M4ODNjMjA3ODk2NjQ1MTE1OTA0YTBlYjdhOTJjNDdjMTUxNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlZmE4MDM3NGEyODQ0YTIxN2U2NjQzNDkyOGUwMzE0MzExODJkNTgyMWM0ZmYyZmEwMzYzYzhlNDJlOWQ4MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmMjI2YmRiMmE2ZTg1MTAwNjBjNTE1YjdmMjY0ZmFjYzRhMmM4NGIzYTkxZmM1MWEzNDRjNGUyYTU4MzM5YmEifQ"
+        },
+        {
+          "resource": "repo://config/celery.py#L46-L49",
+          "version": "repo-lines-v1:sha256:5d101de22203726c51e4b445b0fe9c56adb20e99085740805e2a7b8650105c69:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDYwNzQxYjk4NDcwNTIxYWNlNTI5MzRiM2EzZTlhOGM3YThjY2ZkOWI5M2UyYmY1ZjhiMjA2NDc2Y2NlYWM1NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2VhOTRkZGY5Zjc5MmRjMDIwNjczOTQxMzA4N2E2YTgzZWM1YmExODk4ZDU5YzNiZDc1YThlMTAzNzFlZWZhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWE1MjI2NTM5MDJlNmE0ZTg2YTJiNTBmYWY4MzA2ZDNkMTRmMzRmNDc1ZjA3NjQ0ODQ5YTkxODU3NjBmZjMzNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9761ded3a8ab4a4ea3aa2203adfc05ef",
+      "statement": "The day-5 safety net selects public_records requests still awaiting a first response whose statutory due date is today or earlier in Pacific time and that are not terminal, ordered by due date, and queues an automated acknowledgment for each through queue_automated_acknowledgment.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py#L703-L745",
+          "version": "repo-lines-v1:sha256:dc3a96259a465a25e3626288c465d87d94ab7b94e09a1dee66c6e98d3b9c6ad5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNWM4MjYzMmZjODJkNGIyYzM0MGY0MjU1OGJhM2RmYTMxYzc2NTVkZjZmY2MxNjhiNGZkY2U1N2ZhYzYwNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhY2QyZGYxY2UyNGIzM2FmOTdhMDRkMTllNjg2YWQ4MGRlZGYxNWE0MWNhNWIzYTRkMWRkYTU0NWVjOWUxZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1ZjU2ZmRkYTg3ZTY0ZWM5MGRiZmJhZjdhYzk1YTFmMzYwZGI0MTY0MDc1NTc0MWE1ZWVmMzAxYmJiMGU5ZTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1MWE4ODAyMzc0NDJkZjVkOTAwMDYxMzg1MmI5OTg3MWJjNTAyYjY2NGU3OTRjZmM1ZmYyZDFlMDEyNTU2MmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_beff9cf58335409cbf383b79e2172793",
+      "statement": "queue_automated_acknowledgment drafts, approves, and queues an acknowledgment with no human actor and automated=True, and requires PRR_CORRESPONDENCE_AUTOMATED_OUTBOUND_ENABLED; when that gate is off the raised AutomatedOutboundDisabled is a ValidationError that the safety net reports as AUTO_ACK_BLOCKED.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/services.py#L3603-L3660",
+          "version": "repo-lines-v1:sha256:485a0909ea706cc73064cc7f1f59b30a164a873893a2d5c30c396a9e02e3614c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2NzA0MThmNzEyZTJlMjcwOTlkNzUxMTVkMDg2MDFjNTgzYzUwZTViZWE3NmM1OTY4NWJjOTlmNjBkZTE1MjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4MzNmODZjOWY4YWU0ZGUzMzQzMGRlOWVlMzNmM2IyZjE3MzllZTFlZjQ1YjMxMDMwZGM3YTQxZGExMDY4YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzZjc4OGFlYzljOTBkODMxNjQ5NDc3MzJlNzZiM2VmZWM0YWYzYjVkYjViOTA1ZjhhOGFiMWMxYzU4YzBkYzkifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/services.py#L445-L447",
+          "version": "repo-lines-v1:sha256:5694c008ad023ec05539caa8a5d07544c7b21a45cc151b21e4f2fac49cd49963:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTM4NmFmNzU5ZTQ4M2VjMmE5NDIzNjkyMWVhNzk3N2U0MTI5NjQxYTg3ZjljMjkyNzAzNzFlOTNiZjdiN2NmYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGE0Y2ZhYTUxM2E5NDk5MzMwNDExNjk3NDRmODM3MjYxOGMxNDNmODdmMjFjNDAzMjc3NmI5OGJlZTU0MDg4MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjllNmNkMzlhYjdmMDY4MGEyOWQwNDc0MDVmZjQ4YjNiNjBiODI5NGNmNDY3NjQ0NjBjMzI5Nzc1NWM1ZTRiZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjg5MzYwZTRkN2FhYjVjYjEyODc0NTZlMDYyNDEwNzdiMWM0Y2M2NjVhNmYwZDhjMmJhYWNhYWYxZDVjNWViNyJ9"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py#L723-L745",
+          "version": "repo-lines-v1:sha256:e8e21d18f8fa45ba8b35ec1e4248f8aaf23e26857a67eb2cb7a231fa30d029a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkMmM1YWVjM2FmN2FjOGRiYmE2ZjQ3ZjMyMGNlNTRiMTg0ZGNmODA5MGIxNGU0ODBkMTAxYzMyYjI4NTEzMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhY2QyZGYxY2UyNGIzM2FmOTdhMDRkMTllNjg2YWQ4MGRlZGYxNWE0MWNhNWIzYTRkMWRkYTU0NWVjOWUxZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkMGQxNWFjMDU5NThiOGEwYzlhYmU5OTNkZTVjNjk5YzI3NWMwODg0ZTQ2ZjU4MzcxNTVmZTVlMzY1NDEwOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1MWE4ODAyMzc0NDJkZjVkOTAwMDYxMzg1MmI5OTg3MWJjNTAyYjY2NGU3OTRjZmM1ZmYyZDFlMDEyNTU2MmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b34f30b7de4d4099b6a340c26a85ba65",
+      "statement": "AUTO_ACK_SAFETY_NET is an in-app setting changed by an Application Admin from Configuration > District settings with a written reason and no redeploy; its environment default is false and its registry consequence states that off means no automatic day-5 acknowledgment.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/registry.py#L186-L199",
+          "version": "repo-lines-v1:sha256:d92575c639dbdd0f3c81b2000ed22e2d354fc37c7ccffad9b723b8d0a93d2cfb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MzNkMGVhOWVjZjJmMzljOWE1MDQwNzM5NWVlNDExNzJmZTY4MmM5Yzg4NWEzNTA4Zjc1YmRlZTE1MWVmZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0OWQ4ZjkxZDJmMWE4N2NiNTgwNWM3ZjQ3NjYwMDI1ODk4NGU4ZDIxNGYyYWNjMGFkZDdmNzEyODY1MDk5MzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4YzMyMWRmYjlkNmQzOGU1ODU1Mjc3Yjg2NmVhNzk1ZGIxZjFlMDE4Y2I4OGNlYjc2YjY4MzIxOTEwYzYzOTAifQ"
+        },
+        {
+          "resource": "repo://config/settings.py#L498-L503",
+          "version": "repo-lines-v1:sha256:b2325b1df1737de8a78edfffcba252273afc39d42de3d3548a214af4aa33b52b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGZhNjYwZjdjNzg5NTU3MjY2NWYyOTE3NjE5NDdhNGM1NDk1ZTRkZjA4ZmE3NDEzZTU1MjJmMThiN2RhNGE1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjRmZWM0YzQ5YWFkYmFlYmU0NjY4MjlkMDE4NzFiNWZjNDMxZmQ2YjIwNDQ0OGE5NTUyMTJjNzUxZDM0NTRlMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDI3NWI4ZmY4YWU0YzJjNGJhZjA4MGQxNDBjODgyNjQ5YWM2YzEzMjc3OTA1NTdjNDcwODEwYTNjNGVkMzVkMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWU1MWRmMTJkNDkzN2IxYmUwNDRlYWQwMTdhYzU2Y2JmMWU5ZmY1YjMyOTNlMDM5Mjc3NDk5M2RhNTkwYmNjMiJ9"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md#L43-L50",
+          "version": "repo-lines-v1:sha256:22071523ac8462a884fbcd14d50e13e2f41191e18170e55cbefaeb54e1aae334:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDliZjY4ZTdjYWJkYzRkOGJiZWIzODEyY2Y1OGExYWE3NWVmMzQyMTcwZDJmNzQ0MzM2M2UyNjcxYmE3Mjg1OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDRmM2U0NmM2NDVjM2YzYzU1YTkwMmE2YjM3MDI3YTI0NjY1YjBjZmM3ZWYxYjg5YjU3ZmIwNTNhYTNkYWNkYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDVjYzMwMDU3ZWRmMzk0NTkyYTljZmZiMjNlYzcyMTA2ZWQwYzM4MDY5MjI5ODAzYWE1YTJlYWNjNjkwYzViMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGYxYTRkNDgyNmY2NDc1MmU5ZmIwMTBjODcyNmQxYWJkMDZjZGJkYTkzMmJlNTFkMTgxZTZmZDgxNzFkY2VhYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a509463134e648368c2f84858eadc59b",
+      "statement": "Under Rule 6 the safety-net acknowledgment is the only automated requester-facing acknowledgment, and the submission receipt is a separate non-statutory message that cannot set initial_response_delivered, change status, or satisfy the day-5 response; the AST guard test_no_automated_path_exists enforces the boundary.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L694-L700",
+          "version": "repo-lines-v1:sha256:e6b4061961c193174ff2c456503457b57435956f67acee0dc3ad5562734ed6d2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVhMTU3YWIyMTc5NTAxZTQzNTFiNzE2MTQ2OGJmM2QzMDQ2NWY4ZjdmOTFkYzZhOTE3MjdlM2ZkMmU3NjY2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTBiOTBhZjJkMGY1ZjBlYWM3YTMzMTYyMjcwNmMyZjBmYzI5ZmIzODQyOWQzNWM0NTQ2MGQ0ZmVlODE0ZDdiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjI0ZGU4ZGJjNThiYjIyZGM0MjM2OGU4NjcxYzI2YmE5ZDU0ZWFmYTNlYTk5YmRjMzY3ZmVmYWI5MmEzMTY5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmYwNDE0MTE1NTk2YjFhYjFmNGFiZTc1ZjRiOWJhOTEyNWFiNGNjNTllZmQ4NGM3ODc1OTI3NWM3YmJkMTlhYSJ9"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md#L43-L60",
+          "version": "repo-lines-v1:sha256:0ee9e3a97b711f3abb57f9e31ecfe5a96f9bb3dc400b14aed826c273da371eb1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5YmY2OGU3Y2FiZGM0ZDhiYmViMzgxMmNmNThhMWFhNzVlZjM0MjE3MGQyZjc0NDMzNjNlMjY3MWJhNzI4NTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1Y2MzMDA1N2VkZjM5NDU5MmE5Y2ZmYjIzZWM3MjEwNmVkMGMzODA2OTIyOTgwM2FhNWEyZWFjYzY5MGM1YjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhMzkyOGIwOWJmNGQ4NDZiZjZlZWE4ZDFhMWYyYTM1YWM0ZGIxZGEwMmU1MGIzYTdmNTczOGQ3YTRkNjcxMjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_daf44e852877400e8899706a8b6bbe7d",
+      "statement": "The deadline_watchdog task runs hourly and notifies officers before and after the statutory due date using business_days_between, but it does not queue or deliver any correspondence.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py#L441-L470",
+          "version": "repo-lines-v1:sha256:441b66231a36b29eed908af45a7f3ff1ee8d80f1d78f5018e25ae0a02171dcb1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZmU2ZjFmODM1OGQ0MzZjMGY2NWU0NTUwMTRkNTk0YmY4MjFhOTAwYmI1MWQyNjQyMjNlMDVmYWE5Mzg2ZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ODkzZDZlNzc3MGUyMWYwMGYzMjhhOGZmYmFjODlhZWMwYTUzNDVlZjMzZDI0OTA5NmI4ZDAyOGMyNTZiNjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyMWU0ZjY5N2RiNTdjM2ZlNzAxMzExMDQyMjQ1M2FjZjVkM2JhMTk4NjFmNDUyMTI5OGZmOWE5MDMyZDQ1Y2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0NjVlYmE3NDc0M2UxZWRmYmIxY2QxMmUyZDk2OWExMjlmZjBkMTNiZDZiODRiNjk3YmUzOGNhZGQ0YTczZDQifQ"
+        },
+        {
+          "resource": "repo://config/celery.py#L12-L16",
+          "version": "repo-lines-v1:sha256:fbd712e81283132ef4eb87b89a575cc01d8192e95b5ef0ef18a54ef43579384c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQ0NTkwZWE3MjIwOGZmYTA4Mjk0MmM1MGM4MDYwZGY4MTFhYjQ3OGYxOGUwMWNkZmI3Zjk0YmUzMDFiNzI0NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjMzYmJkMmM0ODJkZWVhNDkyZjc2YzU2NTY4OGVlNTEwYzljZjgzMjkwZjRkNDFhZDllZjliNmUxOThlODFmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGRmYjY5ZTQwYTBjNDBkZTYyMTkyODc4Yzg5Mjg5NTY0MDM2M2M3MWRlODA3YTUyNmNmMjM3ZjRhYmZlMWY2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTgyOWMzYTQ0ZjE0ZDBkMGViZjA1YWY0MDk0YzZhZDkyOWYxOTU4ZGIzMmZkOWI0MThjODY4NWM0OWRlOGQ1NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_11691e1db2374650a3770c4025d0db78",
+      "statement": "Once a response is delivered, next_response_due shows the estimated completion date if recorded, otherwise a 60-calendar-day district working target from the delivery day, labeled as a target rather than a statutory date.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/response_due.py",
+          "version": "repo-file-v1:sha256:1758ea8058a3b98c5e96c5a258eedf609c3c8efde3f236a24d49ead23d143f0c"
+        }
+      ]
+    },
+    {
+      "id": "claim_346f6d06bfe64222b89475ee9e26c3ec",
+      "statement": "The staff frontend's statutory helpers color attention-required and held-automatic states red, queued and merged or excluded states neutral, and return no outstanding step for delivered, terminal_excluded, terminal_unverified, or the provider-owned deliver step.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/statutory.ts#L38-L102",
+          "version": "repo-lines-v1:sha256:84b0a39e4677f9cee4e76324daf9f875c6e0bc7e6274245a677caf92d73a5efd:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3MDVhZTBmNzc4ZDBmNDc0ZDI2ZDQzMTNhYmQ0YzE5NmExYzczNGRiMTJjOGJiMjU2YTU3NDgxZTlhZDUyNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

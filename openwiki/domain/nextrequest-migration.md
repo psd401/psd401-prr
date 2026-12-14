@@ -16,6 +16,43 @@ openwiki:
     - "Live triage and preservation run only through an explicit per-request activation."
     - "A source ID can be imported once; a repeated identical plan returns the existing batch."
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_nextrequest_migration apps.records.tests.test_nextrequest_files --settings=config.test_settings"]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-9477d44d94aa5a77d785e98e
+    resource: repo://apps/records/legacy_timeline.py
+  - id: openwiki-source-815320cbeef0d86bf7b515ef
+    resource: repo://apps/records/management/commands/activate_nextrequest_import.py
+  - id: openwiki-source-943b89b74d7c90ebe2b993d4
+    resource: repo://apps/records/management/commands/annotate_legacy_response_gap.py
+  - id: openwiki-source-362c3a7eecf0dd355683a919
+    resource: repo://apps/records/management/commands/attest_external_initial_responses.py
+  - id: openwiki-source-5246164a8ddf086df0ebd9d3
+    resource: repo://apps/records/management/commands/audit_migrated_case_status.py
+  - id: openwiki-source-4d29c5ca79fc617dbe7537d2
+    resource: repo://apps/records/management/commands/check_nextrequest_cutover.py
+  - id: openwiki-source-3869138896b6b3064cb27b4b
+    resource: repo://apps/records/management/commands/import_legacy_timeline.py
+  - id: openwiki-source-dead7bc3774fd74c7392c436
+    resource: repo://apps/records/management/commands/nextrequest_import_files.py
+  - id: openwiki-source-cd7dab8633140ac49bf170b7
+    resource: repo://apps/records/management/commands/nextrequest_import.py
+  - id: openwiki-source-c882f66c860e096f999d0c36
+    resource: repo://apps/records/management/commands/record_document_reconciliation.py
+  - id: openwiki-source-6de9acb0c284820b4340dc08
+    resource: repo://apps/records/management/commands/record_vault_scope.py
+  - id: openwiki-source-7090e2de47c614e3bcfa8bb8
+    resource: repo://apps/records/management/commands/retire_closed_case_inbox_rows.py
+  - id: openwiki-source-5a564d20f9d824fefee7394e
+    resource: repo://apps/records/nextrequest_files.py
+  - id: openwiki-source-11bc3834fe7b3710a4407922
+    resource: repo://apps/records/nextrequest_migration.py
+  - id: openwiki-source-523e968c38ffb7bfe320c53c
+    resource: repo://apps/records/services.py
+  - id: openwiki-source-35494b76eb8175edaa7c84ec
+    resource: repo://docs/nextrequest-migration.md
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
 # NextRequest Migration and Legacy Import
@@ -56,8 +93,9 @@ pure. It:
   computed over the rows and issues.
 
 A plan with issues is not ready. The management command `nextrequest_import` is a dry run
-by default. Committing requires `--commit` together with `--expected-plan-sha256` for the
-reviewed digest, and it takes the operator through `--operator`.
+by default and exits nonzero while any row is blocked. Committing requires `--commit`
+together with `--expected-plan-sha256` for the reviewed digest. `--operator` must name an
+active staff user, and the commit then requires current Records Officer authority.
 
 ## Committing
 
@@ -68,6 +106,11 @@ refuses source IDs already imported by another plan. A committed batch is record
 `LegacyRequestImport` link back to its source ID, and the statutory due date computed by
 [`deadlines`](compliance.md). Repeating the same plan returns the existing batch and
 creates nothing new.
+
+Each committed case also receives timeline `StatusEvent` rows: the import record, the
+statutory due date, and either the historic initial-response event or a response-gap note.
+A case with source attachments gets a note saying those files were not migrated. Restoring a
+non-received workflow status goes through the canonical `transition()` service.
 
 Commit creates local rows only. It does not queue correspondence, notify a custodian, or
 start an external hold. Historical timeline notes and response annotations are separate,
@@ -104,32 +147,41 @@ The `check_nextrequest_cutover` command prints this report for a source and mapp
   (`nextrequest_import_files`, dry-run unless `--commit`). It expands archives within depth
   limits, rejects path-traversal members, and hashes and scans each file before it is
   stored as a record or an intake attachment (`_sha256_file`, `_scan_or_fail`).
-- **Timeline notes.** `legacy_timeline.py` (`import_legacy_timeline`) plans dated history
-  notes for each case. It is dry-run unless `--commit`, and the import does not change a
-  request's status. When a later message contradicts a response-gap note, a correction note
-  is added, and the original note stays in place.
-- **Response gaps.** `annotate_legacy_response_gap` adds an explicit statement for a
-  migrated case with no recorded first response. The note never asserts that nobody
-  replied, and running it twice does not duplicate the note.
+- **Timeline notes.** `legacy_timeline.py` is run through the `import_legacy_timeline`
+  command with a harvested JSON file. It plans dated history notes for each imported case
+  and is dry-run unless `--commit`. Entries are appended as `StatusEvent` rows only. The
+  import never edits a request's description, never rewrites an existing `StatusEvent`, and
+  never changes a request's status. Re-running the same harvest adds nothing, because
+  duplicate notes are detected by exact text. When a later message contradicts a
+  no-response note, a correction note is appended and the original stays in place. Notes
+  that change what an officer must do (the response-gap, correction, and retained-attachment
+  notes) are flagged so a bounded, recency-limited timeline view still shows them.
+- **Response gaps.** The `annotate_legacy_response_gap` command adds an explicit statement
+  for each migrated case with no recorded first response, for cases imported before the
+  importer wrote that statement. The note never asserts that nobody replied. Running it
+  again does not duplicate the note.
 - **Initial-response attestation.** The `attest_external_initial_responses` command lets a
-  Records Officer record a first-response date that the source system shows but the
-  migration cannot reconstruct. Its statement is append-only, and it starts the
-  response-target clock ([requests](requests.md)).
-- **Vault search scope.** `record_vault_scope` writes the Google Vault searches that
+  Records Officer record a first response that went out through another channel and that
+  the migration cannot reconstruct. It accepts a CSV, the NextRequest closure archive, or a
+  blanket `--remaining-migrated` statement. The statement is append-only and is recorded
+  through `record_external_initial_response()`. That service sends nothing, changes no
+  status, and starts no response clock. It refuses a case that already has a first response
+  on record. The command is dry-run unless `--commit` ([requests](requests.md)).
+- **Vault search scope.** The `record_vault_scope` command writes the Google Vault searches that
   produced the source system's exports onto each migrated case timeline. Those searches
   survive only as export-bundle names, so the note records the named searches and the
   custodian mailboxes they covered. It says the scope is partial. Search terms and date
   bounds are not recoverable and are not invented. The command is dry-run unless `--commit`.
-- **Document reconciliation.** `record_document_reconciliation` writes a per-case count of
+- **Document reconciliation.** The `record_document_reconciliation` command writes a per-case count of
   what the source system held against what migrated. It separates loose uploads from
   export containers that were deliberately left out, so a district can state the number
   of files it chose not to move. It is dry-run unless `--commit`.
-- **Inbox cleanup.** `retire_closed_case_inbox_rows` is a one-time repair. It retires the
+- **Inbox cleanup.** The `retire_closed_case_inbox_rows` command is a one-time repair. It retires the
   requester-email Inbox rows (`INBOUND_REPLY` and `EMAIL_INTAKE` work items) still waiting
   on cases that closed before closure started retiring them. It applies the disposition
   `handle_case_inbox_items` would have applied, attributed to the `--actor` Records
   Officer. It is dry-run unless `--commit`. See [work queue](work-queue.md).
-- **Status audit.** `audit_migrated_case_status` only reads. It lists migrated cases in a
+- **Status audit.** The `audit_migrated_case_status` command only reads. It lists migrated cases in a
   terminal status, and terminal cases with no first response on record, for a person to
   review. It changes no status and writes no `StatusEvent`. Corrections go through
   `services.transition()` as reasoned, per-case decisions ([requests](requests.md)).

@@ -1,26 +1,58 @@
 ---
 type: Domain
-title: District Knowledge Pack
-description: The Records Officer's knowledge pack that the request-intent advisory reads - role-account mappings with dates, noise senders, and per-system search notes. Covers the three models, the audited staff API, how the advisory input is built and truncated, the Knowledge screen, and what the pack may never change. Read before editing the pack, its API, or the intent advisory input.
+title: Knowledge Pack
+description: The Records Officer's knowledge pack that the request-intent advisory reads - role-account mappings with dates, noise senders, and per-system search notes. Covers the three models, the audited staff API, how the advisory input is built and cut to budget, how the pack is fingerprinted, the Knowledge screen, and what the pack may never change. Read before editing the pack, its API, or the intent advisory input.
 tags: [domain, knowledge-pack, advisory-ai, records-officer, audit, configuration]
-timestamp: 2026-11-04T00:00:00Z
 openwiki:
   roles: [domain, integration, architecture]
   change_kinds: [knowledge-pack, advisory-input, staff-api, audit]
-  source_paths: [apps/records/models.py, apps/records/migrations/0051_knowledge_pack.py, apps/api/resources/knowledge.py, apps/records/advisory_ai.py, apps/api/capabilities.py, apps/api/urls.py, frontend/src/pages/Knowledge.tsx, frontend/src/nav.ts]
-  symbols: [KnowledgeRoleAccount, KnowledgeNoiseSender, KnowledgeSystemNote, KnowledgeRoleAccountSerializer, KnowledgeNoiseSenderSerializer, KnowledgeSystemNoteSerializer, _AuditedKnowledgeViewSet, _unique_race_as_validation, _request_intent_context, _build_advisory_input]
+  source_paths: [apps/records/models.py, apps/records/migrations/0051_knowledge_pack.py, apps/api/resources/knowledge.py, apps/records/advisory_ai.py, apps/records/scoping.py, apps/api/capabilities.py, apps/api/urls.py, frontend/src/pages/Knowledge.tsx, frontend/src/nav.ts]
+  symbols: [KnowledgeRoleAccount, KnowledgeNoiseSender, KnowledgeSystemNote, KnowledgeRoleAccountSerializer, KnowledgeNoiseSenderSerializer, KnowledgeSystemNoteSerializer, _AuditedKnowledgeViewSet, _unique_race_as_validation, _request_intent_context, _build_advisory_input, advisory_input_sha256]
   test_paths: [apps/api/tests/test_knowledge_pack.py, apps/records/tests/test_advisory_knowledge.py, frontend/src/pages/Knowledge.test.tsx]
   invariants:
     - "Only a Records Officer can read or write the pack; the read-only agent identity is refused on every endpoint."
     - "Every create, update, and delete writes exactly one audit row named knowledge.<entity>_<verb>, in the same transaction as the write, with before and after snapshots."
     - "The pack is advisory input only. Nothing in it routes a request, places a hold, starts a collection, or reaches a requester."
     - "Only active noise senders are sent to the model. Each record system's slug, name, and keywords are always kept when the input is cut to fit."
-    - "A context that does not fit the input budget is cut and the run is marked truncated; an edit to the pack changes the input fingerprint."
+    - "A context that does not fit the input budget is cut and the run is marked truncated; an edit that changes what is sent changes the input fingerprint."
     - "A record system has at most one search-notes row, and re-seeding the system registry never touches it."
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_knowledge_pack apps.records.tests.test_advisory_knowledge --settings=config.test_settings"]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-7186cedf8dd9a024723fe541
+    resource: repo://apps/api/capabilities.py
+  - id: openwiki-source-0bd23b64b1e1e9045834e2a1
+    resource: repo://apps/api/resources/knowledge.py
+  - id: openwiki-source-0715316febd1afbb0b9ad176
+    resource: repo://apps/api/tests/test_knowledge_pack.py
+  - id: openwiki-source-a076f7a2a2aa9cd04138bd1d
+    resource: repo://apps/records/advisory_ai.py
+  - id: openwiki-source-6f43a274fe7cc9d633a5e738
+    resource: repo://apps/records/exemption_logs.py
+  - id: openwiki-source-f0166d583e06c086abaf00a1
+    resource: repo://apps/records/migrations/0051_knowledge_pack.py
+  - id: openwiki-source-852c95854b1a353a4176cbe4
+    resource: repo://apps/records/models.py
+  - id: openwiki-source-68353ffeab71f6d15faf0577
+    resource: repo://apps/records/scoping.py
+  - id: openwiki-source-dc1639a763c7bb8f7a32d7b4
+    resource: repo://apps/records/tests/test_advisory_knowledge.py
+  - id: openwiki-source-b29acd87238b24577ade73bb
+    resource: repo://docs/advisory-ai.md
+  - id: openwiki-source-dcaf88e74f4edde4b525f0b9
+    resource: repo://docs/compliance-rules.md
+  - id: openwiki-source-454c9bcdde0b77b35e0fc994
+    resource: repo://frontend/src/App.tsx
+  - id: openwiki-source-07bbd86ea5bb5a1bc5f59fde
+    resource: repo://frontend/src/nav.ts
+  - id: openwiki-source-f2e21e96283bbe4a8204caaf
+    resource: repo://frontend/src/pages/Knowledge.test.tsx
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
-# District Knowledge Pack
+# Knowledge Pack
 
 The knowledge pack is what a Records Officer knows and the intent advisory cannot
 work out from a request alone: who held a role and when, which senders are district
@@ -28,10 +60,19 @@ mass mail, and how each record system is actually searched. The request-intent
 advisory reads it to scope a search the way the officer would. The pack is advisory
 input only. It never routes a request, places a hold, starts a collection, or
 reaches a requester ([compliance](compliance.md), [advisory AI](advisory-ai.md)).
+Rule 11 of the compliance rules keeps every advisory output non-applying, and rule 6
+limits requester-facing automation to two paths, neither of which reads the pack
+([compliance rules](../../docs/compliance-rules.md)).
+
+The pack holds no statute or rule citations of its own. Its entries are operational
+facts the officer enters. The legal citations that appear elsewhere in the system,
+such as the RCW 42.56.210(3) exemption log, are produced from separate records and
+do not read the pack (see [Relationship to other records](#relationship-to-other-records)).
 
 The pack is maintained from the Configuration > Knowledge screen. It is a separate
 store from the system registry, so editing it does not change how a request is
-routed to a system ([collection and Vault](collection-and-vault.md#the-system-registry-and-triage)).
+routed to a system. Rule 8 keeps routing with the registry
+([collection and Vault](collection-and-vault.md#the-system-registry-and-triage)).
 
 ```mermaid
 flowchart LR
@@ -52,13 +93,13 @@ All three models live in `apps/records/models.py` and were added by migration
 
 | Model | Holds | Constraints and notes |
 |---|---|---|
-| `KnowledgeRoleAccount` | A role (free text, up to 200 characters), the district account that held it, an optional start and end date, and a note | `knowledge_role_account_range_ordered` refuses an end before a start. Either end may be open. |
-| `KnowledgeNoiseSender` | A sender to exclude: kind `domain`, `address`, or `list`, a value, a note, and an `active` flag | Unique on `(kind, value)`. The value is normalized to lowercase. |
-| `KnowledgeSystemNote` | The officer's search notes for one `RecordSystem` | One-to-one with the system, protected from deletion of the system. Kept apart from the registry, so re-seeding never touches it. |
+| `KnowledgeRoleAccount` | A role (free text, up to 200 characters), the district account that held it, an optional start and end date, and a note of up to 500 characters | `knowledge_role_account_range_ordered` refuses an end before a start. Either end may be open. Ordered by role, then start date. |
+| `KnowledgeNoiseSender` | A sender to exclude: kind `domain`, `address`, or `list`, a value, a note, and an `active` flag | Unique on `(kind, value)`. The API lowercases the value before it is checked. |
+| `KnowledgeSystemNote` | The officer's search notes for one `RecordSystem` | One-to-one with the system through `on_delete=PROTECT`, so the system cannot be deleted while notes exist. Kept in its own table, so re-seeding the registry does not change it. |
 
 A role account answers questions such as "who held this role during the dates the
 request reaches", which is how the advisory identifies the mailbox to search. The
-account address is a field the officer enters; it is not derived by the code.
+account address is a field the officer enters; the code does not derive it.
 
 ## Staff API and audit
 
@@ -69,52 +110,97 @@ the module and calls its `register()` like every other resource module.
 - **Access.** `allowed_roles` is `RECORDS_OFFICER` only, and `allow_readonly_agent`
   is `False`. The pack names staff accounts, and editing it steers what the advisory
   proposes, so neither direction is open to a read-only identity. Every endpoint
-  refuses other roles (`test_every_endpoint_refuses_anyone_but_a_records_officer`).
+  refuses other roles, and the read-only agent token is refused on all three
+  endpoints while it can read an ordinary staff resource
+  (`test_every_endpoint_refuses_anyone_but_a_records_officer`,
+  `test_the_read_only_agent_identity_cannot_read_the_pack`).
 - **Writes.** `_AuditedKnowledgeViewSet` runs each create, update, and delete in one
-  transaction with one `AuditLog` row. The action is `knowledge.role_account_created`,
-  `knowledge.noise_sender_updated`, and so on, with `before` and `after` snapshots
-  from `_role_account_snapshot`, `_noise_sender_snapshot`, and `_system_note_snapshot`.
+  transaction with one `AuditLog` row, named `knowledge.<entity>_<created|updated|deleted>`
+  (for example `knowledge.role_account_created`, `knowledge.noise_sender_updated`).
+  Create records an `after` snapshot, update records `before` and `after`, and delete
+  records `before` only. The snapshots come from `_role_account_snapshot`,
+  `_noise_sender_snapshot`, and `_system_note_snapshot`. This is the append-only audit
+  rule from compliance rule 4.
 - **Concurrency.** `_unique_race_as_validation` turns a database unique-constraint loss
   into the same validation error that a duplicate check would give. The rollback
   leaves no audit row.
-- **Validation.** Noise-sender values are checked against their kind. A domain must be
-  an exact DNS name, an address must be an email, and a list accepts its posting
-  address or a domain-shaped list ID. Duplicates are checked on the normalized value.
-  A system note cannot move to another system after it is created.
+- **Validation.** Noise-sender values are normalized to lowercase and checked against
+  their kind. A domain must be an exact DNS name, an address must be an email, and a
+  list accepts its posting address or a domain-shaped list ID. Duplicates are checked on
+  the normalized value. A role account's end date may not precede its start date. A
+  system note is bound to its system when it is created and cannot move to another
+  system on update.
 
 These writes are catalogued as `knowledge.*` rows in the capability catalog
-([agent parity](../architecture/agent-parity.md)), all limited to the
-`/configuration/knowledge` screen.
+(`apps/api/capabilities.py`), all limited to the `/configuration/knowledge` screen.
+Compliance rule 10 requires every staff-UI outcome to have such an agent-accessible
+primitive ([agent parity](../architecture/agent-parity.md)).
 
 ## How the advisory reads the pack
 
 `_build_advisory_input` in [`apps/records/advisory_ai.py`](../../apps/records/advisory_ai.py)
 builds the request-intent payload. For that kind it calls `_request_intent_context`
-with the character budget left after the request description.
+with the character budget left after the request description. The payload is schema
+version 7 (`_REQUEST_INTENT_SCHEMA_VERSION`).
 
-- **Systems first.** Every active record system contributes its `slug`, `name`, and
-  `triage_keywords`. Those are the only vocabulary `record_system_slugs` may use.
-- **Detail next, system by system.** Custodian title and contact, retention, the
-  search checklist, and the officer's search notes are added until the next entry
-  would not fit. Each text is bounded.
-- **Role accounts and noise senders last.** All role accounts are candidates. Only
-  active noise senders are. Each is added only if it fits.
-- **Truncation.** A cut sets `truncated`, and the run records it. The fingerprint is
-  taken from the full payload, so an edit to the pack gives a different input
-  fingerprint and a queued run does not reuse a stale result.
+- **Systems first, always kept.** Every active record system contributes its `slug`,
+  `name`, and `triage_keywords`. Those are the only vocabulary `record_system_slugs`
+  may use. These three fields are never cut. The system list itself is not bounded, so
+  a registry too large for the ceiling exceeds it rather than losing systems.
+- **Detail next, one system at a time.** For each system, custodian title and email,
+  retention days and note, the search checklist, and the officer's search notes are
+  added as a group. If that group does not fit, the group is dropped for that system,
+  the run is marked truncated, and the next system is still tried.
+- **Role accounts and noise senders last.** All role accounts are candidates, and only
+  active noise senders are. Each entry is appended only if the whole context still fits
+  under the budget; an entry that does not fit is skipped, and later entries are still
+  tried.
+- **Bounded text.** A search checklist or search note longer than 2,000 characters is
+  shortened to 2,000 characters and marks the run truncated. The other free-text
+  fields, such as the retention note and role-account note, are not cut by this code.
+- **Truncation.** Any cut, including an over-long description, sets the run's
+  `truncated` value. The run records it, and the worker compares it on execution.
+- **Fingerprint.** `advisory_input_sha256` hashes the payload as it was cut to fit,
+  together with the attachment manifest. It is not a hash of the whole pack. An edit
+  that changes what is sent therefore changes the fingerprint; an edit that falls
+  outside the budget does not. When the worker runs, a changed digest or a changed
+  `truncated` value fails the run as `source_changed` instead of proposing from stale
+  context.
 
-Two data flows follow from this design. The custodian contact and role-account
-addresses are part of what is sent to the provider when advisory AI is on. The
-instruction tells the model to use the pack as the officer's own knowledge, and it
-still does not authorize any action ([advisory AI boundary](advisory-ai.md#boundary)).
+Two data flows follow from this design. The custodian contact, the role-account
+addresses, the noise-sender values, and the search notes are part of what is sent to
+the provider when advisory AI is on, because they are in the payload passed to
+`invoke_advisory_model`. The instruction tells the model to use the pack as the
+officer's own knowledge, and it still does not authorize any action
+([advisory AI boundary](advisory-ai.md#boundary)).
+
+The noise senders have a second consumer. The iterative-scoping refinement payload
+(`_refinement_payload` in `apps/records/scoping.py`) sends up to 200 active noise
+senders to the scope-refinement call. The intent proposal's `exclude_senders` field
+is typically filled from them, and `vault_query_from_intent` turns those senders into
+Gmail exclusion syntax (`-from:x`) in the Vault query. Only the query is then counted;
+<!-- openwiki: broken internal link [advisory-ai.md#iterative-scoping] heading anchor "iterative-scoping" does not exist in "advisory-ai.md". Fix the href or restore the target, then delete this comment. -->
+no hold, export, or collection starts from the pack ([advisory AI](advisory-ai.md#iterative-scoping)).
+
+## Relationship to other records
+
+- **System registry.** The pack is not a second system registry and does not replace
+  the custodian data on `RecordSystem`. Re-seeding preserves district-entered custodian
+  and retention edits (compliance rule 8), and the search notes are a separate row
+  that re-seeding does not touch.
+- **Exemption log.** `apps/records/exemption_logs.py` generates the RCW 42.56.210(3)
+  exemption and withholding log from `Installment`, `RecordItem`, and their exemption
+  citations. It does not import or read the knowledge models, so pack edits cannot
+  change an exemption log.
 
 ## Staff screen
 
 `frontend/src/pages/Knowledge.tsx` is the Records Officer screen at
-`/configuration/knowledge`. [Staff frontend](../architecture/staff-frontend.md) lists it
-in `CONFIGURATION_NAV` with the `records_officer` role only. The screen calls the three
-`/api/staff/knowledge/` endpoints. `Knowledge.test.tsx` checks the request paths and
-methods. The server still enforces the role; the client check is only a convenience.
+`/configuration/knowledge`, registered as a route in `frontend/src/App.tsx`.
+[Staff frontend](../architecture/staff-frontend.md) lists it in the configuration
+navigation (`frontend/src/nav.ts`) with the `records_officer` role only. The screen
+calls the three `/api/staff/knowledge/` endpoints, and `Knowledge.test.tsx` covers its
+sections. The server still enforces the role; the client check is only a convenience.
 
 ## Change guidance
 
@@ -123,16 +209,26 @@ methods. The server still enforces the role; the client check is only a convenie
   must include the new field, or its audit row will not show the change.
 - **Keep the advisory-only rule.** A new use of the pack must not reach a status,
   hold, collection, or correspondence. Add a test that the output cannot apply.
+  Compliance rule 11 and the advisory boundary require this.
 - **Keep the input budget.** A new field in the payload counts against the budget
   in `_request_intent_context`. Test the truncation path
-  (`test_the_context_stays_under_the_input_ceiling_and_reports_truncation`).
+  (`test_the_context_stays_under_the_input_ceiling_and_reports_truncation`). Any new
+  field also changes the fingerprint, so a queued run fails rather than reusing old
+  context.
 - **Do not expose the pack to the agent identity.** Keep `allow_readonly_agent = False`.
+- **Keep the record-level rule.** Entries name roles and district accounts. The
+  officer guidance says to use role titles and district accounts, never student names
+  ([casework staff guide](../../docs/casework-staff-guide.md)).
 - **Non-goals.** The pack is not a second system registry, and it does not replace
   the custodian data on `RecordSystem`.
 - **Escalate** to the advisory boundary rules in [advisory AI](advisory-ai.md) if a
   change would let model output write the pack.
+- **Documentation drift.** [`docs/advisory-ai.md`](../../docs/advisory-ai.md) describes
+  the request-intent input as schema version 6, but the code sets version 7. Use the code
+  value.
 
-Focused checks: `apps/api/tests/test_knowledge_pack.py` for access, audit, validation,
-and races, and `apps/records/tests/test_advisory_knowledge.py` for the input shape,
-fingerprint, truncation, and instruction. Run both with the validation command in the
-front matter.
+Focused checks: `apps/api/tests/test_knowledge_pack.py` for access, the read-only agent
+refusal, audit, validation, and races, and
+`apps/records/tests/test_advisory_knowledge.py` for the input shape, fingerprint,
+truncation, and the role-account and noise-sender sections. Run both with the validation
+command in the front matter.

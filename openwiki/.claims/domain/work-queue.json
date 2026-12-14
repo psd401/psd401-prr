@@ -1,0 +1,328 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5eaf741c00d3eff4e200411fddd3212d35a46dd14f7e0b3eee02bd4ef0e5cf0f",
+  "claims": [
+    {
+      "id": "claim_452e55ade2c44c57859d4bd8d9ebbd7e",
+      "statement": "A WorkItem is a current next-action projection keyed uniquely by (source_type, source_id, work_kind), carrying assignee, disposition, and version, and it never holds or changes legal request status, deadlines, or raw receipt evidence.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/models.py",
+          "version": "repo-file-v1:sha256:074581aa5c841b605842f409b48e8f03c54117abd3b3cb57d1075c0cf0110318"
+        },
+        {
+          "resource": "repo://apps/work_queue/services.py",
+          "version": "repo-file-v1:sha256:6421c2bce23f9b4f536cfd89d0584a14b227e5eb9cb926ff441aebaff1d3cf41"
+        }
+      ]
+    },
+    {
+      "id": "claim_708eda0c4b75431f85bd5e4b3ab5ad9b",
+      "statement": "Work kinds are restricted to fixed role sets: inbound mail kinds, request_action, fee_unpaid, and correspondence_approval are Records Officer only; correspondence_draft and collection allow Records Officer or Liaison; record_review and second_review allow Records Officer or Reviewer; delivery_exception allows Records Officer or Application Admin.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/services.py",
+          "version": "repo-file-v1:sha256:6421c2bce23f9b4f536cfd89d0584a14b227e5eb9cb926ff441aebaff1d3cf41"
+        }
+      ]
+    },
+    {
+      "id": "claim_a7a9104c9a974860b61dd37ff6ace4d2",
+      "statement": "Liaison access to collection and correspondence_draft work items requires a current assignment to that item unless the actor is a Records Officer.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/work_items.py",
+          "version": "repo-file-v1:sha256:6578c74be18d515acfd5b4a668d8cc2e04f9ed1b97a541b23b4df065b4a3b2a6"
+        },
+        {
+          "resource": "repo://apps/work_queue/services.py",
+          "version": "repo-file-v1:sha256:6421c2bce23f9b4f536cfd89d0584a14b227e5eb9cb926ff441aebaff1d3cf41"
+        }
+      ]
+    },
+    {
+      "id": "claim_5ef17750da1244a9927b49f8bb5b8cb9",
+      "statement": "Shared work mutations (assign, unassign, Waiting or Handled disposition, reopen, and no-action) lock the work item row, re-authorize the actor under lock via lock_authorized_staff, require a positive expected_version, and require an actor-scoped idempotency key; an exact retry with the same actor, key, and fingerprint returns the stored event before any version check.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/authorization.py",
+          "version": "repo-file-v1:sha256:bdd085bc072b18ceaf1a69bf14675607f29f38429623feec48f686c36d0d7022"
+        },
+        {
+          "resource": "repo://apps/work_queue/services.py",
+          "version": "repo-file-v1:sha256:6421c2bce23f9b4f536cfd89d0584a14b227e5eb9cb926ff441aebaff1d3cf41"
+        }
+      ]
+    },
+    {
+      "id": "claim_30fc8ed8e8d240d6846d57eb094d7842",
+      "statement": "A stale expected_version is rejected as VersionConflict and returned by the work-item API as HTTP 409 with code version_conflict and the expected and current versions; reusing an idempotency key for a different work item or payload raises IdempotencyConflict.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/work_items.py",
+          "version": "repo-file-v1:sha256:6578c74be18d515acfd5b4a668d8cc2e04f9ed1b97a541b23b4df065b4a3b2a6"
+        },
+        {
+          "resource": "repo://apps/work_queue/services.py",
+          "version": "repo-file-v1:sha256:6421c2bce23f9b4f536cfd89d0584a14b227e5eb9cb926ff441aebaff1d3cf41"
+        }
+      ]
+    },
+    {
+      "id": "claim_5900c979a05847ebaebdce31c9173587",
+      "statement": "Read and unread changes update only the caller's WorkItemReceipt and append a read or unread event and audit row without incrementing the shared WorkItem.version; they do not change disposition or assignment.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/services.py",
+          "version": "repo-file-v1:sha256:6421c2bce23f9b4f536cfd89d0584a14b227e5eb9cb926ff441aebaff1d3cf41"
+        },
+        {
+          "resource": "repo://apps/work_queue/tests/test_domain.py",
+          "version": "repo-file-v1:sha256:e17a1cfc313fe00b3e61eceabbdfe6492d6e2c7ceaf596163ac262d40cc1d07c"
+        }
+      ]
+    },
+    {
+      "id": "claim_0a5467fa562646ef89f460927b1b5d60",
+      "statement": "The shared team dispositions set through the service are only Waiting and Handled; Handled is terminal until reopened, records disposed_by, and a terminal item must be reopened before it is redispositioned or assigned.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/models.py",
+          "version": "repo-file-v1:sha256:074581aa5c841b605842f409b48e8f03c54117abd3b3cb57d1075c0cf0110318"
+        },
+        {
+          "resource": "repo://apps/work_queue/services.py",
+          "version": "repo-file-v1:sha256:6421c2bce23f9b4f536cfd89d0584a14b227e5eb9cb926ff441aebaff1d3cf41"
+        }
+      ]
+    },
+    {
+      "id": "claim_346068bdc9f147e089833eea348757be",
+      "statement": "No-action-required is a Records Officer decision that requires a category from an allowlist (including not_a_records_request) and a 10 to 2000 character reason; the global audit row stores only the category, reason length, and SHA-256 of the reason, while the reason stays in the role-gated work event.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/work_items.py",
+          "version": "repo-file-v1:sha256:6578c74be18d515acfd5b4a668d8cc2e04f9ed1b97a541b23b4df065b4a3b2a6"
+        },
+        {
+          "resource": "repo://apps/work_queue/services.py",
+          "version": "repo-file-v1:sha256:6421c2bce23f9b4f536cfd89d0584a14b227e5eb9cb926ff441aebaff1d3cf41"
+        }
+      ]
+    },
+    {
+      "id": "claim_cab9a2a5a7f2463dba43c0e37ea30e9a",
+      "statement": "Reopen only applies to disposed items and returns them to needs_attention; a source_excluded item cannot be reopened by a person and can only return through source reconciliation.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/services.py",
+          "version": "repo-file-v1:sha256:6421c2bce23f9b4f536cfd89d0584a14b227e5eb9cb926ff441aebaff1d3cf41"
+        },
+        {
+          "resource": "repo://apps/work_queue/source_reconciliation.py",
+          "version": "repo-file-v1:sha256:921447543847256ca809acb13300535301984bc2bd02270f02f478c3331baee1"
+        }
+      ]
+    },
+    {
+      "id": "claim_eddd411f89544733b6a3a1e9084432ca",
+      "statement": "WorkItemEvent rows are append-only at the database level: migration 0002 installs triggers rejecting UPDATE and DELETE on PostgreSQL and SQLite, and its reverse step refuses to run once any work item, receipt, or event row exists.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/migrations/0002_work_item_event_append_only.py",
+          "version": "repo-file-v1:sha256:2437a759bad77abadfd4ad9c661359215c9811783dbc98b6b5f5d7fb1cb19f18"
+        },
+        {
+          "resource": "repo://apps/work_queue/tests/test_admin_and_migrations.py",
+          "version": "repo-file-v1:sha256:d4e565827bbafde2f735528b5197ece19b7aa3426cbfc8f1a7d141777ea78c92"
+        }
+      ]
+    },
+    {
+      "id": "claim_6d919f6e8d8e4ca3be2a8903ff4de319",
+      "statement": "handle_case_inbox_items marks a case's open requester-email rows (inbound_reply and email_intake) Handled in one transaction when a case closes or a Records Officer marks it caught up; it has no expected_version or idempotency key, attributes each row to the actor, and leaves already-disposed rows unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        },
+        {
+          "resource": "repo://apps/work_queue/services.py",
+          "version": "repo-file-v1:sha256:6421c2bce23f9b4f536cfd89d0584a14b227e5eb9cb926ff441aebaff1d3cf41"
+        },
+        {
+          "resource": "repo://apps/work_queue/tests/test_case_inbox_handling.py",
+          "version": "repo-file-v1:sha256:5a55694a6605446b303b9599ba12e1b0e92e7939a1123c26700bfe13f7b28201"
+        }
+      ]
+    },
+    {
+      "id": "claim_c5cc30b05ca445db9fe61d935e74aec7",
+      "statement": "Case closure hands off the closed case's Inbox rows only when the closing actor holds the closure roles; a closure without an accountable actor leaves the rows untouched.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_c55c3a7f53fe40c4a6982664ea2a64c5",
+      "statement": "The bulk-metadata endpoint applies up to 50 distinct work items in one transaction, accepts only read, unread, assign, unassign, waiting, handled, and reopen, and returns 404 without applying anything when any id is outside the caller's role scope.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/work_items.py",
+          "version": "repo-file-v1:sha256:6578c74be18d515acfd5b4a668d8cc2e04f9ed1b97a541b23b4df065b4a3b2a6"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_work_items.py",
+          "version": "repo-file-v1:sha256:3cabffc2effd52549e47f162544810d116f24eb6121dab82ea8dfadcbb7b40b4"
+        }
+      ]
+    },
+    {
+      "id": "claim_5e45707477c44bfea7e77980915ec179",
+      "statement": "Source-to-work projections are enqueued through transaction on_commit callbacks, so reconciliation runs only after the authoritative source evidence commits and an enqueue failure cannot roll back that evidence.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        },
+        {
+          "resource": "repo://apps/work_queue/integration.py",
+          "version": "repo-file-v1:sha256:305d05180da25b506612ddd9971a5405e1f5f5aaa110bf47d418e7812ce1e57e"
+        }
+      ]
+    },
+    {
+      "id": "claim_bcf60b1c38b64d2299173732f2d7f572",
+      "statement": "The eager post-commit source reconciliation is disabled in the test settings (PRR_TEST_EAGER_SOURCE_WORK_RECONCILIATION = False), so SQLite tests skip it; source-projection tests turn it back on to exercise the full path.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/tests/test_source_projections.py",
+          "version": "repo-file-v1:sha256:156d2dc99be2724cdde67bba5fcb9e2adf996c293f3e3de0503d6a3f1c0135a0"
+        },
+        {
+          "resource": "repo://config/test_settings.py",
+          "version": "repo-file-v1:sha256:4813d2afeb7db016ba8dff2e908c038f741038900a3591e6ed4ca24bfecad41e"
+        }
+      ]
+    },
+    {
+      "id": "claim_b65f62623a38431babda2e0b9913496d",
+      "statement": "Inbound receipt reconciliation derives a work kind from receipt state (quarantined, failed or delayed delivery as delivery_exception, email_intake, matched reply, candidate, ambiguous, or unmatched); duplicates and non-exception delivery notices have no route, and a receipt with no route excludes any existing projection as source_excluded without creating one.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/reconciliation.py",
+          "version": "repo-file-v1:sha256:58c1ee7aa02b00170fcfdfb17238018137e7cb35fcf1c27e9854ccb2bf922070"
+        }
+      ]
+    },
+    {
+      "id": "claim_6c42521604ff4525a986f6fb9429563a",
+      "statement": "Case-source reconciliation derives eligibility per source (request while received and no initial response delivered; collection task while not complete; non-automated outbound draft; unreviewed record for record_review and second-review-required record for second_review), marks a non-terminal projection source_excluded when it stops being eligible, and reopens it when eligible again; it refuses to move a projection between public-records requests.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/source_reconciliation.py",
+          "version": "repo-file-v1:sha256:921447543847256ca809acb13300535301984bc2bd02270f02f478c3331baee1"
+        }
+      ]
+    },
+    {
+      "id": "claim_09e0f4066dca4a359d41ddbb8fa8edfe",
+      "statement": "Recurring reconciliation never assigns or overwrites an assignee: backfill passes seed_assignee=False so projections are created unassigned, while live post-commit hooks may seed an initial assignee only when creating a projection.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/source_reconciliation.py",
+          "version": "repo-file-v1:sha256:921447543847256ca809acb13300535301984bc2bd02270f02f478c3331baee1"
+        },
+        {
+          "resource": "repo://apps/work_queue/tasks.py",
+          "version": "repo-file-v1:sha256:2a2d4640acb9cf70b47a55ac40c787125aa84be68bd819cc2febf10979948d6e"
+        }
+      ]
+    },
+    {
+      "id": "claim_8c3a28b7f8284c678c3db69ead82a22c",
+      "statement": "The case-work backfill and the inbound backfill run every five minutes with a page limit of 250, and the case backfill chains through the requests, collections, drafts, and records sources in that order.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/tasks.py",
+          "version": "repo-file-v1:sha256:2a2d4640acb9cf70b47a55ac40c787125aa84be68bd819cc2febf10979948d6e"
+        },
+        {
+          "resource": "repo://config/celery.py",
+          "version": "repo-file-v1:sha256:77abf0271b24d1cbf9b5bdd96b635c5089993acea6c52250f3154f683c6a77fc"
+        }
+      ]
+    },
+    {
+      "id": "claim_93b078d792c2422280a1af4586fe42cf",
+      "statement": "Changing a collection task's assigned_to through the collection-task API runs the same locked, versioned assignment service on the linked collection work item within the source transaction, as the one explicit source-to-work assignment handoff.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/collection_tasks.py",
+          "version": "repo-file-v1:sha256:86fbbf0b762352026ee3eb0c3b6e723556919f85066e97bb4e061c40f2fd364d"
+        }
+      ]
+    },
+    {
+      "id": "claim_cf728f899edb496b9b7bf842454985c2",
+      "statement": "The unpaid-fee watchdog runs daily, creates fee_unpaid work items for cases that owe a fee or deposit, and excludes open ones that no longer owe anything; it does not draft, send, or close anything.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+        }
+      ]
+    },
+    {
+      "id": "claim_02ae0fb5e9fc4d18862845334c0b92d8",
+      "statement": "The triage alert runs on weekdays at 07:45 and sends one alert when unmatched, candidate, ambiguous, or quarantined inbound receipts still needing attention have waited at least the configured number of business days.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/triage_alerts.py",
+          "version": "repo-file-v1:sha256:a657d51d73630dc5875d331ffd2f910e10201faf008d908ba8e950c363761655"
+        },
+        {
+          "resource": "repo://config/celery.py",
+          "version": "repo-file-v1:sha256:77abf0271b24d1cbf9b5bdd96b635c5089993acea6c52250f3154f683c6a77fc"
+        }
+      ]
+    },
+    {
+      "id": "claim_4e7ea8c480534bd9ad39139399ca4936",
+      "statement": "The work-item list returns only unresolved items (needs_attention or waiting) unless a disposition or named queue is given, and the Inbox message queues and counts exclude messages on closed cases.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/work_items.py",
+          "version": "repo-file-v1:sha256:6578c74be18d515acfd5b4a668d8cc2e04f9ed1b97a541b23b4df065b4a3b2a6"
+        }
+      ]
+    },
+    {
+      "id": "claim_002e0d1799f64cf8bcd27db791e1a8f6",
+      "statement": "The frontend route /my-work redirects to /requests?focus=mine rather than to the Inbox queue group.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:c8e3d2b1629c0cb638339c43cbad7a3c615bb8fdb49f4b37307b6511a49f14fa"
+        }
+      ]
+    },
+    {
+      "id": "claim_93b41f922f44475292bb8499e83a1479",
+      "statement": "The case stage rail is a read-only view that counts open case work directly from collection tasks, records, clarifications, deposit gates, and redaction proposals, and it does not read WorkItem rows or change case status.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/stages.py",
+          "version": "repo-file-v1:sha256:c9ec7aa0c2d73cde5a68003a517578726b2d5e727a4af60342992e51fba3fe1d"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

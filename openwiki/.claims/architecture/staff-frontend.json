@@ -1,0 +1,514 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:8006d33fad39f6ee0c258dfc7d3532a1d1f99bcb018f1e1df4f29e92637ebaa5",
+  "claims": [
+    {
+      "id": "claim_d43f397ec6f54887a43a32787cde787c",
+      "statement": "The staff SPA mounts only public intake routes (/request and /request/submitted) outside the staff shell; every other path is handled by StaffApp, which shows a session spinner while useMe is pending, the Login screen on error or no user, and otherwise mounts a route only when routeIsAuthorized allows the path and the user's roles, showing a Not authorized screen otherwise.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:c8e3d2b1629c0cb638339c43cbad7a3c615bb8fdb49f4b37307b6511a49f14fa"
+        },
+        {
+          "resource": "repo://frontend/src/nav.ts",
+          "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
+        }
+      ]
+    },
+    {
+      "id": "claim_0f65a83801d94df6b148f4947e7835f7",
+      "statement": "frontend/src/nav.ts is the single client-side registry for the authenticated shell: PRIMARY_NAV, LINKED_ROUTES, CONFIGURATION_NAV, and OVERSIGHT_NAV feed the ROUTE_ROLES map, and routeIsAuthorized checks a path against that map, while case paths are checked against CASE_TAB_ROLES; an unknown case tab is denied. The server's role policy remains the only real access control.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:c8e3d2b1629c0cb638339c43cbad7a3c615bb8fdb49f4b37307b6511a49f14fa"
+        },
+        {
+          "resource": "repo://frontend/src/nav.ts",
+          "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
+        }
+      ]
+    },
+    {
+      "id": "claim_e1eed5ec226941718a98c78720411406",
+      "statement": "The primary menu has five items: Today and Requests for workflow roles, Email for records_officer and admin only (with badge counts for unmatched, unreadable, and bounced mail), New request for records_officer and intake_clerk, and Settings for every staff role; Review, Decisions, and the Oversight index are not in the menu and are reached from Today or Settings.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/nav.ts",
+          "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
+        },
+        {
+          "resource": "repo://frontend/src/pages/SectionIndex.tsx",
+          "version": "repo-file-v1:sha256:addc192599533612d12ee5b91e8ca8264a18d88e2200ac78ddaf632479f9c3b8"
+        }
+      ]
+    },
+    {
+      "id": "claim_a0d9f6adfb834f6396d6be6cd2f7ddbc",
+      "statement": "defaultLanding sends workflow roles other than admin to /today, intake clerks to /staff-intake, admins to /configuration, and any other role to /.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/nav.test.ts",
+          "version": "repo-file-v1:sha256:67861896b8a70ceaeb956483881080c0f19cf30d4712a8879997b05215341175"
+        },
+        {
+          "resource": "repo://frontend/src/nav.ts",
+          "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
+        }
+      ]
+    },
+    {
+      "id": "claim_ae3a5662d88e4157b4b8bc7d9c352045",
+      "statement": "The case workspace accepts seven stage segments (intake, scope, collect, review, redact, release, close) plus the messages and activity side views; stage roles come from STAGE_ROLES, the Review stage offers the one-by-one ReviewFlight only to records_officer and reviewer and otherwise shows the record list, and a direct URL to a tab the user cannot use shows Not authorized without mounting content.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/case/CaseWorkspace.test.tsx",
+          "version": "repo-file-v1:sha256:c7072008118e422806a896be5f2979f6b3e4bc725b7de8e9ce6793f81db1aba8"
+        },
+        {
+          "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
+          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+        },
+        {
+          "resource": "repo://frontend/src/nav.ts",
+          "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
+        }
+      ]
+    },
+    {
+      "id": "claim_a0d72c945d8a4d9aa2c06f664e9869c0",
+      "statement": "The Requests screen at /requests lists every request and, for records_officer, defaults to open requests by calling the server queue=inbox list with focus chips; other roles and the closed or all-status views use the plain status filter, and the list pages 50 rows at a time.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Requests.tsx",
+          "version": "repo-file-v1:sha256:a5e7fe3e556136cb46baeaae596940299c09cb2ac7d0a28c01fce7db4e400bb1"
+        }
+      ]
+    },
+    {
+      "id": "claim_c5c6be4f7f4c4c47a7aee882938af521",
+      "statement": "Row selection on the Requests list is offered only to records_officer, and the bulk notice bar acts only on selected requests that are on screen, so a selection under another filter, search, or page is never acted on.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Requests.tsx",
+          "version": "repo-file-v1:sha256:a5e7fe3e556136cb46baeaae596940299c09cb2ac7d0a28c01fce7db4e400bb1"
+        }
+      ]
+    },
+    {
+      "id": "claim_9932cd540c7148e6828428469c3e287c",
+      "statement": "The Requests bulk notice bar drafts one notice per selected case through /api/staff/correspondence/batch/closure-drafts/ and then sends the drafts through /api/staff/correspondence/batch/approve-and-send/ only after a second explicit confirmation; the bot-request denial path runs both calls in one click, closing each case as denied when its letter is sent, and non-payment closures cannot be drafted in bulk.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/correspondence.py",
+          "version": "repo-file-v1:sha256:bfa1ec63e35e8c1282328f2ff15018db13be808a883a554fdab9d085a7872734"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Requests.tsx",
+          "version": "repo-file-v1:sha256:a5e7fe3e556136cb46baeaae596940299c09cb2ac7d0a28c01fce7db4e400bb1"
+        }
+      ]
+    },
+    {
+      "id": "claim_9ead951315ce4aef858ef21e9e1c2e22",
+      "statement": "The Email screen at /email holds mail that is not on a request: the No matching request and Couldn't be read tabs are records_officer only and render the inbound review for the unmatched or quarantined queue, while the Bounced tab lists the inbox_delivery_exceptions work-item queue for every workflow role, and each tab's chip shows the matching work-item count.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Email.tsx",
+          "version": "repo-file-v1:sha256:2a0ee9fa63cbe61adb40c14a68a44b8df04c7dfd3caaa5cb9e9aaf028fefc991"
+        }
+      ]
+    },
+    {
+      "id": "claim_2363b848a5e74f86ba15b3bdd1835c72",
+      "statement": "The Today screen loads open cases from /api/staff/requests/ with page_size=200 and, because the shared API client follows next links by default, shows the complete open-case list ordered by due date; its Needs you chips link to the Email tabs and to the Decisions queue.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/api/client.ts",
+          "version": "repo-file-v1:sha256:40747cdd378db5e0c4929539c88e1bf996b72d6e16b93656e72b0c79eedf5967"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Today.tsx",
+          "version": "repo-file-v1:sha256:f02af32e61adfff835782538878d994463e6ec19e5ef4be312ccd0dc96039cf3"
+        }
+      ]
+    },
+    {
+      "id": "claim_0ef537faa3f342a28be6b442fb521e48",
+      "statement": "nextStep in today.ts gives each case one action from its current stage, and an intake case offers Send acknowledgment in Messages only for the public_records matter kind, because only that kind owes a requester acknowledgment.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+        },
+        {
+          "resource": "repo://frontend/src/today.ts",
+          "version": "repo-file-v1:sha256:5f8758545dfa20205b81cc41b3ca321503a865a770fc0a22ccd122ab6bdbf255"
+        }
+      ]
+    },
+    {
+      "id": "claim_d1522e533ec647529f1872d000bc3e6e",
+      "statement": "Old /inbox mail views redirect to the Email tabs (unmatched to no_match, quarantined to unreadable, delivery_exceptions to bounced) and other Inbox views redirect to Requests focus values, so the retired Inbox screen no longer exists as a route.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:c8e3d2b1629c0cb638339c43cbad7a3c615bb8fdb49f4b37307b6511a49f14fa"
+        },
+        {
+          "resource": "repo://frontend/src/case/LegacyScopedRoutes.tsx",
+          "version": "repo-file-v1:sha256:d242255226ab4441df2a6a3a218a3aafcde7efa517654d81c994c52e43105377"
+        }
+      ]
+    },
+    {
+      "id": "claim_521567932f664fb2889dcdc7702624ae",
+      "statement": "App.tsx keeps redirects for retired paths: /cases goes to /requests, /my-work goes to /requests?focus=mine, /intake to /staff-intake, configuration paths to /configuration/..., and /reporting and /audit to /oversight/...; /requests/:number without a tab goes to the Intake stage or to Messages, and /correspondence goes through LegacyCorrespondenceRedirect.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:c8e3d2b1629c0cb638339c43cbad7a3c615bb8fdb49f4b37307b6511a49f14fa"
+        },
+        {
+          "resource": "repo://frontend/src/case/LegacyScopedRoutes.tsx",
+          "version": "repo-file-v1:sha256:d242255226ab4441df2a6a3a218a3aafcde7efa517654d81c994c52e43105377"
+        }
+      ]
+    },
+    {
+      "id": "claim_061efbae11a049b4bb937758c46a717a",
+      "statement": "The API client sends non-GET requests with an X-CSRFToken header read from the csrftoken cookie, uses same-origin credentials, and for a GET with a paginated results body follows next links and combines the pages unless fetchAllPages is false, throwing if the next chain loops.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/api/client.ts",
+          "version": "repo-file-v1:sha256:40747cdd378db5e0c4929539c88e1bf996b72d6e16b93656e72b0c79eedf5967"
+        }
+      ]
+    },
+    {
+      "id": "claim_e958859e95f748859c39cdc0fbb96997",
+      "statement": "The Settings landing page at /configuration shows the configuration cards visible to the user's roles and a Reports section built from the Oversight registry, so Oversight pages are reachable from Settings.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/SectionIndex.tsx",
+          "version": "repo-file-v1:sha256:addc192599533612d12ee5b91e8ca8264a18d88e2200ac78ddaf632479f9c3b8"
+        }
+      ]
+    },
+    {
+      "id": "claim_97aa2de7dc16431dad89b53a328e1e13",
+      "statement": "Every /api/staff/ operation the frontend calls must match a registered capability in apps/api/capabilities.py that names a UI route; the test_agent_capabilities test checks this set equality, so a new staff-UI call without a registered primitive fails the test. This is the enforcement of GUI/agent parity required by rule 10 of AGENTS.md.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+        },
+        {
+          "resource": "repo://apps/api/capabilities.py",
+          "version": "repo-file-v1:sha256:856877dcc744958176144033b44a49171602bdd06142a2cd97890f4bd2ff1b75"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L164-L170",
+          "version": "repo-lines-v1:sha256:805701bf63c8a98c4b04fc2080caed77ee065aa4d5d6e62c24a62d9b7894cd30:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTU5Zjk2NGZjYTU1MThlMDIwODBhNGZjNzQ4MTE2ZTEzNWY4M2E5OTE3ZjdlYTA5YWRjYmE4YWI2Zjk5MzkzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGRmYmFmZmQ2YWE0MmY4ZTE1MTgxNDNjMjk5ZDY5NmZkZDdlMzk3MDdlNDViMTUyZDY3ZGEyNmQ2M2NlZDc5MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmMyMzhjMzc3NWU5NGM0MzEzZWI3NGM1YzhhZGIzNWRlN2NiZGNmNzhkNGEwNTMzZjFjN2QzZTE0NzllZjYxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWNhZmUwOTY1NWNmYTJiMTFiNDY3MGQyNmVlOTJhNTgxNWRkZDllYzFjYmZmMWU2MmY5Mjk5MzU0YWRhMjdhYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_679222e4dafc4d5dbd58679420dc3854",
+      "statement": "test_agent_capabilities also checks that every UI route advertised by a capability is served by the App.tsx router and that every case route names one of the seven stages or the Messages and Activity views, so agents never hand an officer a route that the staff router does not serve.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L192-L238",
+          "version": "repo-lines-v1:sha256:495552914a74a1af7730410ec2a40f992342c5fa23f5461da353cad488d76fd2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYmJjMjFmNzg3YTQyZmZkM2NlZTFmMmVjNWY2ZDliZGIwNzY4YTY4MTkyZjEwNTZhNjkwZmMzMmM3NzFjYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmODVhOTRjOGViMTE0ODlkZTdiYTBiYjA1MmQ0ZDMzNDRkNjQ1ODU0Zjg5NTRkOGY4MTUwMzQ4NjQ3ZjQ2MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhN2UwYzdiYTA3MmI0NDQ0YmU3MGEwNzAyYWRhYzNmOTg4YWNiOGJiNDczY2UyNmNiMzMwODVkNDJhMDk2NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhOTJhODQyY2FkNjRkZTE2NmU3NmI0ODU0MDA1NWQ2OTFhYTMwMWFmNWYwMWQ5MmE3NTgxODdiNWQ1OThjOTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c575a308c5f54330894e5b57b274f196",
+      "statement": "AGENT_ONLY_CAPABILITIES is the only named exception to the parity guard: each listed capability must be registered and must have no UI route, so an intentional agent-only primitive (such as approve-without-send or decision-batch proposal) is documented and cannot be silently dropped.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L240-L246",
+          "version": "repo-lines-v1:sha256:dc9d7a8c8b769af3c7d8fa82a4dacbbf6e903037236469043d5959ee297d1f97:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTg1NzY2ZWUyOWVhMmMxMjliNTFjMmZkZjE2MThlOWQ4MjRiODExYjg0ZTIyMmQwNDNlOWYzOGM2NDVjNzQ4MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2QxZjg2YjdkYWZiYTM3YjM5M2Q4MTNjODdiMWU0N2RiYzRlZjFkZWJiNjZkN2U3ZTUyMDYyNjE1MTI1NDM0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2FkY2RjOTIzZjk3MDY1MzdiZjhiMWU1ZjBjNzhkMjFhNmE0YjhkZDYxODMyZjVlOGZhMWE2MmY3Mjg1YTMxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2JhNGFkZjZmZjdlNmE4MGUyODdlN2M5MTE0YTc2OWQ4ZjVkZTdiYjNhZjI3NTAzNzNiYWQyNDIyNzM1NTM2ZiJ9"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L56-L60",
+          "version": "repo-lines-v1:sha256:2e93140ef205e84eb7c3f6dc3093b3f8ee435b21cbbc24f837054abf3ebf832d:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjFhNjZkY2EzOGNmNWRkZGFhMzA0NWQ3YjZjZTNjYzVjYjY3NGJkMDEwNTU4ZTc2MjQyYTFkYzE0MzU3ZDk3OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTE5OTllY2RiZDAxMzA3N2Y2NWYxYWJjMTA2MWM0ZDE1ZjA3ZGRjNTVhNzEyZTg2NzI3YjZkYTljNTVkNzgxZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzI4YWRkMDM3YjFhMDllMDRmZTgzZjg0M2FmMTQwMDYxMGE0OWQwZjA3ZGJkMzcxM2EwM2RhNjVlYzE3MmYzZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_86961e28fed84a61ba93760431f61c47",
+      "statement": "apps/api/spa.py serves frontend/dist/index.html for non-API routes, injects the PRR_AUTH_MODE data-auth-mode and the Google login URL into the root element, sets the public-form cookie and no-store caching on /request, and returns a fallback page asking for bun run build when no build exists.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/spa.py",
+          "version": "repo-file-v1:sha256:8ed991411aee4cb717321faee4460315fd9318de3464f3b04ed473157da8a62d"
+        }
+      ]
+    },
+    {
+      "id": "claim_31d1fc9369f14e179b523b2a14ce75bf",
+      "statement": "The Vite build sets base to /static/app/ so the staff assets load under Django's static path, and the development server proxies /api to the Django process.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/vite.config.ts",
+          "version": "repo-file-v1:sha256:775f6286674d0d38f01173bee002e5bf0360042b66719f6bea57a28f6fe90a97"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f434672fe834504988a6a8f382679b0",
+      "statement": "The browser theme choice is a per-browser preference stored under the prr-theme key and is not a district setting; it selects one of the five theme values on the html element and never goes through server configuration.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/theme.ts",
+          "version": "repo-file-v1:sha256:7ce5be7e134e1c495b5ca68d0e13ee81ab7b06c22bf8dd583b59f43808146b4d"
+        }
+      ]
+    },
+    {
+      "id": "claim_7cb3f0a016904368b246c69cc9e8d16a",
+      "statement": "The staff UI rules in AGENTS.md (plain words, everything reachable, one place per job, counts match rows, every row actionable, repeated work as one bulk action, sensible open-item defaults, and browser click-through before done) govern every staff screen; the frontend implements several of them directly, while the browser check is a review step rather than an enforced test.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+        },
+        {
+          "resource": "repo://frontend/src/nav.ts",
+          "version": "repo-file-v1:sha256:8b48bf872a8140a8fc79a911d882df4e453aba2107118b0c4f3ba9db03950cdf"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Email.tsx",
+          "version": "repo-file-v1:sha256:2a0ee9fa63cbe61adb40c14a68a44b8df04c7dfd3caaa5cb9e9aaf028fefc991"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Requests.tsx",
+          "version": "repo-file-v1:sha256:a5e7fe3e556136cb46baeaae596940299c09cb2ac7d0a28c01fce7db4e400bb1"
+        }
+      ]
+    },
+    {
+      "id": "claim_766fc6192bec4c73a55f1fd33642e1ec",
+      "statement": "The Release stage of a case mounts the Installments screen with the case request number, and CaseWorkspace keys that screen by request number so switching cases reloads its installment data.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/case/CaseWorkspace.tsx#L514-L514",
+          "version": "repo-lines-v1:sha256:920b70ee750a332cffc444922ab07b7090e775f946f14a6947d38536533a0776:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIwYjcwZWU3NTBhMzMyY2ZmYzQ0NDkyMmFiMDdiNzA5MGU3NzVmOTQ2ZjE0YTY5NDdkMzg1MzY1MzNhMDc3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIwYjcwZWU3NTBhMzMyY2ZmYzQ0NDkyMmFiMDdiNzA5MGU3NzVmOTQ2ZjE0YTY5NDdkMzg1MzY1MzNhMDc3NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjViMGVmY2NkZGNhY2NjY2RmOTYxMWIwNDE0OTE1MWU1ZmU2MzBmOGQwOGVkZjhmN2Y4NGZlMzBiYjllNzY3MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzU4ZWI2NDJmN2ZhZGVlMTQxZGZkNzYwNTc0NThkZmE0YTY2MmRhNmY0OTUyM2RiMTJmOTE5MDU1OTNjMTFjYiJ9"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Installments.tsx",
+          "version": "repo-file-v1:sha256:74ead2d35159ec5169bf8ae9e9aa86ec116adaae42b3f85a0cee14f8ade56fe4"
+        }
+      ]
+    },
+    {
+      "id": "claim_70eb09e1a7cc4fee84240ae01340bad2",
+      "statement": "The Build package action in the Installments release package card calls one server action that opens an installment from every release-ready record, generates the exemption log when one is needed, and prepares the package without releasing or sending; a blocker the server returns becomes a link to the case stage that fixes it.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/capabilities.py",
+          "version": "repo-file-v1:sha256:856877dcc744958176144033b44a49171602bdd06142a2cd97890f4bd2ff1b75"
+        },
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Installments.tsx",
+          "version": "repo-file-v1:sha256:74ead2d35159ec5169bf8ae9e9aa86ec116adaae42b3f85a0cee14f8ade56fe4"
+        }
+      ]
+    },
+    {
+      "id": "claim_272617b915bb41a2adc65b227948f52b",
+      "statement": "Release and send is a single Records Officer action on an installment: the server releases the verified package and drafts and sends its requester notice in the same call, and if the notice cannot be sent the server reports installment_notice_unsent, the release stands with its notice still a draft, and the screen refreshes the row so it shows as released.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/records_misc.py#L2219-L2256",
+          "version": "repo-lines-v1:sha256:b2503109455a62dd9df0070d95169cb6ed434b5229e54641c5b108c87d09253c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5NjU0N2U5ZTBmNDViYjQ3OTY2ZTE2ZjkxMTFhMTQ1NzgyYjVlYzJhY2M3YmY2NzUyYzY0ODA1ZWFlMjZjZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3YWRmYWYzNGIyOGEwN2Q2ZDlhYTlkYWExN2ZmNmVhMmU3YWIxMTA4ZjYxMjJkMDkzY2NlYzQ0NjA3ZjYzOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0OTJhOTIxOTdiNzljMGQxN2FmODI5MWNlNzY5YWZlOTE5NzIzOWU2MGYzYzBmNWVlM2Q2N2JiODk1ODkzZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5MmRmODVhYTJlOGQ3ZmEzMTY3MGUwM2YxYjNjMjQzYjdlMDgxM2FlN2RmMjIyOGY1OTNkYzJjNTg2MmEwYjkifQ"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Installments.test.tsx#L525-L613",
+          "version": "repo-lines-v1:sha256:3774ac9c0724a0308da4538766089e122fee6034abdb173f66143375d6c7edc0:eyJzZWxlY3RlZExpbmVDb3VudCI6ODksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZjcyMWM1YWNiZjkzOTNhYzFhNzNjNjEwZDIzYmNiNGM5Yzc2Njk5M2ZiZGQ2MTkxOThkMTA1ZTYyM2MwYjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzNDExOWYyZTNhOGQ2Mjk3NTk3MzIwYzAzOWI1MDlkZTAxMzg3YjI5MDYyMTNjYWViYjQ3ZWM1Y2E3YTNmYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwMmQ4MjFkYTVkZjNkMDY5NzlkM2NkMGJiZGYyZTU1ODcwZTA3YzM4NTlhNTgzZGI2YzdlYTBhZGNmNjU2NjIifQ"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Installments.tsx",
+          "version": "repo-file-v1:sha256:74ead2d35159ec5169bf8ae9e9aa86ec116adaae42b3f85a0cee14f8ade56fe4"
+        }
+      ]
+    },
+    {
+      "id": "claim_d6743d1540c440d5a514e6258b3a03b9",
+      "statement": "Every installment action the Installments screen performs is a registered installments.* capability whose UI route is /requests/:number/release; installments.release is the one exception, kept as an agent-only primitive with no UI route and listed in AGENT_ONLY_CAPABILITIES, because the screen uses release-and-send instead.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/capabilities.py#L1716-L1906",
+          "version": "repo-lines-v1:sha256:38759cb7ceabef8a9f46672314db892106085430b7a08a38b54169749c9dfe97:eyJzZWxlY3RlZExpbmVDb3VudCI6MTkxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYjM5ZTE2ZGNiNWEwMjg5ZjE0NDBiYjBjZjhkNTJkYmU1ODFkMmFiNjdiMzZiMzQ0MGVkZmY0ZjFkZjhhZTUzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5ZGJmMDJlMDU1OGRmMGY4NTU3YjMzNjYzMmRmY2MzZGViYTAyMTVkNDNmMGM3Y2RiNGM4ZWM1MWI5MDAxYjQwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0YTZlYjliZWFkOWY5ODczZThlNTcyMzU0M2M3OTFjNjQ0MDJlNGMyNWI5NTUyMmY4YjNkYzE5NDk5MGY5NTA2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwMDFjZWFmMDdmOWY5ZWEzZDcyMjFjNDMxM2NiZWI5Zjk2OWZjOTdlMzg2YzYyYmE2MDBkZTZkZGI2ZTA0MjUzIn0"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L164-L190",
+          "version": "repo-lines-v1:sha256:eff67452338d2e59a5e1e52031d99614178be53349b86a0f565c40fff4b1ba23:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1OWY5NjRmY2E1NTE4ZTAyMDgwYTRmYzc0ODExNmUxMzVmODNhOTkxN2Y3ZWEwOWFkY2JhOGFiNmY5OTM5M2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMDEwNWUwYTY4NTIxYzNkMzMyNjE1MzkwZTg1OWUzOWNmMjQxMjc0YTdkNzgxZDE5NmEzYWRhMDdiMTBmZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjMjM4YzM3NzVlOTRjNDMxM2ViNzRjNWM4YWRiMzVkZTdjYmRjZjc4ZDRhMDUzM2YxYzdkM2UxNDc5ZWY2MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2OGJiN2I5NTMxZTc4Y2QwMGNmODI2YmFiNGQzMTIwMzQ0ZDNkYWNhYWU5NjBhOTk5YzMwZDFjZDI1OTQxMjAifQ"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L34-L58",
+          "version": "repo-lines-v1:sha256:d829286131f97907c34885db41cc61e3416ef8de5276939a80c42fd3e2e3d849:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MzA0YThjNzZmNDIxODlmMWZmYjI0YThhY2RmNTE3M2RmMmE4Y2ZhYjU2ZGVjMGUyOWMwY2FhMzYzMmNjZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNGNiMmNhMjA5ODVjMjVlZjgzMTZmNGFhYTcwN2U2OTUzYTVkY2I1ZTFlYzZkZjM5MmI0ZDEwZTZmNDU1YjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlYmZiMzY1MDZmNTQ0YTM2Y2UxMjY4YzU2MDFhYTU0ZmQzNDc1ZTc1OWMxYzliN2VjZGMyMGU0MzlkMTEwZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkMWY4MjZlMWQyOWY0NzYwMjEyOGEyMjM0NDZkZjQ5MDQ3NDA5ZjE2MDRlNjc4YjBjMzhiMmU1MDQyYjk5YWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_146c272102b14d07ab6bf808957c3692",
+      "statement": "Only records_officer sees the release package card and the partial-installment record picker on the Installments screen, while reviewers see the installments table without package preparation controls, and a test pins that reviewers get no package preparation.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Installments.test.tsx#L149-L159",
+          "version": "repo-lines-v1:sha256:edae12a45728eb36dc1a047d963a65b9402a14bbfa3e7df90b8a5c0c3558880f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNTExMzc0MGRiZTY4Yzg4YWI1N2FhZWI2ZDBmOGNkODdiNmYxMjE0MDE1ZGZmMGMyODljNzQ2OGViNDE5MjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1MjQ4Mzg2YTY4NTczMDM4ZTNjNTAyNDY0MTViMDAwODE4YTQ1NTE1MTA4ODQ0Y2RjYmMwODJjNWM5MzkwNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjYzA3MzI0OGI5MDE5OTQ5Zjc2MWY2MjNlMTZiMzBjZDYwZWVmMjUwZDU0ZWRlZjk0ODNlYzFhYmIyOTQ2ZDgifQ"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Installments.tsx",
+          "version": "repo-file-v1:sha256:74ead2d35159ec5169bf8ae9e9aa86ec116adaae42b3f85a0cee14f8ade56fe4"
+        }
+      ]
+    },
+    {
+      "id": "claim_c72ba36555a64c5396f7ef2323ee0f7e",
+      "statement": "The Installments fee panels lead only when a fee applies (an open deposit gate or an unpaid balance on a live installment) and otherwise fold under a no-fee summary; while a fee balance is unpaid, the release step shows a prompt to record the fee payment in place of the Release and send button.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Installments.test.tsx#L880-L894",
+          "version": "repo-lines-v1:sha256:763520875524e576af26505a30f8ce0183294e5c9ff71aaf8ad8cafb2817698b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwM2E5Y2I2OTA1ZjQyNmIzMzBlYjE0ZDYxMTkxZWE1YzMyZmEzYjgwZTUyODI3NGYwOWMwNTEyYmZhYjFiNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ODUwMTBjZmE1MWNiNDM5ZTUxYThjN2Q1MjFmZWMzNzQ2NzcwODVjYjI5ZWNlOWMzM2ZhMDJmY2M5YzFlYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2N2RhMmIyY2Y3YzI4NGJiMzU1YjhjZTJlODQ0YjZiZjRjMzExNjg2MjkyMmI3NzFkZDBjNmU4NDZjOTU2NmIifQ"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Installments.tsx",
+          "version": "repo-file-v1:sha256:74ead2d35159ec5169bf8ae9e9aa86ec116adaae42b3f85a0cee14f8ade56fe4"
+        }
+      ]
+    },
+    {
+      "id": "claim_c13112aeb5eb47e7993c03412f2e5db2",
+      "statement": "The Installments screen sends the officer-entered adopted fee schedule, waiver floor, and deposit gate to their server endpoints and does not compute the statutory fee caps itself; the waiver floor is recorded as adopted and waives nothing by itself, and an assessment under the floor prompts the officer.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Installments.test.tsx#L614-L692",
+          "version": "repo-lines-v1:sha256:b8b4aeeab62af3e57dd9de6f340979a6145bf7e54ecb5e4f47c00883e885dae1:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MDM0NjVhMGVkMWY2MTJjMjk2NjAwZDQ1ZDQ0Nzc3ZjY1ODFlMmY1ODBmYWRiYzU4MzY5ZmZmNTVjOGY1NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyOGQ3NmU3YTczYTIxMzEwNTM0OTUxNWU5ZDBlN2JkMzY0NjM3OTJhNjAxN2Y4ODZkMWRlMDU3MjlmOTg0MjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNThjZTNlOWJiMTFkNjE0NzYzMWMwYzgxN2U0NWNlYjUzODI5ZWYxMTMzNTY2MDFkNDhiNTgwYjE3NDVhOTIifQ"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Installments.tsx",
+          "version": "repo-file-v1:sha256:74ead2d35159ec5169bf8ae9e9aa86ec116adaae42b3f85a0cee14f8ade56fe4"
+        }
+      ]
+    },
+    {
+      "id": "claim_485ef73d59de4eb6a4f407534e9f86f4",
+      "statement": "The Installments access-code dialog sends the typed code once to set-access-code and never displays a stored code, and closing the dialog clears the typed value whether or not the save succeeded.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Installments.test.tsx#L453-L482",
+          "version": "repo-lines-v1:sha256:95582853e0ddac8a648f7d43ece58ec61ad3b9598a88d5950bea960794e43766:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3OWVlZmRhNjg5MTg5ZjljZDJhN2IzYTk5YzhmMjg4NWRmNjI2ZDliNTMyZTRlODgxYTg0NDg3Njc2NWI0YmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ODUwMTBjZmE1MWNiNDM5ZTUxYThjN2Q1MjFmZWMzNzQ2NzcwODVjYjI5ZWNlOWMzM2ZhMDJmY2M5YzFlYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2OTE2ZWJkOWVlNDc3NzAxY2FkM2Y5MTIxZGNmYmY5OGYzNDk5OTMxNzNjNjY3NmIzODBiMDdlNzkzZTcyYmIifQ"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Installments.tsx",
+          "version": "repo-file-v1:sha256:74ead2d35159ec5169bf8ae9e9aa86ec116adaae42b3f85a0cee14f8ade56fe4"
+        }
+      ]
+    },
+    {
+      "id": "claim_f0276b9eac7447aabae9730431858a5e",
+      "statement": "Revoking a released download and lifting a deposit gate each require a substantive reason before the screen sends the request.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Installments.test.tsx#L413-L452",
+          "version": "repo-lines-v1:sha256:9d401de646ee6d667f5c5d44343ff819eb3dcf99c398bab61f962fa5207ed7a8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyM2ZlN2UzMTg4NzkyNDMxNWM0Yzc4ODZhMGM5Zjc4OWJhNmYxMjNjZTgyZGY5MmY3OWNkMzExYzI4MjAxMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmMGEyYmIzNTBlODI1MGMwZmZmMjI0YWQ2YTQ3MGNhNTg1MmI3YzM0NzRhODI3ODVhM2Y5NzVkOGQ1ZTVkNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkNzc1M2IxZjg4YjczYTE1OTczNzcxZWM4ZTlhNmY3OWZlMDcxZjk2MzUwY2EwMWExZmQ5NzFkZTMwNTY2YjYifQ"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Installments.test.tsx#L744-L778",
+          "version": "repo-lines-v1:sha256:b08aca67c2a1a677a3b863518c73f78d9725d72801df4dfd4ea89fcbda685805:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MzgyZmUzOGRiZThmODA4YzRhYzBmNDczNGE1ZTcyMDhmZmQ5Nzg5YzFmMjkwNjk0Mzk5MzQzOWMyMjdjZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2NTM1NTg4MjhhNjkyMmJiNjdlYjI0ZGQzOWNhN2FiMmQ4ZDAyYTYzMjAyMzRkM2M0ZTc2ZjFkOWVhODYxNTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwNDE0OWNhOTQ0YzY1YTMwYjBjZDllNWE4N2JlMmYyYmMxYmE3ODVjYmY5MDYyMjQwNTQ4NTM4YjU3YTRiNzAifQ"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Installments.tsx",
+          "version": "repo-file-v1:sha256:74ead2d35159ec5169bf8ae9e9aa86ec116adaae42b3f85a0cee14f8ade56fe4"
+        }
+      ]
+    },
+    {
+      "id": "claim_ba3558a3e14d46b4bee68d8241f4cbf0",
+      "statement": "An open installment's record membership can be replaced through set-items until its package is prepared; once prepared, the contents lock and the edit action is hidden.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Installments.test.tsx#L483-L524",
+          "version": "repo-lines-v1:sha256:a6de433f5d526dd9d100827dc1384a6b21423c733a87a9d090a12e3ae59d9697:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzMGZmYjFjNmIzMzIwNGNiOTc0YmNlZTc1YjIyZDcxMzI5Nzg2ZWNkMzU5OGNmNmNmZThlNWNjMTQyODNjOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ODUwMTBjZmE1MWNiNDM5ZTUxYThjN2Q1MjFmZWMzNzQ2NzcwODVjYjI5ZWNlOWMzM2ZhMDJmY2M5YzFlYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwNTRhNTYxNmRiMWM1ZDkzMmQ0NmMxMWYzMDg2ZjNkMDgzYmZhMWQzYmU4MGNmZGM3NzIyMTJmZmQ1MDJhZDUifQ"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Installments.tsx",
+          "version": "repo-file-v1:sha256:74ead2d35159ec5169bf8ae9e9aa86ec116adaae42b3f85a0cee14f8ade56fe4"
+        }
+      ]
+    },
+    {
+      "id": "claim_f3c4f4fce87b48feafc12168d4b54b6a",
+      "statement": "The partial-installment list asks the server for release-ready records that no live installment holds, and the package card names how many ready records the open installment leaves out for the next package.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Installments.test.tsx#L398-L412",
+          "version": "repo-lines-v1:sha256:3d5e85d8a2eea46cba2ee89f1bf3d6cde0343aabb29ed18b79f2f99454d376ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3OGExMTFjODEwYmYyZWQ5YjYwMDZlMjIwMGVlODFmYThmMTRhMmVjNDRmMTgwZDVhMTE3ZDI2ZGFjMjM3OTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ODUwMTBjZmE1MWNiNDM5ZTUxYThjN2Q1MjFmZWMzNzQ2NzcwODVjYjI5ZWNlOWMzM2ZhMDJmY2M5YzFlYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhNjgxNzlmMTJiNTMyYjEzYWVkNTU3ODU3NjAyYzM4MjhjNjU0NzE5YjFkN2RiNGFjNzE5OTc2NTc0MTQzOTgifQ"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Installments.test.tsx#L895-L910",
+          "version": "repo-lines-v1:sha256:07b5652757e792f430f6fc79cdf90d213f6df681d5b779f4547cbf40358e6020:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyZThkODY4NjM1ZTc2YTJlOWJhMjcxOTM5Y2UzOWRjODY4ZjBhNDY4ZjRiNzA1ZGM2ZjM3MjY2ZDNkMmM4MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5YWZkYjRlMzM1NTFhYjRlNWU5YWUyNmQyYzc3N2QwNmE0ZjAzMWRiNmUwZTU5ODZjODY1ZGVhYzFmNjZlZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlNzJmZTAyYjRkMTJhZTY4OTg5NjY3ZDYwNWNhMDQwNjZiNjRkZDIwZGM3MjEyMmVhMDk0OTJlODM4ZjJjZTgifQ"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Installments.tsx",
+          "version": "repo-file-v1:sha256:74ead2d35159ec5169bf8ae9e9aa86ec116adaae42b3f85a0cee14f8ade56fe4"
+        }
+      ]
+    },
+    {
+      "id": "claim_68de426b9c554ba7add22a7120aa33e3",
+      "statement": "Every installment mutation on the Installments screen invalidates the installment list, both release-ready record lists, and the case summary and closure-readiness reads, so the case and its closure card reflect the release state.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Installments.tsx",
+          "version": "repo-file-v1:sha256:74ead2d35159ec5169bf8ae9e9aa86ec116adaae42b3f85a0cee14f8ade56fe4"
+        }
+      ]
+    },
+    {
+      "id": "claim_2f9c2205681e4c209dfce612a1aab552",
+      "statement": "release-and-send also reopens an expired installment download with a new link and a new notice, and the Installments screen offers no reopen while a released download is still open.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/capabilities.py#L1855-L1870",
+          "version": "repo-lines-v1:sha256:ce4188892a146c8a3941e7fe8a8e148113993f294534b156f2404ca7bfac3699:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjMzE1MDA0ZTQxYjZmYTI2MDM4ZDI1ZjY2NWI3NjQ4MzEwMTRjYjc4YTg4NDY4NGM5MTAxZDM1ZDZiMmZlNWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiMzllMTZkY2I1YTAyODlmMTQ0MGJiMGNmOGQ1MmRiZTU4MWQyYWI2N2IzNmIzNDQwZWRmZjRmMWRmOGFlNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1NmQwNGQwYjI3ZjA3NTFjNTY3N2NiZjcyNTAwY2RjMTAyMjI0YmU5ODcwZjUwYmIwM2NlYjgzYmU3N2Y5OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjN2VmYmM1ODg0M2U0ZTBhMzMwZGFiODU1NjE3YmQ3YzA4ZGRlYzgxNzhmNTFiNzVkZWE2OWVhY2U4ODg3OGUifQ"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Installments.test.tsx#L911-L958",
+          "version": "repo-lines-v1:sha256:f59aa2637f39fb2dffab4a812be2c5d22388465aef71eeaf14683ae84d277d88:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkZGI1YWQ5MWM1MTBhMjY0MDJhZTllNjkyMjdkMjdlZTAyODZmYWE2NjEzMWQxMTZlMTlhNTk5OTRlZTY0OWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0MmQyYmQzNmI5Mjk4ZDliMTZmNTRhYjkxZjc4ZWUxMmU5YTdmNGY1NDI5YjA1N2VkYmQzNjQyNjdmZTg0YWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdjMzg4OWQ3YTNjYTJiODJjZmM4ZGMyZWE2Y2JiMjYwOTVkNjZkMWZkNWU2ZDU0ZWI1ZmZlYjFlNTY5ZWRlZTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_65b0bc6be6514072bbda154c42ae326b",
+      "statement": "frontend/src/pages/Installments.test.tsx pins the Installments screen's package, release, fee, deposit, access-code, revocation, and reopen behavior in Vitest, and two Playwright specs exercise the one-step release and the fee and deposit flows in a browser.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/e2e/officer-fee-estimate-and-deposit.spec.ts",
+          "version": "repo-file-v1:sha256:5614054f294d4f71acae1c128fd44f75ce48303e5a7bba7b5c2a9e0c099bf6d5"
+        },
+        {
+          "resource": "repo://frontend/e2e/officer-one-step-release.spec.ts",
+          "version": "repo-file-v1:sha256:da4e4b701b6b433c5aad011292d2246dc97ccb0b3aa46031782efd8f221b638c"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Installments.test.tsx",
+          "version": "repo-file-v1:sha256:a8161e08e3632167b6b323ca83323286eb619b9c45468b227bf11a8f6fffb0d5"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-14T08:21:12.744Z"
+  }
+}

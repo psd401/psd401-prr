@@ -1,31 +1,56 @@
 ---
 type: Integration
 title: Staff Command-Line Client
-description: The single-file token-authenticated CLI (integrations/cli/prr.py) over the staff REST API. It maps each command to a registered capability, adds no compliance logic, and renders human-only server handoffs with exit status 2. Read before changing a CLI command, its capability mapping, or its configuration checks.
-tags: [integration, cli, agent, capabilities, human-in-the-loop]
-timestamp: 2026-10-13T00:00:00Z
+description: The single-file, token-authenticated prr.py client that calls a deployed PRR instance's staff REST API. It maps each command to a registered capability, adds no compliance logic, prints human-only server handoffs with exit status 2, and refuses unsafe transport or configuration before any request. Read before changing a CLI command, its capability mapping, its configuration checks, or its error handling.
+tags: [integration, cli, agent, capabilities, human-in-the-loop, personal-access-token]
 openwiki:
   roles: [integration, architecture]
   change_kinds: [cli-command, capability-mapping, human-handoff]
-  source_paths: [integrations/cli/prr.py, integrations/cli/README.md]
-  symbols: [COMMAND_CAPABILITIES, CLIError, HumanApprovalRequired]
+  source_paths: [integrations/cli/prr.py, integrations/cli/README.md, apps/api/capabilities.py]
+  symbols: [COMMAND_CAPABILITIES, CLIError, HumanApprovalRequired, PRRClient]
   test_paths: [apps/api/tests/test_cli_client.py]
   invariants:
     - "Every CLI leaf command maps to a non-human-only capability id or to the auth/me exception; human-only rows are never CLI commands."
-    - "The CLI never writes a token to disk and refuses plain HTTP except for loopback hosts and refuses redirects."
+    - "The CLI never writes a token to disk, refuses plain HTTP except for loopback hosts, and refuses redirects."
     - "A human-only server response prints the capability id, action, required role, and staff UI route, then exits with status 2."
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_cli_client --settings=config.test_settings"]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-7186cedf8dd9a024723fe541
+    resource: repo://apps/api/capabilities.py
+  - id: openwiki-source-e73f4e4fd07287b2307be245
+    resource: repo://apps/api/resources/requests.py
+  - id: openwiki-source-98da614756cb2d54679c495f
+    resource: repo://apps/api/tests/test_agent_capabilities.py
+  - id: openwiki-source-55c6548f910ab312caeacb43
+    resource: repo://apps/api/tests/test_audit.py
+  - id: openwiki-source-2ddae24ba68c6cd832ec9eba
+    resource: repo://apps/api/tests/test_cli_client.py
+  - id: openwiki-source-1cf06f96350e4d1d1449da23
+    resource: repo://apps/api/tests/test_human_only_handoffs.py
+  - id: openwiki-source-a1eff6990d3ab7678eb960d0
+    resource: repo://integrations/cli/prr.py
+  - id: openwiki-source-7e605b79e48da9e7d7c5f467
+    resource: repo://integrations/cli/README.md
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
 # Staff Command-Line Client
 
-`integrations/cli/prr.py` is a single-file command-line client for the staff REST
-API. Like the MCP transports, it is a thin presentation layer: it does not reproduce
-deadline, authorization, exemption, correspondence, or lifecycle rules. Django
-validates every read and write, attributes it to the personal-token holder, and
-returns the same role errors and human-only handoffs that any other agent client
-receives. See [MCP server](mcp.md) for the sibling LLM transports and
-[agent parity](../architecture/agent-parity.md) for the capability contract.
+`integrations/cli/prr.py` is a single-file command-line client that calls the
+staff REST API of a deployed PRR instance. An operator or an agent working in a
+shell runs it against the deployment's origin; nothing in the client edits the
+application's code or database directly. Like the MCP transports, it is a thin
+presentation layer: it does not reproduce deadline, authorization, exemption,
+correspondence, or lifecycle rules. Django validates every read and write,
+attributes it to the personal-token holder, and returns the same role errors and
+human-only handoffs that any other agent client receives. See
+[MCP server](mcp.md) for the sibling LLM transports and
+[agent parity](../architecture/agent-parity.md) for the capability contract, and
+[personal access tokens](../architecture/personal-access-tokens.md) for how the
+credential is minted and attributed.
 
 ## Where it sits
 
@@ -49,40 +74,83 @@ sequenceDiagram
 Caption: the CLI forwards every operation to the server; the server decides whether
 an action is allowed, and the CLI only prints the result or the structured handoff.
 
+The client is a PEP 723 script. It is run as `uv run integrations/cli/prr.py …`,
+and `uv` installs its only dependency, `requests`, in an isolated environment. It
+imports nothing from the Django project at runtime; the test suite is the only
+place that imports it.
+
 ## Commands and capability mapping
 
 `COMMAND_CAPABILITIES` in `integrations/cli/prr.py` is the authoritative table from
 command path to registered capability id. It covers:
 
 - Reads: `capabilities`, `requests list|get`, `tasks list`, `systems list`,
-  `exemptions list`, `audit search`, and `me` (which calls `/api/staff/auth/me`, the
-  catalog's documented auth exception).
-- Attributed writes: `tasks update`, `time log` (`time_entries.create`), and
-  `requests transition`, which still passes through Django's lifecycle service.
+  `exemptions list`, `audit search`, and `me`. `me` is not in the table; it calls
+  `/api/staff/auth/me`, the catalog's documented auth exception.
+- Attributed writes: `tasks update` (`collection_tasks.update`), `time log`
+  (`time_entries.create`), and `requests transition` (`requests.transition`). The
+  transition row is `human_confirmation`, and the request still passes through
+  Django's lifecycle service.
 - Correspondence drafts: `correspondence draft general|acknowledgment|clarification|estimate-revision|installment|responsive-records|closure|denial`.
+  Each maps to its `correspondence.draft_*` row. The installment row is
+  `human_confirmation` and Records-Officer-only; the server enforces that role.
   Drafts can be created but never approved, queued, or sent; those human-only
   operations have no command.
 
 `requests transition … denied` cannot deny a request. The server returns the handoff
-and the CLI exits with status 2 (`HumanApprovalRequired`, which extends `CLIError`).
-Other expected failures raise `CLIError` and exit with status 1, including missing
-configuration, which is detected before any network call.
+before changing state, and the CLI exits with status 2. Other expected failures
+raise `CLIError` and exit with status 1.
+
+## Handoffs and exit status
+
+Exit status carries the outcome class:
+
+| Status | Meaning |
+|---|---|
+| `0` | The server answered; the result is printed (table or `--json`). |
+| `1` | An expected, user-actionable failure: missing or unsafe configuration, an unreachable API, a redirect, an HTTP error, or a rejected token. |
+| `2` | A human-only server action. The accountable staff member must complete it in the staff application. |
+
+A response whose body carries `code: human_approval_required` is handled before the
+HTTP status is inspected. `HumanApprovalRequired`, a subclass of `CLIError`, prints
+the capability id, the action, the required role, and a staff UI route. The route
+is resolved live: the client reads `/api/staff/capabilities/`, takes the first
+`ui_routes` entry for the handoff's capability id, and substitutes route values
+such as the request number. If the catalog cannot be read, the route falls back to
+the Agent Access page. The client never masks the handoff with a raw 403.
 
 ## Configuration and transport rules
 
 - Settings come from `PRR_BASE_URL` and `PRR_API_TOKEN`, or from the global
   `--base-url` and `--api-token` flags. Environment variables are preferred because
-  command-line arguments may appear in process listings.
+  command-line arguments may appear in process listings. Both are required; a
+  missing value fails locally with exit status 1 before any network call.
+- The token must be one value without whitespace. The base URL must not carry
+  credentials, a query, or a fragment. A path prefix is kept, so a deployment
+  mounted below an origin still works.
 - The token must be a personal, attributed token created on the staff application's
-  Agent Access page (`_AGENT_ACCESS_ROUTE`). A shared service or non-login identity
+  Agent Access page (`/agent-access`). A shared service or non-login identity
   must not be used.
 - HTTPS is required except for `localhost` and numeric loopback addresses, and HTTP
-  redirects are refused.
-- Expired and revoked credentials produce different messages that point to the
-  Agent Access fix.
+  redirects are refused: every request disables redirect following, and any 3xx
+  response is an error.
+- The CLI never writes the token to disk. It keeps the credential in a single
+  `requests` session header for the life of one process.
+- `--timeout` (default 30 seconds) must be greater than zero.
+- Expired, revoked, and invalid credentials produce different messages, each
+  pointing to the Agent Access page: a `token_expired` response asks for a new
+  token, `token_revoked` asks for a new or rotated token, and `invalid_token` asks
+  the operator to check `PRR_API_TOKEN`.
+
+## Output and pagination
+
 - Output is a human table by default. Every leaf command accepts `--json`, which
-  emits one parseable value on stdout. `audit search` pages with an opaque keyset
-  cursor from the previous `next` URL; callers must not construct it.
+  emits one parseable value on stdout. With `--json`, error payloads go to stderr
+  as JSON; without it, errors are printed as `ERROR:` lines on stderr.
+- Request and task lists use numbered pages (`--page`). The audit feed does not:
+  `audit search` takes an opaque keyset `--cursor` copied from the previous
+  response's `next` URL and passed back unchanged. The legacy `--page` option is
+  rejected rather than silently replaying page one.
 
 ## Change guidance
 
@@ -108,8 +176,8 @@ The CLI is tested against a live Django test server from the Django suite, so it
 `requests` dependency and the real REST contract are exercised together.
 
 - `CLIConfigurationTests` (`apps/api/tests/test_cli_client.py`): help output, command
-  mapping, audit-search pagination rejection, missing configuration, and plain-HTTP
-  refusal, all without a network call.
+  mapping against the catalog, rejection of the obsolete audit `--page` option,
+  missing configuration, and plain-HTTP refusal, all without a network call.
 - `PRRCLILiveServerTests`: JSON output for reads, the attributed write commands,
   cursor following, the human-only handoff, and expired or revoked token messages.
 

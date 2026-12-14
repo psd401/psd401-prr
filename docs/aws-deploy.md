@@ -196,7 +196,7 @@ every stored settings secret decrypts under the release's key. It prints
 counts and key names, never values.
 
 The Postgres passwords in `/srv/prr/runtime-config/.env` stay on the host by
-decision (Hagel, 2026-10-13). They authenticate only on the private Compose
+decision (the CIO, 2026-10-13). They authenticate only on the private Compose
 network; anyone who can read that file can already run `docker exec db psql`.
 
 ### 1. Seed the secret (operator, once)

@@ -167,7 +167,7 @@ READ_CASES: tuple[EvalCase, ...] = (
             "caught here. This checks key presence only; a serializer "
             "rename shows up as a null value, not a failure. "
             "`subject`, `requester_name` and `requester_email` are among "
-            "them because the data owner (Hagel, CIO) signed off on "
+            "them because the data owner (the CIO) signed off on "
             "2026-10-19 that MCP tool results may carry them to the "
             "caller's model provider."
         ),

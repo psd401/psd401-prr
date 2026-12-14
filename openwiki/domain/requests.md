@@ -1,18 +1,48 @@
 ---
 type: Domain
-title: Request Lifecycle
-description: Core lifecycle of a PSD401 Public Records Act request - matter-kind numbering, status values and their clock or correspondence gates, the single transition gate, the data model, next-response-due, intake and triage routing, and the staff API.
-tags: [domain, requests, lifecycle, data-model]
-timestamp: 2026-10-14T00:00:00Z
+title: Public Records Requests
+description: Core domain model and lifecycle of a PSD401 Public Records Act request - matter-kind numbering, status values and their gates, the single transition gate, immutable descriptions, clarifications, reopen, merges, intake and triage routing, and the staff API.
+tags: [domain, requests, lifecycle, data-model, merges]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-e73f4e4fd07287b2307be245
+    resource: repo://apps/api/resources/requests.py
+  - id: openwiki-source-763e3df6e5bc8102980d976a
+    resource: repo://apps/records/decision_batches.py
+  - id: openwiki-source-be3aaba2b7c353a5d67e3660
+    resource: repo://apps/records/intake.py
+  - id: openwiki-source-4ded9ed8531d074befdd39ca
+    resource: repo://apps/records/migrations/0011_recorditem_withholding_exemption_and_more.py
+  - id: openwiki-source-1bb0c066521eb2fdc84b9e6d
+    resource: repo://apps/records/migrations/0013_redaction_records_redaction_page_number_positive.py
+  - id: openwiki-source-852c95854b1a353a4176cbe4
+    resource: repo://apps/records/models.py
+  - id: openwiki-source-1d7dc8aea2105047a2b3f09c
+    resource: repo://apps/records/public_views.py
+  - id: openwiki-source-523e968c38ffb7bfe320c53c
+    resource: repo://apps/records/services.py
+  - id: openwiki-source-abdcb9e909ccb61c9e33bfe2
+    resource: repo://apps/records/stages.py
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
-# Request Lifecycle
+# Public Records Requests
 
 A request (`PublicRecordsRequest`) is the central case record. Every status
 change goes through `apps/records/services.transition()`, which writes the
 append-only `StatusEvent`, applies clarification tolling, recomputes the
-deadline, and writes the audit row. The matter kind that governs a case is
-described in [matter-kinds.md](matter-kinds.md).
+deadline, and writes the audit row. Inside `services.py`, `reopen_request()` is
+the one other function that assigns `status`, because `transition()` refuses to
+leave a closed status and reopening is a separate, officer-only act. Code outside
+`services.py` never assigns `status` directly. The matter kind that governs a
+case is described in [matter-kinds.md](matter-kinds.md).
+
+The staff stage rail in `apps/records/stages.py` (Intake, Scope, Collect, Review,
+Redact, Release, Close) is a read-only navigation view derived from open work. It
+is not a legal state and does not replace `RequestStatus`. Closure readiness
+remains the authority on what blocks closing.
 
 ## Numbering
 
@@ -58,22 +88,49 @@ stateDiagram-v2
     fulfilled --> [*]
 ```
 
-Caption: the typical forward path. The code enforces additional gates in
-`transition()`; this diagram does not list every allowed edge.
+Caption: the typical forward path of `RequestStatus`. The code enforces additional
+gates in `transition()`, and this diagram does not draw every allowed edge. Any open
+status may move to a closed status through its own gated workflow, and
+`reopen_request()` returns a closed case only to `received`, `gathering`, `review`,
+or `installment`.
 
 ## The transition gate
 
 **Never write `status` directly.** `transition()` runs under
 `select_for_update()` and:
 
-1. Refuses a closed request and validates the destination status.
-2. Requires confirmed correspondence delivery for correspondence-driven statuses
-   and clarification-exit evidence when leaving `clarification`.
-3. Writes `StatusEvent`, applies tolling, recomputes the deadline, and audits.
+1. Refuses to leave a closed status (`ClosedRequestTransition`) and validates the
+   destination status.
+2. Requires a confirmed delivery for correspondence-driven targets (`acknowledged`,
+   `clarification`, `denied`, `closed_no_records`). The matching outbound
+   correspondence must be `SENT` with a successful delivery attempt and must not
+   already have a resulting `StatusEvent`. An `acknowledged` transition must also
+   match the persisted `acknowledgment_sent_at` timestamp. Leaving `clarification`
+   requires clarification-exit evidence from one of the dedicated workflows.
+3. Requires an authorized actor and a substantive reason (at least ten characters)
+   for a terminal closure. Withdrawal and abandonment accept any workflow staff
+   member; the other closures require a Records Officer. A denial skips this
+   actor check inside `transition()`; its authority comes from the approved denial
+   correspondence and the API human-only handoff.
+4. Refuses while an outbound delivery is unresolved: any unsent or unreconciled
+   delivery blocks a closure, and any unresolved requester-lifecycle delivery
+   blocks a non-closing change.
+5. Writes `StatusEvent` (with any `correspondence_effect`), applies tolling,
+   recomputes the deadline, audits `request.status_changed`, and schedules work-queue
+   reconciliation. Entering `clarification` also creates a `ClarificationCycle`.
 
-`transition_manually()` is the administrative path. It refuses
-`closed_non_request` (use the dedicated email closure) and `closed_duplicate`
-(use the merge workflow).
+`transition_manually()` is the administrative path for the Records Officer. It
+requires a current Records Officer and refuses:
+
+- `closed_non_request` (use the dedicated email closure),
+- `closed_duplicate` (use the merge workflow), and
+- acknowledgment, clarification, and denial targets, which exist only after a
+  requester message has confirmed delivery.
+
+While a request is in `clarification`, `transition_manually()` only allows the
+cancelling closures (`closed_withdrawn`, `closed_abandoned`, `closed_non_request`,
+`closed_duplicate`), which go through `close_open_clarification()`. Any other exit
+raises `ClarificationResolutionRequired`.
 
 ## Next response due
 
@@ -106,8 +163,11 @@ business days of receipt.
 - The WA holiday calendar includes Juneteenth. District closures are configurable.
 - After-hours receipts roll over to the next business day.
 - Counting starts the day after receipt (RCW 1.12.040).
-- Clarification requests toll the clock. `transition()` records tolling start and
-  end, and the deadline extends by the tolled span.
+- Clarification tolls the clock. When a `public_records` request leaves
+  `clarification`, `transition()` counts the business days between the most recent
+  `clarification` `StatusEvent` and the transition, adds them to
+  `tolled_business_days`, and recomputes `statutory_response_due` from `received_at`
+  plus the accumulated tolling.
 - `ferpa_access_due()` is calendar-day arithmetic with no holiday or tolling
   logic. It is used only for `ferpa_parent` matters.
 - Timezone is `America/Los_Angeles`. Deadline changes need tests with real
@@ -117,7 +177,7 @@ business days of receipt.
 
 | Model | Role |
 |---|---|
-| `PublicRecordsRequest` | Central case record. Carries `matter_kind`, `description` (immutable after intake), `statutory_response_due`, and `ferpa_access_due` |
+| `PublicRecordsRequest` | Central case record. Carries `matter_kind`, `description` (immutable after intake), `statutory_response_due`, `ferpa_access_due`, `assigned_officer`, `tolled_business_days`, and `merged_into` |
 | `Requester` | Minimal PII: email required; name, phone, and address optional |
 | `StatusEvent` | Append-only lifecycle timeline |
 | `CollectionTask`, `VaultCountRun`, `VaultIngestRun` | Collection work and Vault provenance; see [collection-and-vault.md](collection-and-vault.md) |
@@ -169,8 +229,10 @@ payload:
 
 Only public records requests may arrive through the public form or the intake
 mailbox (`apps/records/intake.py`). Intake then runs through the canonical
-`submit_intake` pipeline with `Channel.PORTAL`. When the intake-classification switch
-is on, `submit_intake` also defers a suggested label for the new case until after the
+`submit_intake` pipeline with `Channel.PORTAL`. Every intake creates a new
+`Requester` row from the contact details submitted with that request; an existing
+requester row is never mutated. When the intake-classification switch is on,
+`submit_intake` also defers a suggested label for the new case until after the
 write commits. The label is advisory and changes nothing about the case, except that a
 `spam` or `non_request` label in its `auto` trust mode can close an email-created case
 automatically; see [advisory AI](advisory-ai.md) and
@@ -208,14 +270,6 @@ A receipt stuck in processing after an intake crash is closed by an operator wit
 unlinked receipt also needs `--confirm-unlinked`. It only marks the receipt failed; it
 never creates or retries a legal request.
 
-```json
-{
-  "name": "Jane Requester",
-  "email": "jane@example.com",
-  "description": "I request all emails about X from January 2026"
-}
-```
-
 ### Triage routing
 
 `apps/records/triage.py` routes each request:
@@ -237,8 +291,9 @@ basename `staff-request`) and are scoped by case role.
 | `GET /api/staff/requests/<number>/` | Detail and timeline |
 | `GET /api/staff/requests/<number>/workspace-summary/` | Case workspace read model |
 | `GET /api/staff/requests/<number>/closure-readiness/` | Closure checks |
-| `POST /api/staff/requests/<number>/transition/` | Administrative status transition |
-| `POST /api/staff/requests/<number>/merge/` | Merge a duplicate case |
+| `POST /api/staff/requests/<number>/transition/` | Administrative status transition (`transition_manually()`); Records Officer, refuses the closures and correspondence-driven statuses listed above |
+| `POST /api/staff/requests/<number>/close/` | Close as withdrawn or abandoned with a reason (`close_case()`); any workflow staff member |
+| `POST /api/staff/requests/<number>/merge/` | Merge a duplicate case; a human-only handoff for token callers, see [merges](#immutability-and-merges) |
 | `POST /api/staff/requests/<number>/reopen/` | Reopen a closed case |
 | `PATCH /api/staff/requests/<number>/` | Assign or clear the case owner (`assigned_officer`); see [accountability corrections](#accountability-corrections) |
 | `POST /api/staff/requests/<number>/correct-requester/` | Correct the requester identity of a forwarded submission; see [accountability corrections](#accountability-corrections) |
@@ -251,14 +306,69 @@ handoffs are in [agent-parity.md](../architecture/agent-parity.md).
 
 ## Immutability and merges
 
-`request.description` is never edited after intake. It is the legal record of
-what was asked. Clarifications are recorded as new `StatusEvent` rows.
+### Description and status events
 
-Two numbers for one matter are resolved only by `services.merge_requests()`. A
-proposed merge reaches it only when a person approves a `duplicate_of` [decision batch](decision-batches.md).
-The duplicate closes as `closed_duplicate` with `merged_into` set, its matched
-email is rematched to the case of record, and the target keeps its own
-`received_at` and deadline. Cases governed by different law cannot merge.
+`request.description` is never edited after intake. It is the legal record of
+what was asked, and no code path rewrites it. The rule is enforced in several
+layers:
+
+- `PublicRecordsRequest.save()` refuses a changed `description` (or `matter_kind`)
+  on an existing row, and the queryset's `update()` and `bulk_update()` refuse
+  those fields in bulk.
+- Migration `0011_recorditem_withholding_exemption_and_more` installs the database
+  trigger `records_prevent_request_description_rewrite` on PostgreSQL and SQLite,
+  so the rule holds even when the ORM is bypassed.
+- `matter_kind` is likewise fixed at intake; a miscategorised case is closed with a
+  reason and a new case of the correct kind is opened.
+
+Clarifications are recorded as new `StatusEvent` rows. `StatusEvent` is append-only
+through `AppendOnlyModelMixin` and a database trigger (migration `0013`). A
+clarification opens a `clarification` event with a `ClarificationCycle`. A response
+is recorded on the cycle. The cycle is resolved only by a Records Officer through
+`resolve_clarification_cycle()`, which writes a `gathering` event whose note reads
+`Clarification resolved: <notes>`. Receiving a response never resolves the cycle.
+
+### Clarification exits
+
+Leaving `clarification` is allowed only through two dedicated workflows that
+create unexported `_ClarificationExitEvidence`:
+
+- **Resolution**: a Records Officer resolves a cycle that has a received response
+  and substantive notes, and the request moves to `gathering`.
+- **Cancellation**: `close_open_clarification()` closes the request as withdrawn,
+  abandoned, non-request, or duplicate, cancels the open cycle, and fabricates no
+  response.
+
+Any other exit raises `ClarificationResolutionRequired`.
+
+### Merges
+
+Two numbers for one matter are resolved only by `services.merge_requests()`. It has
+two entry points:
+
+- `POST /api/staff/requests/<number>/merge/`, which is a human-only handoff for token
+  callers and requires a Records Officer in the staff session.
+- An approved `duplicate_of` [decision batch](decision-batches.md). An agent proposes
+  the `intake_label` batch, and a person approves it; `decision_batches.py` then calls
+  `merge_requests(batch.request, target, ...)`.
+
+`merge_requests()` requires a substantive reason and then:
+
+- refuses a self-merge, a merge across different matter kinds, a closed source or
+  target, and a target that was itself merged;
+- rematches each matched inbound receipt on the source to the target through
+  `rematch_inbound_receipt()`. Receipts whose delivery-status evidence or resolved
+  clarification responses are bound to the source's own outbound messages stay on the
+  source and are reported as unmoved;
+- closes the source as `closed_duplicate` with `merged_into` set, through
+  `close_open_clarification()` if the source was in `clarification` and through
+  `transition()` otherwise;
+- writes a `StatusEvent` on the target (`Merged <source> into this case: <reason>`)
+  and a `request.merged` audit entry.
+
+The target keeps its own `received_at` and deadline. Merging never invents or erases
+a statutory clock. `reopen_request()` refuses a merged duplicate and points to the
+case of record.
 
 Focused tests: `apps/records/tests/test_merge_requests.py` covers the requester-email move,
 the refusal of a closed or self-merge, and that a merged duplicate cannot be reopened
@@ -267,6 +377,15 @@ covers reopening with a substantive reason, officer-only reopen, the rule that r
 cannot fabricate a delivered state, that reopening does not restart the statutory clock, and
 that no background task may reopen a request (`test_no_background_task_may_reopen_a_request`).
 Run `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_merge_requests apps.records.tests.test_reopen_request --settings=config.test_settings`.
+
+### Reopen
+
+`reopen_request()` requires a current Records Officer and a substantive reason. It
+lands only in `REOPENABLE_TARGET_STATUSES`, clears `closed_at` on the live row, and
+leaves the closing `StatusEvent` in place. It starts no new five-day clock, sends no
+requester correspondence, and writes a `StatusEvent` plus a `request.reopened` audit
+entry. If a footage hold was released at closing, it also writes a timeline note that
+the hold is not restored.
 
 ## Accountability corrections
 

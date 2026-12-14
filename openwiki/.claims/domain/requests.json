@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:c4b900886d80568dd34bc30bfa0ed4e9bd71ca499a1956de7576f4eddf6fa7eb",
+  "claims": [
+    {
+      "id": "claim_92667dcc89ed49a89555d356496a95df",
+      "statement": "services.transition() is the single gate for ordinary request status changes: it locks the row with select_for_update, refuses to leave a closed status, writes an append-only StatusEvent, applies clarification tolling, and writes a request.status_changed audit entry.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py#L627-L790",
+          "version": "repo-lines-v1:sha256:9e81e17c9545c9534b9507f307c6e6dec628cbe2882d4df9f33ae706a6845cc6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NTJmYTA1Mjk5MWMwZDMzOGQ0OGQ1NzQ0NGMwN2E0NWIwODcwOTZiZjNlZDBiNmQ3MjhjMzg1Y2Q3MWY0Y2NiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiM2RmMmFjZjA2ZThjM2YwM2M3MTM1YzZlOGFjNWE5Y2E1NDMyYWJlMDZhNzRhY2EwZmRkOWE1M2EwMDhmOTg3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1NGQ2ZTJhYzQwMDA0YWE0ZmNiZjJkMzBiZmM5NjVhMzNiODQ1YTBiMjVjZDAxZmRhOGExOGVmZWU0YTVkMDkxIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_9e5f815d8a794faaa598615208b9b651",
+      "statement": "Correspondence-driven statuses (acknowledged, clarification, denied, closed_no_records) can be entered only with matching confirmed outbound delivery evidence: a SENT correspondence of a permitted kind with a successful delivery attempt and no existing resulting StatusEvent; an acknowledged transition must also match the persisted acknowledgment_sent_at timestamp.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py#L299-L460",
+          "version": "repo-lines-v1:sha256:42b50039835a88ae4b05a43b7a436e3c56dec6051a5c6dbd783ea97f23e190eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5ZGIwZDMwM2RjNjU3Yjk3ZmZhMjAzZmI3NjNlZGI1MzJiMWYwMGQ1YzMzYjRjNGU1NmU5MmQ3NmEyNWFhZmJhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxY2JmMjY4N2Q1ZWFlMmM3NmU2NzRiOGE1NWViMjA2MGYwNzFjMDUxMTBmYzE1YzljZjAwZmYxOWY4MmI1MmJhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkODA5Y2JhYzY2MjI4ODY4ODg4YThiMTY1YjdjMGJlMjc0M2JlOTAxYTEwN2ExZTQ3ZWE1NTA5YzdhOTA0Yjg2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwMmViMzJhMWEyYjk4YmVhZjI0OTNjNDg3NzZmNGY3ODBiM2M5OTFiOTU3OTkxZGNhZmUzNGJmODBjYmIwY2QzIn0"
+        },
+        {
+          "resource": "repo://apps/records/services.py#L628-L700",
+          "version": "repo-lines-v1:sha256:c2e431e4bd6fb8dc27d5f3deea58733f635c1811f3e32f423a9891903690d9f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmMTJlNjA1MzJkNGQwYzZlYzBmN2UxNTg1M2IzNDBiYjllNTA5MjY5MzdhZGEwNDQ1NjUyNGExMzg0NjRiMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5OTAxN2I5YjFiMTBjMThmOTRmOTE4MTlkZjAyZmYyZDlhNDI1ODU4NjFhZjYwZmJmYTcxOGJiZmZhZWNhNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZjA3ZTU2NzU5MDE5MzNjZmNmZTQ0MDA3NDcxM2Y3MDhiYjkzNTA5MDc4YmJkOTI1OGIyYzZiYzZhNjc3MTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b4e88b59f91c4ad88611751ad427b263",
+      "statement": "An open clarification may be left only with unexported _ClarificationExitEvidence created by the dedicated resolution workflow (moving to gathering after a received response and substantive notes) or the cancellation workflow (closing as withdrawn, abandoned, non-request, or duplicate and cancelling the cycle); any other exit raises ClarificationResolutionRequired.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py#L1018-L1120",
+          "version": "repo-lines-v1:sha256:b85ce8992178666217c67948893fe4cf01888f19a9711b85cb3103c4d0750830:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlZmY2M2RmYWI4YzliOGFkZjRiNGY2ZTQ3ODA2NTE4MjFkN2I0ZDUyNzdiNGU2MzZiZjVlZTJjOTg3ODIyNmE4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNzg1YzI4MDBjNmZlN2RhZmYwMDJhN2JlMmM1NjEyYTQ5NTFkZDYxZDFhNjIwZGYzNTFkMmFjM2UzODMyMGMzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ZTcxYjljNmFkZWU1YTljN2E4ZTlhY2I1OTU4NjRiNGNlMDBkZTg5YTVlNWU3YzFjOTEyZWYxMjM3Y2I3Yzc2In0"
+        },
+        {
+          "resource": "repo://apps/records/services.py#L219-L226",
+          "version": "repo-lines-v1:sha256:844b857898492cdded6abdcc9aede37785f3256b70293ab67a65d8d2444b413f:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjMwMjc2NDkxMmRhN2UyMzI1ZjY5OTRmZDcyZGEyNjI1OGU2ODNiNThiMmRmYzAzNGIyNmQ2NWMyM2FlNjIyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGExMjUwMGQwZTMzMjc5MjZlMzE3NmZjM2QzMzdlMTE4MGNkMTUxOWUxZDAyMWUzZWFlYjk1N2M2ZTIwYzBhNyJ9"
+        },
+        {
+          "resource": "repo://apps/records/services.py#L463-L537",
+          "version": "repo-lines-v1:sha256:60c48e476da716a7608b7adafac4bc72b44950c9d892ab908d8459edffaf39e7:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViZGE3OTBiMDhjNjM5MDBjZWFhNmQ4YzFjZGI1NmZjMTQwY2VjMWE2NTQwMTI3NmEzNjQwOTNlOTdjMTA1ZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmMTUxNzFkYWI2ODZlODc1ZWEzYWNhZGEzZmY3ZDY3ZWIwOTQwNzQyNDg5MjVjZTEyMWVlZTYyMGNkNTE4MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkNGFmNjhlZGVhMzFlMDM1OTBlNDNkYzg1ZDMwN2JjM2IxNjk2MTAzNWJlOTMzNmJmNWNkZmNmOWY3ZmMxOTYifQ"
+        },
+        {
+          "resource": "repo://apps/records/services.py#L916-L1017",
+          "version": "repo-lines-v1:sha256:08d387304c0b3f8cb00a1c1247961b0a4607a3489ea0c267132ab1196ce197b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMjIzZDRlMzQzYjc3OTQxN2RmMzAwNjcyODQ0NzZjZDE3NzFlNTIzY2M2YTM1YzQ4OTk5ODhhNDlmNjQxM2EyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0NTJmYTA1Mjk5MWMwZDMzOGQ0OGQ1NzQ0NGMwN2E0NWIwODcwOTZiZjNlZDBiNmQ3MjhjMzg1Y2Q3MWY0Y2NiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNzg1YzI4MDBjNmZlN2RhZmYwMDJhN2JlMmM1NjEyYTQ5NTFkZDYxZDFhNjIwZGYzNTFkMmFjM2UzODMyMGMzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzNjZkMzllMmE0MTc3YmY2ZWNmNDIyOTUxZGQyY2Y1MDNiOWIxYWQ4OTk1NjE5OThlYmVjNTlhNDFhMjllNmFmIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_c3dfc4fec0024eb7ab65b10dba764d2d",
+      "statement": "transition_manually() is the Records Officer's administrative path. It refuses closed_non_request (dedicated email closure), closed_duplicate (merge workflow), and acknowledgment, clarification, and denial targets, which require confirmed requester delivery; while a request is in clarification it allows only the cancelling closures.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py#L1501-L1561",
+          "version": "repo-lines-v1:sha256:aca588b1889dd432afc94fe76de68518f0219d8095aea0fb56acb76ca28ea7a5:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3MzczYzI5ZDg3NjA2NzA0ZjI1NDI1NTY3YWFhNzkwYWRhY2M2OTBiZjE4MmY3ODUxMTBjMjU5MDUzNWIwNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwMzlmMjRmNmEzNjJiNzg0YjgzNGU4Mjk2YWExOTZkMTk5NzI4YTkzODkzZGMwN2IwNDAyOWMwZTM3ODI4NTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b558aa96958549e788e9303272a8e66e",
+      "statement": "Terminal closures require an authorized actor and a substantive reason of at least ten characters: withdrawal and abandonment are open to workflow staff, while fulfillment, no-records, and non-request closures require a Records Officer; a denial skips this actor check inside transition() and relies on its approved correspondence and the API human-only handoff.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py#L271-L283",
+          "version": "repo-lines-v1:sha256:065e5c570df68ab9c080c453ece46af12b4320f39e65aced3ee7d15064dec123:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyMzk3MjQ2YjBhN2Y5ZDI5ZDNhNmVlZDZmMWUyN2Y4MWI0ZmYzNTcxNTk3ZWI5NDcxZGU3Yjc5ZTNlNGYzMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiOTA5MzVlYjQ1OTdhY2ViMDIxNTUwODJkMTE5NzIyZmE1YmExMzFlOWJmZjlhNzhlZTM1MThlMzI5MGYyNjUifQ"
+        },
+        {
+          "resource": "repo://apps/records/services.py#L284-L298",
+          "version": "repo-lines-v1:sha256:4c7557ea182cb1b4dae3423431fa0ea3df3e9562b7b8ad6efd04712ed556afb9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzODM2Mjk4OThkMDU0YzVkYzQxMmQ5ZTA4ZTVlODhlYTVlYWMxYTY2OWE3MWQ1MjNjNDA1YmYwMzk0MzNhNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzZhYTUwMzMzMWVhZGFkOGRmYTdlMzllNjI2NWNhOGYxYzNkZmM4MzI3NzJiODgyNDYyYzU2ODNkNzdkOWUifQ"
+        },
+        {
+          "resource": "repo://apps/records/services.py#L628-L700",
+          "version": "repo-lines-v1:sha256:c2e431e4bd6fb8dc27d5f3deea58733f635c1811f3e32f423a9891903690d9f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmMTJlNjA1MzJkNGQwYzZlYzBmN2UxNTg1M2IzNDBiYjllNTA5MjY5MzdhZGEwNDQ1NjUyNGExMzg0NjRiMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5OTAxN2I5YjFiMTBjMThmOTRmOTE4MTlkZjAyZmYyZDlhNDI1ODU4NjFhZjYwZmJmYTcxOGJiZmZhZWNhNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZjA3ZTU2NzU5MDE5MzNjZmNmZTQ0MDA3NDcxM2Y3MDhiYjkzNTA5MDc4YmJkOTI1OGIyYzZiYzZhNjc3MTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c856d9f8eb234823a16ce7036e41576d",
+      "statement": "reopen_request() requires a current Records Officer and a substantive reason, can land only in received, gathering, review, or installment, starts no new statutory clock, sends no requester correspondence, keeps the original closing StatusEvent, and refuses to reopen a merged duplicate.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py#L791-L880",
+          "version": "repo-lines-v1:sha256:70bc311e04828e11ef044642afec57a265c02e866c7c5bebafe862aa549a2c60:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MmZhMDUyOTkxYzBkMzM4ZDQ4ZDU3NDQ0YzA3YTQ1YjA4NzA5NmJmM2VkMGI2ZDcyOGMzODVjZDcxZjRjY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2ZjY1YzkzYWM3MjRmNzFlMTExODY4Y2YzMTc0Mjc5MzU0YzMyYTIzMWUzMzk4ZmVmNjk5ZTI3ODQyMWU4MzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3NGY5ZTlkZmJjYjdiNjA4NDZhZjc2OGVkOWM1ZjY2NmY5MzJjODk0YjM4MTk0YWQ0Mjc2ZGVlM2VjYzgzZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxMjMzNTFlZjI1YWExMTE0MmVmNDU4OTBmOTQzOWVlMzg2YmY3MzEzM2JhZDMwYTQwM2M5ODgzOTMyYWVjOGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d943d2a54304508b8d6905b4eeeb746",
+      "statement": "When a public_records request leaves clarification, transition() adds the business days paused since the latest clarification StatusEvent to tolled_business_days and recomputes statutory_response_due from received_at plus the accumulated tolling; other matter kinds receive no tolling.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/models.py#L150-L300",
+          "version": "repo-lines-v1:sha256:c5ae714bb99c5f3377d70dbe7bbda7431e4b8c70542f4dfab9c8b7adffd5c0d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNTRhOWQyMmJlZDhkMjg0MWYwNzkwMWZmOTUwZDEwMGNkNGNkYzEzODY4YWYwMWU1OGI4OGNmNDMxNzZlN2U4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmMGE0NGM0ZDUyYTA2YWQyNGYwMzVjZjE2ODRiM2Q1OTIyNjM1MzM3YmI5NWMyYjkzNTM4MDU4MDRlMzY5MGNhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNzY4MDIwYWFmMGE1MDgyYWY3MGVlM2ZjZTFmZTEzN2FmNzhhYTVjOGVkMTg2ZTU4OGE0NGNkMjlhMTQ2ZWFkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkODdmYzc5M2I0YzFlMTY0ZWQzMWY1OTU3NjQ3MjY2MGRlZDc1NjFlZTY4YTY0ZjZhMzZhMjFiNzlkMmE2MTY5In0"
+        },
+        {
+          "resource": "repo://apps/records/services.py#L628-L700",
+          "version": "repo-lines-v1:sha256:c2e431e4bd6fb8dc27d5f3deea58733f635c1811f3e32f423a9891903690d9f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmMTJlNjA1MzJkNGQwYzZlYzBmN2UxNTg1M2IzNDBiYjllNTA5MjY5MzdhZGEwNDQ1NjUyNGExMzg0NjRiMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5OTAxN2I5YjFiMTBjMThmOTRmOTE4MTlkZjAyZmYyZDlhNDI1ODU4NjFhZjYwZmJmYTcxOGJiZmZhZWNhNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZjA3ZTU2NzU5MDE5MzNjZmNmZTQ0MDA3NDcxM2Y3MDhiYjkzNTA5MDc4YmJkOTI1OGIyYzZiYzZhNjc3MTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_79594ff51ed34bfd8d13aba237b629e7",
+      "statement": "request.description is protected in several layers: PublicRecordsRequest.save() and the queryset update() and bulk_update() refuse changes to description (and matter_kind) after intake, and migration 0011 installs a database trigger, records_prevent_request_description_rewrite, on PostgreSQL and SQLite.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/migrations/0011_recorditem_withholding_exemption_and_more.py#L217-L243",
+          "version": "repo-lines-v1:sha256:be85c4216e9f4d024f3c5ed8a3bd199654fef075f102678469d679d0efa25487:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxYTRlOWFhMGI4YzNkY2EzMWU0MDY2NmZlYzViYzc3NzlkMjNkZTBkMjU5ODkwYjAyOGJmODM2ZTc2MGVkY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmYzNlMTQzMDViMmJiYzNmODc4ZTdlZjZhNjc4MDNlY2MxMDkwMDJiYTA0MTc2NDZhMjU4MTYyYWI0ODBhYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwNWYzYTZkZDIzYTVmNmQ1NWI5ZDE0NDU5MzYwOTMwYjE3OWEyOWUzZDdjYjIxMTQ4YTVhYmMyOTkxNjcyYzIifQ"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L150-L300",
+          "version": "repo-lines-v1:sha256:c5ae714bb99c5f3377d70dbe7bbda7431e4b8c70542f4dfab9c8b7adffd5c0d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNTRhOWQyMmJlZDhkMjg0MWYwNzkwMWZmOTUwZDEwMGNkNGNkYzEzODY4YWYwMWU1OGI4OGNmNDMxNzZlN2U4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmMGE0NGM0ZDUyYTA2YWQyNGYwMzVjZjE2ODRiM2Q1OTIyNjM1MzM3YmI5NWMyYjkzNTM4MDU4MDRlMzY5MGNhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNzY4MDIwYWFmMGE1MDgyYWY3MGVlM2ZjZTFmZTEzN2FmNzhhYTVjOGVkMTg2ZTU4OGE0NGNkMjlhMTQ2ZWFkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkODdmYzc5M2I0YzFlMTY0ZWQzMWY1OTU3NjQ3MjY2MGRlZDc1NjFlZTY4YTY0ZjZhMzZhMjFiNzlkMmE2MTY5In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_a3d63526294d4d71b30f744e3793f095",
+      "statement": "StatusEvent is an append-only lifecycle log enforced by AppendOnlyModelMixin and a database trigger, so clarifications and other lifecycle changes are recorded as new events rather than edits.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/migrations/0013_redaction_records_redaction_page_number_positive.py#L63-L100",
+          "version": "repo-lines-v1:sha256:2984e3cdce7ee8be50640f0755c0ffe081d3c478634dd27602a38c87a7f70b1e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiOTkzOTBjNWJmMmEyMzNlMDYyM2FmMjUwM2I2MWI1ZDI3YzVhYmRiMGU5YzU1MDlmZjliMWY3N2VjZmE1MTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3ZWE5ZWIyZjEzMjI2YWZhMGU3MmRmNmIwMmU4ZWY3ZjhiNGI0ZDA4MTgxMzE5YmEzMGYwNDlhMzUwZjA2YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwNDYzNDJhZGVjMWZlMDA3ZGUxOGZjNmUxNDBiN2YzYTkwNTc5NThhMDAyNTI0ZjZkMGQ4YWU1NDdhNTE1MjUifQ"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L496-L560",
+          "version": "repo-lines-v1:sha256:37fd5d36d33c77410065b3a6592ab7b622933e303cd8ad87d7cca0181e07fa6f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMjRjMzQ0YjBkMTliYWRiZWQ2YzBmNGRlYjA4ZDA2ZDEyZDk1NGM5MDUxMzFlOGMwNmMzMDRjYzIxY2ViNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxNDVhMWIyM2IyOWU0NDI0YWU5NzRmOGI2ZTBlM2VmNWVhZTU5OGYyMTE2NDY1NGEyNzgwMzkxNzQxMTk0NGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0OWUyNjk1NDA1ZjE0YWQ5YTQzMGUzYThlMjZhOWQ1NzMzMWM4NDdjODlkYTliZTEwZDY0M2FkOWJhZDg2OGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzMjJiZjY3YjYzOWM2NjQ5YWQ0MGU5M2QwNjZlYjUwMTUzMTllN2EzZGE2NzExNTkzZDZlZGE2MDZjOTU4ZTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6cfebd5528cc45ca87eee19b849b9b9f",
+      "statement": "services.merge_requests() is the only merge path: it requires a Records Officer and a substantive reason, refuses self-merges, cross-matter-kind merges, closed or already-merged cases, rematches matched inbound receipts to the target, closes the source as closed_duplicate with merged_into set, and writes a target StatusEvent and request.merged audit entry while the target keeps its own received_at and deadline.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py#L1351-L1498",
+          "version": "repo-lines-v1:sha256:4321c8b21630d4cb9cd3343fa8c61d2c0dcab8145d1e300f10eb4095f86ab21f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNWNmMzRiZjg4NDVjMTMwMTk2NjJjNzZlNDlkYjZiNDU5YmYxMjIwNTNjZTQ3ZGVkNDI1ZWE2ODNjODg2YTFkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNzg1YzI4MDBjNmZlN2RhZmYwMDJhN2JlMmM1NjEyYTQ5NTFkZDYxZDFhNjIwZGYzNTFkMmFjM2UzODMyMGMzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhYTQ2ZmIxYTk1Mzg3MDlkN2Q1YTY3N2U3YmM3N2VkOTEyYTFjZDZlZDY2ZjhiN2U4YWY1ODk1ZjIwZGFmYzZmIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_ad90493e90fc41dba13a03f9e567789c",
+      "statement": "Merges are reachable only through the Records Officer merge endpoint, which is a human-only handoff for token callers, and through a person-approved duplicate_of intake_label decision batch that calls merge_requests().",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py#L2933-L2970",
+          "version": "repo-lines-v1:sha256:98c33dc4e017a4f21d16bbaf86cbc88b16a949225aa5982c432f2754be1cc4e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3ZWY2N2NhZjRlODFjZTJhM2U4MjRiMGMxNWYwOGIzMGFmNTM3OGQ3NjI4MWZjOTE2ZjZiYTI0MjJiYWEzZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhMDIzNDY4YzgxM2ExYmU4MmY5MWEzYTk0MDk5N2JiZjRkZmFkYjcwZGMxOGIwZWM3OTMwMWNhZjA3YWM4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjMjBiNWNmODdkNDg5OGY1OTUzNzBhNmVlN2RjZDVhZDMzODhlNDU2YzJjZjEyY2IyMzQzNTExNzY4NDNiMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxYzY0YzM4ZTE4MThhNDdhNDc0MjUxYjE0ODkwMmI3MzYzNGEwYzg5YTY1NWViNmZjZmEzNTcxYjM0OWRhNzIifQ"
+        },
+        {
+          "resource": "repo://apps/records/decision_batches.py#L213-L220",
+          "version": "repo-lines-v1:sha256:cf8c450a5646e72f67cbd2b4c8aa5c9001a88ab0fcd6e73e49afeda1aba5a314:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTkwOWE1M2E2MThkMDI4ZTFkMzAwMGMwYTdhYmNlZWNiZTVmYjM3ZjRlNTExZWZlNDY2NDNmYWQ2ZTY2ODcyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDRlMWJkMjRhYmFkNWQ1NmFmZjM4ODEwYjcyMjVmYjZiMWNiNDc0Zjc0YzQ3MWJhOTg0ZTdmZWFlMDFhMzdjMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjU4ZWY5MGMyYTQwNWU0OGQwNDhkNWI5MzYzZDM2N2Y0Y2JkNmQwZDc4MjJkODUxNGMwODg3NzQ4NzQ3NDE1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGUxMjhkODFlMzcxMmEwMjhlYTg5OWYzNWNjZThkNGE5ODNjMmJlYzAxZTAzYWQxYmNlY2U5OTcyMmQwN2M1YSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d478a5a2c61f4b80b3b018b76ccee2f7",
+      "statement": "Public intake is restricted to public_records requests through the public form and the intake mailbox, and each intake creates a new Requester row from the submitted contact details rather than mutating an existing requester; the only required intake field is email.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/intake.py#L27-L60",
+          "version": "repo-lines-v1:sha256:e5d427ae07210cc2ef50ca031a17031de5f314a9c6ad6ccff519a41b047ee9bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NWQ4OGNhMzdlNzMyMzMzZDZkMmZmODU2NzBiYzUzNGVkOTc1MTE2NTk2YTViNTY3ZDcxMjg2MzEyZWFkNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3ODEzNjEyN2FhZTdmZDA0ZGI1NjkwYWZlZGE5NjYwNWYzYTcyYjZmNTBlZmJlZDFiZjRjYTI3M2IzNjIyODkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkNzlmZTlhMDVlNWY2N2YzYjBiZWUwMmIzN2FhMmEzMWYzNzU5YzY2YmE2ZjcyNTE5YzQ4MjU3ZDJhNTVjODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyMDAwZjFjODhhMDhlZTQ4YTMyNGI4MjQ5NTkzYzE4YTQ3YWE4ODg2NGQ1ZmVhYmI1M2U2MWJmOTNiZWY4M2IifQ"
+        },
+        {
+          "resource": "repo://apps/records/public_views.py#L87-L207",
+          "version": "repo-lines-v1:sha256:6ff5615a2473ddc2cfa567b5447a24834d6b207475a43c49ace0845de5aab5fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkZDMxMTUwZTU5OGM5YjRjZDdjZWIwNmUxZWU3ZTJjMzExZTk4NjQ5MjhmNTNiZGYxZjA5YjA3ZWQ5ZmI1NDY5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1OTA5YTUzYTYxOGQwMjhlMWQzMDAwYzBhN2FiY2VlY2JlNWZiMzdmNGU1MTFlZmU0NjY0M2ZhZDZlNjY4NzJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0NGY2Y2Q4ZDU3MzY5ZTlmYzc3OTk4Yjk2MmQ5NWIzMjE5YTU4MGE3ODQxMzJmMmU3NjQzNjY3ODg4Yjk1MmNhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwZmZhOTVkMThjNjY1Nzg1ZjJjMDQyZGU0M2E2ODBjZjc1OGU0YWZkMDE0MmZhZmQ4YmJlMGViMTAxZjNlMmVmIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_ad6485c49aa44fc8a74865891490e7df",
+      "statement": "The staff stage rail in stages.py (Intake, Scope, Collect, Review, Redact, Release, Close) is a read-only navigation reading derived from open work counts and is explicitly not a legal state; status still changes only through services.transition().",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/stages.py#L1-L25",
+          "version": "repo-lines-v1:sha256:a4b0c28fe088335d5c1740bafcb31f49a9135ffb3e91be8ada8c6e86f566dc53:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhODgwNTZmMGNmMjEzYmE0NzVjNGY2YzM0ZjliZjcxMmE0MjBkNTE1MjljZWVmYTNmODllYmMyZTU3NmFiZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMDNlY2RkNGE0ZDEwZjE5YzczZmQ0MmZkMTI0MzdmZDMzNTRhODI2ODE2MDVkYTUyNTVhOTdhMzkwNjhkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2ODgxNmMxNzEwODkzMzdiMzc0MWYyNjg4M2RjNDQ2ZDM2NDYzOTM2Mjg5NGJmOWUwMzc3MTU5YjIzMWMyNDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b1bc792965a24ae7b62d0812eb108492",
+      "statement": "close_case() records withdrawal or abandonment only, rejecting fulfillment, denial, no-records, and non-request closures, and cancels any open clarification cycle atomically without inventing a response.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py#L1686-L1720",
+          "version": "repo-lines-v1:sha256:91a9be7cefa38f9b19bda4926aa02e0711212963663be6c52d50351cdc984e94:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhYjRhZWU3MjVhNDE4MGNmYWRjYzkyZTY2ZTE5Y2ViNTdlODBlNWQ2ZmY0MzRlOWJlOWZmNTdhZGQ3ODhiMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4OTY3N2ZkNDVmMjQyMWMwMzA0ZTM2NzAwMmEyZWFmMDQ2NTc2ZjY2Njg1MTkxN2YyN2E1ZDliYjA4YzQzZDUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

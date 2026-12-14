@@ -6,9 +6,54 @@ tags: [domain, record-review, batch-review, trust-ladder, responsiveness, redact
 openwiki:
   roles: [domain, workflow]
   change_kinds: [batch-review, trust-policy, review-workflow, redaction-batch, intake-auto-closure]
-  source_paths: [apps/records/review_batches.py, apps/records/redaction_batches.py, apps/records/intake_trust.py, apps/api/resources/review_batches.py, apps/api/resources/redaction_batches.py, apps/records/models.py, apps/configuration/registry.py, apps/records/advisory_ai.py, frontend/src/case/BatchReview.tsx, frontend/src/case/RedactionProposals.tsx]
+  source_paths: [apps/records/review_batches.py, apps/records/redaction_batches.py, apps/records/intake_trust.py, apps/api/resources/review_batches.py, apps/api/resources/redaction_batches.py, apps/records/models.py, apps/configuration/registry.py, apps/configuration/services.py, apps/records/advisory_ai.py, apps/records/services.py, apps/records/scoping.py, apps/records/triage.py, frontend/src/case/BatchReview.tsx, frontend/src/case/RedactionProposals.tsx]
   symbols: [ReviewBatch, RedactionBatch, IntakeAutoApplication, create_cluster_batch, create_discard_batch, decide_batch, discard_candidates, policy, ReviewBatchViewSet, proposal_groups, create_redaction_batch, decide_redaction_batch, build_ready_redacted_records, RedactionBatchViewSet, auto_apply_intake_label, AUTO_LABEL_SETTINGS, auto_close_non_request]
-  test_paths: [apps/records/tests/test_review_batches.py, apps/records/tests/test_redaction_batches.py, apps/records/tests/test_intake_trust.py, apps/records/tests/test_compliance.py, frontend/src/case/BatchReview.test.tsx, frontend/src/case/RedactionProposals.test.tsx]
+  test_paths: [apps/records/tests/test_review_batches.py, apps/records/tests/test_redaction_batches.py, apps/records/tests/test_intake_trust.py, apps/records/tests/test_compliance.py, apps/records/tests/test_footage.py, frontend/src/case/BatchReview.test.tsx, frontend/src/case/RedactionProposals.test.tsx]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-14T08:21:12.744Z
+sources:
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
+  - id: openwiki-source-89ab41c252db33231dee2cb5
+    resource: repo://apps/api/resources/redaction_batches.py
+  - id: openwiki-source-0cf5999d2fbd2a2d539c3b3e
+    resource: repo://apps/api/resources/review_batches.py
+  - id: openwiki-source-e64a6fa5c900a6dc9bacea2b
+    resource: repo://apps/configuration/registry.py
+  - id: openwiki-source-61576f862b5b74c070832d02
+    resource: repo://apps/configuration/services.py
+  - id: openwiki-source-a076f7a2a2aa9cd04138bd1d
+    resource: repo://apps/records/advisory_ai.py
+  - id: openwiki-source-763e3df6e5bc8102980d976a
+    resource: repo://apps/records/decision_batches.py
+  - id: openwiki-source-980a5b2bd9e31a9ef9cb2584
+    resource: repo://apps/records/intake_trust.py
+  - id: openwiki-source-5e3c835dac3925cc1adf696d
+    resource: repo://apps/records/migrations/0055_review_batches.py
+  - id: openwiki-source-852c95854b1a353a4176cbe4
+    resource: repo://apps/records/models.py
+  - id: openwiki-source-991c3302a730642b75f8f610
+    resource: repo://apps/records/notifications.py
+  - id: openwiki-source-681b66eadfaeccdbbe8c820e
+    resource: repo://apps/records/redaction_batches.py
+  - id: openwiki-source-81470391be7801c8ed7eeb35
+    resource: repo://apps/records/review_batches.py
+  - id: openwiki-source-98b0e8f9032016477ac08945
+    resource: repo://apps/records/review.py
+  - id: openwiki-source-68353ffeab71f6d15faf0577
+    resource: repo://apps/records/scoping.py
+  - id: openwiki-source-523e968c38ffb7bfe320c53c
+    resource: repo://apps/records/services.py
+  - id: openwiki-source-542c7f7cebf1632e06816af5
+    resource: repo://apps/records/tests/test_compliance.py
+  - id: openwiki-source-c819f754c6992857ed053017
+    resource: repo://apps/records/tests/test_intake_trust.py
+  - id: openwiki-source-2ec205c58941db7b43afb1f9
+    resource: repo://apps/records/triage.py
+  - id: openwiki-source-2d648343e8c3d4b1037aed3b
+    resource: repo://apps/records/vault_collections.py
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Trust Ladder: Sampled Batch Review
@@ -21,11 +66,43 @@ main sections) and [redaction proposal groups](#redaction-proposal-groups), whic
 proposed redaction boxes. The same policy also governs one intake decision: the automatic
 closure of spam and non-request email cases, covered in [automatic intake closure](#automatic-intake-closure).
 
+## Ladder levels
+
+The ladder has three levels: `suggest`, `batch`, and `auto`. A level is not one global switch.
+Each setting offers only the levels its outcome family can use, as listed in the
+[policy settings](#policy-settings) table. Every setting starts at `suggest`, which is the
+safe value: a person decides everything.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Suggest
+    Suggest --> Batch: batch saved with a reason
+    Batch --> Suggest: suggest saved with a reason
+    Suggest --> Auto: auto saved with a reason
+    Auto --> Suggest: suggest saved with a reason
+    Batch --> Auto: non-responsive only
+    Auto --> Batch: non-responsive only
+```
+
+Caption: the states for one setting. Responsive and redaction settings never reach `auto`, and the scope
+and intake-label settings never reach `batch`. A level changes only through the settings store, never as a
+side effect of a batch, an intake run, or an AI proposal.
+
+| Level | Permits | Refuses |
+|---|---|---|
+| `suggest` | A person decides each record, case, or proposed redaction. An AI proposal may be shown and preselected, but it is never submitted on its own. | Any batch, group, staged discard, or unattended outcome for that family. |
+| `batch` | After a random sample is judged, one reviewer may apply one outcome to a cluster of records, or accept a redaction group. Only the reviewer's judgments decide, and a disagreement blocks. | Applying an outcome the sample did not match, judging records outside the sample, and changing a record reviewed after the batch opened. Responsive has no automatic path, so a stored `auto` reads as `batch`. |
+| `auto` | Non-responsive: stages Ready to discard records and opens an elusion sample that a reviewer still decides. Scope: starts the Vault collection after automatic scoping completes. Spam or non-request intake labels: closes an email-created case that is still received, as non-request, with no officer. | Responsive, redaction, any other intake label, any denial, any requester-facing message, and any step that is a human-only handoff. |
+
+No level widens a human-only handoff. The [invariants](#invariants) section lists the rule.
+
 ## Policy settings
 
-The policy lives in the in-app settings store ([configuration](../architecture/configuration.md)),
-is admin-only, and requires a written reason on each change. The registry in
-`apps/configuration/registry.py` declares the ten settings:
+The policy lives in the in-app settings store ([configuration](../architecture/configuration.md)).
+Only an Application Admin may change a setting, and each change needs a written reason of at least
+10 characters. Every change is appended to the setting history and audit-logged, so the trust
+settings are district-tunable. They never widen the human-only handoffs in
+[AGENTS.md rule 6](../../AGENTS.md). The registry in `apps/configuration/registry.py` declares the ten settings:
 
 | Setting | Values | Default |
 |---|---|---|
@@ -41,8 +118,8 @@ is admin-only, and requires a written reason on each change. The registry in
 | `PRR_TRUST_ELUSION_SAMPLE_SIZE` | 1-500 records | 30 |
 
 `trust_mode(state)` in `apps/records/review_batches.py` reads the mode for one outcome, and
-`policy()` returns the whole policy for the staff UI. Responsive has no automatic mode: a
-stored `auto` is read as `batch`. The service reads these values when a batch opens. It does
+`policy()` returns the whole policy for the staff UI. The registry offers responsive only
+`suggest` and `batch`, and a stored `auto` is still read as `batch`. The service reads these values when a batch opens. It does
 not re-read them when a batch is decided (see [watch-outs](#watch-outs)).
 
 ## Two batch kinds
@@ -169,6 +246,12 @@ mode setting (`AUTO_LABEL_SETTINGS`). Every other label, such as a merge, follow
 request, or new request, stays with an officer or an approved
 [decision batch](decision-batches.md).
 
+The automatic path never denies a request and never sends a requester-facing letter. Its only
+outcome is the non-request closure (`closed_non_request`). On the system closure path,
+`services.transition()` refuses any other destination and records no actor. This follows Rule 6 of the
+[compliance rules](../../docs/compliance-rules.md), which limits automated requester-facing messages to
+the safety-net acknowledgment and the non-statutory submission receipt.
+
 `advisory_ai.execute_advisory_run` calls `intake_trust.auto_apply_intake_label(run.pk)` when an
 intake-classification run completes. The function returns without acting unless every condition holds:
 
@@ -207,6 +290,23 @@ pins that only this ladder closes a case without a person, in
 Minimal validation: `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_intake_trust --settings=config.test_settings`.
 Choose this path when a change touches the intake label's trust mode or its closure. For a change to the
 classification itself, read [advisory AI](advisory-ai.md#boundary) first.
+
+## Footage and other automation
+
+The ladder does not govern footage. No `PRR_TRUST_*` setting changes camera holds. The footage
+triage that runs at intake auto-holds cameras under rule 7 whatever the trust mode, and it never
+denies (see [footage](footage.md)). The ladder touches footage in one indirect way. An automatic
+intake closure is a non-request closing transition, and `CLOSED_NON_REQUEST` is one of the
+statuses whose footage holds are released at closing. The closure schedules
+`release_due_footage_preservations` on commit, so a footage hold on a case the ladder closed
+becomes eligible for the automatic release at once. Any change to that path belongs in a
+review of [footage](footage.md) as well as this page.
+
+Among the trust settings, `PRR_TRUST_SCOPE_MODE` is the one that starts external Vault work
+unattended. With `auto`, a completed automatic scoping session starts the collection on commit,
+recorded as started automatically. With `suggest`, a Records Officer starts it. The
+[collection and Vault](collection-and-vault.md) page covers the collection itself. Advisory
+runs otherwise only propose; see [advisory AI](advisory-ai.md).
 
 ## Staff API and capabilities
 
@@ -252,9 +352,12 @@ decision the panel invalidates the record, facet, cluster, and trust-policy quer
 - **Reviewer rules still hold.** Each applied record goes through the same review service as a
   single decision, so [record review](record-review-and-handling.md) rules for redaction, citation,
   and second review are unchanged.
+- **Trust settings never widen rule 6.** District tuning chooses only which automatic levels are
+  offered, within the table above. The batch decide endpoint and the redaction group decide and
+  build endpoints still hand a token caller a `human_only_handoff`, whatever the trust mode.
 - **Only spam and non-request close without a person, and only in `auto`.** No other intake label
   has an automatic path, and a closure is refused unless the case is still `received` and was created
-  from email. The closure never sends mail to the requester.
+  from email. The closure never sends mail to the requester, and the ladder never denies a request.
 
 ## Behavior test matrix
 

@@ -239,7 +239,7 @@ an empty column rather than a vanished one.
 **Concise carries the subject and requester contact by the data owner's
 decision.** A tool result goes to the caller's **model provider**, and
 `subject` can be the opening of the requester's own wording (when
-`subject_source` is `description`), which can name a student. Hagel (CIO,
+`subject_source` is `description`), which can name a student. The CIO (
 data owner) signed off on 2026-10-19 that MCP tool results may carry
 `subject`, `requester_name` and `requester_email`; the sign-off is recorded
 in [`docs/phase-2-production-handoffs.md`](../../docs/phase-2-production-handoffs.md).
@@ -386,7 +386,7 @@ the review sees the wording diff beside it.
 with placeholder credentials — the scanner only needs the server to start and
 answer `tools/list`, and it must never hold a real staff token.
 
-The token-free half runs on every pull request, inside `psd-ci / Backend
+The token-free half runs on every pull request, inside the CI check `Backend
 audits and quarantined tests`, and gates the merge:
 
 ```bash

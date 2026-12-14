@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:935a7339cd108476aaf9ce6aec8d9c15abc45385d1574b19cd59207427b89332",
+  "claims": [
+    {
+      "id": "claim_f97cff4dada04a59baf8c0e424853e58",
+      "statement": "Celery beat in config/celery.py is the single periodic schedule for PSD401 PRR; each entry names a task that is defined in the owning app's tasks.py.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/tasks.py",
+          "version": "repo-file-v1:sha256:85a0ee765e79a9c1d2ba7dbc0d9e1ed4f89ed1e62e695e3e0ce3ec50dcbebfe8"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+        },
+        {
+          "resource": "repo://apps/work_queue/tasks.py",
+          "version": "repo-file-v1:sha256:2a2d4640acb9cf70b47a55ac40c787125aa84be68bd819cc2febf10979948d6e"
+        },
+        {
+          "resource": "repo://config/celery.py#L17-L118",
+          "version": "repo-lines-v1:sha256:fbbfe7349bb97e4a0e47e760a7e21cc842922f535d38ce3b59b347b8c071635c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMjViYzc5OTRiZjk4MDc5YmUwNWQwZjQyMjZjNThiMjJmODQzZGM1NDU5NzUxNmQ4NTVjNGU3ZTZmYTllNWUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxZDU1YzE0NmQ0NDU1NTkwYmMxMmZkZTA2ZTkxMjUyZDBmNTdmN2RmOTA1YWQ0MjI0MTNhZTA3YzZjYzdjMGNlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_60310b0c16b944359cbbb4fe867fad77",
+      "statement": "The footage hold sweeper task sweep_stalled_footage_holds is scheduled every 5 minutes as footage-hold-stall-sweeper, and release_due_footage_preservations is scheduled hourly at minute 20 as release-due-footage-preservations.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py#L1323-L1345",
+          "version": "repo-lines-v1:sha256:3dce1786f3964eb560d5fa8c5280b4a630357a76bd303af3747c1b5c128b8a93:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNzJjMDc5Yjc2YzRlYTc5MzY5NmM0MzM3ZGFiNDFhODMzMWE2NzkzN2Y5YWY2NmVlYTExYjkxZmYxNmY4OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5N2I0N2JiODFjZTkzY2JhNjdhZmMwODY5OGE4MGNmYTA5M2E4NjY3ZTljOWY5NjUzMzc4MThkNjU3OGQxODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlNzU3NWMzYjc3NzZjZjJmOWMyYmZiY2E0NGYyMTQ4MTNhNzgyN2VhYTljMzg0NTRjNzAzYjY4OWE3NDQzODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyMDFjMGNjZmY5NzVjNjg3OWMwYmU3ODJiMDEyZGU0MzA4ODEyZWUxMmRkM2MzMTZkNTQzZWJkMzU3MzQ1ODEifQ"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py#L1760-L1799",
+          "version": "repo-lines-v1:sha256:0bdde23da870487d2d38bfb21fb4d2d408e0f681d3e295699b0ad35f88d44106:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNzJjMDc5Yjc2YzRlYTc5MzY5NmM0MzM3ZGFiNDFhODMzMWE2NzkzN2Y5YWY2NmVlYTExYjkxZmYxNmY4OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExNDM4MGVhYzM2YjQ1ODc5MjlkM2UyYTQ5MGJmMWEyODhlOWZhMGQzYzVkMmY2MDBmZDIwNTVjNDRjMTgzM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4MzY0NDk0NzY0OTAwMmE0MjhiMDM0YWEzYWMxOTgxMzhlNzc5MTllZDBhZTAxMzEwNzEwMDdhMzcyMWJlYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://config/celery.py#L77-L90",
+          "version": "repo-lines-v1:sha256:3e9322f913d58cb8f1caeec70084eb684b12a180f110bec90125e899d27318bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzY2NjNDEzYjg0YzM5ODMxNjkyMGVlNDA3MjRjZTVjNGM2NDIxNGIyY2U1MzkzNjNiMWFkYzIzMjNlMmQ5YTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5ZmRiYzAwOTBkMTBlNjI2MzBiMWQyMWU3NDhmMTU4MThlOTFlODgxODQwZjkzOGU4MDA3ZTVlN2Y4YjI1MmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxNjlhNmVlMzdmNGI5NDA0ZGJjMzY1NmQ2OWE4Y2RmZDMyYzcxMjRlMGJkNTExNWU5MjY3MmJjYjEzYTFiNTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bc6a80a57f834129a1d0d22b6a596a21",
+      "statement": "The hourly auto_acknowledge_safety_net task queues an automated acknowledgment for a public-records request on the last day of its RCW 42.56.520 window or after it, with no human response, and it does not treat queueing as delivery; the request remains received until the provider success callback applies the effect.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py#L684-L753",
+          "version": "repo-lines-v1:sha256:f823cba91e7f9fc89cd4ab89985746c2737b7a95abcfa6e83b05481b03f34207:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNzJjMDc5Yjc2YzRlYTc5MzY5NmM0MzM3ZGFiNDFhODMzMWE2NzkzN2Y5YWY2NmVlYTExYjkxZmYxNmY4OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmMjZmYTFiMjZjNDk5YzRmYTYwMzE3NzY4Y2UxM2NkNmZhZmJiOTZmMmI3NmUwZjUwMjA0ZGJjMjMwMjQ3OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5YjAyN2NmZGU1YWU4ODM3NTAyYTlhMzA5NGI4MjcxNGUyZTUzMDljOWNhZmViYmY3MTQ0NGFjMzcwMzA1ODAifQ"
+        },
+        {
+          "resource": "repo://config/celery.py#L63-L66",
+          "version": "repo-lines-v1:sha256:ea4953d34c7eb62a2de351a677c4e47f22e50f751b4a8b5c7ba69817c9dc354a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzNjY2M0MTNiODRjMzk4MzE2OTIwZWU0MDcyNGNlNWM0YzY0MjE0YjJjZTUzOTM2M2IxYWRjMjMyM2UyZDlhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY3OGI2MGMwMTI2ZDE4ZWRhZjY0ZDI2NzY1Mjg4Yzk0NmMxMGNlZWNiMTk2NmM1M2YyOGM4ZjE4YWI2ZTUwNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODQ4Y2M0ODFhMzQwZjVmNTFlNjFkNDgwMTkzYzk3NTIxMWQ2OWI4NmI3MWU3NzQwN2YxYTg4Zjg0ZmFiMWRlZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjUxMzk4NTg1ZjNmMTliZTk5OTlmYzUzMDYwNWU3OWUxY2I2Yjg0NTBhNDUwNWQ3NWM5ODAzMDIyMGExNmI5MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3174ee2f50b242049a8aabf24bdd8859",
+      "statement": "The safety-net task reads the AUTO_ACK_SAFETY_NET switch with raise_on_store_error=True, so an unreadable settings store fails the run visibly rather than silently skipping a due acknowledgment.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py#L684-L753",
+          "version": "repo-lines-v1:sha256:f823cba91e7f9fc89cd4ab89985746c2737b7a95abcfa6e83b05481b03f34207:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNzJjMDc5Yjc2YzRlYTc5MzY5NmM0MzM3ZGFiNDFhODMzMWE2NzkzN2Y5YWY2NmVlYTExYjkxZmYxNmY4OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmMjZmYTFiMjZjNDk5YzRmYTYwMzE3NzY4Y2UxM2NkNmZhZmJiOTZmMmI3NmUwZjUwMjA0ZGJjMjMwMjQ3OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5YjAyN2NmZGU1YWU4ODM3NTAyYTlhMzA5NGI4MjcxNGUyZTUzMDljOWNhZmViYmY3MTQ0NGFjMzcwMzA1ODAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6bc0581dd9b41bdba889cc230bf1a4d",
+      "statement": "The deadline watchdog escalates by remaining business days: a WARNING to records officers at two or fewer business days, an URGENT alert that also copies the supervisor at one or fewer, and an OVERDUE alert with the supervisor copied once a due date has passed; it only clocks public_records matters.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py#L421-L457",
+          "version": "repo-lines-v1:sha256:f632766603ca4ae71c22d846d3330a7887f981928b9fe95d586a4459985dbde1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNzJjMDc5Yjc2YzRlYTc5MzY5NmM0MzM3ZGFiNDFhODMzMWE2NzkzN2Y5YWY2NmVlYTExYjkxZmYxNmY4OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3Mzk5MDI5NDU5ODlkYzMxZjE5NjY0MjdhMTJlMTAxYTMxNTRlYjkyNWRkYTc4YTUzZjhiMzE5ZTNhY2RhYWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlZGRjMjY0OWRhMGQyOTBlMzI0NTQ1YjBjNjFiMGM3MDg1ZmIzODU5Y2NlN2Y5NzQ0MjUyNTBhM2NmNThhMDIifQ"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py#L458-L470",
+          "version": "repo-lines-v1:sha256:0e4d6dfc25f89b91238ec534b22a86a5bd3792fa33126df56a3a5ea89c080d8c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ODkzZDZlNzc3MGUyMWYwMGYzMjhhOGZmYmFjODlhZWMwYTUzNDVlZjMzZDI0OTA5NmI4ZDAyOGMyNTZiNjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlNzczOTUzNGM1YTc0NWMyZjQ5NjY2NjE5YzY5ODYyM2U5NDg1ZmEzYzdiMGI4OTA2YmNiMzU1OGZhZGRkMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0NjVlYmE3NDc0M2UxZWRmYmIxY2QxMmUyZDk2OWExMjlmZjBkMTNiZDZiODRiNjk3YmUzOGNhZGQ0YTczZDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5a78b65f9dc642eebdcceaaade9ab065",
+      "statement": "The unpaid-fee watchdog and the safety-net task only create work items or queue drafts and acknowledgments; they do not close requests or deny records.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py#L684-L753",
+          "version": "repo-lines-v1:sha256:f823cba91e7f9fc89cd4ab89985746c2737b7a95abcfa6e83b05481b03f34207:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNzJjMDc5Yjc2YzRlYTc5MzY5NmM0MzM3ZGFiNDFhODMzMWE2NzkzN2Y5YWY2NmVlYTExYjkxZmYxNmY4OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmMjZmYTFiMjZjNDk5YzRmYTYwMzE3NzY4Y2UxM2NkNmZhZmJiOTZmMmI3NmUwZjUwMjA0ZGJjMjMwMjQ3OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5YjAyN2NmZGU1YWU4ODM3NTAyYTlhMzA5NGI4MjcxNGUyZTUzMDljOWNhZmViYmY3MTQ0NGFjMzcwMzA1ODAifQ"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py#L780-L806",
+          "version": "repo-lines-v1:sha256:7ababf2dfc1ca3dd8bfa26c5fc6aa2dfcc5f09d25932a0d3201b6a06a10dba05:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNzJjMDc5Yjc2YzRlYTc5MzY5NmM0MzM3ZGFiNDFhODMzMWE2NzkzN2Y5YWY2NmVlYTExYjkxZmYxNmY4OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiMzllMTZkY2I1YTAyODlmMTQ0MGJiMGNmOGQ1MmRiZTU4MWQyYWI2N2IzNmIzNDQwZWRmZjRmMWRmOGFlNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5OTQ4YWY0ZjJlYjk3YTU3MjI4NGJhMjc0NDg3YzcwN2MzMTc3MmViZGFhM2YyN2VhODI2MGIyYzU5ZDRkM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2ZmNmMmVjY2M0YjU5MzA4MDFlNGYwMDg3MjhmZTQwOTQ5MDA3ZDMwYjBjMThlZDc0YzQ1ODJmZWQyNGE5NGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_31e326b8a24043b8b718b4c43bcb1722",
+      "statement": "A footage hold keeps a run marker (hold_run_started_at) and a heartbeat (hold_heartbeat_at) on its FootagePreservation row, and the run refreshes the heartbeat before claiming each camera.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/models.py#L2841-L2844",
+          "version": "repo-lines-v1:sha256:19bbedafbd7bc3f12952dadc0f1b7d9e57aa646f57d265d660404eff1b98a374:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjBlZjFlMWZkYzNmZGE2ODhmOWQ3ZjUyY2I2YTcyNmE4NWIzZjc2OGRkMDNkMjlkYTY1MGZmZjBjYTUzM2Y2NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTEzM2M3NWU5YTdhNTEzYWZiMGNkNDY3ZjA5NzZlYjllNWQxN2Y5YjU4MDJkODVmNjNjZTdlY2FiZjliY2NiNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDE5OTEwMWJiYzlhOWY3NzNmMmRkNzkwYTNkZGI2ZDVlNmFmMjZlZDM1NWEyNjkyNTQ4Yjg5ZjAyOWIyY2RkZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODhjMDMzMjI2ZTJjOTVlNjI3MGJjYWE3MGQ0NzVmZWQ3MWE2ZjNjY2I1ZTExODNiZTY4MDZiNTQzYWQ1MGQxZSJ9"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py#L1571-L1585",
+          "version": "repo-lines-v1:sha256:51a860cc427b07a2e0290095b622dc5df792823fa2768374ac472b79d0a5b61a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZDJkNjUyNTk1N2Q3MDJlZDZhODFlMWUyZDVkZDFlZGQ2NWY5ZTZhZDQ5YmM2M2E0ZmYyZWNlMmJkYjAwZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlN2JjZDM2ZWY1M2I0NDUyM2U2NWU5OGQxOTQ0OTkzZTBmZjE3NDZmNTUzNmMxYTUxMTc0NmYzZTAxZTc1NmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwNDkxMzI3NjUwNGNkOTRiYTQyYThjMDYxOWU3MGJiZjhlYzZlODAwMWJhNjg3YjcxYmU5MjQ5MmQwODgyZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0ZWM1NmZmMzRlYzZlY2FmYzY4OWI5ZWY1NDBlMTdlMTgzZDNhMGMzYjZmNDFiYTIyMDAwNGVhYmVjNzdjNjAifQ"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py#L961-L982",
+          "version": "repo-lines-v1:sha256:c8ec64bdbd21ff25aefef498e4186e12a889ca82153df1178a635a242ec75183:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4YjEyYWMzNmNlZTQ2ZWMxOGFkNGQ5N2I2YjUyY2RjMzI5ZGJhNzk3YTMxMmJhMDlmMDY0NDdlNWFmM2M1NGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2OTIwMTE3ZjNiNDE3M2RhODdkM2MzMzA1Yjc5MzU0MjkwMWQ5YzBiOWY1ODgxY2QxZDdjYmFjOWMwMGFiZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhNTUxYTRlMmY3YjJmMDk0NjBmZjZmMWI3NmE5MzIzZTQxNTJiYWVkY2IwM2FiOTY4NTlhMDM0Zjk4OGIyYWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_86786c444672425eb0aa97733b374b92",
+      "statement": "The sweeper treats a footage hold as stalled when it is PENDING or carries a run marker and its heartbeat is older than FOOTAGE_HOLD_STALL_MINUTES (15 minutes); it acts on heartbeat staleness, not on the hold's age, so a long run that keeps heartbeating is not swept.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py#L1272-L1272",
+          "version": "repo-lines-v1:sha256:a3871c3d718d04826d2f257865047c139ee911ee306550b3752baec59aee6fe7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTM4NzFjM2Q3MThkMDQ4MjZkMmYyNTc4NjUwNDdjMTM5ZWU5MTFlZTMwNjU1MGIzNzUyYmFlYzU5YWVlNmZlNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTM4NzFjM2Q3MThkMDQ4MjZkMmYyNTc4NjUwNDdjMTM5ZWU5MTFlZTMwNjU1MGIzNzUyYmFlYzU5YWVlNmZlNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2JiODE0NmMxODFkMjYzMDM1OTViNTA3NTFkY2Y1ZTZjYmJkYjY2N2RiYjJlMTQxZGQyYzllYjRjYWZiYzIxYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTkwYjNlMjQ0ZTQ2NzUyZDBiZWZiYTRhM2I3OTdjZWIyNDdiMjFkNGRhNDljYTMzZjQ4ZGJlM2QwZWY3ZmY2NCJ9"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py#L1323-L1345",
+          "version": "repo-lines-v1:sha256:3dce1786f3964eb560d5fa8c5280b4a630357a76bd303af3747c1b5c128b8a93:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNzJjMDc5Yjc2YzRlYTc5MzY5NmM0MzM3ZGFiNDFhODMzMWE2NzkzN2Y5YWY2NmVlYTExYjkxZmYxNmY4OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5N2I0N2JiODFjZTkzY2JhNjdhZmMwODY5OGE4MGNmYTA5M2E4NjY3ZTljOWY5NjUzMzc4MThkNjU3OGQxODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlNzU3NWMzYjc3NzZjZjJmOWMyYmZiY2E0NGYyMTQ4MTNhNzgyN2VhYTljMzg0NTRjNzAzYjY4OWE3NDQzODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyMDFjMGNjZmY5NzVjNjg3OWMwYmU3ODJiMDEyZGU0MzA4ODEyZWUxMmRkM2MzMTZkNTQzZWJkMzU3MzQ1ODEifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_footage.py#L647-L675",
+          "version": "repo-lines-v1:sha256:d75341d2b58d47fef09533de22593e1ccecbe2a93f4d4090abc2fa456a1b7aaa:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzOGI3ZTNlZmVlMzhiNThjNDdmZjdkNmEyMDdiNGMxNzhkMzc2NGM5NzdkYzkyZjMzNDg0NTc5ZTJjYWNkMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwYjZjMGFmOWY1ZjRmZGFlZTdkMTFjYmJlNTJjN2ZlODcyY2YxZDlmNzI4ZDYzY2VmNGFjZTNmOTllNzFlOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmMTY2NjBjM2UyMjY0ZDZmOGM1ODBjYjY4YmY3OGQwMjc3OTc5OTRjNzhlNTc4OWExZDRmYjc0ZmU0NmI0ZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmNzZkZWIwOWQ5MzcwMjY3NjcwOGM5NTkzNDYyNjZiM2U3NjU5ZDUzYzEzMjdiM2NlN2Q2MmZlODVkYjk0ZmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d1601714987474780efa3217278e05b",
+      "statement": "A stalled PENDING footage hold degrades to MANUAL with an URGENT manual-instruction notice to facilities; a stalled widen keeps the hold's state and sends a widen-stopped URGENT notice. The sweeper never writes EXPIRED or silences a stalled hold.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/models.py#L2800-L2815",
+          "version": "repo-lines-v1:sha256:1df87c3d424bf4f152bd63c842a161148552b6fb0f483cd6760a43d1b3c43f13:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjZDBhZDI5ZWFmMDIxYzg0YjMxYzA1ZjQ1NDQ4OGFkNDBhM2U0ZDMxOGExNDM2MDdlMDgwZmQ3YjhiYjVhZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmYzg0MGMwMTc1NmMzOWQ4ZGU5MjlhNzI0M2JjYmJlY2VmOWJkZDUyMjY5NmJlYzQzYThhYWQ4ZTJhOGNjMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3MDk0YjNiODVmYThlMTJiMDNmZWQ0MjgxZjAyZDk0MDlkNzg2ZWU2ZjU0MDFkYWFmZTBmZjIzNGI0ZTIyYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1Mzk5ZTEyNWRjZGM1NmI3MTkzNDhmNGQ4Y2NhYWFhNzEyYTNhMTg5ZDc3NmFlYmEzY2FjMWU3MmU0NWZmMDEifQ"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py#L1281-L1320",
+          "version": "repo-lines-v1:sha256:816688d9388a7453f0033491dc277822aa4f2bb3bf25f6d60773c85dc550372b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwZTJhNDY1MDA5NWZhOTVkMGUyYmI0MWIyZGIyOTA5NGQzNDA0ZDI4Y2UxMjMzOWVjODhiYjRiNWM1YmU4ZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyMmZjMzdiZjUxOWIyNzRjOGM4NWYzNzZiMWJjNWM1OThiZmNkZGNlNjY5ZGFjY2Q0OGFmOTJjYTEyMmQ3OTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlZmE4MDM3NGEyODQ0YTIxN2U2NjQzNDkyOGUwMzE0MzExODJkNTgyMWM0ZmYyZmEwMzYzYzhlNDJlOWQ4MGUifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_footage.py#L647-L675",
+          "version": "repo-lines-v1:sha256:d75341d2b58d47fef09533de22593e1ccecbe2a93f4d4090abc2fa456a1b7aaa:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzOGI3ZTNlZmVlMzhiNThjNDdmZjdkNmEyMDdiNGMxNzhkMzc2NGM5NzdkYzkyZjMzNDg0NTc5ZTJjYWNkMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwYjZjMGFmOWY1ZjRmZGFlZTdkMTFjYmJlNTJjN2ZlODcyY2YxZDlmNzI4ZDYzY2VmNGFjZTNmOTllNzFlOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmMTY2NjBjM2UyMjY0ZDZmOGM1ODBjYjY4YmY3OGQwMjc3OTc5OTRjNzhlNTc4OWExZDRmYjc0ZmU0NmI0ZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmNzZkZWIwOWQ5MzcwMjY3NjcwOGM5NTkzNDYyNjZiM2U3NjU5ZDUzYzEzMjdiM2NlN2Q2MmZlODVkYjk0ZmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_36c8e5a79ac94d6db87bdcfdedb71a98",
+      "statement": "A footage hold run's final result is written only if the hold is still in the state the run began from and the run still owns its marker; otherwise the run is audited as footage.hold_result_superseded and does not overwrite the sweeper's result.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py#L986-L1005",
+          "version": "repo-lines-v1:sha256:a6bb898b147bf1d3609e2a186db7345c89e27ba6766e37dc50f95b5c4544f727:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MmFjMzVkNWM4N2JhMDc4MWYxZWU5OGI2NTIyNGU1MDY2YzkwMWI5YzM5MTUxNDlhMDkxZTg3YjU2NjAyOTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhNTUxYTRlMmY3YjJmMDk0NjBmZjZmMWI3NmE5MzIzZTQxNTJiYWVkY2IwM2FiOTY4NTlhMDM0Zjk4OGIyYWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4NDQzMmU1YzYwOWE1NjRkNzI4OGQxMDQ0MDg0Y2VmODYxNWQwNTJlMTM4NTFmZjljYmQ2NmMyYzc3Mjc4YTMifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_footage.py#L727-L748",
+          "version": "repo-lines-v1:sha256:b35fdc2ed00eda0d5ce34bb96260d2e6a05403f99e9aba24ba03ccf1f0c29327:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0NWQxODZiZjczZGQwYjdiYmE1NjhiOGE3MzcyNzZiMDdjYzY4ODgwY2U5Y2FjOGQ4NGVmNTRiNjQzODE2YjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMTg5MjA4NzZlNDMyNDk5ZmNmMWRjMmI5ZWY1OGVhZjZkZmNlMTQxZDc5NWZiMWU4OTI5ZmRkZmZjYmY1M2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzZWY5OTRmYjMyZDliYmQ3YWM0OGNiMWFlNWQ4NDA4Nzk4MjEwNjkxZjA2MDgwMGUzNjBhNzk5YmU3Y2QzZTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fff993c4457a48e3a4e46881cae15642",
+      "statement": "release_due_footage_preservations is the only automated caller of triage.release_preservation; it skips holds whose run marker is still set, releases holds whose request is closed and whose wait has elapsed, and retries bookmark deletes Aware has not confirmed.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py#L1760-L1799",
+          "version": "repo-lines-v1:sha256:0bdde23da870487d2d38bfb21fb4d2d408e0f681d3e295699b0ad35f88d44106:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNzJjMDc5Yjc2YzRlYTc5MzY5NmM0MzM3ZGFiNDFhODMzMWE2NzkzN2Y5YWY2NmVlYTExYjkxZmYxNmY4OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExNDM4MGVhYzM2YjQ1ODc5MjlkM2UyYTQ5MGJmMWEyODhlOWZhMGQzYzVkMmY2MDBmZDIwNTVjNDRjMTgzM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4MzY0NDk0NzY0OTAwMmE0MjhiMDM0YWEzYWMxOTgxMzhlNzc5MTllZDBhZTAxMzEwNzEwMDdhMzcyMWJlYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3867b64bc1c0461e8a7fdc0926ce4810",
+      "statement": "Staff alerts are sent through enqueue_staff_notification, which first passes runtime gates (staff notifications enabled, Gmail enabled, and a development recipient allowlist outside production), then a cache-backed dedupe key, and then a Celery send with bounded retry; blocked alerts are audited without the message body and release their dedupe key.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/notifications.py#L200-L240",
+          "version": "repo-lines-v1:sha256:da79ce90196c904caa89a67cc690daf3abfe052d6573d8b0717bf3fcd3fdf651:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiZmY3NDZhMjE5ZGRiMzYxNjQzZGY1Yjg5YzllZTVkNTk3OTYxNzBmZjcyNzdjMzYzMWQ4OGZlNDdiNTlmNmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyNGRlOGRiYzU4YmIyMmRjNDIzNjhlODY3MWMyNmJhOWQ1NGVhZmEzZWE5OWJkYzM2N2ZlZmFiOTJhMzE2OTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhNzI0ZTMxMTE0ZTgxZjJhNmYxM2FjNTQwOTlhOTU0ZmFjODJiOWNlZDg5NWI3OGRmMTE5MmRjNTYzZDhjMjgifQ"
+        },
+        {
+          "resource": "repo://apps/records/notifications.py#L348-L392",
+          "version": "repo-lines-v1:sha256:0b7954d59040a4afeef20d07389573c730efeecc752aea025352a70f640d0fc2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZGRmMWM0NmY0ZDcxYjU2OGZhMjAzMjJjMTFmMTNhZDVhZTViNGI0MTNhMmQ0ZWIxYzI5ZTUzMjU3MjIwOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4MThiNzgwMDM5YzI5YTE2ZjBhMWJmNDA0YTdlZGZiYjdhOGU2ZDA3NzQyZDk1ZjEwNzY5NmQ4ODI2Yjc1MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmYmQwMDkzMTRiYzI3MDg0MTY3MzRhMDJhZTVmZjM5YTFlNDhhMDUwYmU5MWY0M2IyZmFhOTIwMDJjNjJiZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2NDAzODk4NmI5MTZiY2M1ODMxMzc0ZGFiN2IxM2M2ZTA3MjljZjQzYmZjOTgyMDMyYmM0YjNkNTVjY2Y2ZmMifQ"
+        },
+        {
+          "resource": "repo://apps/records/notifications.py#L393-L470",
+          "version": "repo-lines-v1:sha256:731f8814b105d9fa3e6f80bef95c4f022241078c5a20516655356755cd7130db:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyMTc5ZjczYTlmNGVlYWU4ODU3NjMwZWM0NTIxOTAxNzIxOWMxNDg2OGNlZWZhNjhkMTE4YzQ2YTU1NmEyZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyYThjNTI1MzAzODY1YmE0ZDdkYjkwYjk1OGE2NTNmMjVjMTk4NGJkZDY4YWZmNmNjNzMxNDZlMGU5MDJkZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzYWQ5MWJjOGRlNzAyNTRhZDM3ZjAzOGY5NGQ5NGQ1NDJlM2UwZGNhODg1YWJmOWNiM2QyOTFiY2ViZmQzMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmN2Y4ZTQ2NGQ3ZmUzMTkzMTlmOWNkYzkyYTI1ZGYyZjVjOTZiYzE2NGFkZjAyM2QyZjFlOThjY2Q3MzRjNDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_288a61b338e9476dbc6cae90305c804d",
+      "statement": "PRR_STAFF_NOTIFICATIONS_ENABLED defaults to off and requires PRR_GMAIL_ENABLED; enabling it is refused until a records-officer recipient is configured.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/prerequisites.py#L53-L60",
+          "version": "repo-lines-v1:sha256:91cc6799283140dba02e0533641d7ad499c9fc3786639a0c76683e1a926aa488:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzU4MDJkZDhkYmQ2MDJkYTM2MzlmYmYyYzY0Zjg3MzY5NjE4ZmMzNTkzZDRkNzYyMmQxYzZiYTBjZGIwZWVjZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDcwMTQ5ZTA2OWFkNjdlY2NmNDczNjQ2ZmYxYzc1MDA1MGQzMjlkMTEwMDE4ZGM1NzY2ODc4ZWFmYTFkNjA3ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDg2OGJkODg2ZjU1ODU1MjViNjkwZTYwNjI0ZDAxNjU5M2FjZWFjYjVkNmIzNDZiOGI1MjNlNDk3MTZkODg3MCJ9"
+        },
+        {
+          "resource": "repo://apps/configuration/registry.py#L240-L255",
+          "version": "repo-lines-v1:sha256:c876df93bd7f3bc9a17b89ac689cf6965e57c6ed58a84356797028982a7e21cb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmZjk5NzcwMDQxYTE2ZWU5YWI1Yjk2NWFkNzg0NWZlODUxYWU5ZWYxYjIzMmIwNWRmMDVmNDUxYjJkN2VmZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxOTNmYjgwZDI2MTBjYjc0YjcyMThmNjQxZDc1ZTY0NzQ5NmE5YjUxMDBkMjcyZmU2OWNiYWZhOGRiMDQ2NmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1Y2I1NmYxYWY0NjE4ZjFjMzE0YjNkNDYzNTdiMzM4ZWUwMjJhZGVjNmY0MzEzNjczYmE4Njk5Y2I5Y2ZmMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2NWQxMDhjZGRjYTY3MTk3NzA0NjMwMWU4MGNkZWJiMWFhNjQ0NzE0Yzg5NTMwNGNlODEyODcyNmU5NDNjMTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2b4e8e62150941bbb95b707d813d6100",
+      "statement": "Staff alerts carry no statutory effect and are separate from requester correspondence; they share only the Gmail transport with requester mail.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/notifications.py#L1-L10",
+          "version": "repo-lines-v1:sha256:3e8373773524d4b2254247eea900d8b82d3066b970c478c3da5c36833173e45d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhOTA3NTU0NGIxMTI4NTg0OWQwZTJiYjdhYzE2MjMyYTg2YzI4YmRmY2RmN2U4ZjVhYTk1ZTVhYjdlOWFmMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzODRiZmRiMmRmMzgwYjY1NTdjYzdhNzFkMTY4OTE0MTViY2NhYTg3Njk5NDA2ZTIzNmY3NTJjNjQxNTM4OWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzMTBkOGM1NTllNDRjYzJlODEyN2M4YjBkMzZmNTRjZWM2ZGE1NDBkMmU1ODIwYzZjZDFmOTdjYTBlZWVkZTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fd7b11157d3543288a5c54869daaf6c6",
+      "statement": "The audit ledger is append-only: a database trigger rejects updates and deletes on audit log rows, and alert and sweeper activity is recorded as new audit entries rather than edits.",
+      "evidence": [
+        {
+          "resource": "repo://apps/audit/migrations/0002_auditlog_append_only_trigger.py",
+          "version": "repo-file-v1:sha256:b233ad7b3cc66a38b6465c80972086c38ee53d5db8ffd5dbeb1997b7d8d1d88f"
+        },
+        {
+          "resource": "repo://apps/records/notifications.py#L100-L120",
+          "version": "repo-lines-v1:sha256:4a278a4102b12eaee0c608ee2210f1c844b9732a0985ab3e3a2bc034fa7b71fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMjUxZmMwMGJmNmI5NDA0MzgzMTA3NTIzM2ZhZTE2MDRjMDhiYWZlNmJmMmQ3ZGZlZTAxYmE5YjBiZDMwMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxNDEwOWQ0NTQyNjhjOGNkMDZmMjZjYmJmYjM3MDQ4M2Y1MWRmOTlmMDkzZTk2NTE4MTM2YmM4MzZhZjQ1M2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxOWZmMGQyY2Q5ODg2NDVkNTdiNGRmZGU5Y2FjNWI1NzBiYmVhYzBkNjFmMTRmMjMzYWQ0YWJmMTJhZjhiMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllN2M1OGFjZGViMDY5Zjc0NjhlM2VhODRhMGVhZWEzNzBjMWZhODZlY2QyNDhmZjZhM2YwNDgzODY4YWMzYTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4fa7a60f4c3848c3987182fa9e8ce02b",
+      "statement": "The work-queue backfill tasks re-enqueue themselves with a next_cursor, and the case backfill walks the sources requests, collections, drafts, records in that order.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/tasks.py#L1-L96",
+          "version": "repo-lines-v1:sha256:2a2d4640acb9cf70b47a55ac40c787125aa84be68bd819cc2febf10979948d6e:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhZmRjNjExYmI4OWMxYzk5N2I5YzllNjM5NWFiMjc2N2NjYjhiYzZlYTgxYmIyMGQ5NmNiMzU2ZTBlMDZjYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2YTk2OGMwNzFmNTJiZTdmZjZhNjQzNGIyOTNjMTE1MzdmNGI5ZTg4NDNmM2ZlYmQ4ZTg0MTJmZDA4ZTBmNmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ed16f24353eb4a8b9698afb2f819c1f2",
+      "statement": "The daily inbound triage alert sends one mailbox-level alert naming how many inbound messages have waited beyond the configured business-day threshold, and it is not tied to a single request.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/triage_alerts.py#L1-L89",
+          "version": "repo-lines-v1:sha256:a657d51d73630dc5875d331ffd2f910e10201faf008d908ba8e950c363761655:eyJzZWxlY3RlZExpbmVDb3VudCI6ODksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMjBhY2RkODNiODUyNGViOTEyMTU2NjNkYmFjNzM1NWU5MjJmOTE5MWRiYTBiMmI1YzcyNzk3OWVkM2Q4ZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjZjNlMzBhOGY4Y2U4YzAwY2YxYzU0MThhNzg0ODQ2OGMxZTY4MzM0NzNkZTFhMGQ1ODJiMGQ5MDUxMjliMjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

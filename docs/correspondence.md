@@ -700,7 +700,11 @@ request back to gathering.
 A request cannot close while any delivery is pending, claimed, awaiting
 reconciliation, retryable, or failed; an officer must first resolve or cancel
 the unsent correspondence. Closed requests cannot be reopened by the lifecycle
-service, cannot queue/retry/claim a new send, and a stale successful
+service, cannot queue/retry/claim a new send (one exception: on a case closed
+as fulfilled, the installment notice for a renewed download link -- drafted
+after the case closed, for a released and unrevoked installment whose link had
+expired -- may queue, retry, and be claimed; CIO decision 2026-12-07), and a
+stale successful
 clarification/acknowledgment/estimate/denial callback rolls back rather than
 leaving a closed timestamp beside a contradictory communication state.
 
@@ -719,8 +723,14 @@ policy.
   deterministic application-generated Message-IDs.
 - `PRR_CORRESPONDENCE_REPLY_LOCAL_PART` is the safe base local part for reply
   routing (default `publicrecords`).
-- `PRR_CORRESPONDENCE_REPLY_DOMAIN` is the domain that receives tagged replies;
-  it defaults to the Message-ID domain.
+- `PRR_CORRESPONDENCE_REPLY_DOMAIN` is the domain that receives tagged replies
+  (default `psd401.net`). It is not the Message-ID domain: `prr.psd401.net`
+  has no MX record, so replies sent there bounce.
+- Together the two must name the District mailbox (`PRR_GMAIL_MAILBOX`), the
+  only mailbox the poller reads. Settings refuses a local part or domain that
+  differs from the mailbox's, case ignored, and judges only the part being
+  saved so a wrong pair can be repaired one save at a time. To move replies to
+  another mailbox, change the District mailbox first.
 - `PRR_ENVIRONMENT` is a non-secret 1-64 character deployment label included in
   opaque queue events.
 - `PRR_CORRESPONDENCE_OUTBOUND_ENABLED` is a strict boolean that defaults to

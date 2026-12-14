@@ -1,7 +1,7 @@
 ---
 type: Architecture
 title: Object Storage, Quarantine, and Malware Scanning
-description: The shared private object-storage and malware-scanning primitives in apps/secure_files.py and the generated-key, immutable-object helpers in apps/records/storage.py. Explains quarantine key prefixes, scan-before-promote, and verified reads. Read before storing, scanning, promoting, or opening any uploaded or generated file.
+description: The shared private object-storage and malware-scanning primitives in apps/secure_files.py, the generated-key and immutable-object helpers in apps/records/storage.py, and the scan-gated intake and record-upload paths. Explains quarantine key prefixes, scan-before-promote, scan states, download gating, and verified reads. Read before storing, scanning, promoting, or opening any uploaded or generated file.
 tags: [architecture, storage, security, quarantine, malware-scanning, s3]
 openwiki:
   roles: [architecture, operations]
@@ -15,42 +15,236 @@ openwiki:
     - "A quarantined object is never opened for a requester or staff download."
     - "Stored and read objects are verified against the expected size and SHA-256."
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_record_storage apps.records.tests.test_intake_attachments --settings=config.test_settings"]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:18:29.136Z
+sources:
+  - id: openwiki-source-8335b16341facb45de305cd8
+    resource: repo://apps/api/resources/intake_attachments.py
+  - id: openwiki-source-7efdb9e2f96e6e99985ca1d1
+    resource: repo://apps/api/resources/records_misc.py
+  - id: openwiki-source-e73f4e4fd07287b2307be245
+    resource: repo://apps/api/resources/requests.py
+  - id: openwiki-source-19d69ee6c30c61a92fd96315
+    resource: repo://apps/api/tests/test_record_uploads.py
+  - id: openwiki-source-f3679b94c2c351a593899db1
+    resource: repo://apps/correspondence/models.py
+  - id: openwiki-source-f2ca2797d034fe8291f38ae7
+    resource: repo://apps/records/attachments.py
+  - id: openwiki-source-be3aaba2b7c353a5d67e3660
+    resource: repo://apps/records/intake.py
+  - id: openwiki-source-852c95854b1a353a4176cbe4
+    resource: repo://apps/records/models.py
+  - id: openwiki-source-5a564d20f9d824fefee7394e
+    resource: repo://apps/records/nextrequest_files.py
+  - id: openwiki-source-b067b460d1bcf9790c6b4ac9
+    resource: repo://apps/records/preview.py
+  - id: openwiki-source-9b93360d133b764caeadad6b
+    resource: repo://apps/records/production.py
+  - id: openwiki-source-1d7dc8aea2105047a2b3f09c
+    resource: repo://apps/records/public_views.py
+  - id: openwiki-source-7c2bffbb4d4a6449f68c3b53
+    resource: repo://apps/records/record_uploads.py
+  - id: openwiki-source-6e5cc5c998d16614ca557fc4
+    resource: repo://apps/records/scanned_records.py
+  - id: openwiki-source-d5b4aa3a00fc56d9964fb9c0
+    resource: repo://apps/records/storage.py
+  - id: openwiki-source-fe6c5afe26a9289aec9f536b
+    resource: repo://apps/records/tasks.py
+  - id: openwiki-source-ba1d589e8bf04c4309ea157b
+    resource: repo://apps/records/tests/test_intake_attachments.py
+  - id: openwiki-source-effea2ad819ff63c14f68daa
+    resource: repo://apps/records/tests/test_nextrequest_files.py
+  - id: openwiki-source-0e01b138a9407a30a5648a20
+    resource: repo://apps/records/tests/test_public_intake.py
+  - id: openwiki-source-91f2e3389206a3ad6c4cacc3
+    resource: repo://apps/records/throttles.py
+  - id: openwiki-source-378c8d27169ccd80fa857b68
+    resource: repo://apps/records/upload_handlers.py
+  - id: openwiki-source-a493dc2837756ee77b3530d0
+    resource: repo://apps/secure_files.py
+  - id: openwiki-source-ae64f62c7d6c0748a465f0e3
+    resource: repo://docker-compose.minio.yml
+  - id: openwiki-source-7501e61db97f4591cd581692
+    resource: repo://docs/security.md
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 ---
 
 # Object Storage, Quarantine, and Malware Scanning
 
-Every file the system accepts, whether a staff upload, an intake email attachment, a Vault
-export, or a generated production artifact, lands in private object storage first. Two
-modules own that boundary. [`apps/secure_files.py`](../../apps/secure_files.py) is
-deliberately domain-neutral: it knows about object keys, integrity metadata, and malware
-scanning, not about requests. [`apps/records/storage.py`](../../apps/records/storage.py)
-decides which keys a domain may use and stores immutable generated artifacts.
+Every file the system accepts, whether a public intake upload, an intake email attachment, a
+staff record upload, a NextRequest migration file, a Vault export, or a generated production
+artifact, lands in private object storage first. Requester-supplied bytes are untrusted until
+a malware scan returns a clean verdict. Two modules own that boundary.
+[`apps/secure_files.py`](../../apps/secure_files.py) is deliberately domain-neutral: it knows
+about object keys, integrity metadata, and malware scanning, not about requests.
+[`apps/records/storage.py`](../../apps/records/storage.py) decides which keys a domain may use
+and stores immutable generated artifacts.
+
+The rule that ties these together: **no unscanned file is downloadable, and no unscanned file
+becomes a `RecordItem`.** Web-form and email requester files stay `IntakeAttachment` rows and
+are downloadable only after a clean verdict. Staff uploads and migrated hand-gathered files
+become `RecordItem` rows only after a clean verdict, and the row is written after the bytes are
+already in the records namespace.
+
+```mermaid
+flowchart TD
+    A["Upload or intake file"] --> B["Store under generated quarantine key"]
+    B --> C["Stream bytes to ClamAV and verify size and SHA-256"]
+    C -->|"Clean"| D["Promote or copy to a retained key"]
+    C -->|"Infected"| E["Delete quarantined bytes, keep metadata"]
+    C -->|"Scanner unavailable"| F["Refuse or retry, never treat as clean"]
+    D --> G["IntakeAttachment CLEAN, or RecordItem written"]
+    G --> H["Verified or clean-only read"]
+```
+
+## Object store layout
+
+The application uses one private object store, partitioned by key prefix. The store is
+described here by role only: an intake and quarantine area, a retained records area, and
+generated-artifact areas. Deployment configuration supplies the store's location and identity;
+see [Deployment](../operations/deployment.md) and [Configuration](configuration.md).
+
+Quarantine prefixes are listed in `_QUARANTINE_KEY_PREFIXES` in `apps/secure_files.py`:
+intake, correspondence raw and attachment storage, Vault messages, legacy NextRequest files,
+and record uploads. Retained and generated prefixes are listed in `_ALLOWED_PREFIXES` in
+`apps/records/storage.py`: records, productions, exemption logs, Vault exports, Vault messages,
+and derivatives. Intake attachments that pass their scan are copied to an `intake/` key.
 
 ## Quarantine and promotion
 
-Uploaded content is written under a quarantine prefix. The prefixes are listed in
-`_QUARANTINE_KEY_PREFIXES` in `apps/secure_files.py`: intake, correspondence raw and
-attachment storage, Vault messages, legacy files, and record uploads. The lifecycle is:
+Uploaded content is written under a quarantine prefix before any scan runs. The lifecycle is:
 
-1. `store_quarantined_object` writes the bytes under a generated quarantine key.
-2. `scan_object_for_malware` streams the object to ClamAV in chunks
-   (`_clamav_scan`, one-megabyte chunks) and checks integrity while it reads, so a
-   changed object cannot pass with a clean verdict.
-3. A clean result leads to `copy_clean_object` or `promote_clean_object`, which moves the
-   bytes out of quarantine. An infected or unscannable result keeps only the evidentiary
-   metadata, and the bytes are removed with `delete_quarantined_object`, which lists every
-   object version before deletion.
-4. `open_private_object` is the only read path. Callers reach it after their own
-   authorization checks, and it does not open a quarantined key for a download.
+1. `store_quarantined_object` writes the bytes under a generated quarantine key with
+   `scan-status: pending` metadata. It checks that the declared length matches the source before
+   the single `PutObject`.
+2. `scan_object_for_malware` streams the object to ClamAV in one-megabyte chunks
+   (`_clamav_scan`). It counts bytes and computes SHA-256 as the chunks pass to the scanner. It
+   refuses an object that exceeds its byte limit, and it fails if the streamed size or digest
+   differs from the expected values, even when ClamAV returned a clean verdict. An object that
+   changed after intake is therefore never promoted as the audited file.
+3. A clean verdict leads to `copy_clean_object` or `promote_clean_object`, which writes the bytes
+   to their retained key. `promote_clean_object` then deletes the quarantine object. Intake
+   attachments use this path.
+4. An infected verdict deletes the quarantined bytes with `delete_quarantined_object`. For intake
+   attachments the row keeps the filename, digest, size, and ClamAV detail as evidence.
+   Staff record uploads and NextRequest migration retain nothing outside quarantine.
+5. A scanner that cannot be reached, returns an unexpected response, or fails the integrity check
+   raises `AttachmentScanUnavailable`. That exception means the file cannot be classified as
+   clean, so callers must refuse it or leave it pending. It is never treated as a pass. Intake
+   attachments stay in quarantine with an `error` status and are retried with bounded backoff
+   (see [Background jobs](background-jobs.md)). Staff record uploads and NextRequest migration
+   delete the quarantine copy in a `finally` block and report the file as refused.
+6. `open_private_object` is the only raw read helper. It has no quarantine check of its own, so
+   callers must verify scan state first. Requester and staff downloads of intake files go through
+   `open_clean_attachment`, which refuses anything that is not downloadable (see below).
 
-`AttachmentScanUnavailable` marks a file as not classifiable as clean. Callers must
-refuse the file, not accept it. `apps/records/attachments.py` applies the same rule to
-intake uploads: `validate_attachments` checks file signatures and archive structure
-before anything is stored, and `scan_object_for_malware` is called on the stored object.
+`scan_object_for_malware` also rejects an object that exceeds its byte limit and refuses a
+non-positive limit. Quarantine deletion is restricted to generated quarantine keys:
+`delete_quarantined_object` raises `ValueError` for any other key.
 
-Scanner and storage health have their own probes: `probe_object_storage` makes one
-read-only bucket request, and `probe_clamav` requires an exact `PONG` response within a
-bounded time. Both feed the readiness checks in [operations](../operations/deployment.md).
+Scanner and store health have their own probes. `probe_object_storage` makes one read-only
+bucket-versioning request. `probe_clamav` sends a `PING` and requires the exact `PONG` response
+within a bounded time. Both feed readiness checks in [Deployment](../operations/deployment.md).
+
+## Scan states and what counts as downloadable
+
+Each requester-file path records a verdict in its own row, and downloadability is derived from
+that verdict rather than from the presence of bytes.
+
+| Record | States | Downloadable when |
+|---|---|---|
+| `IntakeAttachment` from the public form or staff intake | `pending`, `clean`, `infected`, `error` | `scan_status` is `clean` |
+| `IntakeAttachment` mirrored from an email attachment | Reads the correspondence attachment's verdict | The correspondence attachment is clean and not quarantined |
+| `RecordItem` (staff upload or NextRequest hand-gathered file) | No scan-state column | Always: the row is written only after a clean verdict |
+
+`IntakeAttachment` is defined in `apps/records/models.py`. Its `effective_scan_status`,
+`effective_storage_key`, and `is_downloadable` properties follow the source correspondence
+attachment when one exists. `ensure_email_intake_attachments` in `apps/records/email_intake.py`
+creates these mirror rows, and `sync_intake_attachment_verdict` copies a later verdict without
+reading or rescanning the bytes.
+
+The scan task `scan_intake_attachment` in `apps/records/tasks.py` runs the scan for form and
+staff intake files. It returns early for rows already `clean` or `infected`. A clean verdict
+promotes the object to an `intake/` key and writes `clean`. An infected verdict deletes the
+quarantine object and writes `infected`. Any exception writes `error` with a generic detail and
+retries. After a final verdict the task defers the automatic request-intent advisory, which
+reads only clean attachments.
+
+## Intake attachments: web form, email, and migration
+
+Requester files from the public form are persisted as `IntakeAttachment` rows only.
+`persist_intake_attachments` in `apps/records/attachments.py` creates each row with a
+`pending` status, sets its quarantine key to `quarantine/intake/<request>/<attachment>`, stores
+the bytes, and enqueues `scan_intake_attachment`. If storing or enqueueing fails, the row is
+marked `error` and the error is re-raised. The intake service calls this function for every
+channel, so a request's files are scanned before any staff member can download them.
+
+Before storage, `validate_attachments` checks the count, per-file and combined size limits, a
+safe filename of at most 255 characters, an allowlisted content type, and a file signature that
+matches the declared type. Office Open XML files must also carry a valid content-types manifest
+whose declared main part is present, with limits on entries, central-directory size, and
+compression ratio. These checks use the uploaded bytes, not the browser's declared type alone.
+
+The NextRequest migration in `apps/records/nextrequest_files.py` applies the same boundary. Its
+classification table makes requester uploads `IntakeAttachment` rows and hand-gathered files
+`RecordItem` rows. The explicit mapping exists because the two directions are not symmetric:
+turning a requester upload into a `RecordItem` would invent a responsive record. Both kinds are
+scanned before their row is written.
+
+## Staff record uploads and the RecordItem path
+
+`apps/records/scanned_records.py` is the one path for loose files that are not domain-collected:
+staff uploads and NextRequest hand-gathered files. The order is fixed:
+
+1. Store the bytes under a generated key in `quarantine/record-uploads/` or
+   `quarantine/legacy-files/`.
+2. Scan the exact bytes, with the size and digest checked against the caller's values.
+3. On a clean verdict, copy the bytes to a generated `records/` key with `IfNoneMatch` protection.
+4. Delete the quarantine object in a `finally` block, whatever happened.
+5. Only then write the `RecordItem` through `create_scanned_record_item`. That function also
+   schedules reconciliation and may queue a reviewable derivative.
+
+`apps/records/record_uploads.py` wraps this path for staff uploads. Each file gets its own
+outcome (`added`, `duplicate`, `empty`, `infected`, `scanner_unavailable`, `case_closed`, or
+`not_authorized`). Authority and the case's open state are checked before each file and again
+under the case row lock before the row is written. Byte-identical duplicates are reported, not
+added twice. The lock is not held across scanning or storage. A copy that loses the final race
+stays unreferenced under `records/`, and a `records.record_upload_orphaned` audit entry names its
+key for an operator, because the runtime identity cannot delete under `records/`.
+
+## Downloads and verified reads
+
+Staff downloads of requester files use a two-step, user-bound flow in
+`apps/api/resources/intake_attachments.py`:
+
+- `download` is Records Officer only. It returns `409` with `attachment_not_clean` unless the
+  attachment is downloadable. Otherwise it stores a random token in the shared cache for five
+  minutes, bound to the attachment ID and the requesting user, and audits the authorization.
+- `content` requires the matching token for the same user and attachment, and it re-checks
+  downloadability. A mismatch or a non-clean attachment returns `404`. A success streams the
+  bytes as an attachment with `private, no-store`, `nosniff`, and the original filename, and it
+  audits the download. Storage keys are never returned.
+
+Record review reads retained bytes through `load_verified_object` in `apps/records/storage.py`,
+which spools the object and checks size and SHA-256 before returning it. Preview, audio/video
+streaming, derivatives, and productions use the same verified read. Installment packages and
+exemption logs depend on that check, because a package that no longer matches its manifest must
+not be released (see [Installments and release](../domain/installments-and-release.md)).
+
+## Generated keys and immutable artifacts
+
+`apps/records/storage.py` owns the key namespace for generated objects. Keys come from request,
+record, installment, or task identifiers and a UUID, never from a display name. The one exception
+is the file extension: `generated_record_storage_key` keeps the original extension only when it
+is one to ten lowercase letters or digits, and otherwise uses `.bin`. `_validate_generated_key`
+rejects keys outside the allowed prefixes, absolute keys, traversal segments, empty segments, and
+control characters.
+
+`store_immutable_object` verifies the supplied length and SHA-256 against the bytes before the
+write, then calls `put_object` with `IfNoneMatch="*"`, so an existing key is never overwritten.
+It records the digest in object metadata. Production packages and exemption logs rely on this
+write-once, verify-on-read pair.
 
 ## Multipart upload limits
 
@@ -65,85 +259,89 @@ Size and count limits run before any storage handler sees bytes.
 
 The limits are read once per request, on the first file, so every chunk of an upload is judged
 against the same values. A breach raises `StopUpload` and stores a refusal message on the
-request. The public intake view (`apps/records/public_views.py`) and the staff request
-upload path (`apps/api/resources/requests.py`) insert the matching handler into
-`request.upload_handlers`. `apps/records/tests/test_intake_attachments.py` imports these
-handlers directly for its limit checks. Limit values are app-managed settings
-([configuration](configuration.md)), so change them through the settings registry, not in
-the handler.
+request. The public intake view (`apps/records/public_views.py`) and the staff request upload
+path (`apps/api/resources/requests.py`) insert the matching handler into
+`request.upload_handlers`. Limit values are app-managed settings ([configuration](configuration.md)),
+so change them through the settings registry, not in the handler.
 
-## Generated keys and immutable artifacts
-
-`apps/records/storage.py` owns the key namespace for generated objects: record originals,
-derivatives, productions, exemption logs, Vault exports, and Vault messages each have a
-`generated_*_storage_key` helper. Keys are derived from request and record identifiers,
-never from a filename. `_validate_generated_key` rejects keys outside that namespace.
-
-`store_immutable_object` writes a generated artifact and records its size and SHA-256.
-`load_verified_object` reads it back and fails when either value differs
-(`_validate_integrity_facts`, `_digest_source`). Production packages and exemption logs
-depend on that check, because a package that no longer matches its manifest must not be
-released ([installments and release](../domain/installments-and-release.md)).
+Public intake and installment downloads also sit behind fixed-window rate ceilings in
+`apps/records/throttles.py`. Public intake has per-address and global ceilings. Installment
+downloads have a per-address download ceiling, and installment access-code submissions have
+per-address and per-installment ceilings counted only on POST. The counters live in the shared
+cache, so limits hold across workers. These throttles bound guessing and bulk fetching; they do
+not replace the scan gate.
 
 ## Local acceptance store
 
 `_FilesystemObjectStore` in `apps/secure_files.py` is a directory-backed stand-in for the private
-bucket, used only by browser acceptance runs. `_object_store_client()` returns it when
+store, used only by browser acceptance runs. `_object_store_client()` returns it only when
 `PRR_E2E_FILESYSTEM_OBJECT_STORE` names a root and `PRR_TEST_FIXTURE_SEED_ENABLED` is on.
-Otherwise it builds the boto3 client from `settings.OBJECT_STORE`. The stand-in implements only
-the calls the application makes: put (with `IfNoneMatch="*"` refusing an existing key), get,
-head, copy, delete, and a versioning read that reports none. A key that resolves outside its
-root raises `ValueError`. Callers use the same client interface, so the quarantine and verified-read
-rules above apply unchanged. The focused test is `apps/records/tests/test_filesystem_object_store.py`,
-and the browser lane that uses it is described in [testing](../operations/testing.md).
+Otherwise it builds the S3 client from `settings.OBJECT_STORE`. The stand-in implements only the
+calls the application makes: put (with `IfNoneMatch="*"` refusing an existing key), get, head,
+copy, delete, and a versioning read that reports none. A key that resolves outside its root
+raises `ValueError`. Callers use the same client interface, so the quarantine and verified-read
+rules above apply unchanged. The focused test is
+`apps/records/tests/test_filesystem_object_store.py`, and the browser lane that uses it is
+described in [testing](../operations/testing.md).
+
+## Object-store permissions and deployment
+
+The application's object-store identity needs only the operations it calls: put one exact object,
+read bucket versioning, list exact-key object versions, get and head objects, and delete objects
+and specific versions under generated quarantine prefixes. It never calls multipart-upload APIs,
+so it cannot leave incomplete uploads behind. Versioned quarantine objects and delete markers are
+physically purged and verified absent before cleanup completes. The mandatory permissions are
+listed in [Security model](../../docs/security.md).
+
+`docker-compose.minio.yml` is an overlay retained for CI configuration validation and
+storage-policy tests. It is not a deployment target. The AWS host keeps records in S3 and does
+not use that overlay. Object-store credentials and endpoints are deployment configuration, and
+they must not be hard-coded in code or docs.
 
 ## Who depends on this
 
-- Intake and correspondence attachments are scanned before a person can download them
+- Public-form and email intake attachments are scanned before a person can download them
   ([requests](../domain/requests.md), [correspondence](../domain/correspondence.md)).
-- Record uploads and Vault ingest route each file through the same quarantine path
-  ([case workspace](../domain/case-workspace.md), [collection and Vault](../domain/collection-and-vault.md)).
-- Record review and handling read only verified bytes
+- Staff record uploads and migrated hand-gathered files reach the case only as scanned
+  `RecordItem` rows ([case workspace](../domain/case-workspace.md),
+  [NextRequest migration](../domain/nextrequest-migration.md)).
+- Vault exports route messages and Drive files through `quarantine/vault-messages/`, and only
+  clean files become immutable records ([collection and Vault](../domain/collection-and-vault.md)).
+- Record review, preview, and streaming read only verified bytes
   ([record review](../domain/record-review-and-handling.md)).
 
 ## Change guidance
 
-- Add a new upload or generated-artifact path by choosing a generated key helper, or by
-  adding a dedicated one in `storage.py`. Do not pass a display filename into a key.
-- Any new quarantine namespace must be added to `_QUARANTINE_KEY_PREFIXES` so the
+- Add a new upload or generated-artifact path by choosing a generated key helper, or by adding a
+  dedicated one in `storage.py`. Do not pass a display filename into a key.
+- Any new quarantine namespace must be added to `_QUARANTINE_KEY_PREFIXES` so deletion and the
   storage-prefix grants cover it.
-- Do not add a path that reads an object before its scan verdict is clean. The
-  `open_private_object` boundary is the only supported read.
-- Scanner and object-store configuration is a deployment concern. Do not hard-code
-  endpoints, bucket names, or credentials in code or docs.
+- Do not add a path that reads a requester file before its scan verdict is clean. Route
+  downloads through the downloadability check, and route raw reads through the verified or
+  clean-only helpers.
+- Do not create a `RecordItem` from a requester-supplied file. Requester uploads stay
+  `IntakeAttachment` rows.
+- Scanner and object-store configuration is a deployment concern. Do not hard-code endpoints,
+  bucket names, or credentials in code or docs.
 
-Focused tests: `apps/records/tests/test_record_storage.py` (generated keys and verified
-reads), `apps/records/tests/test_storage_prefix_grants.py` (prefix grants),
-`apps/records/tests/test_intake_attachments.py` (file signatures, archive limits, and
-scan outcomes), `apps/correspondence/tests/test_secure_file_pipeline.py` (the generic
-secure-file classes, the intake-attachment compatibility layer, and the correspondence
-attachment scan task, including a simulated worker loss before the promotion barrier), and
+Focused tests: `apps/records/tests/test_record_storage.py` (generated keys and verified reads),
+`apps/records/tests/test_storage_prefix_grants.py` (prefix grants),
+`apps/records/tests/test_intake_attachments.py` (file signatures, archive limits, scan outcomes,
+and downloads), `apps/records/tests/test_public_intake.py` (pending status on submission),
+`apps/records/tests/test_nextrequest_files.py` (migration classification and clean verdicts),
+`apps/correspondence/tests/test_secure_file_pipeline.py` (the generic secure-file classes, the
+intake-attachment compatibility layer, and the correspondence attachment scan task, including a
+simulated worker loss before the promotion barrier), and
 `apps/api/tests/test_record_uploads.py` (upload scanning and refusal).
 
 Minimal validation: `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_record_storage apps.records.tests.test_intake_attachments --settings=config.test_settings`.
-Run the MinIO-backed suites only when a change touches the object-store contract itself,
-because they need the local object store.
+Run the MinIO-backed suites only when a change touches the object-store contract itself, because
+they need the local object store.
 
 ## Related concepts
 
-- [Background jobs](background-jobs.md): the recovery loops that requeue stale scans and cleanups.
-- [Configuration](configuration.md): where the object-store and scanner settings are read.
+- [Background jobs](background-jobs.md): the scan retry and recovery loops that requeue stale scans and cleanups.
+- [Configuration](configuration.md): where the object-store, scanner, and upload-limit settings are read.
 - [Deployment](../operations/deployment.md): how the scanner and object store run locally and in production.
 - [Testing and quality gates](../operations/testing.md): the browser lane that selects the local acceptance store.
-lated worker loss before the promotion barrier), and
-`apps/api/tests/test_record_uploads.py` (upload scanning and refusal).
-
-Minimal validation: `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_record_storage apps.records.tests.test_intake_attachments --settings=config.test_settings`.
-Run the MinIO-backed suites only when a change touches the object-store contract itself,
-because they need the local object store.
-
-## Related concepts
-
-- [Background jobs](background-jobs.md): the recovery loops that requeue stale scans and cleanups.
-- [Configuration](configuration.md): where the object-store and scanner settings are read.
-- [Deployment](../operations/deployment.md): how the scanner and object store run locally and in production.
+- [Security model](../../docs/security.md): the reviewed inbound and outbound surface and production gates.

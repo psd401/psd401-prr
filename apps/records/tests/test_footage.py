@@ -326,6 +326,19 @@ class HoldPathTests(TestCase):
         self.assertTrue(name.startswith(f"{prr.number} PRA hold — Gym"))
         self.assertTrue(name.endswith("…"))
 
+    def test_bookmark_name_fits_the_aware_40_character_limit(self):
+        # Aware answers HTTP 400 to a bookmark name over 40 characters
+        # (PRR-2026-0179, 2026-12-02: every Swift Water camera whose hold
+        # name ran to 41 or more failed, every one at 40 or under held).
+        prr = make_request(f"video at Peninsula High School on {days_ago(2)}")
+        with aware([camera("cam-1", "INT - Recess doors and bathroom", "PHS")]) as m:
+            preserve(prr)
+
+        name = m.hold.call_args.kwargs["name"]
+        self.assertLessEqual(len(name), 40)
+        self.assertTrue(name.startswith(f"{prr.number} PRA hold — INT - "))
+        self.assertTrue(name.endswith("…"))
+
     def test_no_parseable_date_holds_full_retention_window(self):
         prr = make_request("I want the surveillance video of the incident at the gym")
         with aware():

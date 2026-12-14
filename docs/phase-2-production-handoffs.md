@@ -456,8 +456,8 @@ a workflow from sample data merely to make an environment appear ready.
   Backend audits and quarantined tests`: it boots the stdio MCP server and
   enumerates its tools, so a server that stops starting fails CI today.
 - **Resolved 2026-10-19 (data owner): what requester text may an MCP tool
-  result send to the caller's model provider?** **Answer: yes, both.** Hagel
-  (CIO, data owner) decided on 2026-10-19 that MCP tool results may carry
+  result send to the caller's model provider?** **Answer: yes, both.** The CIO
+  (data owner) decided on 2026-10-19 that MCP tool results may carry
   `subject` and `requester_name`/`requester_email` to the caller's model
   provider. The concise overdue projection now returns all three
   (`OVERDUE_CONCISE_FIELDS` in `integrations/mcp/client.py`), and the eval

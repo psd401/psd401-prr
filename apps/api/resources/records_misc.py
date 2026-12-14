@@ -1959,6 +1959,10 @@ class InstallmentSerializer(serializers.ModelSerializer):
     fee_assessment = serializers.SerializerMethodField()
     fee_paid_amount = serializers.SerializerMethodField()
     fee_balance = serializers.SerializerMethodField()
+    #: What the requester was told: whether the latest notice for this
+    #: installment called it the final one. None before any notice. Reopening
+    #: an expired link starts its new notice from this.
+    released_as_final = serializers.SerializerMethodField()
 
     class Meta:
         model = Installment
@@ -1983,7 +1987,32 @@ class InstallmentSerializer(serializers.ModelSerializer):
             "fee_assessment",
             "fee_paid_amount",
             "fee_balance",
+            "released_as_final",
         ]
+
+    @extend_schema_field(serializers.BooleanField(allow_null=True))
+    def get_released_as_final(self, obj):
+        from apps.correspondence.models import Correspondence
+
+        notice = (
+            Correspondence.objects.filter(
+                request_id=obj.request_id,
+                kind=Correspondence.Kind.INSTALLMENT_NOTICE,
+                draft_metadata__installment_id=obj.pk,
+            )
+            .exclude(status=Correspondence.Status.CANCELLED)
+            .order_by("-created_at", "-pk")
+            .first()
+        )
+        if notice is None:
+            return None
+        metadata = (
+            notice.draft_metadata
+            if notice.status == Correspondence.Status.DRAFT
+            else notice.approved_metadata
+        )
+        value = metadata.get("is_final")
+        return value if isinstance(value, bool) else None
 
     @extend_schema_field(serializers.BooleanField())
     def get_requires_access_code(self, obj):

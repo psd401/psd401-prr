@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:c9ec41df012f10d54d491272ec3729dd5df158229b00752dcd34e1aa81675a13",
+  "claims": [
+    {
+      "id": "claim_92c28b115f804bdabc9046a6f97997c9",
+      "statement": "parse_email_metadata reads reviewer-relevant RFC 5322 headers (Message-ID, In-Reply-To, sender, recipients, CC, sent date, Auto-Submitted, list ID, Precedence, calendar presence, body digest) into an EmailMetadata value, and as_record_item_fields maps it to the RecordItem email columns; a missing or unusable Date yields no value rather than an invented one.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/email_metadata.py#L288-L312",
+          "version": "repo-lines-v1:sha256:874c251b6e67200fe6274356473c7d319342c28c926f1521885f180498d2cdab:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiZGY1YmQ2YTQ5NjA5YjQ5ZGJkNGI5NmI1OWViMWRlNzI5NmE3MGVhNWNlNWVkZDRiYzk3ZjVlNTJmYmRlOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwYjIxYmY4OTVmYWUyZDczOTIwZDkzMTc4Y2ZkNTg0MWNkZjhmOTUyNDUxNmM4YTU2NTg0MzZhNGFjNDhmM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://apps/records/email_metadata.py#L52-L93",
+          "version": "repo-lines-v1:sha256:18a4647b4e5750e3a28dc14d0c93be986b31b56b01e86f57a09a7e2a1365e6b5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5MjRhYjZhZjkzNDFiYjE2Y2UyN2U5NmVlYTU0YTQ1YjU3NDllOTUyYWU4YjJlOGEwM2U3YmVhNjFiNTNmZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlODM2N2UyZmExNDUzZGJhMTZiYTdhNjU1ODcwNTkyZGVjZmMxNDljZThkNjI5M2QwNmU4YjkxNTZmNzJlN2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyMDZmNDJjZDBiOTJkYzYzODA5ZTI0MmZjMTU0MmMyNDU0MjI4N2E3Zjk4YjFlM2Q4OGRjMzU1ODY5Y2VhMzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2YzA5YWNmNTlmZmMwMDJjZDFlMjRmMjI5ZGNmYWFlY2ZiNGFhYWUzMjVmMzJiNmZlY2RiN2FmZWI3NTIzMGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_34033406195f4b1382d88e556bc48bcd",
+      "statement": "The body digest is a SHA-256 over the normalized plain and HTML text parts with attachments excluded, and a message with no text returns an empty digest instead of the digest of nothing, so such a message cannot corroborate its own Message-ID and deduplication falls back to byte and rendered-content hashes.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/email_metadata.py#L1-L40",
+          "version": "repo-lines-v1:sha256:bf590b1c553b92caf6b38a05def013a289ba1761a84e232d1f35f0e13a634323:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwMTc5NmRiZGM1YmY4NWE1YTE2MTEwY2FmZWU5NWQwN2IyNzRjMWY4Zjg4ZDYzYTQwNDFmNDQzZWIyZmE3NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MDk3NDdhMDZkNzMwODE2NTNmYzFkZmFiMWE5MjYwOWRiYzg3ODE3ZWU0NDEwM2I1ZDI2YmY1YTEyYjE2NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0ODVmYWVlMDM5ZmMzOTU4ZjVkMjIxZjc3OTQyYTIwODUyODY1N2IzZGU4NDZjMjc5ZmJmOTc0ZjZkYjJhNmQifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_review_throughput.py#L200-L260",
+          "version": "repo-lines-v1:sha256:bd774482e00c6adbcf03dcc75a7cc68e34f6b990fa2845f57486261b8dcec808:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyMDJlYzEyNTBiMWMzZGY3N2JhNzUxZjhkM2JlMDBmZTIxM2Y5Yjg3N2I5ZmQzYTg5NjA5ZWRjMTliNTAxMzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZDZjODAzZDc3ZWJmZDRlYzU5NWQ3N2E5MzlkNzg3ODMwZmI4ZDNjNTQ0MzBiZTU4MWM3ZDJhOGU5MmQ0ZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3MzQ2MWNjMmI1MWQwNDY2YzE1ZTQ2ZDYyMjcxNWVhNmY2YzRiNDJjMWFiNGZjMWQ4NDljOWE1MDZmZDVmOTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_163d84fc85ce4a3ea429f2942da8fec6",
+      "statement": "Header values are control-character cleaned and truncated to fixed widths, and an undecodable or invented charset falls back to UTF-8 with replacement characters rather than raising, so one malformed message does not fail a whole Vault export object.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/email_metadata.py#L1-L40",
+          "version": "repo-lines-v1:sha256:bf590b1c553b92caf6b38a05def013a289ba1761a84e232d1f35f0e13a634323:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwMTc5NmRiZGM1YmY4NWE1YTE2MTEwY2FmZWU5NWQwN2IyNzRjMWY4Zjg4ZDYzYTQwNDFmNDQzZWIyZmE3NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MDk3NDdhMDZkNzMwODE2NTNmYzFkZmFiMWE5MjYwOWRiYzg3ODE3ZWU0NDEwM2I1ZDI2YmY1YTEyYjE2NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0ODVmYWVlMDM5ZmMzOTU4ZjVkMjIxZjc3OTQyYTIwODUyODY1N2IzZGU4NDZjMjc5ZmJmOTc0ZjZkYjJhNmQifQ"
+        },
+        {
+          "resource": "repo://apps/records/vault_ingest.py#L1005-L1025",
+          "version": "repo-lines-v1:sha256:1a61754975d3eaacaaf7372b7caead05e468d6e9a402a11ad15774bd1c74162a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwYzc2MTllOTA1NjIyYTMzNmYwY2QxOTNmNmZmMTExOTYxODJlNTMwMDI1NTJhMWI5ZDIxMmM3OGUwNTU3NjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MWFhODk5ODQ0OGIxMWJkNTc3NzhmZWI0NjdlOGE5MzY3NGVmMWE3MTIwNjEyNDc0YzAyYjQxMzNmMzc0NzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhZDBjMzA5OWZjM2UzYjk4MmEyODllZmI2YmFiNzIyOTEwYThhMjhkMzM2MzNlZmNjNzI0ODFlODI0MDZlNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmNGY4M2JjNDU3MWU5NjQ3MjYxZmEyM2Q3OWQ5MTJlN2M4ODM2MjBlOWRlYzg3ZWFiNGZiOTg2ZDAzMThiZmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_204892009e8a44a8a4e801fbc5558d33",
+      "statement": "parse_delivered_to names a mailbox only when a raw message carries exactly one Delivered-To header naming exactly one address that passes the strict single-address check; forwarded chains with several headers, or messages with none, name no mailbox.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/email_metadata.py#L1-L40",
+          "version": "repo-lines-v1:sha256:bf590b1c553b92caf6b38a05def013a289ba1761a84e232d1f35f0e13a634323:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwMTc5NmRiZGM1YmY4NWE1YTE2MTEwY2FmZWU5NWQwN2IyNzRjMWY4Zjg4ZDYzYTQwNDFmNDQzZWIyZmE3NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MDk3NDdhMDZkNzMwODE2NTNmYzFkZmFiMWE5MjYwOWRiYzg3ODE3ZWU0NDEwM2I1ZDI2YmY1YTEyYjE2NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0ODVmYWVlMDM5ZmMzOTU4ZjVkMjIxZjc3OTQyYTIwODUyODY1N2IzZGU4NDZjMjc5ZmJmOTc0ZjZkYjJhNmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_214a86b5724c4fa5acbad91d52722758",
+      "statement": "Custodian rows are stored as RecordItemCustodian, one row per record and mailbox with a uniqueness constraint, and a single message in several accounts remains one record whose custodian rows list every mailbox that held a copy.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/models.py#L1245-L1280",
+          "version": "repo-lines-v1:sha256:7d3a517f6a69fae44a1c6fd01c61894d39fee44e5c107c90bec090d0c02b0da9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5YmEwNTAxMWViZTZlNjc3MTMwYWM5NGM3Mzc3Y2VlY2E5YzE0NmRhNGRjZTBkMzRkMGE4M2I0N2Y0MTg0ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwNzMyNjI0MTc5ZmU1ZDc5ODA1NTU2NTBkNGVhNDhlZDA3NDdjZmY4YmU5NzJjZjU1MjM0NmExZDcxOTg1NDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyMjMwOTY1ODU4ODQ3N2RkMTJmYTE1MTVmZmQwYjZjY2U1OWI3ZmFlOWJiNjRkOTlhYjU1YWIzMTdlNzQyZTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_62641d09631f49789f07d00c3e188e10",
+      "statement": "custodian_accounts is the enforcement boundary for custody: an account is written only if it is one unambiguous address whose domain exactly matches PRR_CUSTODIAN_ACCOUNT_DOMAINS; everything else is counted and never listed by address, and that setting is deliberately separate from PRR_DISTRICT_EMAIL_DOMAINS, which drives only the external_sender tag.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/registry.py#L1270-L1300",
+          "version": "repo-lines-v1:sha256:6ff48593072790edca48287e866118f0318b055726f0521e9e1bea7d80f07087:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmZjk5NzcwMDQxYTE2ZWU5YWI1Yjk2NWFkNzg0NWZlODUxYWU5ZWYxYjIzMmIwNWRmMDVmNDUxYjJkN2VmZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4ODUyZDUwYTA4ZWM1NGZjYTk0MTQ0YTI1YThlOWVkYWM5YjM2MGU5OTI5MGE5NGI0Y2NhYjk5MTNkMmQxMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3Njc1ZDY1NDhmNDg0Y2VkNzc2NDY2NWU5NDM3MWVkNGVhOWQ0MGYxN2M4N2FlN2VlNGYyMWViYzc4NDkyYzQifQ"
+        },
+        {
+          "resource": "repo://apps/records/vault_metadata.py#L198-L220",
+          "version": "repo-lines-v1:sha256:19517f7fb9fbb4300af34577281bee11bd707d99dadd39db7f7dc8630555fa92:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4M2ZiNTFlNzFjNzFkYTY3NTY3NTlkOTdkNDg5MmYyZjEyNmU4NTViMTEyOTNmNjYzMDRlYzI4M2U5M2QyZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5N2I0N2JiODFjZTkzY2JhNjdhZmMwODY5OGE4MGNmYTA5M2E4NjY3ZTljOWY5NjUzMzc4MThkNjU3OGQxODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiMGFlY2IyOTkxZGJkYzNhYjQwNTE3NjY2MTlmYmRhODMwYmQ3MjI2Mzc5NzU5MWNhYWIxZjA2ZmJiNzA3MDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiNzY1ZmI4ZmQ1ODlmYTBlMTdmNGZlNDQ4YTRiMGMwMDFiNThkMDEwZDVkNTkzZTM3ZDliZDlmMzg1NmExYjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_affaf7307b504863803113ddfbf31833",
+      "statement": "The Vault metadata CSV is read as a descriptive, pure parser that maps each Rfc822MessageId to the accounts that held a copy; unexpected columns yield an empty result rather than an error, and parsing never changes review state.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/vault_metadata.py#L1-L60",
+          "version": "repo-lines-v1:sha256:9abd2245f2538c5a618ba046da5e13b76a78ffb26d89c543dd9ea0bc30fc82c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlZTdkYmZhNWYzNmRlNmQzMjI2MTdhOGMyNzU0ZjYxMDEwNTczMjgwNWNjNzA3OTVhNTFmNWM3NmMxYjFlM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NDgxODIzYTdhMjk5NDg0NTcwMGQ0Y2JhZTVkMjg2ZDViM2Q3MGZiODk0MWE0M2UzMjY5OTVmYzA0Y2M2N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0YjEwYWE0ZDU4OWU5ZjQ3N2ZhMmIzMjE5NGZhNzRjMWY2NjE0ZjQ2YzA1YTc1YWUxNmI0YjMxMGVkNTljMDUifQ"
+        },
+        {
+          "resource": "repo://apps/records/vault_metadata.py#L100-L170",
+          "version": "repo-lines-v1:sha256:bf0629c504b3b67ee4fe30797332c177659acca17e24da2b8e34fac4d5e99f26:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NzkzZDY1NDFiZDU5MDZjMDdmMDExYzI5ODdjNjRhYzJkOTBlYWMzMDcwM2QxMGQ1MjJhYWE1YWFlYTE2ZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1OGQ5MWIxZGM2M2EzODVmMjQxNzYwOTNkMmRhOWRhNDAxMmZhNDU0YTgxMmVlN2RhZGJkYzg3ZjU3ODY4NmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3NGM2OTc2YTAyZGM0YTRhOWM1ZWRkZmJjN2I3MmY3MDAyN2RjYWJiNWJhZDI5MjM5MDE3YTU3YzM2OTE0YTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2e92fa0d82d5405d92b1ebc58bbecb8b",
+      "statement": "attach_custodians runs on both creation and every deduplication, unions the collection task's own custodian list with the CSV-derived accounts that pass the staff-domain boundary, and fills the primary custodian field only when it is empty.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/vault_ingest.py#L742-L785",
+          "version": "repo-lines-v1:sha256:68765166df8fbaee5557e9736ca0d8cc2a62cd72491d8b274ac1f1eb5acd2f6d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMzgxMDBiZTYzNzAwYzExMjFkZmNlN2I4ZjQxMzE0YWFiNWZiMTgzM2UwZDAwMWI2N2FlZWQ0ZWYxZDQyZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhODJlYmU5ZWQ0MDdjM2E2YmE0YjAwMzQyOTJiYWE1MmMxMWNlNWFlMjg2MTA3NDAyZGU0NzkyZWVlY2FjZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2ZTcxYjhkZGI0NmUyOGIxNmY0YWNhNWE5ZGYzYzNmZjZjNzkzMGU4NWRiZjhkZTg2MDc3NWUzMDJhODYzNDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a71787698d184835b8419ec0b5b8dfd8",
+      "statement": "A Message-ID set from the metadata CSV is attached to a record only after the whole export run has been read, and only when that record is the sole live copy of its Message-ID in its request; the decision is made under the request's row lock. Shared Message-IDs are resolved per copy from each copy's own Delivered-To header.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/vault_ingest.py#L790-L840",
+          "version": "repo-lines-v1:sha256:d9ac1d40115683642b952a54754732f09638a796195c1308642c8a99e68aca96:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYjhjZTM5YWJhZjllNDlkMWFlZjg5ZTdlMzMwMjhhNzg4Mzk1MDE5YjcyYjQ0NDBjZmY3N2FmMDI4OWIyNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxY2E3YWJiNzg3Mzc2NTY1ODQxNzRlNjcyMGIwYjk1MGU3NmU0ZDlkNjJlMjdhODJiYWNkY2I4NGViNTZkYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmMDg4NDczOWY5YTAxMzA5ODM3ZmYyMmU3MDg3YzhkNzc0YzIzZDY2Njg5NTIwYTdjMjk4NzM1MTQ2MjJiMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyZTAxMDM5MDI4YzlmZDc2YmRlNGQwZDJiMjlhNjI2NDY1MmU1OTlhN2NiNjc0N2E5NGFkMDNhM2JjOGUyMzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_27f04a4c612f4dd484a838085d5654f8",
+      "statement": "backfill_vault_custodians is a human-run operation that is dry-run by default, writes only with --commit, attributes runs with --run-by, skips records marked duplicate rather than reviving them, and re-reads each record under a lock before writing.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/backfill_vault_custodians.py#L1-L40",
+          "version": "repo-lines-v1:sha256:67a08a2ca68f6bd6445dfae8696776717ebb6fcd6297588bbfb0b4c4b31a61f2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkNTExZmUwYmIxNTRhOTg0NjA5NDE3ZDJmYWU0NTBjMTFkMTBiNmJlNjJkYzlkYzZiMWYwYWQ3NGJlZjBiN2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTVjYjViYzNmZmQ3ZDI0ZTc3N2M2YjZmNTUwOWU5NDFjNmViNGU0NDc2OTJiYjZkYTJlYzlhNjZiNTFjZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3YWEwMjk3ZDcyNGQ5ODIwOTU5YjA5YzkyOTk2NmRkMjgyNTA5ZGRjMTE0OTE1ZGRiMDA2YWQ1N2U3MzU3ZWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_04fe5dc0cef8424f8838989400a253d1",
+      "statement": "Email metadata backfill and duplicate folding reuse the same parse_email_metadata extraction, so records created before extraction and records created later describe their messages identically; fold_duplicate_record_copies rejects unsafe copies through _ineligible.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/backfill_record_email_metadata.py#L20-L115",
+          "version": "repo-lines-v1:sha256:5e69a0a7934539ede05555045ab8f0c8bffd3f6acb8d60d30f6bef73c5e8780e:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMDNlY2RkNGE0ZDEwZjE5YzczZmQ0MmZkMTI0MzdmZDMzNTRhODI2ODE2MDVkYTUyNTVhOTdhMzkwNjhkYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NTQ1YzhjY2JiOTAyMjc1NTFlMzMzMGM3Y2U0NmQyODZjNWI0ZTNmZTc3MWM2NDkwMjNkMDRlZGUxMjkyYTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxYjhhNmI2YzBhN2FmMDYwMDcxNGQ1YzQyZTAzZDIwMTQ4YTdhMDJjODVhZmJjOWE2NGM2MTcxODY3ODE0YzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyODYyMWJkZmZmNjU2OTQ4NzI0NjEwOTRjM2E2YTcyYWY5NzNmMzY0MWJmYmYyNjUxMDBmNDI3ZTllMDMyNmIifQ"
+        },
+        {
+          "resource": "repo://apps/records/management/commands/fold_duplicate_record_copies.py#L140-L200",
+          "version": "repo-lines-v1:sha256:4ffada913ffa805d4bde70c906907f58fa242613dda4366d5ffefa889216768a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1ZjQ1MmFmMjk5YjhmZTg4MjAwMzYxZjgzZmZkZjRkODI1YmU3ZjQ5YjQ3YWU5Njc0YTdiYmE5MDU3ZWI2NDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NDEwNzZkOTE5YTU0YjI5MmUxMjc5MWVmZTQwMDk0MGUyODVhOGVjNTY4ZGE3MGEwYTk5NGM1ZTU0YWNhNGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjMjM0NjlkYzY5YTI5NGVjYTllYjNiMTkyMTlkNmI2ODA3ZDE4ZjhkZDgxOTVhNDQzYWNhMmZhNzI0NjcyZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4YWUwNzU3OWY5YTYwZWVlODk1MzkyNjBmYWE5YWU3NTZmNmEyZmE0Yzg4N2ZhYTI3MGJlZWFkMmQxZDNiOWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0440d350b8c94bd996e93db9f1ab6642",
+      "statement": "Custodian coverage is narrower than full search adequacy: the gap analysis treats Vault and Alta as automated connectors, other vendor systems as registry-routed manual checklists, and personal devices, board personal accounts, and athletics messaging as procedure-based gaps that custodian rows do not cover; registry custodian fields name job roles, and assigning mailboxes to each role is open work.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/seed_systems.py#L1-L30",
+          "version": "repo-lines-v1:sha256:21f02b0a2a60debf9ad1d078d7fcc59f3eb040a0456f8075b6c394b02cdaf654:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNWU2NGVmYTRiNjhhMzlhN2MwYWJiOWM1ODQ0YTdiMmU5OTliZmU4ZGNjYmE4NjVlNGJkOGJkN2YwZDlmMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3ZTM3Y2JlY2M0NDE4YjhkZTJkYWFkMDU4ZDlmNzRmNmY3NjI1MWE1ZmYwOTI5ZTkyY2I2MmI0NDA2NGQ0OWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxYmVkNjVmMjUyMzk1Njg1ZmI4NDI4NTAxMmIwYjA1Y2Y5YzgyZWZhZTUwNTljNmU5YjBiYTQ5YWIxYjJjNTgifQ"
+        },
+        {
+          "resource": "repo://docs/custodian-gap-analysis.md#L1-L40",
+          "version": "repo-lines-v1:sha256:cd06b96752a136368fcb48cc7675e5fc7d389757298fe78db43664b257603626:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5MTRlY2NkYmExZTJkY2IzZThkYjU1NDZiNTljZDNlNzdiN2M5N2RiNTM3MTg2MjQ5OWMyMzNjODIwMjBhNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzN2JkZTFlYTM2N2M2NmE2Zjk2NDA1ZWY3ZjkyNmYyNmRlYjVjYjIzMzZjNTVmMTg4NmMzMTg0MDkyZWQ3MGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmM2UxZDQ1NDJkNTQ0OTE3MjRiMjYyMTQ0OTg5ZThhNzdmNjEwZjA2MzI2YTIxNmI1YjJkODBjMDc1NzkzNzAifQ"
+        },
+        {
+          "resource": "repo://docs/custodian-gap-analysis.md#L60-L72",
+          "version": "repo-lines-v1:sha256:b59c020c979f8f43decbe0e026e45961ee042abb72da55b3ad3ffcd47999fa15:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMDJkMWU5OTI0Y2U5MTc3OTViNTdlMWQ1NjA4ODYxNWFkNzZhZmZhNzk5Njg4ZTBlZmI4NDZkYzQyZDNkYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwNjJiNDZjNjkxODcxNzM2Y2NjMGY1NjY4ZmRmYjNlMmU4MjIyMTE4MTI4YWQ2Y2QzMzNiYTE1ZTE5ZjBjNzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkZGY2N2IyNmZhZDUxYzI2MWYxZjFlODZkNGQ5MDFkOWYzYzNmYzRmMDY2MGQ5ODQyYjNmYmZiODYyNWQyYzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_de678d5e7c604bf7930d9353d276141e",
+      "statement": "Each review tag is a single Q predicate in tag_queries; annotate_tags exposes it as a tag_<name> annotation and filter_by_tag filters with the same predicate, so a row shown as tagged and a filter on that tag cannot disagree.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/record_tags.py#L1-L40",
+          "version": "repo-lines-v1:sha256:3ddacde42cfe54cab8b2615bff2aea27bbe346fcd53f9a9ef3bc3e87d3e68fd0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2MDAxMzYzNGJjMGRjMmUwOTM0ODQwNTI1Zjg3NjUyMGM4ZjRmOWE0NjJhYTMxYWVmNjM4NDhlN2RlMWJhZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NzQxZDQ1ZTk4YzkxZWViYTA5ODQ5NGYyZmJjMmYwZjNkODdlMTkzNWUzNjVlOTRiZTMyMjAyMGQxZjVjY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmZDUyMjE0Zjc5YTRjMGRlYWNjOTNhNmMxMDg2NmYxY2FmOWFhNzNhMzM3NDM3ODhmNWM1NWI0YmY5YTZlYWMifQ"
+        },
+        {
+          "resource": "repo://apps/records/record_tags.py#L198-L285",
+          "version": "repo-lines-v1:sha256:e523a9bc0821b8f4ef11d8e1cacd04d6770735768c8fb0b7e6e89d8783fb11b7:eyJzZWxlY3RlZExpbmVDb3VudCI6ODgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NWVkODg4YjlkNTQxYzc2MmI4YzU2NDBhZmRhMWRkMzAzYTQ0YWNhYWM1MmEzNGQ2YzE4ZGFiNzJhMjQ0MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjMTY2Nzk5YzRlMzQ4MzM5YmEzZDRlYTkzMzIwMDA1YWE4NzlmNTEwZTQzODQ5MjNhYzRlNTY3ZmFkNWQ1MzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3ZmY0NDQ1NjkyODJlYjQzZGUzM2RkYTM0NjM0OTM3NmNiZDNlYWU1MDY3MmNhNzQ5YmE4MWRkZWQyMjE0MGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_82dd1ffb9c054542bc5f401e1415001d",
+      "statement": "tags_for_item reads precomputed tag annotations when present and runs one bounded existence query for any missing tag, so a tag is not silently dropped for instances that were not annotated.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/record_tags.py#L240-L285",
+          "version": "repo-lines-v1:sha256:c62091e5c2f289f0e733d39d8824b4e3b8655cac736d0ce2cdc40d75909a3e91:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2MGRiNzJiOTU1ZWVkYmFkZjg4YjM1NTUwNjdmYmE0ODE3ZGFkYTIzYzRmM2NlZGU5NDIxYWEzYTk2YmNjMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjMTY2Nzk5YzRlMzQ4MzM5YmEzZDRlYTkzMzIwMDA1YWE4NzlmNTEwZTQzODQ5MjNhYzRlNTY3ZmFkNWQ1MzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzOGQwZDMyMzJmNmM3ZjlhMjRkNmQ2ODhlZDI1ZWVmOTBjZDI3OTcxODZmYmM0ZDMzNzI4MTRmODBkM2ZhZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6c7f9c9480ba4c4d9681c88bc8218c17",
+      "statement": "The external_sender tag is always empty when PRR_DISTRICT_EMAIL_DOMAINS is empty, so an unset setting never tags every record as external.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/record_tags.py#L120-L140",
+          "version": "repo-lines-v1:sha256:3b366daad6d59354ff021fdc20260164f9e649261ef325675772a5bdb7f52c83:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyZGFmNjExMjIxOWM0NjVkMzdiZjc3YWU2NzdjNzcyMGVhNjk2Yzc3NDQyYTg1NjgyZjAyYTEyNzZlOTQwMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkNmQxMzBmMWY3Yjk1ODA2MGVlMmVmZmY4MWM5YzJmNTJkYjg4NTlhYjQzNTAyMTg3ZGE1ZTM2ZjRiOTM4MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxNmE3ZjJlNmVlOTA4M2E1MGJjMzc1ODhiYjI2MDE2MDgyZGE5ZGNkYzdlZWZiNDE0ZmYwNWY3YWRiZTFiMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhNmYxODNmZGM4OTVkOTlkNGFhYzE5Yzg0ZTQyMTE4ZTYxMGZmYjI0ZTg5YmEyZDUwNzM1MjE3ZTEzNjE4ODkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_87aaab64b93640ceb7af322e235ef7a4",
+      "statement": "The counsel_domain tag matches only when an active CounselDomain entry appears as a sender domain or as a full address in From, To, or CC, with a separator-aware match so a look-alike domain does not match; with no active entries the tag matches nothing.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/record_tags.py#L143-L185",
+          "version": "repo-lines-v1:sha256:3ea489f9a434803bb85988ed385526e01900598f36c8abfd9c8302d386e0870e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzNmQzZTFjN2UyN2IyYTE0ZmZlYTRmYWE3NGJkYjY0MWMxNjU0ZjMxZTNjNTBhZTAwNmM4MjkyMDVjY2EwMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhOTBhMzZiOGVkNjc0OGE0ZGY1N2M5YTBjNmQwNWI4NDI4ZmZlMGJjNzAyYzI1NGU5NDFkMWUyNGE1MTZmNmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3ODJlZjA2ZjNhOGRiNTVmZTZjZWExNGU0OTlhMmVlODUwMzMyMmQ3MTc0MjMyYjFiMjA2OGEwYzdhNzBhODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyY2M1ZDc4MTc4Zjc4Y2Y0NDMxN2Q5ZjA1MzdkMjMyZjlkNmJmZDkzNGNjZmVlNWVkZGEzYTI3ZmI1NDc5ZTkifQ"
+        },
+        {
+          "resource": "repo://apps/records/record_tags.py#L80-L100",
+          "version": "repo-lines-v1:sha256:1c4989b9246826b37a452909e6335c050f8104174b5c79104bed116b402ac3c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1YmIyNGZlNzgxZGFkY2Q0NmExM2ZmMDM1Y2RiODc0YmVkOTIwYTYyMWI0MGQyNzE4OWU2NTU3OGNhMTc0MDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NTM5YTAwYzQxNDQ3NzQzZDQwZmMyZDhhYmIwMTY1OTdjZmQxMDNhNDE1ZWM4MTliNGYwNzUyNDQxZTczZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0ZTU2Y2ZhY2MyMDVkOWRkZWVkODJiMmI5ZDI5YTI3ZjhmMjY1MTlmNDkxNzI0YTUwYTM0MGU5MWMwMzhjMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwNmZiMTEwZmZlZGNlMjUxZjJjY2VkYTQxMDI4MzVmZTNiOTRlNTQ5ZWIyMDkwMWY0YTliZjhiYTZkYTNhMjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e45ef3ccf273449aa2549a3dc17adf16",
+      "statement": "PRIVILEGE_TAGS (counsel_domain and privilege_marker) define the privilege queue: filter_by_tag('privilege') returns their union, an unknown tag name returns no records, and no tag by itself withholds or releases a record; withholding still needs an exemption citation and second review.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/record_tags.py#L1-L40",
+          "version": "repo-lines-v1:sha256:3ddacde42cfe54cab8b2615bff2aea27bbe346fcd53f9a9ef3bc3e87d3e68fd0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2MDAxMzYzNGJjMGRjMmUwOTM0ODQwNTI1Zjg3NjUyMGM4ZjRmOWE0NjJhYTMxYWVmNjM4NDhlN2RlMWJhZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NzQxZDQ1ZTk4YzkxZWViYTA5ODQ5NGYyZmJjMmYwZjNkODdlMTkzNWUzNjVlOTRiZTMyMjAyMGQxZjVjY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmZDUyMjE0Zjc5YTRjMGRlYWNjOTNhNmMxMDg2NmYxY2FmOWFhNzNhMzM3NDM3ODhmNWM1NWI0YmY5YTZlYWMifQ"
+        },
+        {
+          "resource": "repo://apps/records/record_tags.py#L270-L285",
+          "version": "repo-lines-v1:sha256:63cd4e4b1ae553b7bb01e1098a51e8ad89cc15f44ac6d6aaf45d5204e271fc7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOWQ0MDU5ZjgwYjE2N2RjNDI1NjMzOGU3MTMyYzk1ZWMwOGFjMzAzMDg2MDJlY2EzMDU0YmM1MzUxZjBlZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjMTY2Nzk5YzRlMzQ4MzM5YmEzZDRlYTkzMzIwMDA1YWE4NzlmNTEwZTQzODQ5MjNhYzRlNTY3ZmFkNWQ1MzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1NWM4NGM0M2VlYWUwNThjNWY2YzQ3OTZlZDk2ZjdhZWE4OTY4ZjgwNDNjOTdiODNkZTczMzliYTVkYmNmZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_df22cf888fca4c2a87dcc49633bdbdba",
+      "statement": "The counsel-domain list is seeded empty, held in CounselDomain, maintained only through an admin-only CounselDomainViewSet that rejects read-only agents, validates each entry as one exact domain, and writes a records.counsel_domain_* audit event on create, update, and delete.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/counsel_domains.py#L1-L100",
+          "version": "repo-lines-v1:sha256:1ecbafb1b557307e22bddbca8f57b09cfd143ecf2a949482ec521ae01b51fa6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlNzVjYmEzY2RmM2Y3ZWIyNWE2NjVmZTg0NzdiZjc2NDEyN2EwYWFkNWY3MjkzNWVmOThiODFhODllZTkyOWQzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkZWFmZjk3MGY1MGRmYjdkYjQwNTFiNGFjYzkyNzRiYzRmZWQ5NDM1MDkwZmEyMDIzOThlODU4N2UzODc0OTg4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzMGMxZjE4OGYxNDJlZDdhODI0NjgwYjIwNzE3MmM1NTE5YmM2MTRhNDhmZGE3Y2YxNjdlZGI4ZGRmNzk5NTZjIn0"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L1282-L1300",
+          "version": "repo-lines-v1:sha256:bea10b7fc71d4ec18c1e8c015adda097c5759d186b8fc986837abbbc21a72294:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyYTVjNDAwOWVlOWM2OWJmYTBjZGYwNGJkNzdkYTcyMGQ1YThhNTI1YTk0ZTc3NGM1MGY3NjgwODEyMTM4ODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlMTliNTNhMzMzNGIyM2MyNDMzMjEzMDA1OTQ3ZGQ4MGRhM2FjY2FhYWJlNDM2NGQ5ZDQxY2YzOGZmYjNiOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1MzkyOGUxYWM5OTI5NzE0YTAxMjY2NWQ3NWEzMzg3M2M3MGFlZjYwMDE0Y2UxYjhiYzg4ZTJjYTg2ZmI2ODIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_da44533dddb34976a84a6c40e92c152c",
+      "statement": "Clusters group a case's records by thread, sender, tag, or AI suggestion band using stored facts only and decide nothing; readable_text returns a read-only reading copy of ocr_text with email markup removed while the stored ocr_text is unchanged, and each reading view is audited as record.text_viewed.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/clusters.py#L1-L40",
+          "version": "repo-lines-v1:sha256:0a49c57c761c781bc24926e6da840de71b1ce8ed1f37363098d7470fab92aabd:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4NzMwNTljNGZjYTk3MzkyMzFmZmQ2Y2U4M2QyNDA5ZWRkZjRiNWUzNWVlZTU1NDdhMjZhYmFjMzQ4YTJlYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxMjNlYTZlNDMzOTMyNWU1NjUwNjE5NGU3ZjA3NmY2YTk5NDA1N2UxNDViMTU0YzhkMDlmODQwZTA0YTE4YWYifQ"
+        },
+        {
+          "resource": "repo://apps/records/readable.py#L1-L30",
+          "version": "repo-lines-v1:sha256:8a90d06c4ec0d3ec47b34481782248147a983a7d4767781054173df9eef00104:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyM2ViMmEyM2M3MzM4YjQ2NDkxZDE3ZGE4NTk1YmVjNGRmNTBmYjY2NzAwZmUxYjQwNDA5ZWIzN2MwODEzZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZjAyM2QwNGZkMDUyMGU0ODU5ZTUxY2I4YzJlZmE1NjhkNzUxZjcwMGUyZDkwMjBkODgxODFhY2Q0M2JhYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiMWY0MDY5OWI2ODBjMGFmOGM4MzJhNjk2OTA5NDM2MWUzMWZiMDI5MDJmM2E4Y2RiYWQwYzc5YzFkOWNmOGQifQ"
+        },
+        {
+          "resource": "repo://apps/records/readable.py#L60-L91",
+          "version": "repo-lines-v1:sha256:4f97e0d82a989bedd21e64b17f5854eb3d8fbd8868e8043505888e9f2a5db107:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmNWExODQzMzE3MDM5ZjZkNWI1NjhiNTI4M2ExNmM3NTM3NmQ4YzhlNmVhNjliOTE5MGZhOTJkNDYxZmE0MjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNWU4ZjdlN2EzMzQ3Y2ZkYjhjMDcwMzE2ODliNjQwNGJjMjI3OTc5MzczNDZjZDFiODE2M2YxYmViMzRiOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkZmYxMWIxZmZjMWNhMDk0NzNhNDQyYjY4ZGVkNWQxNjNkZjNmZTRjMWQ4MDIxOTU3MjRkNjY1YzMzN2U1ZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}

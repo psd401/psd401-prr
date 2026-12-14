@@ -7,6 +7,8 @@ import yaml
 from django.conf import settings
 from django.test import SimpleTestCase, TestCase
 
+from apps.api.tests.district_hosts import PRODUCTION_HOST, district_hosts
+
 
 class WhitenoiseSettingsTests(TestCase):
     def test_whitenoise_middleware_immediately_after_security_middleware(self):
@@ -169,7 +171,7 @@ class DeploymentReadinessTests(SimpleTestCase):
         )
 
         workflow = yaml.safe_load(
-            (Path(settings.BASE_DIR) / ".github" / "workflows" / "psd-ci-jobs.yml").read_text()
+            (Path(settings.BASE_DIR) / ".github" / "workflows" / "ci.yml").read_text()
         )
         self.assertEqual(
             workflow["jobs"]["deployment-compose"]["env"]["PRR_RELEASE_IMAGE"],
@@ -385,7 +387,8 @@ class DeploymentReadinessTests(SimpleTestCase):
         for name in ("identity.auto.tfvars", "main.tf", "outputs.tf"):
             text = (google_identity / name).read_text()
             self.assertNotIn("psd401-prr-dev-runtime", text, name)
-            self.assertNotIn("dev-prr.psd401.net", text, name)
+            # No district host but production: the retired dev host among them.
+            self.assertLessEqual(district_hosts(text), {PRODUCTION_HOST}, name)
 
     def test_google_identity_terraform_provisions_keyless_transport_identities(self):
         root = Path(settings.BASE_DIR) / "infra" / "terraform" / "google-identity"

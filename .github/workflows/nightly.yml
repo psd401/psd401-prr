@@ -37,6 +37,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
 
       # `uv sync` puts the environment in the checkout's `.venv`, which is
       # where `scripts/prr-python.sh` -- and so the acceptance runner -- looks
@@ -97,6 +99,9 @@ jobs:
       - name: Open or update the tracking issue
         env:
           GH_TOKEN: ${{ github.token }}
+          # This job has no checkout, so `gh` cannot infer the repository from
+          # a git remote and fails with "not a git repository" without it.
+          GH_REPO: ${{ github.repository }}
           RUN_URL: >-
             ${{ github.server_url }}/${{ github.repository
             }}/actions/runs/${{ github.run_id }}

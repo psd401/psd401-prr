@@ -4,7 +4,7 @@
 
 An automatic intake classification is advisory until a label's trust mode
 says otherwise. Only two labels can ever be applied without a person
-(Hagel, 2026-11-05): ``spam`` and ``non_request``, each with its own in-app
+(the CIO, 2026-11-05): ``spam`` and ``non_request``, each with its own in-app
 mode (``suggest`` or ``auto``) and one shared confidence floor. Every other
 label -- a merge, a follow-up, a related or new request -- stays with an
 officer or an approved decision batch.

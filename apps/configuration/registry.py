@@ -1070,7 +1070,9 @@ SETTINGS: tuple[SettingSpec, ...] = (
         consequence=(
             "The one mailbox the application sends from and reads. Changing "
             "it points the whole transport at a different mailbox: mail "
-            "already waiting in the old one is never polled again."
+            "already waiting in the old one is never polled again. Then "
+            "change the reply address local part and domain to match it, or "
+            "requester replies go to the old mailbox."
         ),
     ),
     SettingSpec(
@@ -1872,9 +1874,11 @@ SETTINGS: tuple[SettingSpec, ...] = (
     SettingSpec(
         key="PRR_INSTALLMENT_DOWNLOAD_LIFETIME_DAYS",
         type=values.INTEGER,
-        default=7,
+        # District practice keeps a release open 30-60 days (2026-12-07);
+        # the old 7-day default expired a sent release within a week.
+        default=60,
         minimum=1,
-        maximum=30,
+        maximum=60,
         unit="days",
         category=CATEGORY_ACCESS,
         label="Installment link lifetime",

@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:381fd846a41d19b871e7ddfa165ef6bb6ea6497591f8c92314ab6a8bd3295a32",
+  "claims": [
+    {
+      "id": "claim_50e20b5e79a3472dbe2daea2b1c65e21",
+      "statement": "Planning a NextRequest import is pure: plan_nextrequest_import parses a strict UTF-8, size-bounded CSV against a versioned mapping, normalizes rows, rejects duplicate source IDs, and computes source, mapping, and plan SHA-256 digests without reading or writing the database.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/nextrequest_import.py",
+          "version": "repo-file-v1:sha256:2cc70b3ab0058d308199078bc65ba7647a601dc34f2cd1bbd1f906000b9930e3"
+        },
+        {
+          "resource": "repo://apps/records/nextrequest_migration.py",
+          "version": "repo-file-v1:sha256:e94260f39d205e584af5333af31c405453d0709a0e939be8346d23af8a784d1b"
+        }
+      ]
+    },
+    {
+      "id": "claim_06edd3ba38944f76b3c6646495100f38",
+      "statement": "Committing a NextRequest import requires the supplied expected plan digest to match the plan digest under a constant-time comparison, refuses any plan with blocked issues, returns the existing batch when the same plan was already committed, and refuses source IDs already imported by another plan.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/nextrequest_migration.py",
+          "version": "repo-file-v1:sha256:e94260f39d205e584af5333af31c405453d0709a0e939be8346d23af8a784d1b"
+        }
+      ]
+    },
+    {
+      "id": "claim_b28dcffca1234859a2a860fd0ba6a808",
+      "statement": "Committing a NextRequest import requires current Records Officer authority, and the nextrequest_import command requires --commit together with --expected-plan-sha256 and an --operator that names an active staff user; without --commit the command is a dry run that exits nonzero while any row is blocked.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/nextrequest_import.py",
+          "version": "repo-file-v1:sha256:2cc70b3ab0058d308199078bc65ba7647a601dc34f2cd1bbd1f906000b9930e3"
+        },
+        {
+          "resource": "repo://apps/records/nextrequest_migration.py",
+          "version": "repo-file-v1:sha256:e94260f39d205e584af5333af31c405453d0709a0e939be8346d23af8a784d1b"
+        }
+      ]
+    },
+    {
+      "id": "claim_004d522a4f284cd39bfacf01d71c120d",
+      "statement": "A committed NextRequest import creates only local rows: a batch, a Requester and PublicRecordsRequest per row, a LegacyRequestImport link to the source ID, timeline StatusEvents, and audit entries. It sends no correspondence, notifies no custodian, and starts no hold.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/nextrequest_migration.py",
+          "version": "repo-file-v1:sha256:e94260f39d205e584af5333af31c405453d0709a0e939be8346d23af8a784d1b"
+        }
+      ]
+    },
+    {
+      "id": "claim_0bc5a37e96cf487cb949a3fba2e777cb",
+      "statement": "Each committed legacy case receives a timeline note for its import, its statutory due date, and either the historic initial-response event or an explicit response-gap note stating that the source system recorded no initial response; a case with source attachments also receives a note that those files were not migrated.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/nextrequest_migration.py",
+          "version": "repo-file-v1:sha256:e94260f39d205e584af5333af31c405453d0709a0e939be8346d23af8a784d1b"
+        }
+      ]
+    },
+    {
+      "id": "claim_dfe1108d51eb4cfea57b4faec7552ba8",
+      "statement": "A nonzero source attachment count blocks a NextRequest import row unless the mapping carries an explicit attachments_retained_in_source acknowledgement with acknowledged true, a source system name, and a reason of at least 40 characters; when acknowledged, the true count is stored on LegacyRequestImport and does not migrate any file.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/nextrequest_migration.py",
+          "version": "repo-file-v1:sha256:e94260f39d205e584af5333af31c405453d0709a0e939be8346d23af8a784d1b"
+        },
+        {
+          "resource": "repo://docs/nextrequest-migration.md",
+          "version": "repo-file-v1:sha256:bcb980a8c4e26177a55b83d1433fd3e80fa30dbcf054e5ca828fb82362f4fece"
+        }
+      ]
+    },
+    {
+      "id": "claim_1bb901ae0d4d4115aee7784bc1c6a08b",
+      "statement": "Activating an imported open legacy request is an explicit per-request step that requires a current Records Officer, refuses closed requests, runs footage triage and system routing, records one LegacyRequestActivation, and returns the existing activation on repeat; the activate_nextrequest_import command refuses to run without --confirm-live-triage.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/activate_nextrequest_import.py",
+          "version": "repo-file-v1:sha256:71d094a584031c2a75bd8f778cd31285f72fff58860a3fa8604a7dcb06a71844"
+        },
+        {
+          "resource": "repo://apps/records/nextrequest_migration.py",
+          "version": "repo-file-v1:sha256:e94260f39d205e584af5333af31c405453d0709a0e939be8346d23af8a784d1b"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d619909d37147038c8ae2093d4e58e3",
+      "statement": "assess_nextrequest_cutover is a read-only fail-closed report: it blocks when the plan is not ready or not committed, when committed row count or source IDs differ from the plan, or when an open imported case has no activation, and it warns about retained estimates and source-retained attachments; the check_nextrequest_cutover command exits nonzero when blocked.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/check_nextrequest_cutover.py",
+          "version": "repo-file-v1:sha256:46e1bc9ff2bb6d004aed5d83818691059e1ffd5b7b6685857e4d7c545cce27d9"
+        },
+        {
+          "resource": "repo://apps/records/nextrequest_migration.py",
+          "version": "repo-file-v1:sha256:e94260f39d205e584af5333af31c405453d0709a0e939be8346d23af8a784d1b"
+        }
+      ]
+    },
+    {
+      "id": "claim_d00eb9685e524e9b9a73e7c0761bd632",
+      "statement": "The legacy file migration plans from a staged manifest whose bytes must re-hash to the manifest digest, expands ZIP archives within member-count, size, and depth bounds while rejecting unsafe or encrypted members, and routes hand_gathered files to RecordItem and requester_upload files to IntakeAttachment, blocking any ambiguous classification unless the operator names a resolution explicitly.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/nextrequest_import_files.py",
+          "version": "repo-file-v1:sha256:03c9609ada08510e16749f3f55bfbcbb03b427fb0e18392ae0d972ca72f1fac7"
+        },
+        {
+          "resource": "repo://apps/records/nextrequest_files.py",
+          "version": "repo-file-v1:sha256:c197ee220360fd7a29404d522a7bfd0114529ed5e9e4faa476e16bfd4ba6d529"
+        }
+      ]
+    },
+    {
+      "id": "claim_9ec0e2ebbddc416eb7839875e4917505",
+      "statement": "The legacy file migration commit stores each planned item only after re-reading and re-hashing its bytes, scans it before it is kept (infected intake attachments are deleted from quarantine), records a LegacyFileImport provenance row for every source document including duplicates and skips, and leaves LegacyRequestImport.source_attachment_count unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/nextrequest_files.py",
+          "version": "repo-file-v1:sha256:c197ee220360fd7a29404d522a7bfd0114529ed5e9e4faa476e16bfd4ba6d529"
+        }
+      ]
+    },
+    {
+      "id": "claim_676731356cb44f128892ede760a48795",
+      "statement": "The legacy timeline import only appends StatusEvent rows: it never changes a request's description, rewrites existing StatusEvent history, or changes request status, and it skips entries whose exact note text already exists so re-running adds nothing.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/legacy_timeline.py",
+          "version": "repo-file-v1:sha256:65871c2b144d0504897adee5eaad7ce2540c0f1dd4a7c879a66f24b220165ab3"
+        },
+        {
+          "resource": "repo://apps/records/management/commands/import_legacy_timeline.py",
+          "version": "repo-file-v1:sha256:d8ca35ef531c515f50ddfecf65321db5a735ea79245666cd32fe59261221a166"
+        }
+      ]
+    },
+    {
+      "id": "claim_6217860b5d4e4cdfa64d4bb5a7886a29",
+      "statement": "When a later imported message contradicts an earlier no-response note, the legacy timeline import appends a correction StatusEvent that supersedes it, leaving the original note in place because the timeline is append-only.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/legacy_timeline.py",
+          "version": "repo-file-v1:sha256:65871c2b144d0504897adee5eaad7ce2540c0f1dd4a7c879a66f24b220165ab3"
+        }
+      ]
+    },
+    {
+      "id": "claim_722c2c9b4df8401a912c52c0a7d54ea6",
+      "statement": "record_external_initial_response records a first response sent outside the system only on a current Records Officer's written statement; it appends an InitialResponseAttestation and a timeline note, refuses cases already holding a first response, and sends nothing, changes no status, and starts no response clock.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/attest_external_initial_responses.py",
+          "version": "repo-file-v1:sha256:20e11501d9093834d3938e0c4a7093b27d2a5930b953efaded89da827ea34cc5"
+        },
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_5b9c50bfd6bf41399a05193727f6cc51",
+      "statement": "The audit_migrated_case_status command is read-only: it lists migrated cases in terminal statuses and terminal cases lacking a first response, and it changes no status and writes no StatusEvent.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/audit_migrated_case_status.py",
+          "version": "repo-file-v1:sha256:95ffcd847021fd9b0cc4ada19a76ed078e578575169b82df7c0c8523aec89fef"
+        }
+      ]
+    },
+    {
+      "id": "claim_c1ea355a679646cdbe70521f94192c42",
+      "statement": "The NextRequest migration commands annotate_legacy_response_gap, record_vault_scope, record_document_reconciliation, retire_closed_case_inbox_rows, and import_legacy_timeline are dry runs unless --commit is supplied, while retire_closed_case_inbox_rows takes an --actor Records Officer username.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/annotate_legacy_response_gap.py",
+          "version": "repo-file-v1:sha256:7457d69b329867c0a5aa4e08074613756f1fd11dde58b951fe6446228933df11"
+        },
+        {
+          "resource": "repo://apps/records/management/commands/import_legacy_timeline.py",
+          "version": "repo-file-v1:sha256:d8ca35ef531c515f50ddfecf65321db5a735ea79245666cd32fe59261221a166"
+        },
+        {
+          "resource": "repo://apps/records/management/commands/record_document_reconciliation.py",
+          "version": "repo-file-v1:sha256:ec6b1d9103f01164310698ac838c713454dad07cb527f724e1ad2f3a69b032ca"
+        },
+        {
+          "resource": "repo://apps/records/management/commands/record_vault_scope.py",
+          "version": "repo-file-v1:sha256:10e71bf3a2079e11af10241ec873fa4936ea02b4c4533b175f319fa427b7d6a4"
+        },
+        {
+          "resource": "repo://apps/records/management/commands/retire_closed_case_inbox_rows.py",
+          "version": "repo-file-v1:sha256:8ab749087041a8fa98825fd71c07e91fa394e85c11395486c1aaf7d690daeb33"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:18:29.136Z"
+  }
+}
