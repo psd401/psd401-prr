@@ -1,14 +1,18 @@
 ---
 type: Domain
 title: Requester Correspondence
-description: Requester correspondence for PSD401 PRR - immutable outbound and inbound records, delivery jobs and attempts, in-process Gmail transport with polling and reconciliation, forwarded-mail attribution to the original sender, MIME parsing and quarantine, the officer inbound review queues with human-only manual match and rematch, template versions, the matter-kind send guard, the non-statutory submission receipt, and capped batch drafting and sending of closure notices.
-tags: [domain, correspondence, legal-records, transport, mime]
+description: Requester correspondence for PSD401 PRR - immutable outbound and inbound records, lease-controlled delivery jobs and attempts, in-process Gmail transport with polling and reconciliation, forwarded-mail attribution to the original sender, MIME parsing, quarantine, and held unreadable mail reviewed by Records Officers, the officer inbound review queues with human-only manual match and rematch, template versions, the matter-kind send guard, the two automated requester paths (day-5 safety-net acknowledgment and the non-statutory submission receipt), system-prepared drafts that a person must approve, and capped batch drafting and sending of closure notices.
+tags: [domain, correspondence, legal-records, transport, mime, held-messages]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
+  - id: openwiki-source-179ff31663751d20e9b0a917
+    resource: repo://apps/correspondence/denial_basis.py
   - id: openwiki-source-be72b5a8c365c726d9de0f0e
     resource: repo://apps/correspondence/gmail_sync.py
+  - id: openwiki-source-bd695ad5f60c62711fae76e8
+    resource: repo://apps/correspondence/held_messages.py
   - id: openwiki-source-f3679b94c2c351a593899db1
     resource: repo://apps/correspondence/models.py
   - id: openwiki-source-a41b64e4a785088dfcf64942
@@ -33,7 +37,7 @@ sources:
     resource: repo://config/settings.py
   - id: openwiki-source-6cccc7f79693d07e3f3f67b7
     resource: repo://docs/gmail-transport.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Requester Correspondence
@@ -73,15 +77,23 @@ Source: [`apps/correspondence/`](../../apps/correspondence/),
 
 ### Outbound
 
+```mermaid
+stateDiagram-v2
+    [*] --> draft
+    draft --> approved: approve and freeze content
+    approved --> queued: queue creates delivery
+    queued --> sent: confirmed send
+    queued --> failed: send failure
+    failed --> queued: officer retry
+    approved --> cancelled: officer cancel before send
+    queued --> cancelled: officer cancel before send
+    failed --> cancelled: officer cancel before send
+    sent --> [*]
+    cancelled --> [*]
 ```
-draft -> approved -> queued -> sent
-                     |        ^
-                     v        |
-                  failed -> retryable/reclaimed
-                     |
-                     v
-                 cancelled (only before successful send)
-```
+
+Caption: the correspondence row's recipient-visible states. Cancellation is refused once a
+send succeeds, and a retry is allowed only for a failed or retryable delivery.
 
 The correspondence row records recipient-visible state. The delivery row records
 transport state (`pending`, `claimed`, `awaiting_reconciliation`, `sent`,
@@ -113,12 +125,21 @@ correspondence-driven request statuses.
 
 ### Inbound
 
+```mermaid
+flowchart TD
+    A["Raw RFC822 stored before parsing"] --> B{"MIME parse accepted?"}
+    B -->|no| H["Held for review as whole-message quarantine"]
+    B -->|yes| C{"Matching result"}
+    C -->|matched| M["Received correspondence in request conversation"]
+    C -->|unmatched or candidate or ambiguous| Q["Staff Inbox work item"]
+    C -->|attachment quarantined| Q
+    C -->|unmatched and eligible| N["Email intake opens a new request"]
+    H --> R["Records Officer reads, then releases"]
+    R --> Q
 ```
-private raw receipt -> parsed -> matched received correspondence
-                         |             |
-                         |             +-> request conversation
-                         +-> unmatched / ambiguous candidate / quarantined
-```
+
+Caption: the inbound receipt path. A MIME refusal is held rather than discarded, and only a
+Records Officer can release it into the Inbox. Nothing in the held path is matched automatically.
 
 Subject request numbers are candidates only. An ambiguous subject never silently
 attaches a message. Unmatched, candidate, ambiguous, and quarantined mail appears
@@ -262,9 +283,13 @@ Minimal validation: `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.corresp
 ## Automated requester mail
 
 Exactly two paths may send requester mail without a named person approving that message.
-Every other requester letter needs a Records Officer approval and queueing action.
+Every other requester letter needs a Records Officer approval and queueing action. This is
+rule 6 of [AGENTS.md](../../AGENTS.md). The system never sends a drafted letter on its own.
+System-prepared drafts (the interpretation-and-estimate letter and the informational scope
+letter) are created with no author and are never automated; a person approves and sends each
+one (see [scope conversation letter](#scope-conversation-letter)).
 
-- **Safety-net acknowledgment.** The hourly `auto-acknowledge-safety-net` beat entry (`:30`,
+- **Day-5 safety-net acknowledgment.** The hourly `auto-acknowledge-safety-net` beat entry (`:30`,
   `config/celery.py`) calls `auto_acknowledge_safety_net` in `apps/records/tasks.py`. For a
   public-records request whose statutory response date has arrived, is not terminal, and has
   no initial response, it calls `queue_automated_acknowledgment`. The job stops entirely while
@@ -280,8 +305,10 @@ admits only `ACKNOWLEDGMENT` and `SUBMISSION_RECEIPT` as automated kinds
 human-initiated queue path calls the Records Officer check instead.
 
 Automated delivery has its own gate, `PRR_CORRESPONDENCE_AUTOMATED_OUTBOUND_ENABLED`. It is
-checked at queue time, again at claim time, and once more in `send_queued_delivery`, so
-already-queued automatic work stops when the switch is off. The gate is off during manual
+checked when an automated acknowledgment or submission receipt is queued
+(`queue_automated_acknowledgment` and `queue_submission_receipt` in
+`apps/correspondence/services.py`), again when the send is claimed (`claim_delivery`), and once
+more in `send_queued_delivery`, so already-queued automatic work stops when the switch is off. The gate is off during manual
 rollout. The intake receipt treats `AutomatedOutboundDisabled` as a transport-off condition
 and does not fail the accepted request. Focused tests:
 `apps/correspondence/tests/test_internal_gmail_sender.py`
@@ -679,6 +706,32 @@ minimization), `test_a_dismissed_receipt_leaves_the_needs_a_case_queue`,
 `test_readonly_agent_is_denied_sensitive_queue_detail`. Redirect behavior is in
 `apps/api/tests/test_email_intake_redirect.py`. Minimal validation:
 `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_inbound_correspondence_receipts --settings=config.test_settings`.
+
+## Held messages
+
+A message the MIME parser refuses is kept, not discarded. Its raw bytes are retained and the
+receipt is parsed as failed or quarantined, as a whole-message quarantine. A held message has
+no correspondence, matches no case, and opens no request. It waits in the staff Inbox under
+**Held for review**. Gmail still labels it processed, so the hourly reconciliation job, which lists only
+unlabelled messages, does not list it again.
+
+Held-message review lives in `apps/correspondence/held_messages.py` and is limited to Records
+Officers (`require_current_human_staff`):
+
+- **Read.** `readable_held_message()` verifies the stored copy against its fingerprint and
+  renders headers, text parts, and attachment names as plain text. Nothing executes, HTML is
+  not rendered, and attachments are named but never opened. Each read is audited as
+  `inbound.held_message_read`.
+- **Release.** `release_held_message()` requires a reason of at least ten characters and the
+  receipt's expected version. It tries the current parser first. If the parser still refuses
+  the message, the plain text the officer read is released instead, and the attachments stay
+  in the held original. The release is audited as `inbound.held_message_released`, with the
+  read mode and the attachment counts.
+- **After release.** A released email is never matched automatically. It waits unmatched, for
+  an officer to add it to a case or open a new request from it.
+
+Focused tests: `apps/correspondence/tests/test_held_message_reader.py` and
+`apps/correspondence/tests/test_held_message_release.py`.
 
 ## Operations and readiness
 

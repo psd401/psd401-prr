@@ -18,7 +18,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_vault_counts apps.records.tests.test_vault_collections apps.records.tests.test_vault_source_counts apps.records.tests.test_vault_source_collections --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -54,7 +54,7 @@ sources:
     resource: repo://apps/records/vault_metadata.py
   - id: openwiki-source-e199e2170ae23cac761c9ee6
     resource: repo://config/celery.py
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Collection and Vault
@@ -403,8 +403,13 @@ AGENTS.md rule 11 allows exactly two Vault actions without a person:
    That calls `queue_automatic_vault_collection()` on the session's final completed count.
    The call is refused unless the session is automatic and complete, the count is the
    session's final count, and the request has no Vault collection yet. The task is recorded
-   `trigger=automatic` with no actor. The deposit gate and the per-source hold rule are the
-   same as for an officer's collection. `automatic-collection-ast-guard` pins that
+   `trigger=automatic` with no actor. It exports every source that counted above zero or
+   could not be counted (Gmail, Drive, and Chat, as `collectable_sources()` decides), one
+   `CollectionTask` per source, and it is the same export the officer's collection would start.
+   The purpose is to get the proposed scope into review without a person in the loop, and
+   nothing else. The deposit gate and the per-source hold rule are the same as for an officer's
+   collection: Gmail gets a targeted hold only for named mailboxes, and Drive or Chat get no
+   hold on an automatic collection. `automatic-collection-ast-guard` pins that
    `scoping.py` is the only caller.
 
 Two details of the automatic path matter for changes. The code skips the automatic collection

@@ -1,14 +1,14 @@
 ---
 type: Architecture
 title: Staff Frontend Shell, Routing, and API Client
-description: How the React and Vite staff workspace is organized, routed, and guarded by role, how it reaches the Django staff API, and which staff UI rules govern its screens. Read before adding a screen, changing a route or navigation role, changing the frontend API client, or changing how a list or bulk action behaves.
-tags: [architecture, frontend, routing, react, access-control, staff-ui]
+description: How the React and Vite staff workspace is organized, routed, and guarded by role, how it reaches the Django staff API, how the Installments release screen works, and which staff UI rules govern its screens. Read before adding a screen, changing a route or navigation role, changing the frontend API client, or changing how a list, bulk action, or release step behaves.
+tags: [architecture, frontend, routing, react, access-control, staff-ui, installments]
 openwiki:
   roles: [architecture, integration]
   change_kinds: [route, navigation, frontend-api-client, staff-ui]
-  source_paths: [frontend/src/App.tsx, frontend/src/nav.ts, frontend/src/api/client.ts, frontend/src/today.ts, frontend/src/pages/Today.tsx, frontend/src/pages/Requests.tsx, frontend/src/pages/Email.tsx, frontend/src/pages/Review.tsx, frontend/src/pages/SectionIndex.tsx, frontend/src/pages/AgentAccess.tsx, frontend/src/pages/Reporting.tsx, frontend/src/pages/Registry.tsx, frontend/src/pages/WorkItem.tsx, frontend/src/pages/Tasks.tsx, frontend/src/case/CaseWorkspace.tsx, frontend/src/case/AiFirstPass.tsx, frontend/src/case/CollectionCards.tsx, frontend/src/case/LegacyScopedRoutes.tsx, frontend/src/layout/AppLayout.tsx, frontend/src/caseStatus.ts, frontend/src/work.ts, frontend/src/statutory.ts, frontend/src/vaultQuery.ts, frontend/src/scopeCountNotice.ts, frontend/src/caseSort.ts, frontend/src/queueCounts.tsx, frontend/src/messages/MessageWorkspace.tsx, frontend/src/messages/boundedInfiniteCache.ts, frontend/src/theme.ts, frontend/src/main.tsx, frontend/src/ui/ThemePicker.tsx, frontend/src/index.css, frontend/src/nexus/SOURCE.txt, frontend/vite.config.ts, frontend/package.json, apps/api/spa.py, apps/api/capabilities.py, apps/api/resources/correspondence.py, apps/api/resources/work_items.py, AGENTS.md]
-  symbols: [App, StaffApp, AuthorizedRoute, routeIsAuthorized, defaultLanding, PRIMARY_NAV, LINKED_ROUTES, CONFIGURATION_NAV, OVERSIGHT_NAV, Today, nextStep, dueLabel, Requests, BatchNoticeBar, FOCUS_OPTIONS, Email, CASE_TAB_ROLES, STAGE_ROLES, LEGACY_CASE_TABS, caseTabPath, stageLabel, CaseWorkspace, StageRail, api, ApiError, index, MessageWorkspace, invalidateBoundedInfiniteQueries, markBoundedInfiniteQueriesStale, thread_messages, statusLabel, statusTone, isTerminalStatus, CASE_STATUS_CHOICES, WorkItemDetail, DISPOSITION_LABELS, THEMES, resolveTheme, applyTheme, startTheme, ThemePicker, LegacyInboxRedirect, LegacyCorrespondenceRedirect]
-  test_paths: [frontend/src/App.test.tsx, frontend/src/AppAuthorizedRoutes.test.tsx, frontend/src/nav.test.ts, frontend/src/pages/Today.test.tsx, frontend/src/pages/Requests.test.tsx, frontend/src/pages/Email.test.tsx, frontend/src/pages/AgentAccess.test.tsx, frontend/src/layout/AppLayout.test.tsx, frontend/src/case/CaseWorkspace.test.tsx, frontend/src/case/LegacyScopedRoutes.test.tsx, frontend/src/vaultQuery.test.ts, frontend/src/scopeCountNotice.test.ts, frontend/src/caseSort.test.ts, frontend/src/queueCounts.test.tsx, frontend/src/messages/MessageWorkspace.test.tsx, frontend/src/messages/boundedInfiniteCache.test.ts, frontend/src/pages/RequestDetail.test.tsx, frontend/src/theme.test.ts, frontend/src/nexus-foundation.test.ts, frontend/src/ui/TrustFooter.test.tsx, apps/api/tests/test_agent_capabilities.py]
+  source_paths: [frontend/src/App.tsx, frontend/src/nav.ts, frontend/src/api/client.ts, frontend/src/today.ts, frontend/src/pages/Today.tsx, frontend/src/pages/Requests.tsx, frontend/src/pages/Email.tsx, frontend/src/pages/Review.tsx, frontend/src/pages/SectionIndex.tsx, frontend/src/pages/AgentAccess.tsx, frontend/src/pages/Reporting.tsx, frontend/src/pages/Registry.tsx, frontend/src/pages/WorkItem.tsx, frontend/src/pages/Tasks.tsx, frontend/src/pages/Installments.tsx, frontend/src/case/CaseWorkspace.tsx, frontend/src/case/AiFirstPass.tsx, frontend/src/case/CollectionCards.tsx, frontend/src/case/LegacyScopedRoutes.tsx, frontend/src/layout/AppLayout.tsx, frontend/src/caseStatus.ts, frontend/src/work.ts, frontend/src/statutory.ts, frontend/src/vaultQuery.ts, frontend/src/scopeCountNotice.ts, frontend/src/caseSort.ts, frontend/src/queueCounts.tsx, frontend/src/messages/MessageWorkspace.tsx, frontend/src/messages/boundedInfiniteCache.ts, frontend/src/theme.ts, frontend/src/main.tsx, frontend/src/ui/ThemePicker.tsx, frontend/src/index.css, frontend/src/nexus/SOURCE.txt, frontend/vite.config.ts, frontend/package.json, apps/api/spa.py, apps/api/capabilities.py, apps/api/resources/correspondence.py, apps/api/resources/records_misc.py, apps/api/resources/requests.py, apps/api/resources/work_items.py, AGENTS.md]
+  symbols: [App, StaffApp, AuthorizedRoute, routeIsAuthorized, defaultLanding, PRIMARY_NAV, LINKED_ROUTES, CONFIGURATION_NAV, OVERSIGHT_NAV, Today, nextStep, dueLabel, Requests, BatchNoticeBar, FOCUS_OPTIONS, Email, CASE_TAB_ROLES, STAGE_ROLES, LEGACY_CASE_TABS, caseTabPath, stageLabel, CaseWorkspace, StageRail, Installments, api, ApiError, unwrap, index, MessageWorkspace, invalidateBoundedInfiniteQueries, markBoundedInfiniteQueriesStale, thread_messages, statusLabel, statusTone, isTerminalStatus, CASE_STATUS_CHOICES, WorkItemDetail, DISPOSITION_LABELS, THEMES, resolveTheme, applyTheme, startTheme, ThemePicker, LegacyInboxRedirect, LegacyCorrespondenceRedirect]
+  test_paths: [frontend/src/App.test.tsx, frontend/src/AppAuthorizedRoutes.test.tsx, frontend/src/nav.test.ts, frontend/src/pages/Today.test.tsx, frontend/src/pages/Requests.test.tsx, frontend/src/pages/Email.test.tsx, frontend/src/pages/AgentAccess.test.tsx, frontend/src/pages/Installments.test.tsx, frontend/src/layout/AppLayout.test.tsx, frontend/src/case/CaseWorkspace.test.tsx, frontend/src/case/LegacyScopedRoutes.test.tsx, frontend/src/vaultQuery.test.ts, frontend/src/scopeCountNotice.test.ts, frontend/src/caseSort.test.ts, frontend/src/queueCounts.test.tsx, frontend/src/messages/MessageWorkspace.test.tsx, frontend/src/messages/boundedInfiniteCache.test.ts, frontend/src/pages/RequestDetail.test.tsx, frontend/src/theme.test.ts, frontend/src/nexus-foundation.test.ts, frontend/src/ui/TrustFooter.test.tsx, apps/api/tests/test_agent_capabilities.py]
   invariants:
     - Route and navigation roles are a client-side convenience; every API endpoint enforces its own role check.
     - Compliance logic stays in Django; the SPA only renders and submits.
@@ -18,7 +18,7 @@ openwiki:
   validation_commands: ["cd frontend && bun run test", "cd frontend && bun run lint"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -26,10 +26,18 @@ sources:
     resource: repo://apps/api/capabilities.py
   - id: openwiki-source-ba3c81a46e6c8fd90f3636c8
     resource: repo://apps/api/resources/correspondence.py
+  - id: openwiki-source-7efdb9e2f96e6e99985ca1d1
+    resource: repo://apps/api/resources/records_misc.py
+  - id: openwiki-source-e73f4e4fd07287b2307be245
+    resource: repo://apps/api/resources/requests.py
   - id: openwiki-source-00ca77f306aacfaea18f724e
     resource: repo://apps/api/spa.py
   - id: openwiki-source-98da614756cb2d54679c495f
     resource: repo://apps/api/tests/test_agent_capabilities.py
+  - id: openwiki-source-4bd70c2aedcbee0476c35edd
+    resource: repo://frontend/e2e/officer-fee-estimate-and-deposit.spec.ts
+  - id: openwiki-source-9480a86e849b0d4971419814
+    resource: repo://frontend/e2e/officer-one-step-release.spec.ts
   - id: openwiki-source-e1203af9dfebfe1b0264745d
     resource: repo://frontend/src/api/client.ts
   - id: openwiki-source-454c9bcdde0b77b35e0fc994
@@ -46,6 +54,10 @@ sources:
     resource: repo://frontend/src/nav.ts
   - id: openwiki-source-c73fa76414480d8472940bc5
     resource: repo://frontend/src/pages/Email.tsx
+  - id: openwiki-source-e0df8dd4fc7201a0d5ac735f
+    resource: repo://frontend/src/pages/Installments.test.tsx
+  - id: openwiki-source-baa78f487919eaae389b7149
+    resource: repo://frontend/src/pages/Installments.tsx
   - id: openwiki-source-160e8d5fa73076587399e45f
     resource: repo://frontend/src/pages/Requests.tsx
   - id: openwiki-source-90295a5be58632405f401b8c
@@ -58,27 +70,27 @@ sources:
     resource: repo://frontend/src/today.ts
   - id: openwiki-source-378e3cf05ab0d05d335c68d5
     resource: repo://frontend/vite.config.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Staff Frontend Shell, Routing, and API Client
 
 The staff workspace is a React 19 and TypeScript single-page app in `frontend/`, built
 with Vite and styled with Tailwind. It owns screens, not legal decisions. Requests,
-deadlines, exemptions, and audit records are enforced by the Django staff API that
-the app calls. Every outcome an officer can reach on a screen is also a REST primitive
-that agents can call ([agent parity](agent-parity.md)). The main user is the
-`records_officer` role, and the screens are written for that person's daily work.
+deadlines, exemptions, fees, installments, and audit records are enforced by the Django
+staff API that the app calls. Every outcome an officer can reach on a screen is also a
+REST primitive that agents can call ([agent parity](agent-parity.md)). The main user is
+the `records_officer` role, and the screens are written for that person's daily work.
 
 Read this page before adding a screen, changing which roles see a route, changing how
-the browser calls the API, or changing how a list or bulk action behaves. Domain
-behavior belongs in the owning domain page.
+the browser calls the API, or changing how a list, bulk action, or release step behaves.
+Domain behavior belongs in the owning domain page.
 
 ## Staff UI rules
 
 [`AGENTS.md`](../../AGENTS.md) sets eight staff UI rules for every screen. They were set
 after a session of broken and confusing screens, and they are the test a screen change
-must pass:
+must pass. In short:
 
 1. **Plain words.** Screens, tabs, and buttons use the words the officer says aloud. The
    menu reads "Today", "Requests", "Email", "New request", and "Settings" (`PRIMARY_NAV`
@@ -170,8 +182,7 @@ A case opens at `/requests/:number/:segment`. `CaseWorkspace` in
 `frontend/src/case/CaseWorkspace.tsx` accepts seven stage segments (`intake`, `scope`,
 `collect`, `review`, `redact`, `release`, `close`) and two side views (`messages`,
 `activity`). The stage rail that orders them is derived on the server
-<!-- openwiki: broken internal link [../domain/case-workspace.md#case-stage-rail] heading anchor "case-stage-rail" does not exist in "../domain/case-workspace.md". Fix the href or restore the target, then delete this comment. -->
-([case stage rail](../domain/case-workspace.md#case-stage-rail)).
+([case stage rail](../domain/case-workspace.md#the-stage-rail)).
 
 - **Roles.** `CASE_TAB_ROLES` in `nav.ts` gives each segment its roles. Stage roles come
   from `STAGE_ROLES`, so `scope` is Records Officer only, and `review` is Records Officer,
@@ -190,9 +201,10 @@ A case opens at `/requests/:number/:segment`. `CaseWorkspace` in
   by default, or the record list with `?view=records`. Only Records Officers and Reviewers
   get the one-by-one flight; other roles see the record list
   ([record review](../domain/record-review-and-handling.md#keyboard-review-in-the-case-review-tab)).
-  Redact shows `RedactionProposals`, and Release shows `Installments`. Close shows the
-  closure readiness card and the close-mode `RequestDetail`. Messages mounts
-  `CorrespondencePanel`, and Activity mounts `CaseActivityFeed` in full.
+  Redact shows `RedactionProposals`, and Release shows `Installments`
+  ([Installments](#installments)). Close shows the closure readiness card and the
+  close-mode `RequestDetail`. Messages mounts `CorrespondencePanel`, and Activity mounts
+  `CaseActivityFeed` in full.
 - **Server tab names.** Some server payloads still name pre-rail tabs (`next_action.tab`,
   closure blockers). `caseTabPath()` maps them to stage URLs, and `?view=records` is kept
   for the record list. `stageLabel()` gives the rail name for either form.
@@ -233,6 +245,9 @@ flowchart LR
     S -->|Deny and close, bot-request denial| Y[Draft and send in one click, each case closed as denied when its letter goes out]
 ```
 
+Caption: the bulk notice flow drafts one notice per selected case, then requires a second
+confirmation before any send.
+
 The code comment gives the reason: a bulk send with no intermediate state could reach
 many requesters before anyone read the text, so each draft is rendered for its own case
 and a second confirmation is required. Non-payment closures cannot be drafted in bulk,
@@ -262,8 +277,7 @@ lists every open case, most urgent first, and gives each one next step.
   A search box switches it to `?search=…&ordering=due&page_size=200`. The client follows
   `next` links, so the list is complete rather than cut at one page. Each row carries the
   `stage` object the server computes for the case rail
-<!-- openwiki: broken internal link [../domain/case-workspace.md#case-stage-rail] heading anchor "case-stage-rail" does not exist in "../domain/case-workspace.md". Fix the href or restore the target, then delete this comment. -->
-  ([case stage rail](../domain/case-workspace.md#case-stage-rail)). The ordering is the
+  ([case stage rail](../domain/case-workspace.md#the-stage-rail)). The ordering is the
   server's due-date sort (`CASE_ORDERINGS` in
   [`apps/api/resources/requests.py`](../../apps/api/resources/requests.py)).
 - **Next step.** `nextStep(row)` turns the current stage into one action and route.
@@ -283,6 +297,116 @@ Today decides nothing. It reads server state and links to the stage that owns th
 call. Focused test: `frontend/src/pages/Today.test.tsx`. Run
 `cd frontend && bun run test -- src/pages/Today.test.tsx`.
 
+## Installments
+
+The Release stage of a case (`/requests/:number/release`) mounts `Installments`
+(`frontend/src/pages/Installments.tsx`) with the case's request number. `CaseWorkspace`
+passes `roles` and `requestNumber` and keys the screen by request number. The screen is
+where an officer turns release-ready records into a requester installment: the package,
+the fee, the requester notice, and the download link. The rules behind each step are in
+[installments and release](../domain/installments-and-release.md) and
+[fees and deposits](../domain/fees-and-deposits.md). This section covers what the screen
+does and how it calls the API.
+
+The screen has four parts, top to bottom:
+
+- **Release package** (`records_officer` only). Three numbered steps.
+  1. **Build package** calls `POST /api/staff/requests/<number>/release-package/`. The
+     server opens an installment from every release-ready record, generates the exemption
+     log when one is needed, and prepares the package. The server comment says it never
+     releases or sends. A blocker in the response becomes a link to the case tab that
+     fixes it, except the Releases tab itself.
+  2. **Preview** states whether the exemption log is included, the package size, and any
+     fee due. It lists the packaged records, with withheld and redaction counts.
+  3. **Release and send** appears only after the package is prepared. While a fee balance
+     is unpaid, the step says "Record the fee payment before releasing" instead of
+     offering the button. The button opens a confirmation dialog, then calls
+     `POST /api/staff/installments/<id>/release-and-send/` with `is_final`.
+- **Choose records for a partial installment** (`records_officer` only, folded in a
+  `details` element). A table of release-ready records with an Include checkbox per
+  record and a "Select all" control. "Create installment (n)" posts the selected record
+  ids to `POST /api/staff/installments/`.
+- **Fee panels.** Three panels for the adopted fee rules:
+  - The adopted fee schedule, entered on the screen and sent to
+    `POST /api/staff/fee-schedules/`. The schedule form carries the basis
+    (`statutory_default` or `actual_cost`), the per-page and per-file rates, and the
+    counsel and adoption references.
+  - A waiver floor, sent to `POST /api/staff/fee-waiver-floors/`.
+  - Deposit gates, scoped to `collection` or `production`, created with
+    `POST /api/staff/fee-deposit-gates/`, paid through `record-payment/`, and lifted
+    through `lift/` with a reason.
+  The panels lead when a fee applies, meaning an open deposit gate or an unpaid balance
+  on a live installment. Otherwise they fold under "Fees and deposits — no fee applies".
+- **Installments table.** One row per installment, with a state badge chosen in a fixed
+  order: Revoked, then Needs exemption log, Needs package, Released, Fee paid, Ready for
+  release with no fee, and Awaiting payment. Row actions call the installment endpoints
+  for fee assessment (`assess-fee/`, with the current schedule id), payment
+  (`record-payment/`), access codes (`set-access-code/` and `clear-access-code/`),
+  contents (`set-items/`), exemption log, prepare, revoke, and release.
+
+The "open" installment that the package card works on is the newest one that is neither
+released nor revoked. Build package finishes that installment before another opens. When
+ready records remain outside it, the screen says how many, and the officer builds again
+after release.
+
+```mermaid
+sequenceDiagram
+    participant O as Records Officer
+    participant I as Installments screen
+    participant A as Staff API
+    O->>I: Build package
+    I->>A: POST release-package for the request
+    A-->>I: Prepared installment or blocker
+    O->>I: Release and send
+    I->>A: POST release-and-send with is_final
+    A-->>I: Download link and notice id
+    I->>I: Refresh installments and case reads
+```
+
+Caption: the one-step release path. The server drafts and sends the requester notice in
+the same action as the release, and the screen only shows the result.
+
+Behavior the screen depends on:
+
+- **Server decides the rules.** The screen collects officer choices and displays server
+  state. The adopted-schedule comment says the server still enforces the RCW 42.56.120
+  caps. A waiver floor is adopted but waives nothing by itself, and the assessment
+  prompts the officer when a fee falls under the floor.
+- **Notice failure is a stated state.** The release mutation's `onError` refreshes the
+  reads. If the server reports `installment_notice_unsent`, the release stands with its
+  notice still a draft, and the row shows Released, not pending.
+- **Contents are editable only before packaging.** Membership of an open installment
+  changes through `set-items/`. Once a package is prepared, the contents lock and the
+  edit action disappears.
+- **Ready lists are server-filtered.** The partial-installment list asks for
+  `release_ready=true&unreleased=true`, so only records no live installment holds appear.
+  Editing an open installment also loads the records it already holds.
+- **Access codes are never read back.** The typed code is sent once. Closing the dialog,
+  saved or not, clears it from the screen state.
+- **Revocation and deposit lifts need a reason.** The screen checks length with the
+  shared reason rule before sending.
+- **Every change refreshes the case.** Each installment mutation invalidates the
+  installment list, both release-ready lists, the case summary, and closure readiness, so
+  the Today and Requests views and the closure card stay consistent with the release.
+
+**Parity.** Each installment action is a registered `installments.*` capability in
+`apps/api/capabilities.py` with the Release stage as its UI route. The exception is
+`installments.release`, which has no UI route and is listed in
+`AGENT_ONLY_CAPABILITIES` in `apps/api/tests/test_agent_capabilities.py`. The screen uses
+`release-and-send` instead, so the two-step release-then-notify sequence is one officer
+action.
+
+**Tests.** `frontend/src/pages/Installments.test.tsx` covers the screen: officer
+confirmation before a package is prepared, no prepare controls for a reviewer, the
+exemption-log gate, the one-step release and its notice-not-sent state, schedule
+activation before fee assessment, payment, the ready list, revocation reasons, access
+codes, set-items and locked contents, the waiver floor, deposit gates and lift reasons,
+paged ready lists, build and preview, the blocker link, fee-panel folding, the partial
+installment exclusions, and reopening an expired download. Browser checks run in
+`frontend/e2e/officer-one-step-release.spec.ts` and
+`frontend/e2e/officer-fee-estimate-and-deposit.spec.ts`. Run the unit file with
+`cd frontend && bun run test -- src/pages/Installments.test.tsx`.
+
 ## Screen map
 
 Every route in `App.tsx` mounts one screen behind `guard(...)`. The owning domain page
@@ -292,7 +416,7 @@ holds the rules that screen displays.
 |---|---|---|
 | `/today` | `Today.tsx` | this page, [case workspace](../domain/case-workspace.md) |
 | `/requests` | `Requests.tsx` | [case workspace](../domain/case-workspace.md), [requests](../domain/requests.md) |
-| `/requests/:number/:tab` | `case/CaseWorkspace.tsx` (stage tabs mount `Tasks.tsx`, `Installments.tsx`, `RecordItems.tsx`, `case/RedactWorkspace.tsx` for the Redact stage, and others) | [case workspace](../domain/case-workspace.md), [Redact stage](../domain/record-review-and-handling.md#the-redact-stage) |
+| `/requests/:number/:tab` | `case/CaseWorkspace.tsx` (stage tabs mount `Tasks.tsx`, `Installments.tsx` on the Release stage, `RecordItems.tsx`, `case/RedactWorkspace.tsx` for the Redact stage, and others) | [case workspace](../domain/case-workspace.md), [Redact stage](../domain/record-review-and-handling.md#the-redact-stage), [installments and release](../domain/installments-and-release.md) |
 | `/work/:id` | `WorkItem.tsx` | [work queue](../domain/work-queue.md) |
 | `/email` | `Email.tsx` (tabs mount `InboundCorrespondenceReview`) | [correspondence](../domain/correspondence.md) |
 | `/review` | `Review.tsx` | [record review](../domain/record-review-and-handling.md) |
@@ -397,6 +521,8 @@ Focused tests: `frontend/src/theme.test.ts` (resolution, persistence, and listen
   It throws if the `next` chain loops. Pass `fetchAllPages: false` to fetch one page.
   Screens that need a bounded first page use this option, such as the request list, the
   Email bounced list, and the message workspace.
+- `unwrap(payload)` accepts either a paginated envelope or a bare array, so a screen
+  reads list endpoints the same way whichever shape the server returns.
 
 ## Case message workspace
 
@@ -478,8 +604,9 @@ is a named exception.
 - `test_case_ui_routes_name_a_stage_of_the_rail` checks that every case action points at one
   of the seven stages or the Messages and Activity views.
 - `AGENT_ONLY_CAPABILITIES` lists the few named capabilities that intentionally have no
-  screen, such as approve-without-send and decision-batch proposal. Each entry must still be
-  registered and must have no UI route, so the list cannot rot silently.
+  screen, such as approve-without-send, release-without-notice, and decision-batch
+  proposal. Each entry must still be registered and must have no UI route, so the list
+  cannot rot silently.
 
 When you add a staff outcome, add its primitive to `capabilities.py` with its UI route, then
 run the test. The test is the enforcement point; this page only describes it.
@@ -492,6 +619,10 @@ run the test. The test is the enforcement point; this page only describes it.
   [screen map](#screen-map). Without the `ROUTE_ROLES` entry, `routeIsAuthorized` denies
   the route. Register the outcome's capability in `apps/api/capabilities.py` with its UI
   route, which `test_agent_capabilities` checks ([GUI and agent parity](#gui-and-agent-parity)).
+- **New case stage action or release step.** Add it under the matching stage in
+  `CaseWorkspace` and `CASE_TAB_ROLES`, then register its capability with the stage route.
+  Installment actions follow the same path under `/requests/:number/release`, as in
+  [Installments](#installments).
 - **Changed role for a screen.** Change it in `nav.ts` and in the server policy together.
   The server check is the only real control. Add tests for both the visible item and
   the denial.
@@ -501,10 +632,11 @@ run the test. The test is the enforcement point; this page only describes it.
   row is actionable or none is, repeated work is one action, and lists open on open items.
 - **Focused checks.** `cd frontend && bun run test` runs all Vitest suites under
   `src/**/*.test.{ts,tsx}`. For one file, pass its path after `--`, for example
-  `bun run test -- src/nav.test.ts`. Use `bun run lint` (`oxlint --deny-warnings`) and
-  `bun run typecheck` (`tsc -b`) for static checks. `bun run build` also runs the
-  type check and bundles the app, so run it when `dist/` must change for a server test.
-  The parity contract is checked from the repository root with
+  `bun run test -- src/nav.test.ts` or `bun run test -- src/pages/Installments.test.tsx`.
+  Use `bun run lint` (`oxlint --deny-warnings`) and `bun run typecheck` (`tsc -b`) for
+  static checks. `bun run build` also runs the type check and bundles the app, so run it
+  when `dist/` must change for a server test. The parity contract is checked from the
+  repository root with
   `PYTHON_DOTENV_DISABLED=1 uv run python manage.py test apps.api.tests.test_agent_capabilities --settings=config.test_settings`.
 - **Browser check.** Rule 8 is a required step, not a test: click the change through in a
   browser against production-like data before calling it done.
@@ -518,5 +650,7 @@ run the test. The test is the enforcement point; this page only describes it.
   agents must both use.
 - [Google identity](google-identity.md): the sign-in and role refresh that `useMe` reflects.
 - [Case workspace](../domain/case-workspace.md): the screens behind `/requests/:number/:tab`.
+- [Installments and release](../domain/installments-and-release.md): the release rules that
+  the Installments screen displays and submits.
 - [Work queue](../domain/work-queue.md): the Email, Requests, and work item screens.
 - [Configuration](configuration.md): the `PRR_AUTH_MODE` setting that `spa.py` reads.

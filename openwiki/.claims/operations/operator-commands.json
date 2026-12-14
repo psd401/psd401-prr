@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:35b6c278ef7e9d33d5112d13082d48b6566f92c259275e3fdfc171c197d89195",
+  "pageVersion": "sha256:f29c2426de2e4b33a6087a9199a229868037cc3789fb4e9a7a7412fda6860fe1",
   "claims": [
     {
       "id": "claim_a147b57972dc4fb8936b91ef351c83ee",
@@ -182,11 +182,19 @@
     },
     {
       "id": "claim_6e946d586bea4be69885ef1b82675b63",
-      "statement": "import_environment_settings is an idempotent one-time import of deployed application-managed values into the settings store: it writes only keys with no stored row, and it raises before writing anything when any deployed value is refused by the registry, naming each such key.",
+      "statement": "import_environment_settings is an idempotent one-time import of deployed application-managed values into the settings store: it writes only keys with no stored row, so a rerun imports nothing for keys already stored. Before any write, it strictly coerces each deployed non-secret value for keys with no stored row; if the registry refuses any of them, it raises a CommandError before writing anything and names each refused key. Stored keys are never judged against the registry.",
       "evidence": [
         {
-          "resource": "repo://apps/configuration/management/commands/import_environment_settings.py",
-          "version": "repo-file-v1:sha256:cc0ddbf579221ca0f05abb4e96abc064bf00df11e87e470917fa49fdfd01b2c4"
+          "resource": "repo://apps/configuration/management/commands/import_environment_settings.py#L49-L75",
+          "version": "repo-lines-v1:sha256:2f94282f265b4f9ca0e8974336a2526d0444e75e6312db74ae896ee3a6e38b19:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlY2ExYmRjYmU5ZGM4NzBiZTNiOGMzNGQ2N2U0NTZjYmUxYzk5ZDVkODVjYzZkMTEwMWMyMmIyNjliZTg3N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5ZjQwNDM4NGRkMzYyMmQ0NzU4YTFiYzcxOGMyYWYxYzg4NTYwOTAwNDU4ZTlhZDFjYjJkYTBmOWY3NTI5ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhYmMzMjk1ZGMzYzUxYzM2YzgzNTRiN2FiZDAxODA1MDQ2NjVjY2UwY2E3ZDE2NTlkOTE5YTc3NTk2YTEwZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1MGNiYmQyMzhkYmZhNWMyYjIzOTFiOTZkMzk5OGYwNDM2NDIxNDhiZDQwZjU2Y2VlODgwODhiNDhhODA3M2IifQ"
+        },
+        {
+          "resource": "repo://apps/configuration/runtime.py#L118-L140",
+          "version": "repo-lines-v1:sha256:614ba9e51eb3f201ddc44259b4fb29e09d9125f585e346db3b617f2083455ac3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NDdkYzIzYTkyYWEwMDU0Y2U4ZGVhMDk3ZDcyZjRlNTY1N2Y5ZmE3MjU1YWNkNDI3NDE4ODE4M2VjZDBjMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkNzAxNDAxNTM0NTAwNTQ4ZWYxZmFiMGE3NzM3ZjExYTIxOGI0N2ZkYzhmZjkwYzliNzBmYjgzYWZkM2RmYWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0NDk5NzJiNDdlNDE4MDdjZGFhZDc5NWZkY2QyMWE5MzE4YTRiMjM3ZmI1MzBiMjhmYTkyMjJjNWZjNWU1ZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhYTUwNzA2NGVhMjJjMzBjZTkyNWZjMWNhNDRiOGU5M2QwNjQ3M2NiZmQzMWE5ZTczYTAzNjcwODQwMzhmMGQifQ"
+        },
+        {
+          "resource": "repo://apps/configuration/tests/test_settings_store.py#L396-L470",
+          "version": "repo-lines-v1:sha256:68ba01d350100e70bab18c253b363c99ac75ae9a73978591562f5904d5fa22b2:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2NTBiNzhmYzMwZTdmZmE1Y2Q3ZjE4ZGY1MjJkZWYwOTk0YTcwY2VlNDgxYTMzZTQ1NTMzYTg3MjNlMTI1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxZTIyMzVkNTE4OWJiNjUxM2Q2ZDhkNDFkMGU0YjU2OWVlZDViOGZhZDIwMmE0YWU3OWE3OWUxOTU0ZDU3MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkMzRiZGRmM2UwMDczM2ZiNTEzOGU4YjUxNzZmZjllZDJhZGVkMjgzZmE1ZTIyNGM1YWE5MjFiMTAwZDRiODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmZTRiMDkzNGI1MDliY2NiNTQ5NDI0ZTUwN2RkN2Y0MDNmZDM2ODM3N2ExMGRiZjhkMjI0YTlmOGM5OGQxMzEifQ"
         }
       ]
     },
@@ -307,10 +315,24 @@
           "version": "repo-file-v1:sha256:421e629d7bc543d1dfe65ff12ed606d72905e343cbf83f9b80a926d08fa6e5c8"
         }
       ]
+    },
+    {
+      "id": "claim_d44c7e86202c45269fcf33de4854a107",
+      "statement": "import_environment_settings stores each deployed secret with no existing secret row encrypted via import_environment_secret, and imports nothing for a blank deployed secret. Secrets are not range-checked by the registry during the import.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/management/commands/import_environment_settings.py#L49-L60",
+          "version": "repo-lines-v1:sha256:d26e7164caf83a5257769c4f9fb40352bd3d220abc541b4e20950bc78eb26837:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlY2ExYmRjYmU5ZGM4NzBiZTNiOGMzNGQ2N2U0NTZjYmUxYzk5ZDVkODVjYzZkMTEwMWMyMmIyNjliZTg3N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMTc4ZTA3NTYwZDI3OWFiZGVmMDk4MWVmOWRhNDBmNzRkMjViZjZjYzczOTgzZDcyMWM1N2M4ZmM0NGEyZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhYmMzMjk1ZGMzYzUxYzM2YzgzNTRiN2FiZDAxODA1MDQ2NjVjY2UwY2E3ZDE2NTlkOTE5YTc3NTk2YTEwZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmYWZlNzI5MGEwOTU4NmQ1OTIyNGMwZGZmZGJjNWVlNzFlMTQzYTc3YTNhZjcxMTFkMTlhOTYxNGE3MWVmMzEifQ"
+        },
+        {
+          "resource": "repo://apps/configuration/services.py#L480-L500",
+          "version": "repo-lines-v1:sha256:acf88a7bc823eae7705ddfdb11eff672cd967f208d698cd4fd9ce717c8d3eec7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmZmEwZGVmNzAxMTA4MGJjMDdiM2Y4NDc2YWI1Njc0ZDYyZTliNDQ5NDJmZmNjZGVlODM2NGU4MjM0OGFhMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyY2UyMTg0ZTM4YWRiZDVjZjIyMjUxODI2MzFiODVlODY4YjNlNTdmMmViMzdkZDQ2YjEzMDY4NWFlMzliMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0NGJiYjA5ZTM5NWI1ZTI3YTY1MDVlNDU4MjcwNzU5NTM1NzBjNzE5Zjg4OGJkYWQwMWYxMDZkNjJhZTA3NGUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }

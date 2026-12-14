@@ -1,7 +1,7 @@
 ---
 type: Domain
-title: Fee Schedules, Waiver Floors, and Deposit Gates
-description: How PSD401 PRR adopts RCW 42.56.120 fee schedules, assesses and collects installment fees, prompts waiver decisions below an adopted floor, and holds collection or production on a case until a deposit is paid or lifted. Start here before changing fee, deposit, or unpaid-fee attention code.
+title: Fees and Deposits
+description: How PSD401 PRR adopts RCW 42.56.120 fee schedules by category, assesses and collects installment fees, prompts waiver decisions below an adopted floor, holds collection or production on a case until a deposit is paid or lifted, and surfaces unpaid fees through the daily watchdog. Start here before changing fee, deposit, or unpaid-fee attention code.
 tags: [domain, fees, deposits, rcw-42-56-120, records-officer, watchdog]
 openwiki:
   roles: [domain, workflow]
@@ -18,7 +18,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_fees --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
   - id: openwiki-source-7186cedf8dd9a024723fe541
     resource: repo://apps/api/capabilities.py
@@ -46,7 +46,7 @@ sources:
     resource: repo://apps/work_queue/source_reconciliation.py
   - id: openwiki-source-e199e2170ae23cac761c9ee6
     resource: repo://config/celery.py
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Fee Schedules, Waiver Floors, and Deposit Gates
@@ -89,6 +89,29 @@ on the schedule row together with its counsel and adoption references, so verify
 there and in the adopting record, not in the source. Changing a rate is a schedule
 adoption, not a setting change. For how runtime settings work in general, see
 [configuration](../architecture/configuration.md).
+
+## District fee schedule by category
+
+The fee basis is RCW 42.56.120, which lets the District charge for the actual cost of
+copies and electronic production. `fees.py` implements the categories below. Each rate
+category has a column on the adopted `FeeSchedule` row, and the statutory categories also
+have a ceiling in `STATUTORY_CAPS`. Media and postage are not schedule rates. They are
+actual amounts entered on each assessment.
+
+| Category | Source on the assessment | Statutory ceiling | How it is charged |
+|---|---|---|---|
+| Photocopied pages | `photocopy_page_rate` on the schedule | `photocopy_page_rate` cap | Rate times the page count |
+| Scanned pages | `scanned_page_rate` on the schedule | `scanned_page_rate` cap | Rate times the page count |
+| Electronic files | `electronic_file_bundle_rate` on the schedule | `electronic_file_bundle_rate` cap | Rate per bundle of four files, rounding partial bundles up |
+| Electronic transmission | `electronic_gb_rate` on the schedule | `electronic_gb_rate` cap | Rate times the gigabytes entered |
+| Media | `media_cost` entered per assessment | none | Entered amount, added unchanged |
+| Postage | `postage_cost` entered per assessment | none | Entered amount, added unchanged |
+| Customized service | `customized_service_cost` entered per assessment | none | Entered amount, allowed only with four evidence references |
+| Flat-fee alternative | `flat_fee_amount` on the schedule | `flat_fee_amount` ceiling | Replaces the itemized charge on the first installment only |
+
+The 10 percent deposit limit under RCW 42.56.120(2) is a separate rule. It is covered in
+[deposit gates](#deposit-gates) below. Verify the adopted values on the schedule row and
+in its adopting record, not in this table.
 
 ## Fee schedules
 
@@ -143,6 +166,23 @@ requires a substantive reason.
 non-positive payment, a receipt date in the future, and any payment that would take the
 cumulative total above the assessed amount. `fee_paid_at` is set only when the cumulative
 total equals the assessment exactly.
+
+```mermaid
+flowchart TD
+    A["Schedule adopted with counsel and adoption references"] --> B["assess_installment_fee writes a revision"]
+    B --> C["Installment fee_amount set and fee_paid_at cleared"]
+    C --> D["record_fee_payment appends FeePayment"]
+    D --> E{"Cumulative total equals assessment?"}
+    E -- No --> D
+    E -- Yes --> F["fee_paid_at set on installment"]
+    B -- "Revised before any payment" --> B
+    F --> G["release_installment requires paid fee"]
+    G --> H["First release asserts production deposit gate"]
+```
+
+Caption: an installment fee moves from a new assessment revision to paid only when payments
+sum to the assessed amount; a new revision before payment reopens the fee, and release
+checks both the paid fee and the production gate.
 
 ## Deposit gates
 
@@ -206,7 +246,10 @@ pins it.
 
 The installment fee is a separate gate on release. `release_installment` refuses to release
 an installment whose approved fee is not paid in full, so a paid deposit and a paid fee are
-independent conditions.
+independent conditions. The production deposit gate is asserted only on a first release. A
+replayed release or a renewal of an already released installment is not held by it. The
+only renewal allowed on a closed request is an expired download link on a request closed as
+fulfilled. That re-offers the same package and releases nothing new.
 
 ## Unpaid-fee attention
 

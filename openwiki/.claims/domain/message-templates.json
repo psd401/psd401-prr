@@ -1,14 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f6533c273a25bd3327c4d02e5e3838a55e425a34647cf9da875f762aa1baf476",
+  "pageVersion": "sha256:7a84ff50c02297c8d75e7c7fb3e070e659f093332753f8655d1bf7ffb7ab0a46",
   "claims": [
     {
       "id": "claim_efdc9ef62d6d4a5fa5a37f579f961bf4",
-      "statement": "Editable correspondence message templates fall into two families: structured kinds (MANAGED_TEMPLATE_KINDS, every kind whose TemplateSpec has a builtin_version) render the requester message from a token-only template plus validated structured inputs, while free-form kinds (general, responsive-records notice, closure, denial) are human-authored and their template is only a drafting starting point that never becomes the legal snapshot.",
+      "statement": "Editable correspondence message templates fall into two families: structured kinds (MANAGED_TEMPLATE_KINDS, every kind whose TemplateSpec has a builtin_version) render the requester message from the activated managed template, which is token-only source, and fall back to the source-controlled built-in version file when no managed version is active; free-form kinds (general, responsive-records notice, closure, denial) are human-authored and their template is only a drafting starting point that never becomes the legal snapshot.",
       "evidence": [
         {
           "resource": "repo://apps/correspondence/automatic_templates.py#L1-L27",
           "version": "repo-lines-v1:sha256:e5967824a956e3e311557b96e85f41de441605c7bec945531a7b616b93333c29:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxYjlmODRiMTFkNDI1ODUwZWViNTI5MDE2NjVlMjM3ZjdhOTY0N2U5YjAzOTdmNWMwMTYxNGM2MTY1ZWRkZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwYzBjZWQ2NGFkMmJlOGI3MmRlNTUxMDIxNjliZmU3YWFjZTc4ZDJlN2Y2NTVmN2M2NDVmMGMxMGY4ODY1YWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmMmU5YjQ0YTRmY2JjZjkxYjI4YTRlMzFlZDE0YmYzZDkxNWRhNTg0OTU5MjMzNmE4N2U2NTc0M2ZjOGIwNzkifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L1312-L1341",
+          "version": "repo-lines-v1:sha256:65142cc3b96a68a619a6f39009cf61a6b21bea780e4fd8c6f5b6d424ff82985f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjYzlkYzExNDFiZDAzZDJhNmJiMmE2OGRkODZmYzc4N2NhNDVkMDBlNTg5ODIzMzA5M2Y2OTYwYTY1NjFjZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNzNlODA5Y2JhNmQ1MTM5ZjYwMDY4OTE5ZjEwYzM4MDc3Y2ZmMzcyZjVmNjZiN2YyYTRmMmU2YTk0ZDg5MTAifQ"
         },
         {
           "resource": "repo://apps/correspondence/automatic_templates.py#L1375-L1404",
@@ -34,7 +38,7 @@
         },
         {
           "resource": "repo://docs/correspondence.md",
-          "version": "repo-file-v1:sha256:a4f6db2d83cef92f8069b09829e4d75d8e5aa1d43b4ff153b4adf90027079da5"
+          "version": "repo-file-v1:sha256:00a7935b45823a1b2b1b0349fe076ee9120a1e5ad8c790c1dad50a18e3840e4c"
         }
       ]
     },
@@ -65,7 +69,7 @@
           "version": "repo-lines-v1:sha256:f75e3db728e360d657d167bce670b9367891fb47b09093e545c8265f7d0df2c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhMzNjNTQ3ZTA5NzI2OGQzY2E2ZTg3MmZkYTkxMjI0NWY2NGUyNGU4OTE4NGUxMWY1NzA5OWI5YzA2MDljMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3ZDk2OTBkY2NjMjQwODI2ZTU2YWVmYWIxY2M3NGMwMTM4NGQ3NmQ0NGNhNGQwZGQ1ZDAxODBiMmMwZDU0YmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNDEyZTM2NjhlMThhYWRlNmJkYjZhYWVkNWZlYWZkNTA2NDQ2ZTk1MmFmZTJlYjUyN2IzMTg5OTY5OWYxMTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwYTM2Njg3NjM4MDRlNDI5YWMwMzQ3MzdiOTQ5NmJjOTkzNDNjNWMxYjE5NDQ2YWFiOWNhODdkMGUzZmY3MjEifQ"
         },
         {
-          "resource": "repo://apps/correspondence/services.py#L837-L891",
+          "resource": "repo://apps/correspondence/services.py#L868-L922",
           "version": "repo-lines-v1:sha256:18d223eb2be0a8ca9a496b61582fcd918c3efd553fdc3b43e607a4f3ea0b04c8:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3ZGI4MmJkOTNmMGVlM2VjNjk4MjE5MzY5OWZkOTlmNDcwNzgxNDczYjY3NzVkN2EzODU2NDY3OWY2OGUwYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyM2ZjNzcyY2JiZWViYjg5OWNiOWE4ZGRhYjNjOTI5Y2MwZGYzNWE4MTRlOTVmMzJhMmUwNjRhNDRlYTc1MTQifQ"
         }
       ]
@@ -75,11 +79,11 @@
       "statement": "Draft editing requires the caller's expected revision to match the row and the row to be a draft, and activation requires an explicit confirmation, a current expected revision, a draft state, and a reason of at least ten characters; activation retires the previous active row for the same kind and name in the same transaction and writes an automatic_template.activated audit event recording the replaced template's id.",
       "evidence": [
         {
-          "resource": "repo://apps/correspondence/services.py#L894-L953",
+          "resource": "repo://apps/correspondence/services.py#L925-L984",
           "version": "repo-lines-v1:sha256:59ae1c78a20328728a4c88d1d711ea1f79012fce3db3f0b1e46417616e6cf9e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlNWJiNTU1YzFiODRlNWUzZGE0MTBmNjcxMGFmZTY3ZGRlMDAzYWZiYmVjNTBlZTEzYjcxYTY1NzkxNGNmZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0ZDM0ZDYxYzFjZWY4MmU2ZGY4MWVmNTZhOTMxZTBmMzM3NDFiZmE4ODVmMGJkMmE4NWYzMmZjZWNiY2M2ZjUifQ"
         },
         {
-          "resource": "repo://apps/correspondence/services.py#L955-L1032",
+          "resource": "repo://apps/correspondence/services.py#L986-L1063",
           "version": "repo-lines-v1:sha256:15953dcd87a485e5fdf27cb73f158f9017e8cc08ec99126be462f6d236ecc776:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjYWIwOWUzZWU3NzQ3Y2VmNDY5NDJkYWRjMDkyMmUxMDkwMWMxZmRlZWRiY2VlZTJlNmEwOWJjMTBjNDI0MTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmOWY1MGZkYzBkNzliYTczMjM0YTc1ZDE4MzBjMTQ2OTM0MGE3OTU1NGZiZTgyNjk1YzQxYTZhYjYwYWMyNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1ZmU2MWFmZmIzY2I3ZjA5MWM0YjBlYWM5ZGU3MzYwODI4N2JjZWMxNGMxNGRhZTIxZGRmMWFmYWFhN2IwZTQifQ"
         }
       ]
@@ -171,11 +175,11 @@
           "version": "repo-file-v1:sha256:de4de35dec8576f2a65a21e41cc37bb451103a9eb7c5d540c7cdf00c9e523796"
         },
         {
-          "resource": "repo://apps/correspondence/services.py#L405-L440",
+          "resource": "repo://apps/correspondence/services.py#L436-L471",
           "version": "repo-lines-v1:sha256:193e4c60b84b07d1476e899d2a12fd139490264a302a102dca7eb065f5cf139b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkYmE3YjhkNzVjNjllYTdjNDhlYTFjM2NmYWY5ZWFmNDkyNGRjNTE4ZDE4ODZiYzUwN2I4ZjdlYTk4OTQ0N2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkZWFjZjVlNTlhMzAwZTFjOTFkNDVjMjNkNjY4YTU0NTUxYmMxMTU5OTEwNjFmODlkODkxYmZmMzg5Y2M4MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNDhiNzViZDkzNzBkZWE1Njc0YWM1YTg3ZGVlZWEyNWM0ODNmMjNlYzk0NjY0ZWM3M2UwODk2Y2FmNWQyNjIifQ"
         },
         {
-          "resource": "repo://apps/correspondence/services.py#L837-L870",
+          "resource": "repo://apps/correspondence/services.py#L868-L901",
           "version": "repo-lines-v1:sha256:722e3f6838a9a4906703e56a712826fe683f5ceea57aa5895d6cc21b5017d1fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3ZGI4MmJkOTNmMGVlM2VjNjk4MjE5MzY5OWZkOTlmNDcwNzgxNDczYjY3NzVkN2EzODU2NDY3OWY2OGUwYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjM2ZiMzc4MTFlYmUzNTdmYWU5MGM1NDU0MjE4Njg3NDU5ZTNjNTNmZGM1NDQyMzMwNzBiMzU2NjBkNjNmNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjMzZhMzQ3ZWY4YmM2NjliYjEwNTMyZjNhN2Q3NzA4ZTJkNzI1OGIyODdmN2Q3MDcyMDYzNmMwYTc4Y2Y1YzcifQ"
         }
       ]
@@ -193,7 +197,7 @@
           "version": "repo-lines-v1:sha256:7c57d2025c458c4ffea21c5014251f9873eb68b837ead455635d28fac859a892:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3NTg1ZWJlODA2MjI1ZDE3MmEwYTc2OTA1NWQ0OTM1ZDEzOTFkYjVkNDkzYmU2YTJmNzE4NzI0MzkzOTg1ZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3MjhiNTZlMjMyY2M4MzE4OGE4NWJkYzgwOTMxMmRkNjQ5OTkzYmYwN2Q0MGQwODZiNjI0ZDNmNmQyOTlmN2EifQ"
         },
         {
-          "resource": "repo://apps/correspondence/services.py#L955-L1000",
+          "resource": "repo://apps/correspondence/services.py#L986-L1031",
           "version": "repo-lines-v1:sha256:a30fbd13f81230983e0353de8099b79cee668cec32b0d5310dbf58489782c421:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjYWIwOWUzZWU3NzQ3Y2VmNDY5NDJkYWRjMDkyMmUxMDkwMWMxZmRlZWRiY2VlZTJlNmEwOWJjMTBjNDI0MTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzYTM3Y2I0ZGRmMzcyNWJiOTE3NWUyZTcxMmNkYzkwYzVlNWM4OWNjY2FkYTY4YzhlMGExZDBjZGY5ZGY3ZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkYmRmOGQxZTQzMDNlZTBmMGVjZjE1N2EzZjlmOWMzOGQ2ODgyNTQ2MmY5MTMxMTVjM2FiZThhOTU4MWVhMTkifQ"
         }
       ]
@@ -287,10 +291,64 @@
           "version": "repo-lines-v1:sha256:2dfecc7d841a8ce6b24c94a83a83e9f3dcf5107adc667e307993534251603992:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwODhiNzI4MDQ2ZWQ5ZGY0MTI2NDJlZmJjNTY2ZGQwZDlkZjQwNzRkYmJkMDJkZTcyZjAwMDZhMTI1NmYwNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjMzEzZjYwNzQ3N2IwZWQzNjQ3ZmU3MjVhMzUzMGI4NjM4ZmM1ZjBhMzQ1ZWM4M2UzOTVhNmU4NDY0ZDQ0MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyYTVmNGI4OTg1ZDY4YmQ5NmY2NDg5YTQzMzlkNjZlZWRiZjZmNDFhMzg2MTM4NmQ5NjJhOTE3YjBlNzc4Y2IifQ"
         }
       ]
+    },
+    {
+      "id": "claim_200837790ccd4abcbf811b2811ced8f9",
+      "statement": "The built-in fallback for a structured kind is rendered from its version file through Django's template engine by render_versioned_template, so the file may contain template logic; the token-only TemplateSpec default derived from the same file is a separate copy used for validation and editing, and managed rows are rendered only through the token-only render_source path.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L1225-L1252",
+          "version": "repo-lines-v1:sha256:5ef8a714b481c572e37ed100a35374c2e683741ad3003899b59fa62c33fd1cdf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4NjU3MWI2NWY0MThkOGJmZjc4N2Q1Yzg2ODQ2MzVlOTI3MDY1NGUwODI2NmY1NWE0ODViYzk5NWYzMDU0ODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlN2MzZWVmMWEyOGQyYmFkY2IzY2QxYjM2NWFmZTIxM2E1NmQ5ODRiNzMzODczNmRjYzgzNmFlNTM5OGRkYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4NWNkMjUyNTQ4ZGFmM2EwMTNhNTFkYTgwMWRjMzQ2YWZhNWY3ZTU1M2Y4YTZmZDAxOWQ5MjU1OGUwYTY5MjUifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L1312-L1341",
+          "version": "repo-lines-v1:sha256:65142cc3b96a68a619a6f39009cf61a6b21bea780e4fd8c6f5b6d424ff82985f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjYzlkYzExNDFiZDAzZDJhNmJiMmE2OGRkODZmYzc4N2NhNDVkMDBlNTg5ODIzMzA5M2Y2OTYwYTY1NjFjZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNzNlODA5Y2JhNmQ1MTM5ZjYwMDY4OTE5ZjEwYzM4MDc3Y2ZmMzcyZjVmNjZiN2YyYTRmMmU2YTk0ZDg5MTAifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/automatic_templates.py#L150-L216",
+          "version": "repo-lines-v1:sha256:b35e64b10015b7ad278a7076f324d0da8a3754739d4c12ee9dea9f61e365c5c4:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmMTIzZTZiMzAzNmZiOTIwYTk3ZTdiMTc4ODllYmFhMWNlMTdhYzA3MDY4NmVmZmRmYzIxOGUyYjA1N2IwNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmZmM4N2I5Yzg1NTUxYjVmOGNiOGMyODhlZmFlYzQ3NWZmYjU5ZTBjNTlhZWVlYTVjZjRiNTBmOWYwYWJmZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyZjI1OTBjMGI5YWM2MmE1ZGNjNjE4YTM0ODRkMGJlNzRhYzYxODI2YjI2OGQ0OGUzMGJkYjE5Y2U5ZjE2YWYifQ"
+        },
+        {
+          "resource": "repo://apps/correspondence/rendering.py",
+          "version": "repo-file-v1:sha256:cf8cf2b41c1f5554f3d66e295dddfecded149de110d62226e4501c6e0aedcaa2"
+        }
+      ]
+    },
+    {
+      "id": "claim_6860b2d7b55240e8bdc89138e1c58fea",
+      "statement": "The repository's built-in template registry currently holds 17 version files across 12 identifiers, one allowlisted (identifier, version) pair per file under templates/correspondence/<identifier>/v<n>.txt.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/rendering.py",
+          "version": "repo-file-v1:sha256:cf8cf2b41c1f5554f3d66e295dddfecded149de110d62226e4501c6e0aedcaa2"
+        },
+        {
+          "resource": "repo://templates/correspondence/acknowledgment/v1.txt",
+          "version": "repo-file-v1:sha256:09ded430b8b1e4e99f57914504e7bdd1be1952293e1fd4e961d43b9ad4c59b8a"
+        },
+        {
+          "resource": "repo://templates/correspondence/installment_notice/v3.txt",
+          "version": "repo-file-v1:sha256:73c144bf0691f8bfc1659503fc58ecc8a57559513a19d988589abb92a513a73d"
+        }
+      ]
+    },
+    {
+      "id": "claim_d9e0dd33c3b847b48543217288e60d40",
+      "statement": "The docs/correspondence.md template registry table is out of date: it lists six identifiers, omits fee_estimate, interpretation_estimate, scope_clarification, completion_closure, nonpayment_closure, and third_party_notice, and shows no_records_closure at version 1 while rendering.py registers version 2, so rendering.py and the templates directory are the authority.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/rendering.py",
+          "version": "repo-file-v1:sha256:cf8cf2b41c1f5554f3d66e295dddfecded149de110d62226e4501c6e0aedcaa2"
+        },
+        {
+          "resource": "repo://docs/correspondence.md",
+          "version": "repo-file-v1:sha256:00a7935b45823a1b2b1b0349fe076ee9120a1e5ad8c790c1dad50a18e3840e4c"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }

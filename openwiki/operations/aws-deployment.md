@@ -1,14 +1,16 @@
 ---
 type: Operations
-title: AWS Production Release
-description: The AWS production release path for prr.psd401.net - the single CDK deploy of the psd401-prr-prod stack, what that one deployment does on the host, its rollback and cold-start boundaries, and the limits on infrastructure changes.
-tags: [operations, deployment, aws, cdk, production, release]
+title: AWS Production Deployment
+description: The production deployment path for prr.psd401.net - the single CDK command that releases the psd401-prr-prod stack, the Terraform state and google-identity roots, the runtime configuration contract, and the gates that must hold before merge and deploy.
+tags: [operations, deployment, aws, cdk, terraform, production, release]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-b8281912f974a5b10096a56c
+    resource: repo://apps/configuration/management/commands/import_environment_settings.py
   - id: openwiki-source-c38ab1fc09ade61eba672fca
     resource: repo://config/runtime_secrets.py
   - id: openwiki-source-d77a9b418e99ecc4c3e8e73f
@@ -21,6 +23,8 @@ sources:
     resource: repo://infra/cdk/lib/prr-hosting-stack.ts
   - id: openwiki-source-5be3be7ecc4a0af947830f2a
     resource: repo://infra/cdk/lib/shared-subnet.ts
+  - id: openwiki-source-6c2c40ac54fb0e17fe82fa0f
+    resource: repo://infra/cdk/lib/terraform-state-stack.ts
   - id: openwiki-source-f821d3a23ba0a9110e02ccbc
     resource: repo://infra/cdk/README.md
   - id: openwiki-source-2ea24a6cba5186255e818cc1
@@ -29,56 +33,115 @@ sources:
     resource: repo://infra/cdk/test/app.test.ts
   - id: openwiki-source-165feff2f09c69b768e91e60
     resource: repo://infra/cdk/test/prr-hosting-stack.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+  - id: openwiki-source-0e3f21dba352afd8b178b66e
+    resource: repo://infra/terraform/google-identity/variables.tf
+  - id: openwiki-source-1630363a87708fe2a476fe0c
+    resource: repo://infra/terraform/google-identity/versions.tf
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
-# AWS production release
+# AWS Production Deployment
 
 Production (`prr.psd401.net`) is released by one CDK deployment of the
 `psd401-prr-prod` stack. That stack is the only AWS provisioning path: changes
-to AWS resources are made in `infra/cdk/` (TypeScript, run with bun) and nowhere
-else. There is no console, CLI, or Terraform path for this application's
-resources. The production environment is the only deployed target; the
-development environment was decommissioned on 2026-10-13.
+to AWS resources for this application are made in `infra/cdk/` (TypeScript, run
+with bun) and nowhere else. There is no console, CLI, or Terraform path for this
+application's resources. The production environment is the only deployed target;
+the development environment was decommissioned on 2026-10-13, and the CDK app
+builds only the production configuration.
 
 ## The release command
 
-From a checkout of merged `main`, run:
+From a checkout of merged `main`, run the command below, where
+`<production profile>` is the operator's AWS CLI profile for the production
+account:
 
 ```bash
-cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod
+cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile <production profile>
 ```
 
-That command is the whole release procedure. Nothing runs between the merge and
-the command, and local or CI tests are not prerequisites for it
-([AGENTS.md](../../AGENTS.md); [docs/aws-deploy.md](../../docs/aws-deploy.md)).
+That command is the whole release procedure. No step may sit between the merge
+to `main` and this command, and local or CI test results are not prerequisites
+for running it ([AGENTS.md](../../AGENTS.md); [docs/aws-deploy.md](../../docs/aws-deploy.md)).
+The gates that do apply run before merge; see [Before merge and deploy](#before-merge-and-deploy).
 
-The stack is defined in `createPrrApp()` in
-[`infra/cdk/lib/app.ts`](../../infra/cdk/lib/app.ts), which `bin/prr.ts` synthesizes.
-It is constructed as `psd401-prr-prod`, carries termination protection, and sits
-beside a separate `psd401-prr-terraform-state` stack that bootstraps Terraform
-state for the shared Google identity ([Google Identity](../architecture/google-identity.md)).
-Both stacks apply the district tag set at the app level; the hosting stack tags its
-resources `student-pii` because it holds FERPA-covered records
-([`prr-hosting-stack.ts`](../../infra/cdk/lib/prr-hosting-stack.ts)).
+## Stacks and what they own
+
+The stacks are assembled by `createPrrApp()` in
+[`infra/cdk/lib/app.ts`](../../infra/cdk/lib/app.ts), which `bin/prr.ts`
+synthesizes. The production stack is constructed as `psd401-prr-prod` and
+carries termination protection. It sits beside a separate
+`psd401-prr-terraform-state` stack, which also carries termination protection and
+bootstraps Terraform state (see [Terraform state and identity roots](#terraform-state-and-identity-roots)).
+The district tag set is applied to every resource at the app level. The hosting
+stack overrides the data classification to `student-pii` because it holds
+FERPA-covered records ([`prr-hosting-stack.ts`](../../infra/cdk/lib/prr-hosting-stack.ts)).
+
+The hosting stack owns the production instance, its root volume and backup
+policy, the records and backups buckets, the runtime role and secret, and the
+alarm topic.
+
+## Before merge and deploy
+
+These conditions hold before the release command is run from merged `main`:
+
+- **Merge gates.** AGENTS.md requires the test suite to pass, the frontend and
+  `infra/cdk` gates in [`docs/development.md`](../../docs/development.md), and at
+  least 80 percent patch coverage on added lines. These gate the merge. The
+  release command does not require their results to be present.
+- **Synthesis gate.** `cdk synth` fails on any unacknowledged cdk-nag
+  AwsSolutions or CfnGuard finding. Each acknowledgment sits beside its resource
+  with a reason. Agents may propose one, but a human reviews and merges it.
+- **Instance-replacing changes.** Run `cdk diff` before any deploy that touches
+  the production instance. A new AMI id, a different subnet id, or any change to
+  the instance's `SubnetId` replaces the host, and its Docker state is lost. The
+  root volume that holds PostgreSQL is retained with `DeleteOnTermination: false`.
+- **Runtime secret seeded.** The stack creates the runtime secret empty. Every
+  Django process refuses to start until an operator seeds it with the live keys
+  (see [Runtime secret and environment files](#runtime-secret-and-environment-files)).
+  Seeding was done once on 2026-10-14 and is repeated only deliberately.
+- **Host environment files reused.** Each release reuses the production host's
+  private `.env` and `.env.app`. Never copy an example environment file over
+  either one.
+
+## Terraform state and identity roots
+
+Two Terraform-related roots sit beside the production stack, and neither
+provisions this application's resources:
+
+- The `psd401-prr-terraform-state` CDK stack bootstraps one private, versioned,
+  retained S3 bucket for Terraform state, encrypted with S3-managed keys. It is a
+  separate stack because a backend cannot create its own storage. Its data
+  classification is `internal`, because state holds project, organization, and
+  role identifiers but no records or requester data.
+<!-- openwiki: broken internal link [../../infra/terraform/google-identity] file "../../infra/terraform/google-identity" does not exist. Fix the href or restore the target, then delete this comment. -->
+- The Terraform root in [`infra/terraform/google-identity/`](../../infra/terraform/google-identity)
+  keeps its state in that bucket under its own key, with native S3 lockfile
+  locking. Its `aws_runtimes` variable accepts only the production account and
+  role pair, and the runtime role's name is the contract it matches. See
+  [Google Identity](../architecture/google-identity.md).
 
 ## What one release does
 
 ```mermaid
 flowchart TD
-  A[cdk deploy uploads repo as S3 asset] --> B[SSM association runs deploy script on host]
-  B --> C{Deployment lock and start mode}
-  C -->|all three services live: warm| D[Backup before migrate]
-  C -->|no service live: cold| E[Bring up db redis clamav, start web, then backup]
-  D --> F[Migrate, import settings, verify settings secrets]
+  M["Merge to main"] --> A["cdk deploy uploads repo as S3 asset"]
+  A --> B["SSM association runs deploy script on host"]
+  B --> C{"Lock and start mode"}
+  C -->|all three services live: warm| D["Backup before migrate"]
+  C -->|no service live: cold| E["Bring up db redis clamav, then web worker beat disabled, then backup"]
+  D --> F["Migrate, import settings, verify settings secrets"]
   E --> F
-  F --> G[Replace clamav and web]
-  G --> H[Replace beat and worker, Gmail poll proof when enabled]
-  H --> I[Public /request and asset probe]
-  I --> J[Point cdk-current at release, prune housekeeping]
-  G -. failure, warm only .-> R[Restore previous image and runtime]
-  H -. failure, warm only .-> R
+  F --> G["Replace clamav and web"]
+  G --> H["Replace beat and worker, Gmail poll proof when enabled"]
+  H --> I["Public /request and asset probe"]
+  I --> J["Point cdk-current at release, prune housekeeping"]
+  G -. "failure, warm only" .-> R["Restore previous image and runtime"]
+  H -. "failure, warm only" .-> R
 ```
+
+The diagram is the release path from merge to the public probe. The rollback
+branch applies only to a warm start.
 
 CDK packages the repository as an application asset and uploads it to the CDK
 asset bucket. The asset excludes `.env` and `.env.*` files, `openwiki/`, `docs/`
@@ -108,9 +171,10 @@ On the host the script:
    hard failure, because its live evidence cannot be trusted;
 5. for a warm start, takes an application backup before any migration
    ([backups.md](backups.md));
-6. for a cold start, brings up the database, Redis, and ClamAV, starts `web` in
-   the disabled Gmail mode, and then takes the same backup. The backup is still a
-   restore point before `manage.py migrate`;
+6. for a cold start, brings up the database, Redis, and ClamAV, starts `web`,
+   `worker`, and `beat` in the disabled Gmail mode, waits for `web` to be healthy,
+   and then takes the same backup. The backup is still a restore point before
+   `manage.py migrate`;
 7. runs `manage.py migrate`, then `import_environment_settings` in the worker
    service (the only service that sees the Gmail activation overlay), then
    `verify_settings_secrets`;
@@ -192,7 +256,11 @@ sign-in) are changed in the application at **Configuration > District settings**
 not by a release. Only the bootstrap set stays in `.env.app`; the rest were
 imported once and a later `.env.app` line for them does nothing
 ([docs/aws-deploy.md](../../docs/aws-deploy.md);
-[configuration.md](../architecture/configuration.md)).
+[configuration.md](../architecture/configuration.md)). If a deployed value for a
+key that has not been imported yet is one the application would refuse (out of
+bounds or malformed), the import fails before writing anything and names each such
+key, so the deploy fails and rolls back. Fix the named value in `.env.app` and
+redeploy.
 
 ## Alarms and notifications
 
@@ -214,9 +282,7 @@ silently disables polling, so production must be operated through `prr-compose`
 
 ## Infrastructure boundaries
 
-The hosting stack owns the production instance, its root volume and backup
-policy, the records and backups buckets, the runtime role and secret, and the
-alarm topic. It does not own, and must not change or release:
+The hosting stack does not own, and must not change or release:
 
 - the VPC, the internet gateway, the Route 53 zone and DNS records, the Elastic IP
   allocation, or the CDK bootstrap stack;
@@ -225,19 +291,15 @@ alarm topic. It does not own, and must not change or release:
   ([`shared-subnet.ts`](../../infra/cdk/lib/shared-subnet.ts));
 - any shared DMZ route table, NACL, or subnet, which the stack never references.
 
-Some changes replace the production instance. A new AMI id, a different subnet id,
-or any change to the instance's `SubnetId` does, and the host is then rebuilt with
-its Docker state gone; the root volume (which holds PostgreSQL) is kept with
-`DeleteOnTermination: false`. Read `cdk diff` before any deploy that touches the
-instance. The stack retains the instance, its Elastic IP association, the buckets,
-and the runtime secret, and both stacks have termination protection.
+Some changes replace the production instance (see [Before merge and deploy](#before-merge-and-deploy)).
+The stack retains the instance, its Elastic IP association, the buckets, and the
+runtime secret, and both stacks have termination protection.
 
 The security group admits only ports 80 and 443. There is no SSH ingress; AWS
-Systems Manager is the management path. The runtime role's name
-(`psd401-prr-prod-runtime`) is a contract: the Terraform `google-identity` root
-matches it to federate keyless Google lookups, so renaming it or calling as a user
-rather than the role breaks those lookups
-([Google Identity](../architecture/google-identity.md)).
+Systems Manager is the management path. The runtime role's name is a contract:
+the Terraform `google-identity` root matches it to federate keyless Google
+lookups, so renaming it or calling as a user rather than the role breaks those
+lookups ([Google Identity](../architecture/google-identity.md)).
 
 The fixed Systems Manager email diagnostics and inbound-activation documents are
 parameter-free. The runtime role cannot read Parameter Store, and no

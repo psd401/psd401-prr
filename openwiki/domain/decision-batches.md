@@ -15,7 +15,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_decision_batches --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -43,18 +43,21 @@ sources:
     resource: repo://frontend/src/pages/Decisions.tsx
   - id: openwiki-source-ff1924affe0fcfa99a5aae4b
     resource: repo://integrations/mcp/tools.py
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Decision Batches
 
-A decision batch is a set of staff decisions that an agent or colleague proposes, with
-the evidence for them, so that a person can approve or reject the whole set. The proposal
-is only a record. Approval is a human action: a person with the kind's role approves the
-batch in the staff application, and the approval runs the same service the staff UI runs
-for that outcome, as that person. No route approves a batch without a person. This is the
-mechanism behind the rule that a token caller may propose a decision but never make one;
-see [agent parity](../architecture/agent-parity.md) for how the handoff reaches a token caller.
+A decision batch is a set of staff decisions that a proposer holding the kind's role
+(a Reviewer or a Records Officer, depending on the kind) proposes, with the evidence for
+them, so that a person can approve or reject the whole set. The proposer may act through
+an attributed personal token or a staff session. The proposal is only a record. A batch is
+only applied after a person approves it in the staff UI: a person holding the kind's role
+approves the batch in the staff application, and the approval runs the same service the
+staff UI runs for that outcome, as that person. No route approves a batch without a person.
+This is the mechanism behind the rule that a token caller may propose a decision but never
+make one; see [agent parity](../architecture/agent-parity.md) for how the handoff reaches a
+token caller.
 
 The service module is `apps/records/decision_batches.py`. Its docstring states the
 contract: `propose_decision_batch` changes nothing but the new row and its audit, so an
@@ -112,22 +115,24 @@ executor refuses leaves the batch `proposed`, with no decision row written.
 
 ```mermaid
 sequenceDiagram
-    participant A as Token caller (agent)
-    participant P as Person in Decisions queue
+    participant A as Proposer (personal token, kind role)
+    participant P as Approver in Decisions queue (staff session)
     participant API as DecisionBatchViewSet
     participant S as decision_batches service
     participant X as kind service
     A->>API: POST decision-batches (kind, payload, evidence)
     API->>S: propose_decision_batch
     S-->>API: proposed batch (row and audit only)
+    A->>API: POST approve (token caller)
+    API-->>A: 403 human_approval_required
     P->>API: POST approve (staff session)
-    API->>S: approve_decision_batch as the person
+    API->>S: approve_decision_batch as the approver
     S->>X: run the kind's service as the approver
     X-->>S: result
     S-->>API: approved decision with result
 ```
 
-Caption: the agent's request ends at the proposal. The approval is a separate request made by a person.
+Caption: the proposer's request ends at the proposal, and a token caller who tries to approve gets a handoff. The batch is applied only by a separate approval request made by a person in the staff session.
 
 ## Staff API, capabilities, and visibility
 
@@ -160,15 +165,17 @@ batch. The propose tool's docstring repeats the payload shape that
 
 ## Staff UI
 
-`frontend/src/pages/Decisions.tsx` is the Decisions queue at `/decisions`. The navigation entry
-in `frontend/src/nav.ts` is limited to `records_officer` and `reviewer`. Each batch shows its
-evidence, its records by filename, and the approve and reject actions. A `KIND_TABS` map links
-each kind to the case tab that holds its evidence. See [staff frontend](../architecture/staff-frontend.md).
+`frontend/src/pages/Decisions.tsx` is the Decisions queue at `/decisions`. `frontend/src/nav.ts`
+lists `/decisions` among the linked routes, not the menu, limited to `records_officer` and
+`reviewer`, so it is reached from Today or Settings. Each batch shows its evidence, its records
+by filename, and the approve and reject actions. Approve takes no reason; Reject requires a
+reason of at least 10 characters. A `KIND_TABS` map links each kind to the case tab that holds
+its evidence. See [staff frontend](../architecture/staff-frontend.md).
 
 A batch is the bulk action that staff UI rule 6 requires for repeated work: the person decides
 the whole set with one Approve (or one Reject with a reason), and the queue does not ask for a
 draft step per record. Approval of a batch is therefore one decision over its records, made by
-the person, not an agent step.
+the person, not a proposer's step.
 
 ## Invariants
 

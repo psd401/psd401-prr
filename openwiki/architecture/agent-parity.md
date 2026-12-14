@@ -17,8 +17,10 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_agent_capabilities --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
   - id: openwiki-source-d70b2ac3979735196960ddf9
     resource: repo://apps/api/access_tokens.py
   - id: openwiki-source-77a8429b816c0dbad76aba0f
@@ -47,7 +49,7 @@ sources:
     resource: repo://integrations/cli/prr.py
   - id: openwiki-source-ff1924affe0fcfa99a5aae4b
     resource: repo://integrations/mcp/tools.py
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # GUI and Agent Parity
@@ -67,8 +69,7 @@ which MCP tool, if any, names the action.
 - `id`, `outcome`, `method`, and `path`, which is the REST primitive.
 - `ui_routes`, the canonical staff UI routes where the same outcome appears. Case routes
   name a stage of the rail (`/requests/:number/<stage>`), and each stage must be one the
-<!-- openwiki: broken internal link [../domain/case-workspace.md#case-stage-rail] heading anchor "case-stage-rail" does not exist in "../domain/case-workspace.md". Fix the href or restore the target, then delete this comment. -->
-  frontend authorizes ([case stage rail](../domain/case-workspace.md#case-stage-rail)).
+  frontend authorizes ([case stage rail](../domain/case-workspace.md#the-stage-rail)).
 - `agent_transport`, which is `rest` on every row.
 - `execution`, the policy below.
 - `risk` (`read`, `low`, `moderate`, or `high`).
@@ -105,6 +106,14 @@ administrative request transitions (`requests.transition`, `human_confirmation`,
 which excludes communication-driven denial). See
 [inbound review queue](../domain/correspondence.md#inbound-review-queue-and-manual-association)
 for the inbound rows. These are the rows that rules 6 and 7 of AGENTS.md protect.
+
+Rule 7's footage split is visible in the rows too. `preservations.exclude_camera` is
+`human_only` with the `substantive_reason`, `accountable_human_actor`, and
+`interactive_staff_session` constraints, so a token caller gets a handoff. `preservations.widen`
+keeps the default `direct` policy, because widening a site-narrowed hold only preserves
+more footage. The footage rows are preservation actions only: the catalog has no
+`preservations.release` row, and the statutory test asserts that absence, because release is automatic
+and never an agent or token action.
 
 Some `direct` rows touch legal subjects, but only as preparation.
 `correspondence.draft_estimate_revision` lets an attributed staff identity draft an

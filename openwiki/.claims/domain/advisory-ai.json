@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:201d9643174d3b936d2b91081ab63605aa9ed7c9137c4a8b820baa7e39e05c8c",
+  "pageVersion": "sha256:25b6a0ff5e2fe8331313926e42d90784f4c7f3051ab4f2bab9b6c0af015792cf",
   "claims": [
     {
       "id": "claim_9891367c244e45a7a1fb59909c802c31",
@@ -58,11 +58,19 @@
     },
     {
       "id": "claim_7660ecfd10044e12945f59fd90dfaf5e",
-      "statement": "Automatic intake classification is applied without an officer only for spam or non-request labels in auto trust mode at or above the confidence floor, and only on an automatic, unanswered, latest-classification run for a case still received and auto-created from email; the closure records an IntakeAutoApplication and sends no requester mail.",
+      "statement": "Automatic intake classification closes a case with no officer only for a spam or non-request label in auto trust mode at or above the confidence floor, on the case's latest unanswered automatic classification run, and only while the case is still received; the closure is refused unless the case was auto-created from an unmatched email, which services.auto_close_non_request enforces. A successful closure records an IntakeAutoApplication, audits intake.auto_applied with no actor, and notifies Records Officers rather than the requester.",
       "evidence": [
         {
-          "resource": "repo://apps/records/intake_trust.py",
-          "version": "repo-file-v1:sha256:e42802eace88c8df9bf1edb279a4ee323131f056aec9e2610a66e46528646303"
+          "resource": "repo://apps/records/intake_trust.py#L36-L80",
+          "version": "repo-lines-v1:sha256:f5de0d81f39fd670aa92e3bb541b7e993ead76a1abf01bc21e63a94403e6b8a4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwZDMxZmYzYjBiMTM2MWFmMzY5YWNlN2FkOTQwODNhYmFiMjM4NzVlNzNiZjNiNzg5NGY2YjBjNGI4ZTIxNzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmMjA4YjA5ZjA4NGE0ODU1ZDMzMTZiYWNmYTJlNjE4YTQ3MDVlM2FlMDkyMzJkODcxZmRhYzcyZjA0NGYwYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkZGI2NzBiMWFlZDAwZDY4N2NkOGFlZjVmYTA5M2U0YTQzMDE2ZWU0NmMzYjhkYTczNmM4NjMwNzE0Y2MwMjYifQ"
+        },
+        {
+          "resource": "repo://apps/records/services.py#L1721-L1742",
+          "version": "repo-lines-v1:sha256:53f54194a255b7f831429832fde9bf2985a6529196610db1be6032c79a9b0a51:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5YWIxNTUxOGEzZmU3OTdmNTEyMDY1MDMxMzdmY2JhYjMyY2QxNWU5ZDUwNDJjMDVmMDZiZGQ4OGEzNjVjYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlYmVjMGNhNmViNTg1YjY3NTExMmEwNTNjZTUxODNmZTU3NzYxM2ZmYWQyNzZkNDU2YWEyNDRhOWY4NDdlOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMifQ"
+        },
+        {
+          "resource": "repo://apps/records/services.py#L1746-L1767",
+          "version": "repo-lines-v1:sha256:2a817864f7484013467727041d9e7b8446c0bbef808b5b67b25f6e012e7dc461:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhZjEwNTEwMjhjODhkOWY3ZGQwMmI1YzliMTAxMmNjYWZiZTMyZDExNDhlMzc5N2YxMmU1YjI3Y2U0NDdiMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NzhiYmQ3ODBmODkzNTJkNTlmOTY3YzJlODhhYjc4YmJmZTE1ZDY2MTE1MTY0MTUyYmVjNzQwNTc0MzQxNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmMjcwYjMzZDU1ZDE4NWMwM2I5MWUwZDZjNTUwYTEzNTgzZTAxNDljM2Y3NjkxMjU3ZGFhNDc4YmM2ZjZiY2EifQ"
         }
       ]
     },
@@ -178,7 +186,7 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
         }
       ]
     },
@@ -299,10 +307,24 @@
           "version": "repo-file-v1:sha256:0c7194017890f4ee7e03bed343c61622d0b9df85115fce964e17e67b03dcb7be"
         }
       ]
+    },
+    {
+      "id": "claim_48348ec900bb474ab133d3d89ab33412",
+      "statement": "Advisory output never decides, sends, or changes status without a person; the only configured exception is the intake trust ladder's auto mode for spam and non-request labels, which closes a qualifying email-created case with no officer.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/registry.py#L401-L430",
+          "version": "repo-lines-v1:sha256:c49d18a5b78ff66c80ce1095c79ab3b8642b75a5f79831bbd14b259343ceacfe:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllNzExMDJhYTM0YTAxZWI4YmI5OWY2MzcxY2IyM2JmODM5ZTNhM2RjYjFjNzdkM2VjZDBmNDQxZTU3ZDlkNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhMjcyMzkyZTM0MWY5ZTgzZDViMTM5NjRjOTdhY2JhOGY1YWE4OGFlYjg5ODIyNWVmMWM0NDJmZjc4NmMxNDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4MmY3OTgyNzVhYThhNjQyNjViNWFiNTA0YmExMmI5YThlYjIwZDRlOTJiYmFlNjUyYzNkNjFmM2U4YWM1OWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2MDc5YmNhOGIyMDk4ZmQzOTY0Y2M0M2VhNzNkYWEwYzcyNWNhZTAwZjRiY2FiNzNmYTUwNDUzMWViMmRhMGMifQ"
+        },
+        {
+          "resource": "repo://apps/records/intake_trust.py#L1-L20",
+          "version": "repo-lines-v1:sha256:02f40f8ac1de2f0dc3075e746e29af5d521b18fc4eaacbeda0777f0616f2d947:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5MGVhMzU2NTFiZGUzZjg0OGZmMGUzZWUyYTM3NWM1ZTUyMzNiZjZlNTA3YmNjOTc1NzVhOTA4YzgwY2Y4OGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhZTRiNjBiNWI1ZGY4ZTU4MjczOWRhZjQ4ZmEwMTYxYzY4YTA1MmUwMTMzNzAxMjNlMzNiYWIyNGI1NzIzMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllOTA5ZTk1YThmZTY0YTljMWRkMWQwYWZiZWU3YjVjMzJhOTQ5Mzk3OGMzMmI5MTVhM2QyNmU1MWU1MjYyYzUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }

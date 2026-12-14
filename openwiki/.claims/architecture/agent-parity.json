@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:20ed8e0e670591545dc6084e889939f5dd317ef1d896b9e8f79f9b0efd86c6ac",
+  "pageVersion": "sha256:27e0aa3ccf315a0e4d49d3b0c8357e9666a92ee312c1c3a66ab5bca2ed1377eb",
   "claims": [
     {
       "id": "claim_a16ebcf52f964052bc8a59541ef3c903",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:3082fc9e1b65f567882ff5c496bc5493205558045a3f3b25d7322db2fb236bfd"
+          "version": "repo-file-v1:sha256:856877dcc744958176144033b44a49171602bdd06142a2cd97890f4bd2ff1b75"
         }
       ]
     },
@@ -18,7 +18,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:3082fc9e1b65f567882ff5c496bc5493205558045a3f3b25d7322db2fb236bfd"
+          "version": "repo-file-v1:sha256:856877dcc744958176144033b44a49171602bdd06142a2cd97890f4bd2ff1b75"
         }
       ]
     },
@@ -28,7 +28,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:3082fc9e1b65f567882ff5c496bc5493205558045a3f3b25d7322db2fb236bfd"
+          "version": "repo-file-v1:sha256:856877dcc744958176144033b44a49171602bdd06142a2cd97890f4bd2ff1b75"
         },
         {
           "resource": "repo://apps/api/urls.py#L1-L50",
@@ -166,7 +166,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:3082fc9e1b65f567882ff5c496bc5493205558045a3f3b25d7322db2fb236bfd"
+          "version": "repo-file-v1:sha256:856877dcc744958176144033b44a49171602bdd06142a2cd97890f4bd2ff1b75"
         },
         {
           "resource": "repo://apps/api/tests/test_mcp_tool_contract.py#L235-L282",
@@ -207,10 +207,28 @@
           "version": "repo-file-v1:sha256:adae61be6c2966ee0137b0a663797f5fdc0aba4583650006eded6ad8a12f0563"
         }
       ]
+    },
+    {
+      "id": "claim_a2bcaaec40d74936ba196521cb44718a",
+      "statement": "Footage rows follow AGENTS.md rule 7 in the catalog: preservations.exclude_camera is human_only with substantive_reason, accountable_human_actor, and interactive_staff_session constraints, so token callers get a handoff; preservations.widen keeps the default direct policy because it only preserves more footage; and no preservations.release row exists, because release is automatic and the statutory test asserts that absence.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+        },
+        {
+          "resource": "repo://apps/api/capabilities.py#L899-L930",
+          "version": "repo-lines-v1:sha256:cf2cccc70443d2e3fc74a14f5d77be689cf3413777700ae7293ebbbc5bd6d274:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MTE1MGFlMGNhNWQ3ODcxMDMxNGE0OGUyYzMwMDdhN2RjYjExNDljZTAxNWQzMmEyZDk4Yjg2ODk3NTVhZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MTE1MGFlMGNhNWQ3ODcxMDMxNGE0OGUyYzMwMDdhN2RjYjExNDljZTAxNWQzMmEyZDk4Yjg2ODk3NTVhZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxOTE4MTMwOTc5MjViNTkyZjNjNzVkNGUwZjExMzNmYjhiZmNmYzlmMWE0ZmViZjM2YTk4NjVhNDJjYTMwYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3MzNmMmY1ZjNjOWNmNGEwYTYxY2M2YjgxYmZhMjM3N2E5ODI0MTNiODI3YTlhNjEwNmFlNmYwYTE1YWJlYzEifQ"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L289-L294",
+          "version": "repo-lines-v1:sha256:a7846eb46a2f2cc9e95ee8e94c483c0690c5cdf75397c45915ac16b1dc865abd:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODA4MGE0ZmQ3MDIwYWUxNTE0NzhlYzhkZmU3MmU0MjRiZmRjNTcwZjBlNGY4NTFiYWMxYzg4YWI4YjIxOTdhMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2YyNmIyODg5NGZhNmYxN2MwYWU3NGM5NTQ5OGQyYjQ5MDE1MmY3MzdiZDQ1ZWNmNzJjMjVhZjY4MDE4MmQ2NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGU3NDUxNWNhNDNlNTBiMDNmZGExMDEzMzAzY2YyNGYxMzliOTQyZjlmMDQ2NjQ2ODQwNDY1OTVlMjFiMDhkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDM0ZTc2NjZlYjA3NGEzMWI4MDBkZmNiOTZkODJlOWQ5Zjk0ODZlYjI5MmRlOGIxMGZjNzRmNTMzNGIxMDg1OCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }

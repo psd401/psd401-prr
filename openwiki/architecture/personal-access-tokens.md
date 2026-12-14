@@ -18,7 +18,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_personal_api_tokens --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
   - id: openwiki-source-d70b2ac3979735196960ddf9
     resource: repo://apps/api/access_tokens.py
@@ -50,7 +50,7 @@ sources:
     resource: repo://integrations/mcp/client.py
   - id: openwiki-source-a66ef17a20ad1f89bfa9db10
     resource: repo://integrations/mcp/hosted.py
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Personal Access Tokens
@@ -117,7 +117,7 @@ Rules enforced by `access_tokens.py`:
   registry entries in [`registry.py`](../../apps/configuration/registry.py), read with
   `runtime.get`. Lowering the active limit does not revoke tokens already issued. Creation
   rate is limited by `PersonalAccessTokenCreateThrottle` in
-  [`throttles.py`](../../apps/api/throttles.py), using `PRR_PERSONAL_TOKEN_CREATE_RATE`.
+  [`throttles.py`](../../apps/api/throttles.py), using `PRR_PERSONAL_TOKEN_CREATE_RATE` (default `10/hour`).
 - **Locking.** Create and rotate lock the owner row before counting live tokens, so
   concurrent creates cannot exceed the limit. The PostgreSQL race test covers this.
 - **Duplicate names.** A second live token with the same case-insensitive name for one
@@ -154,8 +154,8 @@ prefix and compares the hash with `hmac.compare_digest`. Then it checks, in orde
 The three distinct codes let a client tell an expired or revoked credential apart from a
 wrong one; the CLI maps them to a message that points the holder back to the Agent access
 screen. `last_used_at` is written only when it is older than
-`PRR_PERSONAL_TOKEN_LAST_USED_WINDOW_SECONDS` (default 60), through a conditional update, so
-a busy agent does not write on every call.
+`PRR_PERSONAL_TOKEN_LAST_USED_WINDOW_SECONDS` (default 60, bounded to 0 through 3600 seconds
+in the registry), through a conditional update, so a busy agent does not write on every call.
 
 A token does not outlive its owner's staff role. Authorization is re-derived on each use:
 `test_personal_token_cannot_outlive_google_group_removal` shows that a token request
@@ -233,12 +233,13 @@ guards the logging side.
   Changing either invalidates every stored token.
 - **New limit or policy knob.** Add a `SettingSpec` in `registry.py` and read it with
   `runtime.get`. Do not read a `settings.PRR_*` value.
-- **New token-reachable operation.** Register it in the capability catalog
-  ([agent parity](agent-parity.md)). A human-only operation must call `human_only_handoff`
-  before any effect.
-- **New gated MCP tool.** Route it through a client method that calls
-  `_require_attributed_personal_token`, and keep it out of the stdio registry. Extend the
-  shared-identity rejection test rather than relying on the client check alone.
+- **Operation reachable by token callers.** Its capability row is part of the
+  [agent parity](agent-parity.md) catalog. The scope check that matters is the permission
+  class: a token caller is admitted only to reach `human_only_handoff`, so a human-only
+  operation must call that handoff before any effect.
+- **Gated MCP write tool.** The gate is `_require_attributed_personal_token` in the client,
+  which keeps the tool off the stdio registry. Extend the shared-identity rejection test
+  rather than relying on the client check alone.
 - **Focused tests.** `test_personal_api_tokens` covers lifecycle, authorization, and role
   revalidation. `test_personal_api_tokens_concurrency` covers the active limit under races.
   Run the concurrency lane only when you change the locking or the count. Use

@@ -18,7 +18,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_matter_kinds --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-14T08:21:12.744Z
 sources:
   - id: openwiki-source-7186cedf8dd9a024723fe541
     resource: repo://apps/api/capabilities.py
@@ -64,7 +64,7 @@ sources:
     resource: repo://apps/records/tests/test_request_numbering.py
   - id: openwiki-source-2de1487258186702b47b5302
     resource: repo://docs/decisions/0004-matter-kinds.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Matter Kinds
@@ -90,20 +90,25 @@ number is never confused with a public records request in mail, an export, or a
 court filing.
 
 ```mermaid
-flowchart TD
-  A["Intake with a matter kind"] --> B{"Requester-originated channel?"}
-  B -- "yes: portal or email" --> C{"Kind is public_records?"}
-  C -- "no" --> R["Refused with ValidationError"]
-  C -- "yes" --> E["Request created with kind fixed"]
-  B -- "no: staff channel" --> E
-  E --> F{"Kind"}
-  F -- "public_records" --> G["RCW 42.56.520 five-business-day clock"]
-  F -- "ferpa_parent" --> H["ferpa_access_due = received plus 45 calendar days"]
-  F -- "litigation_discovery" --> I["No statutory clock"]
+flowchart LR
+  K["matter_kind fixed at intake"] --> P["public_records"]
+  K --> L["litigation_discovery"]
+  K --> F["ferpa_parent"]
+  P --> PC["RCW 42.56.520 five-business-day clock"]
+  P --> PL["Every PRA letter kind allowed"]
+  P --> PR["Safety net and JLARC counts"]
+  L --> LC["No statutory clock"]
+  L --> LL["No requester correspondence at all"]
+  L --> LR["Excluded from safety net and JLARC"]
+  F --> FC["ferpa_access_due 45 calendar days"]
+  F --> FL["Only letters with no RCW 42.56 assertion"]
+  F --> FV["Records Officer identity verification"]
 ```
 
-Caption: how intake routes a new matter by channel and kind; the public form and
-intake mailbox can only reach the public records branch.
+Caption: the kind-to-rule map. Each matter kind answers to one body of law, and
+the clock, letters, safety net, and reports follow from that kind alone. Intake
+channel gating (the public form and intake mailbox open only `public_records`)
+is described under the immutability section below.
 
 ## What each kind does
 
@@ -129,10 +134,15 @@ intake mailbox can only reach the public records branch.
   and it is a Records Officer action. A note shorter than the minimum is refused,
   and the method must be one of `in_person_photo_id`, `notarized_statement`,
   `district_records_match`, or `court_order`. The staff API exposes it as
-  `POST /api/staff/requests/{number}/ferpa-identity-verification/`. That action is a
-  `human_only_handoff` under the `requests.verify_ferpa_identity` capability, so an
-  agent cannot record a verification. Only the Records Officer role sees the note
-  text.
+  `POST /api/staff/requests/{number}/ferpa-identity-verification/`. The view calls
+  `human_only_handoff()` for the `requests.verify_ferpa_identity` capability, which
+  is registered in `apps/api/capabilities.py` as `human_confirmation` execution,
+  `high` risk, with `records_officer_authority` and `append_only_audit` constraints,
+  so an agent cannot record a verification. A scheduled task may not reach the
+  service either: the `matter-kind-ast-guard` assertion in `test_compliance` checks
+  that no task calls `record_ferpa_identity_verification`. Only the Records Officer
+  role reads the note text; other roles see whether verification exists and its
+  method.
 
 ## Immutability and intake boundary
 
@@ -188,9 +198,12 @@ likewise approved by a person ([correspondence](correspondence.md#scope-conversa
 Recording a FERPA verification is implemented and tested. I did not find a
 production, installment, or release check that refuses to disclose a
 `ferpa_parent` matter until that verification row exists. Searching `apps/` for
-`ferpa_identity_verification` finds only the model, the migration, the service,
-the API resource, and tests. No test asserts that refusal either.
+`ferpa_identity_verification` finds the model, the migration, the service, the
+API serializer and view, the display field, and tests. The only other hit is
+the `matter-kind-ast-guard` in `test_compliance`, which guards against tasks
+calling the service and does not check disclosure. No test asserts that refusal.
 ADR 0004 and AGENTS.md state the rule, so treat the release gate as an open
+<!-- openwiki: broken internal link [../quickstart.md#backlog] heading anchor "backlog" does not exist in "../quickstart.md". Fix the href or restore the target, then delete this comment. -->
 verification item (also listed in [the quickstart backlog](../quickstart.md#backlog)).
 
 ## Where kinds show up

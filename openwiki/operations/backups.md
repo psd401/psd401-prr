@@ -47,7 +47,7 @@ sources:
     resource: repo://infra/cdk/lib/prr-hosting-stack.ts
   - id: openwiki-source-165feff2f09c69b768e91e60
     resource: repo://infra/cdk/test/prr-hosting-stack.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 ---
 
 # Application backup and restore
@@ -179,6 +179,7 @@ requirement before `release_manage migrate`; a repository-wide search finds no
 drill gate outside tests and documentation. `docs/backups.md` describes such a
 gate and includes a status section that reports a retained isolated drill; that
 evidence is not available to this wiki and the recurring deploy does not enforce
+<!-- openwiki: broken internal link [../quickstart.md#open-verification-items] heading anchor "open-verification-items" does not exist in "../quickstart.md". Fix the href or restore the target, then delete this comment. -->
 it. See [open verification items](../quickstart.md#open-verification-items). The
 release mechanics are in [aws-deployment.md](aws-deployment.md).
 

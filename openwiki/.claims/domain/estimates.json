@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e7ab0dc5adda5cc50e87e186af4a4194e7dfcca633934b5c03f29ecf5228e9dc",
+  "pageVersion": "sha256:ebb6470b45e58292f79bcc460d4bd11a3042b243579d91e3b835feb8f0c3b90e",
   "claims": [
     {
       "id": "claim_7542b53d54a74ff8b3baa82bf9bc595b",
@@ -96,7 +96,7 @@
       "evidence": [
         {
           "resource": "repo://apps/correspondence/services.py",
-          "version": "repo-file-v1:sha256:ce3e92e4f599829e1cea1d47722581580ab58761cc5ef7e3ee45d553207d1118"
+          "version": "repo-file-v1:sha256:1f7365b14fdadc3acf6b88975851162e291f20cb9a2de6df0cf3125df5ec63e2"
         }
       ]
     },
@@ -106,7 +106,7 @@
       "evidence": [
         {
           "resource": "repo://apps/correspondence/services.py",
-          "version": "repo-file-v1:sha256:ce3e92e4f599829e1cea1d47722581580ab58761cc5ef7e3ee45d553207d1118"
+          "version": "repo-file-v1:sha256:1f7365b14fdadc3acf6b88975851162e291f20cb9a2de6df0cf3125df5ec63e2"
         }
       ]
     },
@@ -116,7 +116,7 @@
       "evidence": [
         {
           "resource": "repo://apps/correspondence/services.py",
-          "version": "repo-file-v1:sha256:ce3e92e4f599829e1cea1d47722581580ab58761cc5ef7e3ee45d553207d1118"
+          "version": "repo-file-v1:sha256:1f7365b14fdadc3acf6b88975851162e291f20cb9a2de6df0cf3125df5ec63e2"
         }
       ]
     },
@@ -126,7 +126,7 @@
       "evidence": [
         {
           "resource": "repo://apps/correspondence/services.py",
-          "version": "repo-file-v1:sha256:ce3e92e4f599829e1cea1d47722581580ab58761cc5ef7e3ee45d553207d1118"
+          "version": "repo-file-v1:sha256:1f7365b14fdadc3acf6b88975851162e291f20cb9a2de6df0cf3125df5ec63e2"
         },
         {
           "resource": "repo://apps/records/estimates.py",
@@ -154,7 +154,7 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:de2f91213ffe087f7dfd34ab301543def1ada47dd58938dc36d76907f00b2f44"
+          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
         },
         {
           "resource": "repo://apps/records/scope_letters.py",
@@ -178,7 +178,7 @@
       "evidence": [
         {
           "resource": "repo://apps/correspondence/services.py",
-          "version": "repo-file-v1:sha256:ce3e92e4f599829e1cea1d47722581580ab58761cc5ef7e3ee45d553207d1118"
+          "version": "repo-file-v1:sha256:1f7365b14fdadc3acf6b88975851162e291f20cb9a2de6df0cf3125df5ec63e2"
         }
       ]
     },
@@ -188,7 +188,7 @@
       "evidence": [
         {
           "resource": "repo://apps/correspondence/services.py",
-          "version": "repo-file-v1:sha256:ce3e92e4f599829e1cea1d47722581580ab58761cc5ef7e3ee45d553207d1118"
+          "version": "repo-file-v1:sha256:1f7365b14fdadc3acf6b88975851162e291f20cb9a2de6df0cf3125df5ec63e2"
         }
       ]
     },
@@ -255,10 +255,42 @@
           "version": "repo-file-v1:sha256:f59c3cec40cf22dd2af3dd421f85b55ec040a2c7a17667ca99058dab3ad1838a"
         }
       ]
+    },
+    {
+      "id": "claim_8824066a408b401f804668e9faea7ead",
+      "statement": "Estimate letters (the interpretation-and-estimate letter and the informational scope letter) are system-prepared drafts only: the system never approves, queues, or sends them, and estimate revisions and sends are human actions under AGENTS.md rule 6.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/services.py#L1963-L1975",
+          "version": "repo-lines-v1:sha256:629fb2f5877f31ab83aa36abb62368514ac545d239187fcfe39d5a870f65cd46:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ODUwMjhiMThiYTFiN2E0Mzk1YTc1ZGVjN2E1MDg3YTRjYzU3MzBmMzM2NDIyZGU0NjNjYjllOGI1ZmVkMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5MDlhNmNmZDM5NTNkODExZGZiMTI4NTcwMzI2Mzc5YjBkMGQ0N2JmNTc3ZjNiZDczYTdmNzM4OTM1Njc2YmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2OTlhMjc1Yzk5MzdlZGJjZjQxMWY3NmRjMTAwN2ZjNDBjM2FlNmRmYWViZTY2MjQwYjdjNzIzNDBlMjZiNGMifQ"
+        },
+        {
+          "resource": "repo://apps/records/estimate_letters.py#L1-L19",
+          "version": "repo-lines-v1:sha256:cafd88294249b181b0bf957d1b07c851f398ab3161d5c528f2bd3b533134818f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5ZDE4ZGI1ZWIxMWE0NmI3MGFlNzA5MjU3ZmUyMjljY2NkY2E4YmNhYjdmNzUwNzBlZTFkYThjNDRjNDhiNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMzA3N2VmYzg1NjU3ZmYxNjI3ZGExYjMxNTY1ODA5N2ZiOTI3N2IzMDA0MmM4ZTE0YjUyNTcwNTdhYTk2NTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5YWE0MTkzYzU1NzFlODJhOGI3MDQ3ZmZlNGNiMzQyN2JiZDAzZjUyMTg0ZjU4Y2I1MGEyNGEyOTY3NWM4ZDUifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py#L1037-L1100",
+          "version": "repo-lines-v1:sha256:e325213a23b8d984584114ae3ed8474612917a9038696d6f95a899b8d2ed8378:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMDU5NjQzZTA5N2JhNzU3MDY2YzcxNzcyY2M4YTQ4YWM1ZGZlZGQzYjYxMjAyMWM1NjJkMjE2OWJjYmNlYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3MDRhZDc2YjE0MGY1ZTcxODlkNGQ4NGU5NmQ3OTkyYjQzMDU3YWRkOWJmMDBiYzExMjU2ZDU5OWFlOTAxZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4NGM1OTg5ZDlkYzVkNGQ0ZmQwMzhlYjE4MjZkOGNjNDIwY2NkY2VmNWRkYjI2ZTgxNzM0ZmE3MzdlYjMwYmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_92350f2ef9fb461890216feeafea27fe",
+      "statement": "The estimate engine does not set or stop the statutory response clock: estimate_request changes no request status, statutory estimate, or estimated_completion, and reaches no requester; the response period itself is governed by RCW 42.56.520.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/registry.py#L104-L126",
+          "version": "repo-lines-v1:sha256:93b9e9b7647483abafdba40095c20af4badd225106b3f3cc5835bccd49a6b711:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjZDRlNTMzMGFkMzAzZmJlNTczZWY0OWY2NTc1YzA4Nzg0YTNiMWY0NTgwNWRmZmJlMmIwZGU2ZjMzNTg5ZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2OWExMzk3NWMyNTZlYzgzMjBlMjAxNjA4M2M5NmRmNjM3Y2EzZDM1YmViZGUyMzE0YmVlM2E0NzExYjU2Y2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4YTA3NjcyOTZhNmM3NDFiZjUxZmZmMmFjZmU4MjBlOTNhYzQ1Yjk2ZDE2ODk2Y2NiNGM5OWFhNzgxMzIwNzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyZGY0NzYwYmEyMWViM2MzYzkwYmViNDMzMzE1NWQ5YzIzODM4Yzg1MDczODI3N2I1ZDM0MzQ4NWExMWNhNWIifQ"
+        },
+        {
+          "resource": "repo://apps/records/estimates.py#L1-L27",
+          "version": "repo-lines-v1:sha256:b5839819eaa73eef5fe4924d068dc22641aee6dd8d23dec19b39bb82328bf7ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjNDFkOWM5MzM0YmVlNzBkODY1MWIwNGU1YjVhMGZlMjk2NThjZGZjOTkxYjg1YTgxODQ5YzM3Y2MyMjc0ODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiOTE0ZTZlZjljZTUxNDI3MzI3YWI0YjFkOGMzMmQwMjBmOTBhMDc0NzJiZGJmYTQ1NWRmODczYjkxNmQxMGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5YzdhODNmMzk2ZmRlM2IyZjMwZDQ5NjM1ZDAxNmVmODk1NzI3YmViMTcxMWE0YmEzZmUzOTZkYzc0N2M4MDkifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-14T08:21:12.744Z"
   }
 }
