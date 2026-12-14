@@ -135,7 +135,7 @@ describe("cdk-nag rule pack", () => {
     expect(hosting).toBeDefined();
     new CfnSubnet(hosting as Stack, "UnacknowledgedGuardProbe", {
       vpcId: "vpc-00000000000000000",
-      cidrBlock: "10.255.0.0/28",
+      cidrBlock: "192.0.2.0/28",
       mapPublicIpOnLaunch: true,
     });
     expect(() => app.synth({ validateOnSynthesis: true })).toThrow();

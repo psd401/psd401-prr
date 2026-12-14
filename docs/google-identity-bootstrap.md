@@ -1,5 +1,9 @@
 # Google staff identity bootstrap
 
+> Values in angle brackets (`<dev-host>`) stand in for internal names and addresses
+> (standards/22 Part E). This repo is not private, so it keeps no `docs/restricted/`;
+> the values are with each system's owner.
+
 This is the human-run Google bootstrap for production. Terraform creates
 everything Google exposes safely as
 infrastructure. Google does not currently offer a supported Terraform resource
@@ -17,7 +21,7 @@ source control, a developer `.env`, or a GitHub Actions secret.
 
 Production is the only environment. Terraform outputs the production callback
 but cannot inspect the manually managed Google Auth Platform client. The retired
-`dev-prr.psd401.net` site was decommissioned on 2026-10-13: if its origin or
+`<dev-host>` site was decommissioned on 2026-10-13: if its origin or
 callback is still registered on the client, delete it, and never add it back.
 
 Never copy production application data or runtime secrets into a local test

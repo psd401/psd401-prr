@@ -1,5 +1,9 @@
 # AWS production deployment
 
+> Values in angle brackets (`<dev-host>`) stand in for internal names and addresses
+> (standards/22 Part E). This repo is not private, so it keeps no `docs/restricted/`;
+> the values are with each system's owner.
+
 Production is `prr.psd401.net`. Application releases use the existing
 `psd401-prr-prod` CDK stack and no other deployment mechanism.
 
@@ -380,5 +384,5 @@ switches and their history - that is where "deliberately off" is recorded, and
 it distinguishes an intended pause from a fault before anyone touches the
 host.
 
-Production is the only environment; the retired `dev-prr.psd401.net` box was
+Production is the only environment; the retired `<dev-host>` box was
 decommissioned on 2026-10-13.

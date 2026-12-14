@@ -209,7 +209,7 @@ class EmailMetadataParsingTests(TestCase):
             headers=(
                 ("In-Reply-To", "<prior@psd401.net>"),
                 ("Auto-Submitted", "auto-replied"),
-                ("List-Id", "staff-news <news.psd401.net>"),
+                ("List-Id", "staff-news <news.example.net>"),
                 ("Precedence", "bulk"),
             ),
             calendar=True,
@@ -227,7 +227,7 @@ class EmailMetadataParsingTests(TestCase):
         self.assertEqual(metadata.cc_addresses, "counsel@lawfirm.example")
         self.assertEqual(metadata.auto_submitted, "auto-replied")
         self.assertEqual(metadata.precedence, "bulk")
-        self.assertIn("news.psd401.net", metadata.list_id)
+        self.assertIn("news.example.net", metadata.list_id)
         self.assertTrue(metadata.has_calendar_part)
         self.assertIsNotNone(metadata.sent_at)
         self.assertEqual(metadata.sent_at.year, 2026)
@@ -680,7 +680,7 @@ class RecordTagTests(TestCase):
 
     def test_calendar_bulk_and_external_tags_read_stored_facts(self):
         calendar = self._item(email_has_calendar_part=True)
-        bulk = self._item(email_list_id="staff-news <news.psd401.net>")
+        bulk = self._item(email_list_id="staff-news <news.example.net>")
         external = self._item(email_sender_domain="vendor.example")
         internal = self._item(email_sender_domain="psd401.net")
 

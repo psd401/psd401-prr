@@ -13,6 +13,10 @@ The scheduled OpenWiki GitHub Actions workflow refreshes the repository wiki. Do
 
 # AGENTS.md — PSD401 Public Records Request System
 
+> Values in angle brackets (`<dev-host>`) stand in for internal names and addresses
+> (standards/22 Part E). This repo is not private, so it keeps no `docs/restricted/`;
+> the values are with each system's owner.
+
 `CLAUDE.md` imports this file; edit this one.
 
 Public Records Act request management for Peninsula School District No. 401 (WA).
@@ -165,7 +169,7 @@ Production is the sole deployed target (`prr.psd401.net`). After merging to
 `main`, the single CDK deploy command above — documented in
 [`docs/aws-deploy.md`](docs/aws-deploy.md) — is the whole deployment path; do not
 add a step between merge and that command, and do not treat local or CI tests as
-prerequisites. No dev environment (`dev-prr.psd401.net`, decommissioned 2026-10-13).
+prerequisites. No dev environment (`<dev-host>`, decommissioned 2026-10-13).
 
 ## Staff UI rules
 
