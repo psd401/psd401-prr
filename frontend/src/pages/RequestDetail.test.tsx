@@ -665,6 +665,103 @@ describe('RequestDetail', () => {
     )
   })
 
+  describe('stopping a running search', () => {
+    const RUNNING = {
+      id: 'count-run', state: 'running', corpus: 'MAIL', search_scope: 'accounts',
+      terms: '"field project"', custodian_emails: ['superintendent@psd401.net'],
+      date_range_start: '2026-01-01', date_range_end: '2026-06-30',
+      input_sha256: 'f'.repeat(64), trigger: 'manual', requested_by_username: 'officer',
+      collection_task_id: null, collection_task_state: null, collection_task_retryable: false,
+      total_count: null, queried_accounts_count: 1, matching_accounts_count: 1,
+      non_queryable_accounts_count: 0, accounts_with_errors_count: 0,
+      source_counts: [
+        { source: 'mail', label: 'Gmail', state: 'counted', count: 40, reason: '' },
+        { source: 'drive', label: 'Drive', state: 'counting', count: null, reason: '' },
+        { source: 'chat', label: 'Chat', state: 'counting', count: null, reason: '' },
+      ],
+      failure_code: '', failure_detail: '',
+      created_at: '2026-12-14T12:00:00Z', started_at: '2026-12-14T12:00:01Z', completed_at: null,
+    }
+    const STOPPED = {
+      ...RUNNING, state: 'failed', source_counts: [],
+      failure_code: 'stopped_by_officer',
+      failure_detail: 'Search stopped so the terms could be changed.',
+      completed_at: '2026-12-14T12:01:00Z',
+    }
+
+    function stubSearch() {
+      let latest: Record<string, unknown> = RUNNING
+      const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input)
+        if (url === '/api/staff/requests/PRR-2026-0001/') return fakeResponse(DETAIL)
+        if (url.endsWith('/advisory-intent/')) return fakeResponse({ enabled: true, latest: null })
+        if (url.endsWith('/vault-counts/stop/')) {
+          latest = STOPPED
+          return fakeResponse(STOPPED)
+        }
+        if (url.endsWith('/vault-counts/')) {
+          if (init?.method === 'POST') {
+            latest = { ...RUNNING, id: 'count-next', state: 'pending', source_counts: [] }
+            return fakeResponse(latest, 202)
+          }
+          return fakeResponse({ enabled: true, corpus: 'MAIL', latest })
+        }
+        return fakeResponse({ count: 0, next: null, previous: null, results: [] })
+      })
+      vi.stubGlobal('fetch', fetchMock)
+      return fetchMock
+    }
+
+    it('stops the search and keeps the terms the officer is editing', async () => {
+      const fetchMock = stubSearch()
+      const user = userEvent.setup()
+
+      renderScope()
+      await screen.findByText('Vault count in progress…')
+      const query = screen.getByLabelText('Vault search query')
+      expect(query).toHaveValue('"field project"')
+      await user.clear(query)
+      await user.type(query, '"field project" contractor')
+      await user.click(screen.getByRole('button', { name: 'Stop search' }))
+
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/staff/requests/PRR-2026-0001/vault-counts/stop/',
+        expect.objectContaining({ method: 'POST' }),
+      )
+      expect(
+        await screen.findByText('Search stopped. Change the terms and count again.', { selector: 'p' }),
+      ).toBeInTheDocument()
+      // Neither shown as an error nor refilled from the stopped search.
+      expect(screen.queryByText('Search stopped so the terms could be changed.')).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Vault search query')).toHaveValue('"field project" contractor')
+      expect(screen.getByRole('button', { name: 'Count possible items' })).toBeEnabled()
+    })
+
+    it('stops and counts the edited terms in one action', async () => {
+      const fetchMock = stubSearch()
+      const user = userEvent.setup()
+
+      renderScope()
+      await screen.findByText('Vault count in progress…')
+      const query = screen.getByLabelText('Vault search query')
+      await user.clear(query)
+      await user.type(query, '"field project" contractor')
+      await user.click(screen.getByRole('button', { name: 'Stop and count these terms' }))
+
+      await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(
+        '/api/staff/requests/PRR-2026-0001/vault-counts/',
+        expect.objectContaining({ method: 'POST' }),
+      ))
+      const posts = fetchMock.mock.calls
+        .filter(([, init]) => init?.method === 'POST')
+        .map(([url, init]) => [String(url), init?.body ? JSON.parse(String(init.body)).terms : null])
+      expect(posts).toEqual([
+        ['/api/staff/requests/PRR-2026-0001/vault-counts/stop/', null],
+        ['/api/staff/requests/PRR-2026-0001/vault-counts/', '"field project" contractor'],
+      ])
+    })
+  })
+
   it('labels a completed Vault result as possible Gmail messages', async () => {
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)

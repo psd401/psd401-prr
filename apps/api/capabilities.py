@@ -613,6 +613,21 @@ CAPABILITIES = (
         ],
     ),
     _capability(
+        "requests.vault_counts.stop",
+        "Stop the request's running Vault search so its terms can be changed. Deletes its count-only exports and ends any AI scoping waiting on it; holds, exports, and collects nothing.",
+        "POST",
+        "/api/staff/requests/{number}/vault-counts/stop/",
+        ["/requests/:number/scope"],
+        execution="human_confirmation",
+        risk="low",
+        constraints=[
+            "accountable_human_actor",
+            "records_officer_authority",
+            "no_export_or_hold",
+            "append_only_audit",
+        ],
+    ),
+    _capability(
         "requests.vault_collection.start",
         "Create durable Vault collection tasks (one each for Gmail, Drive, and Chat) from the exact reviewed count, then hold named custodians and export into the review queue.",
         "POST",
