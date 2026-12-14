@@ -91,3 +91,27 @@ export function normalizedBox(start: { x: number; y: number }, end: { x: number;
 export function tooSmall(box: NormalizedBox): boolean {
   return box.x1 - box.x0 < 0.005 || box.y1 - box.y0 < 0.005
 }
+
+/** Where a draft box was grabbed: its middle, or one of its eight handles. */
+export type BoxHandle = 'move' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'nw'
+
+const round4 = (value: number) => Number(value.toFixed(4))
+
+/** Slide a box by (dx, dy), stopping at the page edge without changing its size. */
+export function moveBox(box: NormalizedBox, dx: number, dy: number): NormalizedBox {
+  const width = box.x1 - box.x0
+  const height = box.y1 - box.y0
+  const x0 = Math.max(0, Math.min(1 - width, box.x0 + dx))
+  const y0 = Math.max(0, Math.min(1 - height, box.y0 + dy))
+  return { x0: round4(x0), y0: round4(y0), x1: round4(x0 + width), y1: round4(y0 + height) }
+}
+
+/** Drag one side or corner of a box to `point`; the opposite side stays put. */
+export function resizeBox(box: NormalizedBox, handle: BoxHandle, point: { x: number; y: number }): NormalizedBox {
+  let { x0, y0, x1, y1 } = box
+  if (handle.includes('w')) x0 = point.x
+  if (handle.includes('e')) x1 = point.x
+  if (handle.includes('n')) y0 = point.y
+  if (handle.includes('s')) y1 = point.y
+  return normalizedBox({ x: x0, y: y0 }, { x: x1, y: y1 })
+}

@@ -20,6 +20,11 @@ test('reviewer-redact-workspace', async ({ page }) => {
   await expect(surface.getByRole('img')).toBeVisible()
   // The page is large; bring its top into the window before dragging on it.
   await surface.evaluate((node) => node.scrollIntoView({ block: 'start' }))
+  // The record opens on its AI suggestion, which is itself a movable box; set
+  // it aside so this drag draws the person's own redaction.
+  await expect(page.getByRole('button', { name: 'Accept suggestion' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Add redaction' })).toBeVisible()
 
   const box = await surface.boundingBox()
   if (!box) throw new Error('The page preview has no size.')
@@ -27,6 +32,32 @@ test('reviewer-redact-workspace', async ({ page }) => {
   await page.mouse.down()
   await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.15, { steps: 5 })
   await page.mouse.up()
+
+  // A box that landed on the wrong line drags onto the right one, and a corner
+  // stretches it, without starting over.
+  const draft = surface.locator('[data-box-handle="move"]')
+  const drawn = await draft.boundingBox()
+  if (!drawn) throw new Error('The drawn box has no size.')
+  await page.mouse.move(drawn.x + drawn.width / 2, drawn.y + drawn.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(drawn.x + drawn.width / 2, drawn.y + drawn.height / 2 + 60, { steps: 5 })
+  await page.mouse.up()
+  const moved = await draft.boundingBox()
+  expect(moved?.y).toBeCloseTo(drawn.y + 60, 0)
+  expect(moved?.width).toBeCloseTo(drawn.width, 0)
+
+  const corner = await surface.locator('[data-box-handle="se"]').boundingBox()
+  if (!corner) throw new Error('The resize handle has no size.')
+  await page.mouse.move(corner.x + corner.width / 2, corner.y + corner.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(corner.x + corner.width / 2 + 40, corner.y + corner.height / 2 + 20, { steps: 5 })
+  await page.mouse.up()
+  const stretched = await draft.boundingBox()
+  expect(stretched?.width).toBeCloseTo(drawn.width + 40, 0)
+  await page.screenshot({
+    path: path.resolve('../.verification/reviewer-redact-workspace-moved.png'),
+    fullPage: false,
+  })
 
   const basis = page.getByLabel('Legal basis')
   await basis.selectOption({ index: 1 })
