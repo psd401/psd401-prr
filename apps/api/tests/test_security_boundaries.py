@@ -721,14 +721,20 @@ class DependencySecurityAutomationTests(SimpleTestCase):
         self.assertEqual(ignored["django"], [">=6.1"])
         self.assertEqual(ignored["redis"], [">=6.5"])
 
-    def test_only_patch_level_dev_dependency_updates_auto_merge(self):
-        """standards/04 Tier 1 rule 4: nothing else auto-merges.
+    def test_dependabot_auto_merge_calls_the_org_reusable_at_a_tagged_sha(self):
+        """standards/04 Tier 1 rule 4 is enforced by the org reusable.
 
-        The org reusable (PSD401/.github
-        `reusable-dependabot-auto-merge.yml`) owns the rule: the
-        required-status-check gate, the per-commit Dependabot provenance
-        check and the patch-only development-dependency match. This repo owns
-        only the caller, so this test pins what the caller decides.
+        This test pins only what the caller decides: the `pull_request`
+        trigger, deny-by-default permissions with the job's two writes, the
+        Dependabot author check, the reusable at a 40-hex release SHA with
+        its `# vX.Y.Z` tag, and `merge_method: merge`.
+
+        The rule itself (the required-status-check gate, the per-commit
+        Dependabot provenance check and the patch-only development-dependency
+        match) lives in PSD401/.github `reusable-dependabot-auto-merge.yml`
+        and is tested there, at the pinned release, by
+        `scripts/iac/test_reusable_dependabot_auto_merge.py`. A Dependabot
+        pin bump is the only way a different rule reaches this repo.
         """
         text = (
             settings.BASE_DIR / ".github/workflows/dependabot-auto-merge.yml"
@@ -771,6 +777,7 @@ class DependencySecurityAutomationTests(SimpleTestCase):
         self.assertIsNotNone(
             pinned, "auto-merge does not call the org reusable at a tagged SHA"
         )
+        assert pinned is not None  # narrows the Optional for pyright
         self.assertEqual(job["uses"], pinned.group(1))
         # The reusable defaults to squash; this repo merges Dependabot pull
         # requests with a merge commit.
