@@ -32,7 +32,13 @@ SHA-256 before inference. Bedrock receives neutral labels such as
 `attachment 1`, never requester-controlled filenames. PDF, Word, Excel,
 CSV/text, PNG, JPEG, and GIF inputs are supported within the Converse API's
 per-file and count limits; pending, infected, unsupported, and oversized files
-are omitted and make the run's `input_truncated` provenance flag true.
+are omitted and make the run's `input_truncated` provenance flag true. A file
+the sender's mail client labelled generically (`application/octet-stream`, or
+no type) is typed by its filename extension, as records are in
+`apps/records/handling.py`; a specific type always wins over the extension.
+The extension only chooses the format Bedrock is told; the filename itself is
+still never sent. A file whose extension misstates its contents can make the
+provider reject the call, which fails the run rather than proposing without it.
 
 It is off by default. Activation is an Application Admin's decision at
 Configuration > District settings, with a written reason, on top of the
