@@ -3,6 +3,8 @@
 from django.conf import settings
 from django.test import SimpleTestCase
 
+from apps.api.tests.district_hosts import PRODUCTION_HOST, district_hosts
+
 
 class GoogleIdentityTerraformTests(SimpleTestCase):
     def setUp(self):
@@ -26,8 +28,9 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
         self.assertEqual(
             SETTINGS_BY_KEY["PORTAL_BASE_URL"].default, "https://prr.psd401.net"
         )
-        self.assertNotIn("records.psd401.net", settings_source)
-        self.assertNotIn("records.psd401.net", env_example)
+        # No other district host (the retired records portal among them).
+        self.assertLessEqual(district_hosts(settings_source), {PRODUCTION_HOST})
+        self.assertLessEqual(district_hosts(env_example), {PRODUCTION_HOST})
         self.assertIn('resource "google_iam_workload_identity_pool" "aws_runtime"', main)
         self.assertIn('resource "google_iam_workload_identity_pool_provider" "aws_runtime"', main)
         self.assertIn("attribute.aws_role", main)
@@ -49,7 +52,7 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
 
         self.assertIn("application_hosts = {", main)
         self.assertIn('prod = "prr.psd401.net"', main)
-        self.assertNotIn("dev-prr.psd401.net", main)
+        self.assertEqual(district_hosts(main), {PRODUCTION_HOST})
         self.assertIn('variable "aws_runtimes"', variables)
         self.assertIn('contains(["prod"], name)', variables)
         self.assertIn("oidc_callback_urls", outputs)
@@ -68,7 +71,8 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
         readme = (self.root / "README.md").read_text()
 
         self.assertIn('backend "s3"', versions)
-        self.assertIn('bucket       = "psd401-prr-terraform-state-338414773271"', versions)
+        # The account id is checked by shape, not value: this repo is public.
+        self.assertRegex(versions, r'bucket {7}= "psd401-prr-terraform-state-\d{12}"')
         self.assertIn('key          = "google-identity/terraform.tfstate"', versions)
         self.assertIn('region       = "us-west-2"', versions)
         self.assertIn("encrypt      = true", versions)
