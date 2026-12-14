@@ -45,8 +45,11 @@ with a `.msg` extension) is something Bedrock cannot read, so intent sends its
 text instead, as a `txt` document labelled `attachment N` and listed with kind
 `email`. `apps/records/outlook_msg.py` reads it with `olefile` (BSD; the common
 `.msg` libraries are GPL-3.0, which the org dependency review refuses here):
-sender, sent time, subject, and the plain body, or the HTML body as text when
-there is no plain one. The body is cut at 8,000 characters, as case messages
+sent time, subject (flattened to one line and capped at 300 characters, so it
+cannot forge another header line), and the plain body, or the HTML body as text
+when there is no plain one. The sender is not sent: intent needs what the email
+asks, not who sent it, and the requester's identity is kept from the model
+elsewhere too (rule 5). The body is cut at 8,000 characters, as case messages
 are. Attachments inside the email are counted and named as not included; a
 body stored only as compressed rich text is said to be unread; an email the
 reader cannot open is sent as a one-line note saying so. The file may be up to

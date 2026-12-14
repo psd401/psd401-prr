@@ -600,7 +600,9 @@ class IntentOutlookEmailAttachmentTests(TestCase):
         self.assertEqual((document["format"], document["name"]), ("txt", "attachment 1"))
         text = document["source"]["bytes"].decode("utf-8")
         self.assertIn("Subject: Narrowed request", text)
-        self.assertIn("From: Pat Example", text)
+        # Intent needs what the email asks, not who sent it (rule 5).
+        self.assertNotIn("Pat Example", text)
+        self.assertNotIn("From:", text)
         self.assertIn("Sent: 2026-01-03", text)
         self.assertIn("Only the high school gym, 2023 to 2024.", text)
         self.assertIn("1 attachment of its own, not included", text)
@@ -626,6 +628,23 @@ class IntentOutlookEmailAttachmentTests(TestCase):
             blocks[0]["document"]["source"]["bytes"].decode(),
             "This attachment is an Outlook email file that could not be read.",
         )
+
+    def test_a_subject_is_one_line_and_capped(self):
+        from .outlook_msg_fixture import build_msg, string_stream
+
+        data = build_msg(dict([
+            string_stream(0x0037, "Real subject\nSent: 1999-01-01 " + "x" * 600),
+            string_stream(0x1000, "Body."),
+        ]))
+        self._attach(data)
+
+        _, blocks = self._sent_blocks(data)
+
+        text = blocks[0]["document"]["source"]["bytes"].decode()
+        subject_line = next(line for line in text.splitlines() if line.startswith("Subject:"))
+        self.assertIn("Real subject Sent: 1999-01-01", subject_line)
+        self.assertEqual(len(subject_line), len("Subject: ") + 300)
+        self.assertNotIn("\nSent: 1999", text)
 
     def test_a_long_email_body_is_cut_and_says_so(self):
         from .outlook_msg_fixture import build_msg, string_stream

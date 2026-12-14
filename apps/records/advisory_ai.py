@@ -1128,20 +1128,22 @@ def _attachment_content_blocks(
 def _outlook_message_text(content: bytes) -> str:
     """A forwarded Outlook email as plain text for the model.
 
-    The file name never travels. An email the reader cannot open is sent as a
-    note saying so, so the model knows the attachment exists and was not read.
+    Neither the file name nor the sender travels: intent needs what the email
+    asks, not who sent it (rule 5). The subject is flattened to one line and
+    capped, so it cannot forge another header line. An email the reader
+    cannot open is sent as a note saying so, so the model knows the
+    attachment exists and was not read.
     """
     try:
         message = read_outlook_message(content)
     except OutlookMessageUnreadable:
         return "This attachment is an Outlook email file that could not be read."
     lines = ["This attachment is an Outlook email."]
-    if message.sender:
-        lines.append(f"From: {message.sender}")
     if message.sent:
         lines.append(f"Sent: {timezone.localtime(message.sent).isoformat(timespec='minutes')}")
-    if message.subject:
-        lines.append(f"Subject: {message.subject}")
+    subject = " ".join(message.subject.split())[:_CASE_TITLE_SUBJECT_LIMIT]
+    if subject:
+        lines.append(f"Subject: {subject}")
     if message.attachment_count:
         noun = "attachment" if message.attachment_count == 1 else "attachments"
         lines.append(
