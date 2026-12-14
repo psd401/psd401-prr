@@ -415,6 +415,9 @@ export function RequestDetail({
   // receipt date) fill only untouched fields, so an edit -- including
   // clearing a field -- is never overwritten when a reading arrives later.
   const vaultTouched = useRef({ start: false, end: false, custodians: false })
+  // The search the form was last filled from. A running search is checked
+  // every 2 seconds; refilling on each check would undo the officer's edits.
+  const vaultFilledFrom = useRef<string | null>(null)
   const [vaultCollectionOpen, setVaultCollectionOpen] = useState(false)
   const [vaultCollectionConfirmed, setVaultCollectionConfirmed] = useState(false)
   const [vaultCollectionState, setVaultCollectionState] = useState<string | null>(null)
@@ -463,11 +466,14 @@ export function RequestDetail({
 
   useEffect(() => {
     if (latestVaultCount) {
-      setVaultTerms(latestVaultCount.terms)
-      setVaultSearchScope(latestVaultCount.search_scope)
-      setVaultCustodians(latestVaultCount.custodian_emails.join('\n'))
-      setVaultStartDate(latestVaultCount.date_range_start ?? '')
-      setVaultEndDate(latestVaultCount.date_range_end ?? '')
+      if (vaultFilledFrom.current !== latestVaultCount.id) {
+        vaultFilledFrom.current = latestVaultCount.id
+        setVaultTerms(latestVaultCount.terms)
+        setVaultSearchScope(latestVaultCount.search_scope)
+        setVaultCustodians(latestVaultCount.custodian_emails.join('\n'))
+        setVaultStartDate(latestVaultCount.date_range_start ?? '')
+        setVaultEndDate(latestVaultCount.date_range_end ?? '')
+      }
       setVaultCollectionState(latestVaultCount.collection_task_state)
       setVaultCollectionRetryable(latestVaultCount.collection_task_retryable)
       return
@@ -543,6 +549,20 @@ export function RequestDetail({
     },
     onError: (error) => toast('error', error.message),
   })
+
+  // Gmail comes back in seconds, but a search runs until Drive and Chat
+  // finish (up to four hours). Stopping it frees the request to search again.
+  const stopVaultCount = useMutation({
+    mutationFn: () => api<VaultCountRun>(
+      `/api/staff/requests/${number}/vault-counts/stop/`,
+      { method: 'POST' },
+    ),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['vault-counts', number] })
+      qc.invalidateQueries({ queryKey: ['scoping', number] })
+    },
+  })
+  const vaultCountRunning = ['pending', 'running'].includes(latestVaultCount?.state ?? '')
 
   const startVaultCollection = useMutation({
     mutationFn: () => api<CollectionTask>(
@@ -1311,7 +1331,13 @@ export function RequestDetail({
               className="mt-4 space-y-4"
               onSubmit={(event) => {
                 event.preventDefault()
-                requestVaultCount.mutate()
+                if (vaultCountRunning) {
+                  // A search that finished just now cannot be stopped; count
+                  // anyway. Any other refusal surfaces from the count itself.
+                  stopVaultCount.mutate(undefined, { onSettled: () => requestVaultCount.mutate() })
+                } else {
+                  requestVaultCount.mutate()
+                }
               }}
             >
               <Field
@@ -1414,22 +1440,44 @@ export function RequestDetail({
                 disabled={
                   !vaultCounts.data?.enabled
                   || requestVaultCount.isPending
+                  || stopVaultCount.isPending
                   || !vaultTerms.trim()
                   || (vaultSearchScope === 'accounts' && !vaultCustodians.trim())
-                  || ['pending', 'running'].includes(vaultCounts.data?.latest?.state ?? '')
                 }
               >
-                {requestVaultCount.isPending ? 'Queueing…' : 'Count possible items'}
+                {requestVaultCount.isPending || stopVaultCount.isPending
+                  ? 'Queueing…'
+                  : vaultCountRunning ? 'Stop and count these terms' : 'Count possible items'}
               </Button>
             </form>
             {requestVaultCount.isError && <ErrorNote error={requestVaultCount.error} />}
             {['pending', 'running'].includes(vaultCounts.data?.latest?.state ?? '') && (
               <div className="mt-4">
-                <p className="text-sm text-ink-muted">Vault count in progress…</p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="text-sm text-ink-muted">Vault count in progress…</p>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={stopVaultCount.isPending}
+                    onClick={() => stopVaultCount.mutate(undefined, {
+                      onSuccess: () => toast('success', 'Search stopped. Change the terms and count again.'),
+                      onError: (error) => toast('error', error.message),
+                    })}
+                  >
+                    {stopVaultCount.isPending ? 'Stopping…' : 'Stop search'}
+                  </Button>
+                </div>
                 <VaultSourceCounts rows={vaultCounts.data?.latest?.source_counts} />
               </div>
             )}
-            {vaultCounts.data?.latest?.state === 'failed' && (
+            {vaultCounts.data?.latest?.state === 'failed'
+              && vaultCounts.data.latest.failure_code === 'stopped_by_officer' && (
+              <p className="mt-4 text-sm text-ink-muted">
+                Search stopped. Change the terms and count again.
+              </p>
+            )}
+            {vaultCounts.data?.latest?.state === 'failed'
+              && vaultCounts.data.latest.failure_code !== 'stopped_by_officer' && (
               <p className="mt-4 text-sm text-danger-ink">
                 {vaultCounts.data.latest.failure_detail}
               </p>

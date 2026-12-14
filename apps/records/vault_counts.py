@@ -54,9 +54,11 @@ _SETTLED = {COUNTED, UNAVAILABLE}
 #: supported" for DRIVE and HANGOUTS_CHAT, so those use a count-only export.
 COUNT_METHODS = {"mail": "count", "drive": "export", "chat": "export"}
 #: How long a count-only export may run before its source is reported
-#: unavailable. The request accepts no new count while one is running, so
-#: this is also the longest an officer waits to count again.
+#: unavailable. The request accepts no new count while one is running; an
+#: officer who wants to change the terms sooner stops it (stop_vault_count).
 COUNT_EXPORT_TIMEOUT = dt.timedelta(hours=4)
+#: ``failure_code`` of a search an officer stopped to change its terms.
+STOPPED_BY_OFFICER = "stopped_by_officer"
 
 _ITEM_NOUNS = {
     "mail": "Gmail messages",
@@ -492,30 +494,37 @@ def start_vault_count(run_id) -> bool:
         )
         return True
 
-    run.state = VaultCountRun.State.RUNNING
-    run.vault_matter_id = matter_id
-    run.operation_name = operation_name
-    run.started_at = timezone.now()
-    run.save(
-        update_fields=[
-            "state",
-            "vault_matter_id",
-            "operation_name",
-            "started_at",
-        ]
-    )
-    audit(
-        "vault.count.started",
-        target=run.request.number,
-        actor=run.requested_by,
-        run_id=str(run.pk),
-        input_sha256=run.input_sha256,
-        search_scope=run.search_scope,
-        sources=run_sources(run),
-    )
-    _start_other_sources(run)
-    if operation.get("done"):
-        return _apply_operation(run, operation)
+    with transaction.atomic():
+        # An officer may stop the search while Gmail's count was starting
+        # (stop_vault_count). Re-read under the lock: a stopped search stays
+        # stopped and starts no Drive or Chat export.
+        locked = VaultCountRun.objects.select_for_update().only("state").get(pk=run.pk)
+        if locked.state != VaultCountRun.State.PENDING:
+            return True
+        run.state = VaultCountRun.State.RUNNING
+        run.vault_matter_id = matter_id
+        run.operation_name = operation_name
+        run.started_at = timezone.now()
+        run.save(
+            update_fields=[
+                "state",
+                "vault_matter_id",
+                "operation_name",
+                "started_at",
+            ]
+        )
+        audit(
+            "vault.count.started",
+            target=run.request.number,
+            actor=run.requested_by,
+            run_id=str(run.pk),
+            input_sha256=run.input_sha256,
+            search_scope=run.search_scope,
+            sources=run_sources(run),
+        )
+        _start_other_sources(run)
+        if operation.get("done"):
+            return _apply_operation(run, operation)
     return False
 
 
@@ -992,3 +1001,55 @@ def fail_vault_count(run_id, *, code: str, detail: str) -> None:
         }
         run.save(update_fields=["source_counts"])
     _scoping_count_finished(run)
+
+
+def stop_vault_count(request_id, *, actor) -> VaultCountRun:
+    """Stop the request's running search so an officer can change its terms.
+
+    Gmail's count comes back in seconds, but the search runs until Drive and
+    Chat finish their count-only exports (up to ``COUNT_EXPORT_TIMEOUT``), and
+    a request runs one search at a time. Stopping ends the search as failed
+    with ``STOPPED_BY_OFFICER``, deletes its count-only exports, and ends any
+    AI scoping session waiting on it, so the AI does not search again. It
+    holds, exports, and collects nothing; a stopped search is never collected.
+    """
+    from .models import ScopeIteration, ScopingSession
+    from .scoping import _finish
+
+    if actor is None:
+        raise ValidationError("Stopping a search requires an accountable officer.")
+    with transaction.atomic():
+        prr = PublicRecordsRequest.objects.select_for_update().get(pk=request_id)
+        run = (
+            VaultCountRun.objects.select_for_update()
+            .filter(
+                request=prr,
+                state__in={VaultCountRun.State.PENDING, VaultCountRun.State.RUNNING},
+            )
+            .first()
+        )
+        if run is None:
+            raise ValidationError("No search is running for this request; it may have just finished.")
+        session_ids = ScopeIteration.objects.filter(count_run=run).values_list(
+            "session_id", flat=True,
+        )
+        for session in ScopingSession.objects.select_for_update().filter(
+            pk__in=list(session_ids), state=ScopingSession.State.RUNNING,
+        ):
+            # Failed, not complete: a complete automatic session may be
+            # collected under trust mode auto, and a stop must never be.
+            _finish(session, ScopingSession.State.FAILED, "Stopped by an officer to change the search.")
+        audit(
+            "vault.count.stopped",
+            target=prr.number,
+            actor=actor,
+            run_id=str(run.pk),
+            input_sha256=run.input_sha256,
+        )
+        fail_vault_count(
+            run.pk,
+            code=STOPPED_BY_OFFICER,
+            detail="Search stopped so the terms could be changed.",
+        )
+    run.refresh_from_db()
+    return run

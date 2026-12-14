@@ -56,6 +56,7 @@ from .vault_counts import (
     proposal_date_range,
     request_vault_count,
     source_count_summary,
+    stop_vault_count,
     vault_count_enabled,
     vault_query_from_intent,
 )
@@ -183,6 +184,12 @@ def rerun_scoping(request: PublicRecordsRequest, *, actor, reason: str):
     )
     if intent is None:
         raise ValidationError("Scoping starts from a completed intent proposal; run one first.")
+    if VaultCountRun.objects.filter(
+        request=request,
+        state__in={VaultCountRun.State.PENDING, VaultCountRun.State.RUNNING},
+    ).exists():
+        # One search runs at a time; the re-run replaces the running one.
+        stop_vault_count(request.pk, actor=actor)
     ScopingSession.objects.filter(
         request=request, state=ScopingSession.State.RUNNING,
     ).update(

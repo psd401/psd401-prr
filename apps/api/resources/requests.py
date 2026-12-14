@@ -135,6 +135,7 @@ from apps.records.vault_collections import queue_vault_collection
 from apps.records.vault_counts import (
     VaultCountAlreadyRunning,
     request_vault_count,
+    stop_vault_count,
     vault_count_enabled,
 )
 from apps.work_queue.models import WorkItem, WorkItemEvent, WorkItemReceipt
@@ -1596,6 +1597,7 @@ class RequestsViewSet(
         # Sending it is approve_and_send, which is the officer's too.
         "estimate_letter": {StaffRole.RECORDS_OFFICER},
         "vault_counts": {StaffRole.RECORDS_OFFICER},
+        "vault_counts_stop": {StaffRole.RECORDS_OFFICER},
         "scoping": {StaffRole.RECORDS_OFFICER},
         "rescope": {StaffRole.RECORDS_OFFICER},
         "release_package": {StaffRole.RECORDS_OFFICER},
@@ -3422,6 +3424,18 @@ class RequestsViewSet(
             VaultCountRunSerializer(run).data,
             status=status.HTTP_202_ACCEPTED,
         )
+
+    @extend_schema(request=None, responses={200: VaultCountRunSerializer})
+    @action(detail=True, methods=["post"], url_path="vault-counts/stop")
+    def vault_counts_stop(self, request, number=None):
+        """Stop the running search so its terms can be changed. Counts,
+        holds, and collects nothing; the stopped search is never collected."""
+        prr = self.get_object()
+        try:
+            run = stop_vault_count(prr.pk, actor=request.user)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from exc
+        return Response(VaultCountRunSerializer(run).data)
 
     @extend_schema(
         request=VaultCollectionRequestSerializer,
