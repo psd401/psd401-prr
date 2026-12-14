@@ -40,6 +40,23 @@ The extension only chooses the format Bedrock is told; the filename itself is
 still never sent. A file whose extension misstates its contents can make the
 provider reject the call, which fails the run rather than proposing without it.
 
+An Outlook `.msg` email (type `application/vnd.ms-outlook`, or a generic type
+with a `.msg` extension) is something Bedrock cannot read, so intent sends its
+text instead, as a `txt` document labelled `attachment N` and listed with kind
+`email`. `apps/records/outlook_msg.py` reads it with `olefile` (BSD; the common
+`.msg` libraries are GPL-3.0, which the org dependency review refuses here):
+sent time, subject (flattened to one line and capped at 300 characters, so it
+cannot forge another header line), and the plain body, or the HTML body as text
+when there is no plain one. The sender is not sent: intent needs what the email
+asks, not who sent it, and the requester's identity is kept from the model
+elsewhere too (rule 5). The body is cut at 8,000 characters, as case messages
+are. Attachments inside the email are counted and named as not included; a
+body stored only as compressed rich text is said to be unread; an email the
+reader cannot open is sent as a one-line note saying so. The file may be up to
+25 MB, since only its text travels, and it uses one of the five document slots.
+Record previews of `.msg` files are unchanged
+([record-formats.md](record-formats.md)).
+
 It is off by default. Activation is an Application Admin's decision at
 Configuration > District settings, with a written reason, on top of the
 retained production approvals below; deployment overlays supply neither
