@@ -284,3 +284,44 @@ class DerivativeTests(TestCase):
         # Retryable, because installing the converter later should fix it --
         # unlike a format nothing will ever render.
         self.assertEqual(built.derivative_state, RecordItem.DerivativeState.FAILED)
+
+
+class RequeueDeclinedOutlookMessagesTests(TestCase):
+    """Records declined before the .msg reader existed are queued again, so
+    the ten-minute retry job renders them; nothing else is touched."""
+
+    def test_only_declined_msg_records_without_a_rendition_are_requeued(self):
+        import importlib
+
+        from django.apps import apps as live_apps
+
+        requester = Requester.objects.create(name="R", email="r@example.org")
+        request = PublicRecordsRequest.objects.create(
+            requester=requester, description="d", received_at=timezone.now()
+        )
+
+        def item(name, state, key=""):
+            return RecordItem.objects.create(
+                request=request, original_filename=name,
+                content_type="application/octet-stream",
+                source_system="nextrequest_legacy",
+                storage_key=f"records/{name}", sha256="a" * 64, content_length=1,
+                derivative_state=state, derivative_storage_key=key,
+                derivative_detail="Outlook .msg files need a dedicated parser.",
+            )
+
+        declined = item("Mail.MSG", RecordItem.DerivativeState.UNSUPPORTED)
+        other = item("clip.swf", RecordItem.DerivativeState.UNSUPPORTED)
+        ready = item("done.msg", RecordItem.DerivativeState.READY, key="derivatives/x.pdf")
+
+        migration = importlib.import_module(
+            "apps.records.migrations.0068_requeue_declined_outlook_messages"
+        )
+        migration.requeue(live_apps, None)
+
+        for row in (declined, other, ready):
+            row.refresh_from_db()
+        self.assertEqual(declined.derivative_state, RecordItem.DerivativeState.PENDING)
+        self.assertEqual(declined.derivative_detail, "")
+        self.assertEqual(other.derivative_state, RecordItem.DerivativeState.UNSUPPORTED)
+        self.assertEqual(ready.derivative_state, RecordItem.DerivativeState.READY)
