@@ -133,6 +133,23 @@ _REQUEST_INTENT_OPTIONAL = frozenset(
     {"short_title", "custodians", "sender_domains", "exclude_senders", "scope_rationale"}
 )
 
+#: Request-intent output limits. The validator enforces them and the
+#: instruction states them from these same names, so the two cannot drift:
+#: one value over any limit discards the whole answer.
+_INTENT_SUMMARY_MAX = 1000
+_REQUIRED_TERMS_MAX = 5
+_SEARCH_TERMS_MAX = 19
+_SEARCH_TERM_MAX_LENGTH = 200
+_SYSTEM_SLUGS_MAX = 20
+_SYSTEM_SLUG_MAX_LENGTH = 100
+_CLARIFICATION_QUESTIONS_MAX = 10
+_CLARIFICATION_QUESTION_MAX_LENGTH = 500
+_NARROWING_TERMS_MAX = 10
+_NARROWING_RATIONALE_MAX = 500
+_SCOPE_SENDER_LIMITS = {"custodians": 20, "sender_domains": 10, "exclude_senders": 30}
+_ADDRESS_MAX_LENGTH = 254
+_SCOPE_RATIONALE_MAX = 1000
+
 #: Not an AdvisoryRun kind: the scope-refinement step of iterative scoping
 #: (#36) calls the model with its own output contract and records its answer
 #: on the ScopeIteration it produces.
@@ -150,9 +167,12 @@ def _validated_scope_fields(source: dict[str, Any]) -> dict[str, Any]:
     """
     out: dict[str, Any] = {}
     shapes = (
-        ("custodians", 20, lambda v: bool(_EMAIL.match(v))),
-        ("sender_domains", 10, lambda v: bool(_DOMAIN.match(v))),
-        ("exclude_senders", 30, lambda v: bool(_EMAIL.match(v) or _DOMAIN.match(v))),
+        ("custodians", _SCOPE_SENDER_LIMITS["custodians"],
+         lambda v: bool(_EMAIL.match(v))),
+        ("sender_domains", _SCOPE_SENDER_LIMITS["sender_domains"],
+         lambda v: bool(_DOMAIN.match(v))),
+        ("exclude_senders", _SCOPE_SENDER_LIMITS["exclude_senders"],
+         lambda v: bool(_EMAIL.match(v) or _DOMAIN.match(v))),
     )
     for key, maximum, valid in shapes:
         if key not in source:
@@ -160,7 +180,8 @@ def _validated_scope_fields(source: dict[str, Any]) -> dict[str, Any]:
         values = [
             value.lower()
             for value in _bounded_string_list(
-                source[key], field=key, maximum_items=maximum, maximum_length=254,
+                source[key], field=key, maximum_items=maximum,
+                maximum_length=_ADDRESS_MAX_LENGTH,
             )
         ]
         if not all(valid(value) for value in values):
@@ -168,7 +189,8 @@ def _validated_scope_fields(source: dict[str, Any]) -> dict[str, Any]:
         out[key] = list(dict.fromkeys(values))
     if "scope_rationale" in source:
         out["scope_rationale"] = _bounded_string(
-            source["scope_rationale"], field="scope_rationale", maximum=1000,
+            source["scope_rationale"], field="scope_rationale",
+            maximum=_SCOPE_RATIONALE_MAX,
         )
     return out
 
@@ -188,11 +210,15 @@ def validate_scope_refinement(raw: Any) -> dict[str, Any]:
         "reason": _bounded_string(raw["reason"], field="reason", maximum=1000),
     }
     if raw["decision"] == "refine":
-        for key, maximum in (("required_search_terms", 5), ("search_terms", 19)):
+        for key, maximum in (
+            ("required_search_terms", _REQUIRED_TERMS_MAX),
+            ("search_terms", _SEARCH_TERMS_MAX),
+        ):
             if key not in raw:
                 raise AdvisoryOutputInvalid(f"A refined scope needs {key}.")
             result[key] = _bounded_string_list(
-                raw[key], field=key, maximum_items=maximum, maximum_length=200,
+                raw[key], field=key, maximum_items=maximum,
+                maximum_length=_SEARCH_TERM_MAX_LENGTH,
             )
         if not (result["required_search_terms"] or result["search_terms"]):
             # Senders alone are not a search for what the request asked.
@@ -1601,8 +1627,8 @@ def _validated_narrowing_options(value) -> list[dict[str, Any]]:
         terms = _bounded_string_list(
             option["terms"],
             field="narrowing_options.terms",
-            maximum_items=10,
-            maximum_length=200,
+            maximum_items=_NARROWING_TERMS_MAX,
+            maximum_length=_SEARCH_TERM_MAX_LENGTH,
         )
         if not terms:
             continue
@@ -1612,7 +1638,7 @@ def _validated_narrowing_options(value) -> list[dict[str, Any]]:
                 "rationale": _bounded_string(
                     option["rationale"],
                     field="narrowing_options.rationale",
-                    maximum=500,
+                    maximum=_NARROWING_RATIONALE_MAX,
                 ),
             }
         )
@@ -1802,8 +1828,8 @@ def _validate_proposal(
     slugs = _bounded_string_list(
         proposal["record_system_slugs"],
         field="record_system_slugs",
-        maximum_items=20,
-        maximum_length=100,
+        maximum_items=_SYSTEM_SLUGS_MAX,
+        maximum_length=_SYSTEM_SLUG_MAX_LENGTH,
     )
     valid_slugs = set(
         RecordSystem.objects.filter(active=True, slug__in=slugs).values_list("slug", flat=True)
@@ -1819,25 +1845,27 @@ def _validate_proposal(
     if not set(flags).issubset(_COMPLEXITY_FLAGS):
         raise AdvisoryOutputInvalid("The model proposed an unknown complexity flag.")
     validated = {
-        "summary": _bounded_string(proposal["summary"], field="summary", maximum=1000),
+        "summary": _bounded_string(
+            proposal["summary"], field="summary", maximum=_INTENT_SUMMARY_MAX
+        ),
         "required_search_terms": _bounded_string_list(
             proposal["required_search_terms"],
             field="required_search_terms",
-            maximum_items=5,
-            maximum_length=200,
+            maximum_items=_REQUIRED_TERMS_MAX,
+            maximum_length=_SEARCH_TERM_MAX_LENGTH,
         ),
         "search_terms": _bounded_string_list(
             proposal["search_terms"],
             field="search_terms",
-            maximum_items=19,
-            maximum_length=200,
+            maximum_items=_SEARCH_TERMS_MAX,
+            maximum_length=_SEARCH_TERM_MAX_LENGTH,
         ),
         "record_system_slugs": slugs,
         "clarification_questions": _bounded_string_list(
             proposal["clarification_questions"],
             field="clarification_questions",
-            maximum_items=10,
-            maximum_length=500,
+            maximum_items=_CLARIFICATION_QUESTIONS_MAX,
+            maximum_length=_CLARIFICATION_QUESTION_MAX_LENGTH,
         ),
         "complexity_flags": flags,
         "date_range": date_range,
@@ -1930,19 +1958,29 @@ def _advisory_system_message(kind: str) -> str:
             "AND anchors. Put topical categories and synonyms in search_terms as "
             "alternatives for one parenthesized OR group; never make a required name "
             "optional by placing it in that group. Do not repeat anchors among the "
-            "alternatives, do not invent an anchor, and return at most 5 "
-            "required_search_terms and at most 19 search_terms. An anchor is "
+            "alternatives, do not invent an anchor, and return at most "
+            f"{_REQUIRED_TERMS_MAX} required_search_terms and at most "
+            f"{_SEARCH_TERMS_MAX} search_terms. An anchor is "
             "only what every responsive record must contain; places, topics, "
             "and kinds of event are alternatives, not anchors. "
             "Every limit is checked and an answer over any of them is "
-            "discarded whole: summary is at most 1000 characters (two or "
-            "three plain sentences); each search term is at most 200 "
-            "characters; at most 20 record_system_slugs; at most 10 "
-            "clarification_questions, each at most 500 characters; each "
-            "narrowing option has at most 10 terms, each at most 200 "
-            "characters, and its rationale at most 500 characters; at most "
-            "20 custodians, at most 10 sender_domains, and at most 30 "
-            "exclude_senders; scope_rationale is at most 1000 characters. "
+            f"discarded whole: summary is at most {_INTENT_SUMMARY_MAX} "
+            "characters (two or three plain sentences); each search term is "
+            f"at most {_SEARCH_TERM_MAX_LENGTH} characters; at most "
+            f"{_SYSTEM_SLUGS_MAX} record_system_slugs, each at most "
+            f"{_SYSTEM_SLUG_MAX_LENGTH} characters; at most "
+            f"{_CLARIFICATION_QUESTIONS_MAX} clarification_questions, each at "
+            f"most {_CLARIFICATION_QUESTION_MAX_LENGTH} characters; each "
+            f"narrowing option has at most {_NARROWING_TERMS_MAX} terms, each "
+            f"at most {_SEARCH_TERM_MAX_LENGTH} characters, and its rationale "
+            f"at most {_NARROWING_RATIONALE_MAX} characters; "
+            + ", ".join(
+                f"at most {maximum} {field}"
+                for field, maximum in _SCOPE_SENDER_LIMITS.items()
+            )
+            + f", each address or domain at most {_ADDRESS_MAX_LENGTH} "
+            "characters; scope_rationale is at most "
+            f"{_SCOPE_RATIONALE_MAX} characters. "
             "The supplied request_received_date is the date the district received "
             "the request; only records already in existence on that date can be "
             "responsive, so never propose terms that reach past it. Set "
