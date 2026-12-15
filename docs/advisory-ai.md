@@ -110,6 +110,13 @@ literally (a term cannot become a Vault operator), and cannot hold, export, or
 reveal content. A separate volume cap, for either channel, was considered and
 declined.
 
+Accepted risk (CIO decision, 2026-12-14): the `asks_for_records` gate trusts
+the model's own answer. A model that answers `true` for a status follow-up
+still starts the count. Requiring a required search term, or terms found in the
+request's own text, before an unattended count was considered and declined:
+the text check would not have caught either follow-up that prompted the gate,
+and an anchor requirement would also stop counts on topic-only requests.
+
 A scope-conversation letter states a count the officer types. It is not tied
 to a count run, and a mismatch never blocks sending. When the number differs
 from the request's latest completed count, or a count is still running, the
