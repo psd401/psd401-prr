@@ -1,7 +1,7 @@
 // ABOUTME: The Redact tab's workspace: the case's responsive records beside a
 // ABOUTME: large page to draw on, the basis remembered, keys to move and add.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { api, unwrap, type Page } from '../api/client'
 import {
@@ -22,9 +22,6 @@ import {
 } from '../ui'
 import { RecordHandlingPanel, type HandledRecord } from './RecordHandlingPanel'
 import {
-  normalizedBox,
-  pointerPosition,
-  tooSmall,
   type Exemption,
   type NormalizedBox,
   type PreviewMetadata,
@@ -32,6 +29,7 @@ import {
   type RedactionProposal,
 } from './redactionCanvas'
 import { Region } from './RedactionRegion'
+import { useBoxEditor } from './useBoxEditor'
 
 interface RedactRecord extends HandledRecord {
   redaction_count: number
@@ -79,7 +77,6 @@ export function RedactWorkspace({ number }: { number: string }) {
   const [params, setParams] = useSearchParams()
   const [pageNumber, setPageNumber] = useState(1)
   const [zoom, setZoom] = useState(100)
-  const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null)
   const [draftBox, setDraftBox] = useState<NormalizedBox | null>(null)
   const [basis, setBasis] = useState(rememberedBasis)
   const [explanation, setExplanation] = useState('')
@@ -93,6 +90,17 @@ export function RedactWorkspace({ number }: { number: string }) {
   // Open the next AI box only when a record is opened or a suggestion was just
   // decided, never after paging, so the arrows never snap back to a box.
   const [autoOpen, setAutoOpen] = useState(true)
+  // Drawing a fresh box makes it the person's own redaction; moving or
+  // resizing the draft, AI suggestion included, keeps what it was.
+  const boxEditor = useBoxEditor({
+    draftBox,
+    setDraftBox,
+    onDraw: () => {
+      setProposalId(null)
+      setRejectReason('')
+    },
+  })
+  const { stopDragging } = boxEditor
 
   const list = useQuery({
     queryKey: ['record-items', 'redact', number],
@@ -145,11 +153,11 @@ export function RedactWorkspace({ number }: { number: string }) {
   const clearDraft = useCallback(() => {
     if (proposalId) setPassed((ids) => (ids.includes(proposalId) ? ids : [...ids, proposalId]))
     setDraftBox(null)
-    setDragStart(null)
+    stopDragging()
     setProposalId(null)
     setRejectReason('')
     setExplanation('')
-  }, [proposalId])
+  }, [proposalId, stopDragging])
 
   const select = useCallback((nextIndex: number) => {
     const next = records[nextIndex]
@@ -159,13 +167,13 @@ export function RedactWorkspace({ number }: { number: string }) {
     setParams(updated, { replace: true })
     setPageNumber(1)
     setDraftBox(null)
-    setDragStart(null)
+    stopDragging()
     setProposalId(null)
     setRejectReason('')
     setExplanation('')
     setRemoveTarget(null)
     setAutoOpen(true)
-  }, [params, records, setParams])
+  }, [params, records, setParams, stopDragging])
 
   function refresh() {
     qc.invalidateQueries({ queryKey: ['redactions', recordId] })
@@ -311,36 +319,9 @@ export function RedactWorkspace({ number }: { number: string }) {
     // Consumed even when a box is already in hand, so a later page turn or
     // Esc never opens a suggestion the person did not come back for.
     setAutoOpen(false)
-    if (proposalId || draftBox || dragStart || !nextSuggestion) return
+    if (proposalId || draftBox || boxEditor.dragging || !nextSuggestion) return
     takeSuggestion(nextSuggestion)
-  }, [advisory.isSuccess, autoOpen, draftBox, dragStart, nextSuggestion, proposalId])
-
-  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    // Captured so a release outside the page still ends the drag here.
-    event.currentTarget.setPointerCapture?.(event.pointerId)
-    const start = pointerPosition(event)
-    setProposalId(null)
-    setRejectReason('')
-    setDragStart(start)
-    setDraftBox(normalizedBox(start, start))
-  }
-
-  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!dragStart) return
-    if (event.buttons === 0) {
-      // The button came up somewhere the page never heard about.
-      setDragStart(null)
-      return
-    }
-    setDraftBox(normalizedBox(dragStart, pointerPosition(event)))
-  }
-
-  function onPointerUp(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!dragStart) return
-    const box = normalizedBox(dragStart, pointerPosition(event))
-    setDragStart(null)
-    setDraftBox(tooSmall(box) ? null : box)
-  }
+  }, [advisory.isSuccess, autoOpen, draftBox, boxEditor.dragging, nextSuggestion, proposalId])
 
   function takeSuggestion(proposal: RedactionProposal) {
     setProposalId(proposal.id)
@@ -461,10 +442,7 @@ export function RedactWorkspace({ number }: { number: string }) {
               aria-label={`Draw redactions on page ${pageNumber}`}
               className="relative mx-auto cursor-crosshair touch-none bg-surface-raised shadow-sm"
               style={{ width: `${zoom}%` }}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
-              onPointerCancel={() => { setDragStart(null); setDraftBox(null) }}
+              {...boxEditor.handlers}
             >
               <img
                 draggable={false}
@@ -474,13 +452,14 @@ export function RedactWorkspace({ number }: { number: string }) {
               />
               {onPage.map((row) => <Region key={row.id} box={row} />)}
               {suggestionsOnPage.map((row) => <Region key={row.id} box={row} proposal />)}
-              {draftBox && <Region box={draftBox} draft />}
+              {draftBox && <Region box={draftBox} draft editable />}
             </div>
           </div>
         )}
         {drawable && (
           <p className="text-xs text-ink-muted">
-            Drag over what to hide. Amber is your draft, black is saved, blue is suggested.
+            Drag over what to hide; drag the amber box to move it, or its corners to resize.
+            Amber is your draft, black is saved, blue is suggested.
             ← → turn pages · Enter adds · Esc clears.
           </p>
         )}

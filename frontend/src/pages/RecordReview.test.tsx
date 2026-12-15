@@ -54,6 +54,87 @@ const baseItem = {
   created_at: '2026-08-01T12:00:00Z',
 }
 
+function stubProposalFetch() {
+  const responsive = { ...baseItem, review_state: 'responsive', reviewed_by_username: 'reviewer' }
+  const proposal = {
+    id: '22222222-2222-4222-8222-222222222222',
+    advisory_run: '33333333-3333-4333-8333-333333333333',
+    record_item: baseItem.id,
+    page_number: 1,
+    x0: 0.1,
+    y0: 0.2,
+    x1: 0.4,
+    y1: 0.3,
+    exemption: 9,
+    citation: '20 U.S.C. § 1232g',
+    exemption_name: 'FERPA education records',
+    requires_second_review: true,
+    confidence: 0.91,
+    rationale: 'Possible student identifier.',
+    source_span_ids: ['p1s1'],
+    source_text_sha256: 'b'.repeat(64),
+    created_at: '2026-08-01T12:00:00Z',
+    decision: null,
+  }
+  let accepted = false
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input)
+    if (url === '/api/staff/record-items/') return response(page([responsive]))
+    if (url.endsWith('/preview-metadata/')) return response({ page_count: 1 })
+    if (url.startsWith('/api/staff/exemptions/')) return response(page([
+      {
+        id: 9,
+        citation: '20 U.S.C. § 1232g',
+        short_name: 'FERPA education records',
+        requires_second_review: true,
+        active: true,
+      },
+    ]))
+    if (url === `/api/staff/redactions/?record_item=${baseItem.id}`) return response(page([]))
+    if (url.endsWith('/advisory-responsiveness/')) return response({ enabled: true, latest: null })
+    if (url.endsWith('/advisory-redactions/')) return response({
+      enabled: true,
+      latest: {
+        id: proposal.advisory_run,
+        state: 'complete',
+        model_identifier: 'approved-model-v1',
+        input_sha256: 'c'.repeat(64),
+        input_truncated: false,
+        applied: false,
+        proposal: { candidate_count: 1, page_count: 1 },
+        failure_detail: '',
+      },
+      proposals: accepted ? [{
+        ...proposal,
+        decision: {
+          outcome: 'accepted',
+          decided_by_username: 'reviewer',
+          reason: '',
+          redaction: 12,
+          decided_at: '2026-08-01T13:00:00Z',
+        },
+      }] : [proposal],
+    })
+    if (url.endsWith(`/redaction-proposals/${proposal.id}/accept/`)) {
+      const body = JSON.parse(String(init?.body))
+      expect(body).toEqual({
+        page_number: 1,
+        x0: 0.1,
+        y0: 0.2,
+        x1: 0.4,
+        y1: 0.3,
+        exemption: 9,
+        explanation: 'Possible student identifier.',
+      })
+      accepted = true
+      return response({ ...proposal, decision: { outcome: 'accepted', redaction: 12 } })
+    }
+    throw new Error(`Unexpected request: ${url}`)
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  return { fetchMock, proposal }
+}
+
 function renderReview() {
   const client = new QueryClient({
     defaultOptions: {
@@ -276,83 +357,7 @@ describe('record review workspace', () => {
   })
 
   it('loads a grounded AI proposal for human editing and explicit acceptance', async () => {
-    const responsive = { ...baseItem, review_state: 'responsive', reviewed_by_username: 'reviewer' }
-    const proposal = {
-      id: '22222222-2222-4222-8222-222222222222',
-      advisory_run: '33333333-3333-4333-8333-333333333333',
-      record_item: baseItem.id,
-      page_number: 1,
-      x0: 0.1,
-      y0: 0.2,
-      x1: 0.4,
-      y1: 0.3,
-      exemption: 9,
-      citation: '20 U.S.C. § 1232g',
-      exemption_name: 'FERPA education records',
-      requires_second_review: true,
-      confidence: 0.91,
-      rationale: 'Possible student identifier.',
-      source_span_ids: ['p1s1'],
-      source_text_sha256: 'b'.repeat(64),
-      created_at: '2026-08-01T12:00:00Z',
-      decision: null,
-    }
-    let accepted = false
-    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = String(input)
-      if (url === '/api/staff/record-items/') return response(page([responsive]))
-      if (url.endsWith('/preview-metadata/')) return response({ page_count: 1 })
-      if (url.startsWith('/api/staff/exemptions/')) return response(page([
-        {
-          id: 9,
-          citation: '20 U.S.C. § 1232g',
-          short_name: 'FERPA education records',
-          requires_second_review: true,
-          active: true,
-        },
-      ]))
-      if (url === `/api/staff/redactions/?record_item=${baseItem.id}`) return response(page([]))
-      if (url.endsWith('/advisory-responsiveness/')) return response({ enabled: true, latest: null })
-      if (url.endsWith('/advisory-redactions/')) return response({
-        enabled: true,
-        latest: {
-          id: proposal.advisory_run,
-          state: 'complete',
-          model_identifier: 'approved-model-v1',
-          input_sha256: 'c'.repeat(64),
-          input_truncated: false,
-          applied: false,
-          proposal: { candidate_count: 1, page_count: 1 },
-          failure_detail: '',
-        },
-        proposals: accepted ? [{
-          ...proposal,
-          decision: {
-            outcome: 'accepted',
-            decided_by_username: 'reviewer',
-            reason: '',
-            redaction: 12,
-            decided_at: '2026-08-01T13:00:00Z',
-          },
-        }] : [proposal],
-      })
-      if (url.endsWith(`/redaction-proposals/${proposal.id}/accept/`)) {
-        const body = JSON.parse(String(init?.body))
-        expect(body).toEqual({
-          page_number: 1,
-          x0: 0.1,
-          y0: 0.2,
-          x1: 0.4,
-          y1: 0.3,
-          exemption: 9,
-          explanation: 'Possible student identifier.',
-        })
-        accepted = true
-        return response({ ...proposal, decision: { outcome: 'accepted', redaction: 12 } })
-      }
-      throw new Error(`Unexpected request: ${url}`)
-    })
-    vi.stubGlobal('fetch', fetchMock)
+    const { fetchMock, proposal } = stubProposalFetch()
     const user = userEvent.setup()
 
     renderReview()
@@ -367,6 +372,27 @@ describe('record review workspace', () => {
       `/api/staff/redaction-proposals/${proposal.id}/accept/`,
       expect.objectContaining({ method: 'POST' }),
     ))
+  })
+
+  it('a fresh box drawn while a proposal is open becomes the person\'s own redaction', async () => {
+    stubProposalFetch()
+    const user = userEvent.setup()
+
+    renderReview()
+    await user.click(await screen.findByText('student-record.pdf'))
+    await user.click(await screen.findByRole('button', { name: 'Review proposal' }))
+    expect(screen.getByRole('button', { name: 'Accept edited proposal' })).toBeInTheDocument()
+    const drawingSurface = screen.getByLabelText('Draw redactions on page 1')
+    vi.spyOn(drawingSurface, 'getBoundingClientRect').mockReturnValue({
+      x: 0, y: 0, left: 0, top: 0, right: 1000, bottom: 1000, width: 1000, height: 1000,
+      toJSON: () => ({}),
+    })
+    fireEvent.pointerDown(drawingSurface, { clientX: 500, clientY: 600, pointerId: 1 })
+    fireEvent.pointerMove(drawingSurface, { clientX: 900, clientY: 700, pointerId: 1, buttons: 1 })
+    fireEvent.pointerUp(drawingSurface, { clientX: 900, clientY: 700, pointerId: 1 })
+
+    expect(screen.queryByRole('button', { name: 'Accept edited proposal' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add redaction' })).toBeInTheDocument()
   })
 
   it('offers distinct second review before immutable burn-in', async () => {

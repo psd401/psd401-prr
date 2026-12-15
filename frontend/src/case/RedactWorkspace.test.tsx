@@ -192,6 +192,63 @@ it('shows AI suggestions only when there are some, and accepts one', async () =>
   }))
 })
 
+function mockSurface(surface: HTMLElement) {
+  vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue({
+    x: 0, y: 0, left: 0, top: 0, right: 1000, bottom: 1000, width: 1000, height: 1000,
+    toJSON: () => ({}),
+  })
+}
+
+it('drags a misplaced AI box onto the right text and still accepts it as the suggestion', async () => {
+  const { posts, user } = setup({ proposals: [PROPOSAL] })
+  expect(await screen.findByRole('button', { name: 'Accept suggestion' })).toBeInTheDocument()
+  const surface = screen.getByLabelText('Draw redactions on page 1')
+  mockSurface(surface)
+  const box = screen.getByLabelText('Move redaction box')
+  fireEvent.pointerDown(box, { clientX: 200, clientY: 250, pointerId: 1 })
+  fireEvent.pointerMove(surface, { clientX: 300, clientY: 350, pointerId: 1, buttons: 1 })
+  fireEvent.pointerUp(surface, { clientX: 300, clientY: 350, pointerId: 1 })
+
+  await user.click(screen.getByRole('button', { name: 'Accept suggestion' }))
+  await waitFor(() => expect(posts.at(-1)).toEqual({
+    url: '/api/staff/redaction-proposals/prop-1/accept/',
+    body: { page_number: 1, x0: 0.2, y0: 0.3, x1: 0.5, y1: 0.4, exemption: 9, explanation: 'A student name.' },
+  }))
+})
+
+it('stretches a drawn box from its corner handle', async () => {
+  const { posts, user } = setup()
+  await drawBox()
+  const surface = screen.getByLabelText('Draw redactions on page 1')
+  fireEvent.pointerDown(screen.getByLabelText('Resize redaction box from bottom right'), {
+    clientX: 800, clientY: 700, pointerId: 1,
+  })
+  fireEvent.pointerMove(surface, { clientX: 900, clientY: 750, pointerId: 1, buttons: 1 })
+  fireEvent.pointerUp(surface, { clientX: 900, clientY: 750, pointerId: 1 })
+  await user.selectOptions(await screen.findByLabelText('Legal basis'), '9')
+  await user.click(screen.getByRole('button', { name: 'Add redaction' }))
+  await waitFor(() => expect(posts.at(-1)?.body).toMatchObject({ x0: 0.1, y0: 0.2, x1: 0.9, y1: 0.75 }))
+})
+
+it('keeps the box when a resize squeezes it to nothing or the move is cancelled', async () => {
+  setup()
+  await drawBox()
+  const surface = screen.getByLabelText('Draw redactions on page 1')
+  const draft = () => surface.querySelector('.border-warning') as HTMLElement
+  fireEvent.pointerDown(screen.getByLabelText('Resize redaction box from right'), {
+    clientX: 800, clientY: 450, pointerId: 1,
+  })
+  fireEvent.pointerUp(surface, { clientX: 100, clientY: 450, pointerId: 1 })
+  expect(draft().style.left).toBe('10%')
+  expect(draft().style.width).toBe('70%')
+
+  fireEvent.pointerDown(screen.getByLabelText('Move redaction box'), { clientX: 400, clientY: 400, pointerId: 1 })
+  fireEvent.pointerMove(surface, { clientX: 500, clientY: 400, pointerId: 1, buttons: 1 })
+  expect(draft().style.left).toBe('20%')
+  fireEvent.pointerCancel(surface, { pointerId: 1 })
+  expect(draft().style.left).toBe('10%')
+})
+
 it('hides the AI box when there are no suggestions', async () => {
   setup()
   await screen.findByLabelText('Draw redactions on page 1')

@@ -5,7 +5,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useSearchParams } from 'react-router'
 import { api, unwrap, type Page } from '../api/client'
@@ -15,9 +14,6 @@ import { RecordClusters } from '../case/RecordClusters'
 import { RedactionProposals } from '../case/RedactionProposals'
 import { RecordHandlingPanel } from '../case/RecordHandlingPanel'
 import {
-  normalizedBox,
-  pointerPosition,
-  tooSmall,
   type Exemption,
   type NormalizedBox,
   type PreviewMetadata,
@@ -25,6 +21,7 @@ import {
   type RedactionProposal,
 } from '../case/redactionCanvas'
 import { Region } from '../case/RedactionRegion'
+import { useBoxEditor } from '../case/useBoxEditor'
 import {
   Badge,
   Button,
@@ -376,13 +373,25 @@ export function RecordItems({
   const [withholdingExemption, setWithholdingExemption] = useState('')
   const [redactionExemption, setRedactionExemption] = useState('')
   const [redactionExplanation, setRedactionExplanation] = useState('')
-  const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null)
   const [draftBox, setDraftBox] = useState<NormalizedBox | null>(null)
   const [selectedProposal, setSelectedProposal] = useState<string | null>(null)
   const [proposalRejectReason, setProposalRejectReason] = useState('')
   const [voidTarget, setVoidTarget] = useState<number | null>(null)
   const [voidReason, setVoidReason] = useState('')
   const hydratedTarget = useRef('')
+  const boxEditor = useBoxEditor({
+    draftBox,
+    setDraftBox,
+    enabled: canReview && selected?.review_state === 'responsive',
+    // A fresh box is the person's own redaction, never the open AI proposal;
+    // moving or resizing the proposal's box keeps it.
+    onDraw: () => {
+      setSelectedProposal(null)
+      setProposalRejectReason('')
+    },
+    onTooSmall: () => toast('error', 'Draw a larger redaction region.'),
+  })
+  const { stopDragging } = boxEditor
 
   // Every filter that narrows the list, in one place, so the list request, the
   // facet counts, and the bulk-review selection all describe the same set.
@@ -467,10 +476,10 @@ export function RecordItems({
     setDraftBox(null)
     setSelectedProposal(null)
     setProposalRejectReason('')
-    setDragStart(null)
+    stopDragging()
     setVoidTarget(null)
     setVoidReason('')
-  }, [itemTarget, request, targetedItem.data])
+  }, [itemTarget, request, stopDragging, targetedItem.data])
 
   const metadata = useQuery({
     queryKey: ['record-preview-metadata', selected?.id],
@@ -821,7 +830,7 @@ export function RecordItems({
     setDraftBox(null)
     setSelectedProposal(null)
     setProposalRejectReason('')
-    setDragStart(null)
+    stopDragging()
     setVoidTarget(null)
     setVoidReason('')
     const next = new URLSearchParams(searchParams)
@@ -873,35 +882,6 @@ export function RecordItems({
         ? current.filter((value) => value !== id)
         : current.concat(id)
     ))
-  }
-
-  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!canReview || selected?.review_state !== 'responsive') return
-    event.currentTarget.setPointerCapture?.(event.pointerId)
-    const start = pointerPosition(event)
-    setDragStart(start)
-    setDraftBox(normalizedBox(start, start))
-  }
-
-  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!dragStart) return
-    if (event.buttons === 0) {
-      setDragStart(null)
-      return
-    }
-    setDraftBox(normalizedBox(dragStart, pointerPosition(event)))
-  }
-
-  function onPointerUp(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!dragStart) return
-    const box = normalizedBox(dragStart, pointerPosition(event))
-    setDragStart(null)
-    if (tooSmall(box)) {
-      setDraftBox(null)
-      toast('error', 'Draw a larger redaction region.')
-      return
-    }
-    setDraftBox(box)
   }
 
   function reviewProposal(proposal: RedactionProposal) {
@@ -1524,10 +1504,7 @@ export function RecordItems({
                   className={`relative mx-auto w-fit max-w-full overflow-hidden rounded-md border border-line bg-surface-raised ${
                     canReview && selected.review_state === 'responsive' ? 'cursor-crosshair touch-none' : ''
                   }`}
-                  onPointerDown={onPointerDown}
-                  onPointerMove={onPointerMove}
-                  onPointerUp={onPointerUp}
-                  onPointerCancel={() => { setDragStart(null); setDraftBox(null) }}
+                  {...boxEditor.handlers}
                 >
                   <img
                     draggable={false}
@@ -1541,12 +1518,12 @@ export function RecordItems({
                   {visibleProposals.map((proposal) => (
                     <Region key={proposal.id} box={proposal} proposal />
                   ))}
-                  {draftBox && <Region box={draftBox} draft />}
+                  {draftBox && <Region box={draftBox} draft editable={boxEditor.enabled} />}
                 </div>
               )}
               <p className="text-xs text-ink-muted">
-                Drag a box to redact. Blue is an AI suggestion, amber your draft, black
-                approved.
+                Drag a box to redact; drag the amber box to move it, or its corners to
+                resize. Blue is an AI suggestion, amber your draft, black approved.
               </p>
             </section>
 
