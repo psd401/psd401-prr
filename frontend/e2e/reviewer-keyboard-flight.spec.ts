@@ -18,7 +18,7 @@ test('reviewer-keyboard-flight', async ({ page }) => {
   await expect(list.getByRole('option')).toHaveCount(3)
   const first = list.getByRole('option', { selected: true })
   await expect(first).toBeFocused()
-  const preview = page.getByAltText(/Page 1 of synthetic-/)
+  const preview = page.getByAltText(/^Page 1 (of \d+ )?of synthetic-/)
   await expect(preview).toBeVisible()
   // The PDF page has actually rendered, not just the element.
   await expect.poll(() => preview.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
@@ -26,6 +26,22 @@ test('reviewer-keyboard-flight', async ({ page }) => {
     path: path.resolve('../.verification/reviewer-keyboard-flight.png'),
     fullPage: false,
   })
+
+  // A record with more than one page can be read to its last page.
+  const memo = list.getByRole('option', { name: /synthetic-flight-route-memo / })
+  while ((await memo.getAttribute('aria-selected')) !== 'true') await page.keyboard.press('j')
+  await expect(page.getByText('Page 1 of 2')).toBeVisible()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByText('Page 2 of 2')).toBeVisible()
+  const secondPage = page.getByAltText('Page 2 of 2 of synthetic-flight-route-memo.pdf')
+  await expect.poll(() => secondPage.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled()
+  await page.screenshot({
+    path: path.resolve('../.verification/reviewer-keyboard-flight-page-two.png'),
+    fullPage: false,
+  })
+  await page.getByRole('button', { name: 'Previous page' }).click()
+  await expect(page.getByText('Page 1 of 2')).toBeVisible()
 
   // Find the lunch menu, decide it, and watch it leave the unreviewed list.
   const lunch = list.getByRole('option', { name: /synthetic-flight-lunch-menu / })
