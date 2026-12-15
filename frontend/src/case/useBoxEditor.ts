@@ -101,6 +101,8 @@ export function useBoxEditor({
   }
 
   return {
+    /** Whether the page accepts drawing; a draft is movable only then. */
+    enabled,
     dragging: drag !== null,
     stopDragging,
     handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel },

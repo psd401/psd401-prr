@@ -383,6 +383,12 @@ export function RecordItems({
     draftBox,
     setDraftBox,
     enabled: canReview && selected?.review_state === 'responsive',
+    // A fresh box is the person's own redaction, never the open AI proposal;
+    // moving or resizing the proposal's box keeps it.
+    onDraw: () => {
+      setSelectedProposal(null)
+      setProposalRejectReason('')
+    },
     onTooSmall: () => toast('error', 'Draw a larger redaction region.'),
   })
   const { stopDragging } = boxEditor
@@ -1512,7 +1518,7 @@ export function RecordItems({
                   {visibleProposals.map((proposal) => (
                     <Region key={proposal.id} box={proposal} proposal />
                   ))}
-                  {draftBox && <Region box={draftBox} draft editable />}
+                  {draftBox && <Region box={draftBox} draft editable={boxEditor.enabled} />}
                 </div>
               )}
               <p className="text-xs text-ink-muted">
