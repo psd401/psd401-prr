@@ -70,6 +70,7 @@ const PAGE_SIZE = 50
 const KEY_HELP = [
   ['j / k', 'Next / previous record'],
   ['t', 'Switch between text and page image'],
+  ['← / →', 'Previous / next page of the page image'],
   ['f', 'Focus mode on or off'],
   ['r', 'Responsive'],
   ['n', 'Non-responsive'],
@@ -86,8 +87,8 @@ function isTyping(target: EventTarget | null) {
   )
 }
 
-function previewUrl(id: string) {
-  return `/api/staff/record-items/${id}/preview-page/?page=1`
+function previewUrl(id: string, pageNumber = 1) {
+  return `/api/staff/record-items/${id}/preview-page/?page=${pageNumber}`
 }
 
 export function ReviewFlight({ number }: { number: string }) {
@@ -104,6 +105,8 @@ export function ReviewFlight({ number }: { number: string }) {
   const [showClusters, setShowClusters] = useState(false)
   const [view, setView] = useState<'text' | 'page'>('text')
   const [focusMode, setFocusMode] = useState(false)
+  // The page of the open record's image; another record opens on page 1.
+  const [imagePage, setImagePage] = useState({ id: '', page: 1 })
   const listRef = useRef<HTMLUListElement>(null)
 
   const refresh = useCallback(() => {
@@ -245,6 +248,22 @@ export function ReviewFlight({ number }: { number: string }) {
     staleTime: 5 * 60 * 1000,
   })
   const readingText = typeof reading.data?.text === 'string' ? reading.data.text : ''
+  const showingImage = Boolean(current?.reviewable) && !(view === 'text' && readingText)
+  // Read only once the page image is on screen: opening it is audited.
+  const metadata = useQuery({
+    queryKey: ['record-preview-metadata', current?.id],
+    queryFn: () => api<{ page_count: number }>(`/api/staff/record-items/${current!.id}/preview-metadata/`),
+    enabled: current !== null && showingImage,
+    staleTime: 5 * 60 * 1000,
+  })
+  const pageCount = metadata.data?.page_count ?? 0
+  const pageNumber = current && imagePage.id === current.id ? imagePage.page : 1
+  const turnPage = useCallback((step: number) => {
+    if (!current || !showingImage) return
+    const next = pageNumber + step
+    if (next < 1 || next > pageCount) return
+    setImagePage({ id: current.id, page: next })
+  }, [current, showingImage, pageNumber, pageCount])
 
   // In the unreviewed view the list shrinks as records are decided, so a
   // later page can come back empty while earlier ones still hold records.
@@ -359,6 +378,8 @@ export function ReviewFlight({ number }: { number: string }) {
         t: () => setView((value) => (value === 'text' ? 'page' : 'text')),
         f: () => setFocusMode((value) => !value),
         Escape: () => setFocusMode(false),
+        ArrowRight: () => turnPage(1),
+        ArrowLeft: () => turnPage(-1),
       }
       const run = actions[event.key]
       if (run) {
@@ -368,7 +389,7 @@ export function ReviewFlight({ number }: { number: string }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [paletteOpen, decide, undoLast, toggleSelected])
+  }, [paletteOpen, decide, undoLast, toggleSelected, turnPage])
 
   const proposal = advisory.data?.latest?.state === 'complete' ? advisory.data.latest.proposal : null
   const error = single.error ?? bulk.error ?? undo.error
@@ -529,11 +550,24 @@ export function ReviewFlight({ number }: { number: string }) {
                 {readingText}
               </div>
             ) : current.reviewable ? (
-              <img
-                src={previewUrl(current.id)}
-                alt={`Page 1 of ${current.original_filename}`}
-                className="max-h-[60vh] w-full rounded-md border border-line object-contain"
-              />
+              <>
+                {pageCount > 1 && (
+                  <div className="mb-2 flex items-center gap-1">
+                    <Button type="button" variant="ghost" aria-label="Previous page" disabled={pageNumber <= 1} onClick={() => turnPage(-1)}>
+                      ←
+                    </Button>
+                    <span className="text-sm text-ink">Page {pageNumber} of {pageCount}</span>
+                    <Button type="button" variant="ghost" aria-label="Next page" disabled={pageNumber >= pageCount} onClick={() => turnPage(1)}>
+                      →
+                    </Button>
+                  </div>
+                )}
+                <img
+                  src={previewUrl(current.id, pageNumber)}
+                  alt={`Page ${pageNumber}${pageCount > 1 ? ` of ${pageCount}` : ''} of ${current.original_filename}`}
+                  className="max-h-[60vh] w-full rounded-md border border-line object-contain"
+                />
+              </>
             ) : (
               <EmptyState>No preview for this file type. Open it from the Records tab.</EmptyState>
             )}

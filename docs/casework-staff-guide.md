@@ -189,7 +189,8 @@ lines; **Show full request** shows all of it. The text is never edited.
   list** with filters, clusters, redaction, exemption citations, and second
   review. Admins see the record list read-only. Review one by one shows each
   record as readable text under its subject (email markup removed; **t**
-  switches to the page image), the AI suggestion when there is one, and a
+  switches to the page image; a document with more than one page has
+  ← and → buttons, and the arrow keys, to read every page), the AI suggestion when there is one, and a
   progress bar for the whole case. **r** or **n** decides and moves to the
   next record; identical copies on the page (same text, subject, and sending
   domain) are folded into one row and

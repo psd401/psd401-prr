@@ -10,6 +10,7 @@ from django.test import TestCase, override_settings
 from apps.api.identity import apply_staff_roles
 from apps.api.models import StaffRole
 from apps.correspondence.management.commands.seed_casework_test_fixture import (
+    FIXTURE_FLIGHT_MULTIPAGE_LABEL,
     FIXTURE_FLIGHT_RECORDS,
     FIXTURE_FLIGHT_REQUEST_NUMBER,
     FIXTURE_REDACTION_RECORD_COUNT,
@@ -56,7 +57,15 @@ class FixturePdfCaseTests(TestCase):
             self.assertEqual(redaction.number, FIXTURE_REDACTION_REQUEST_NUMBER)
             items = RecordItem.objects.filter(request=flight)
             self.assertEqual(items.count(), len(FIXTURE_FLIGHT_RECORDS))
-            self.assertEqual(preview_pdf_metadata(items[0].pk)["page_count"], 1)
+            # One record has a second page, so review is seen paging through.
+            pages = {
+                item.original_filename: preview_pdf_metadata(item.pk)["page_count"]
+                for item in items
+            }
+            self.assertEqual(pages, {
+                f"synthetic-{label}.pdf": 2 if label == FIXTURE_FLIGHT_MULTIPAGE_LABEL else 1
+                for label, *_ in FIXTURE_FLIGHT_RECORDS
+            })
             self.assertEqual(
                 RedactionProposal.objects.filter(record_item__request=redaction).count(),
                 FIXTURE_REDACTION_RECORD_COUNT,

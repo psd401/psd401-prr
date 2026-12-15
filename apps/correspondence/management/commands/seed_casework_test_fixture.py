@@ -131,6 +131,8 @@ FIXTURE_FLIGHT_RECORDS = (
     ("flight-lunch-menu", "Cafeteria lunch menu for the week of March 2.", "non_responsive", 0.97),
     ("flight-route-memo", "Memo about route 12 driver staffing.", "responsive", 0.71),
 )
+#: The one flight record with a second page, so review can be paged through.
+FIXTURE_FLIGHT_MULTIPAGE_LABEL = "flight-route-memo"
 #: A case with a finished Vault collection and a newer, narrower proposed
 #: scope, for the re-scope flow (#37).
 FIXTURE_RESCOPE_REQUEST_NUMBER = "PRR-E2E-0014"
@@ -1621,6 +1623,9 @@ def _seed_review_flight_case(officer):
         document = fitz.open()
         page = document.new_page(width=612, height=792)
         page.insert_text((72, 96), text, fontsize=12)
+        if label == FIXTURE_FLIGHT_MULTIPAGE_LABEL:
+            page = document.new_page(width=612, height=792)
+            page.insert_text((72, 96), "Driver staffing memo, continued.", fontsize=12)
         pdf = document.tobytes()
         document.close()
         key = generated_record_storage_key(request.pk, original_filename=f"{label}.pdf")

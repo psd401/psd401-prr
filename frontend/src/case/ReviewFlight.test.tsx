@@ -358,6 +358,42 @@ describe('fast review (UX plan step 3)', () => {
     expect(screen.queryByLabelText('Record text')).not.toBeInTheDocument()
   })
 
+  it('pages through every page of a record in the page image', async () => {
+    stubWith((url) => {
+      if (url.endsWith('/text/')) return { body: { text: '', truncated: false } }
+      if (url.endsWith('/preview-metadata/')) return { body: { page_count: 3 } }
+      if (url.includes('/advisory-responsiveness/')) return { body: ADVISORY }
+      if (url.includes('review_state=unreviewed')) {
+        return { body: { count: 2, next: null, previous: null, results: [ROWS[0], ROWS[1]] } }
+      }
+      return { body: { count: 0, next: null, previous: null, results: [] } }
+    })
+    const user = userEvent.setup()
+    const image = () => screen.getByRole('img', { name: /of a\.pdf|of b\.pdf/ })
+
+    expect(await screen.findByText('Page 1 of 3')).toBeInTheDocument()
+    expect(image()).toHaveAttribute('src', '/api/staff/record-items/a/preview-page/?page=1')
+    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(screen.getByText('Page 2 of 3')).toBeInTheDocument()
+    expect(image()).toHaveAttribute('src', '/api/staff/record-items/a/preview-page/?page=2')
+    expect(image()).toHaveAccessibleName('Page 2 of 3 of a.pdf')
+
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByText('Page 3 of 3')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByText('Page 3 of 3')).toBeInTheDocument()
+    await user.keyboard('{ArrowLeft}')
+    expect(screen.getByText('Page 2 of 3')).toBeInTheDocument()
+
+    // The next record opens on its first page.
+    await user.keyboard('j')
+    expect(await screen.findByRole('img', { name: 'Page 1 of 3 of b.pdf' }))
+      .toHaveAttribute('src', '/api/staff/record-items/b/preview-page/?page=1')
+  })
+
   it('enters focus mode with f and leaves it with Escape', async () => {
     const { user } = fastReview()
     await screen.findByLabelText('Record text')
