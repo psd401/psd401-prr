@@ -150,7 +150,7 @@ statutory letter templates.
 
 Phase 2 is implemented in-repository: integrity-checked object storage and
 scoped installment downloads; resumable Vault export ingestion; human review,
-citation-backed redaction, second review, and raster burn-in; exemption logs,
+citation-backed redaction, and raster burn-in; exemption logs,
 production manifests, release, and correspondence; JLARC reporting; governed
 fees; safe NextRequest migration; advisory-only AI; and human-only no-records
 closure.

@@ -1,5 +1,5 @@
 // ABOUTME: Staff review UI uses secure raster previews and the same legal
-// ABOUTME: review, redaction, second-review, and burn-in REST primitives.
+// ABOUTME: review, redaction, and burn-in REST primitives.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -46,9 +46,6 @@ const baseItem = {
   reviewed_by_username: null,
   reviewed_at: null,
   redaction_count: 0,
-  second_review_required: false,
-  second_reviewed_by_username: null,
-  second_reviewed_at: null,
   redacted_artifact_ready: false,
   withholding_exemption_citations: [],
   created_at: '2026-08-01T12:00:00Z',
@@ -68,7 +65,6 @@ function stubProposalFetch() {
     exemption: 9,
     citation: '20 U.S.C. § 1232g',
     exemption_name: 'FERPA education records',
-    requires_second_review: true,
     confidence: 0.91,
     rationale: 'Possible student identifier.',
     source_span_ids: ['p1s1'],
@@ -395,13 +391,12 @@ describe('record review workspace', () => {
     expect(screen.getByRole('button', { name: 'Add redaction' })).toBeInTheDocument()
   })
 
-  it('offers distinct second review before immutable burn-in', async () => {
-    const gated = {
+  it('builds the redacted PDF for a FERPA redaction with no second review', async () => {
+    const redacted = {
       ...baseItem,
       review_state: 'responsive',
       reviewed_by_username: 'first-reviewer',
       redaction_count: 1,
-      second_review_required: true,
     }
     const redaction = {
       id: 12,
@@ -414,38 +409,30 @@ describe('record review workspace', () => {
       exemption: 9,
       citation: '20 U.S.C. § 1232g',
       exemption_name: 'FERPA education records',
-      requires_second_review: true,
       explanation: 'Student identifier',
       created_by_username: 'first-reviewer',
       created_at: '2026-08-01T12:00:00Z',
       voided_at: null,
       void_reason: '',
     }
-    let approved = false
-    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)
-      if (url === '/api/staff/record-items/') return response(page([gated]))
+      if (url === '/api/staff/record-items/') return response(page([redacted]))
       if (url.endsWith('/preview-metadata/')) return response({ page_count: 1 })
-      if (url.startsWith('/api/staff/exemptions/')) return response(page([]))
+      if (url.startsWith('/api/staff/exemptions/')) return response(page([
+        {
+          id: 9,
+          citation: '20 U.S.C. § 1232g',
+          short_name: 'FERPA education records',
+          requires_second_review: true,
+          active: true,
+        },
+      ]))
       if (url === `/api/staff/redactions/?record_item=${baseItem.id}`) {
         return response(page([redaction]))
       }
-      if (url.endsWith('/second-review/')) {
-        expect(init?.method).toBe('POST')
-        approved = true
-        return response({
-          ...gated,
-          second_reviewed_by_username: 'second-reviewer',
-          second_reviewed_at: '2026-08-02T12:00:00Z',
-        })
-      }
       if (url.endsWith('/render-redactions/')) {
-        expect(approved).toBe(true)
-        return response({
-          ...gated,
-          second_reviewed_by_username: 'second-reviewer',
-          redacted_artifact_ready: true,
-        })
+        return response({ ...redacted, redacted_artifact_ready: true })
       }
       throw new Error(`Unexpected request: ${url}`)
     })
@@ -454,10 +441,11 @@ describe('record review workspace', () => {
 
     renderReview()
     await user.click(await screen.findByText('student-record.pdf'))
-    await user.click(await screen.findByRole('button', { name: 'Approve second review' }))
     await user.click(await screen.findByRole('button', { name: 'Build redacted PDF' }))
 
     expect(await screen.findByText('Redacted PDF ready')).toBeInTheDocument()
+    expect(screen.queryByText(/second review/i)).not.toBeInTheDocument()
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/second-review/'))).toBe(false)
   })
 
   it('keeps an edit made while the opened record is still being fetched', async () => {

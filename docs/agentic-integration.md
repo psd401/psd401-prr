@@ -324,8 +324,8 @@ identity or address snapshots are rejected before transport authorization.
 Citations selected for a full-exemption denial and marked
 `requires_second_review` fail closed at correspondence approval because that
 denial-specific citation set does not yet have its own persisted second-review
-artifact. This is distinct from record-item second-review evidence, which is
-persisted and enforced before redaction burn-in, packaging, and release.
+artifact. Redaction, withholding, burn-in, packaging, and release have no
+second review (removed 2026-12-15, CIO decision).
 No-records and out-of-retention determinations require adequate-search evidence
 and must not be represented by inventing an exemption citation or using this
 full-exemption route. Their dedicated route is interactive-session-only and

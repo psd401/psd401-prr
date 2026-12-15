@@ -26,7 +26,6 @@ from apps.records.models import (
     RequestStatus,
 )
 from apps.records.review import (
-    approve_second_review,
     create_redaction,
     review_record,
     void_redaction,
@@ -61,10 +60,6 @@ class SourceProjectionTests(TestCase):
             StaffRole.LIAISON,
         )
         self.reviewer = self.make_staff("projection-reviewer", StaffRole.REVIEWER)
-        self.second_reviewer = self.make_staff(
-            "projection-second-reviewer",
-            StaffRole.REVIEWER,
-        )
         self.request = PublicRecordsRequest.objects.create(
             requester=Requester.objects.create(email="source@example.org"),
             description="Search email and review responsive records.",
@@ -169,7 +164,7 @@ class SourceProjectionTests(TestCase):
         )
         self.assertIsNone(reconcile_correspondence_draft_work(automated))
 
-    def test_record_source_moves_from_first_review_to_distinct_second_review(self):
+    def test_withholding_under_a_heightened_exemption_opens_no_second_review(self):
         item = RecordItem.objects.create(
             request=self.request,
             source_system="gmail",
@@ -212,16 +207,27 @@ class SourceProjectionTests(TestCase):
             ]
         )
 
-        second_review = reconcile_record_item_work(item)
-        first_review.refresh_from_db()
-        self.assertEqual(first_review.disposition, WorkItem.Disposition.SOURCE_EXCLUDED)
-        self.assertEqual(second_review.work_kind, WorkItem.WorkKind.SECOND_REVIEW)
+        legacy = WorkItem.objects.create(
+            source_type=WorkItem.SourceType.RECORD_ITEM,
+            source_id=str(item.pk),
+            work_kind=WorkItem.WorkKind.SECOND_REVIEW,
+            request=self.request,
+        )
 
-        item.second_reviewed_by = self.officer
-        item.second_reviewed_at = timezone.now()
-        item.save(update_fields=["second_reviewed_by", "second_reviewed_at"])
-        second_review = reconcile_record_item_work(item)
-        self.assertEqual(second_review.disposition, WorkItem.Disposition.SOURCE_EXCLUDED)
+        current = reconcile_record_item_work(item)
+        first_review.refresh_from_db()
+        legacy.refresh_from_db()
+        self.assertEqual(first_review.disposition, WorkItem.Disposition.SOURCE_EXCLUDED)
+        self.assertEqual(current.work_kind, WorkItem.WorkKind.RECORD_REVIEW)
+        # A second review opened before the requirement was removed is
+        # retired by the next reconciliation, never left open.
+        self.assertEqual(legacy.disposition, WorkItem.Disposition.SOURCE_EXCLUDED)
+        self.assertEqual(
+            WorkItem.objects.filter(
+                work_kind=WorkItem.WorkKind.SECOND_REVIEW,
+            ).exclude(disposition=WorkItem.Disposition.SOURCE_EXCLUDED).count(),
+            0,
+        )
 
     def test_bounded_backfill_repairs_existing_sources_idempotently(self):
         task = CollectionTask.objects.create(
@@ -535,12 +541,13 @@ class SourceProjectionTests(TestCase):
                 y1=0.2,
                 exemption_id=citation.pk,
             )
-        second_review = WorkItem.objects.get(
-            source_type=WorkItem.SourceType.RECORD_ITEM,
-            source_id=str(item.pk),
-            work_kind=WorkItem.WorkKind.SECOND_REVIEW,
+        self.assertFalse(
+            WorkItem.objects.filter(
+                source_type=WorkItem.SourceType.RECORD_ITEM,
+                source_id=str(item.pk),
+                work_kind=WorkItem.WorkKind.SECOND_REVIEW,
+            ).exists()
         )
-        self.assertEqual(second_review.disposition, WorkItem.Disposition.NEEDS_ATTENTION)
 
         with self.captureOnCommitCallbacks(execute=True):
             void_redaction(
@@ -548,27 +555,8 @@ class SourceProjectionTests(TestCase):
                 actor=self.reviewer,
                 reason="This redaction was placed on the wrong content.",
             )
-        second_review.refresh_from_db()
-        self.assertEqual(second_review.disposition, WorkItem.Disposition.SOURCE_EXCLUDED)
-
-        with (
-            patch("apps.records.review._open_verified_pdf", return_value=document),
-            self.captureOnCommitCallbacks(execute=True),
-        ):
-            create_redaction(
-                item.pk,
-                actor=self.reviewer,
-                page_number=1,
-                x0=0.3,
-                y0=0.3,
-                x1=0.4,
-                y1=0.4,
-                exemption_id=citation.pk,
-            )
-        second_review.refresh_from_db()
-        self.assertEqual(second_review.disposition, WorkItem.Disposition.NEEDS_ATTENTION)
-
-        with self.captureOnCommitCallbacks(execute=True):
-            approve_second_review(item.pk, actor=self.second_reviewer)
-        second_review.refresh_from_db()
-        self.assertEqual(second_review.disposition, WorkItem.Disposition.SOURCE_EXCLUDED)
+        self.assertFalse(
+            WorkItem.objects.filter(
+                work_kind=WorkItem.WorkKind.SECOND_REVIEW,
+            ).exists()
+        )

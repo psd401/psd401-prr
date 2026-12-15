@@ -61,10 +61,6 @@ def _build_manifest(installment):
             raise ValidationError(
                 f"Record item {item.pk} requires completed human review."
             )
-        if item.second_review_required and item.second_reviewed_at is None:
-            raise ValidationError(
-                f"Record item {item.pk} requires approved second review."
-            )
 
         if item.review_state == RecordItem.ReviewState.WITHHELD:
             exemptions = []

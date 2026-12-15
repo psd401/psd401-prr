@@ -206,8 +206,8 @@ lines; **Show full request** shows all of it. The text is never edited.
   (it stays chosen for the next record), and press **Enter**. **j**/**k** move
   between records, **←**/**→** turn pages, **Esc** clears a draft; zoom goes
   to 200%. The record's redactions are listed under the form with **Remove**
-  (a reason is required), **Approve second review** when the basis needs one,
-  and **Build redacted PDF**. AI suggestions for the record appear only when
+  (a reason is required) and **Build redacted PDF**. There is no second
+  review: a redaction with its exemption citation is ready to build. AI suggestions for the record appear only when
   there are undecided ones.
 - **Release**: installments, fees, packages, exemption-log readiness, and
   downloads. Opening it does not release records.

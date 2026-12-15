@@ -3,9 +3,8 @@
 Pending proposals on a case are grouped by exemption and pattern. Accepting
 a group follows the same sampled-QA rule as record batches: every sampled
 proposal must be accepted before the rest are, and each acceptance is its own
-create_redaction with its own exemption citation (rule 3). Second review stays
-required where the exemption requires it, and one action builds the redacted
-PDFs for every record that is ready.
+create_redaction with its own exemption citation (rule 3), and one action
+builds the redacted PDFs for every record that is ready.
 """
 
 import hashlib
@@ -199,7 +198,7 @@ class RedactionBatchTests(TestCase):
                 decide_redaction_batch(batch.pk, actor=self.reviewer, judgments=judgments)
         self.assertFalse(RedactionProposalDecision.objects.exists())
 
-    def test_second_review_stays_required_and_only_ready_records_are_built(self):
+    def test_every_accepted_record_is_built_without_a_second_review(self):
         phone = [self._proposal(self.phone, "phone") for _ in range(2)]
         ferpa = [self._proposal(self.ferpa, "student_identifier") for _ in range(2)]
         for exemption, pattern in ((self.phone, "phone"), (self.ferpa, "student_identifier")):
@@ -210,21 +209,13 @@ class RedactionBatchTests(TestCase):
                 batch.pk, actor=self.reviewer,
                 judgments={pk: {"accept": True} for pk in batch.sample_ids},
             )
-        for proposal in ferpa:
-            proposal.record_item.refresh_from_db()
-            self.assertTrue(proposal.record_item.second_review_required)
-            self.assertIsNone(proposal.record_item.second_reviewed_at)
-
         result = build_ready_redacted_records(self.prr, actor=self.reviewer)
 
-        self.assertEqual(result["built"], 2)
-        self.assertEqual(result["awaiting_second_review"], 2)
-        for proposal in phone:
+        self.assertEqual(result["built"], 4)
+        self.assertNotIn("awaiting_second_review", result)
+        for proposal in phone + ferpa:
             proposal.record_item.refresh_from_db()
             self.assertTrue(proposal.record_item.redacted_storage_key)
-        for proposal in ferpa:
-            proposal.record_item.refresh_from_db()
-            self.assertEqual(proposal.record_item.redacted_storage_key, "")
         # A second run builds nothing new.
         self.assertEqual(build_ready_redacted_records(self.prr, actor=self.reviewer)["built"], 0)
 

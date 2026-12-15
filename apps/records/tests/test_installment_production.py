@@ -237,7 +237,7 @@ class InstallmentProductionTests(TestCase):
         self.assertEqual(client.get_calls, [])
         self.assertEqual(client.put_calls, [])
 
-    def test_required_second_review_blocks_packaging_before_storage_access(self):
+    def test_heightened_exemption_redaction_needs_only_the_redacted_artifact(self):
         exemption = ExemptionCitation.objects.create(
             citation="20 U.S.C. § 1232g",
             short_name="FERPA education records",
@@ -255,7 +255,7 @@ class InstallmentProductionTests(TestCase):
         )
         client = FakeObjectClient({self.item.storage_key: self.payload})
 
-        with self.assertRaisesMessage(ValidationError, "second review"):
+        with self.assertRaisesMessage(ValidationError, "redacted artifact"):
             prepare_installment(
                 self.installment.pk,
                 actor=self.officer,

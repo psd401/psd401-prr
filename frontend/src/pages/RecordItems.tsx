@@ -1,5 +1,5 @@
 // ABOUTME: Human review workspace for verified raster previews, responsiveness,
-// ABOUTME: exemption-backed redactions, second review, and immutable burn-in.
+// ABOUTME: exemption-backed redactions, and immutable burn-in.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   useEffect,
@@ -73,9 +73,6 @@ interface RecordItem {
   reviewed_by_username: string | null
   reviewed_at: string | null
   redaction_count: number
-  second_review_required: boolean
-  second_reviewed_by_username: string | null
-  second_reviewed_at: string | null
   redacted_artifact_ready: boolean
   withholding_exemption_citations: string[]
   created_at: string
@@ -701,17 +698,13 @@ export function RecordItems({
         explanation: redactionExplanation,
       },
     }),
-    onSuccess: (created) => {
+    onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['redactions', selected?.id] })
       qc.invalidateQueries({ queryKey: ['record-items'] })
       invalidateSelectedCaseSummary()
       setSelected((current) => current ? {
         ...current,
         redaction_count: current.redaction_count + 1,
-        second_review_required:
-          current.second_review_required || created.requires_second_review,
-        second_reviewed_by_username: null,
-        second_reviewed_at: null,
         redacted_artifact_ready: false,
       } : current)
       setDraftBox(null)
@@ -734,7 +727,7 @@ export function RecordItems({
         },
       },
     ),
-    onSuccess: (proposal) => {
+    onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['record-redaction-advisory', selected?.id] })
       qc.invalidateQueries({ queryKey: ['redactions', selected?.id] })
       qc.invalidateQueries({ queryKey: ['record-items'] })
@@ -742,10 +735,6 @@ export function RecordItems({
       setSelected((current) => current ? {
         ...current,
         redaction_count: current.redaction_count + 1,
-        second_review_required:
-          current.second_review_required || proposal.requires_second_review,
-        second_reviewed_by_username: null,
-        second_reviewed_at: null,
         redacted_artifact_ready: false,
       } : current)
       setSelectedProposal(null)
@@ -773,15 +762,6 @@ export function RecordItems({
     onError: (error) => toast('error', error.message),
   })
 
-  const secondReviewMutation = useMutation({
-    mutationFn: () => api<RecordItem>(
-      `/api/staff/record-items/${selected!.id}/second-review/`,
-      { method: 'POST', body: {} },
-    ),
-    onSuccess: (updated) => updateSelected(updated, 'Second review approved.'),
-    onError: (error) => toast('error', error.message),
-  })
-
   const renderMutation = useMutation({
     mutationFn: () => api<RecordItem>(
       `/api/staff/record-items/${selected!.id}/render-redactions/`,
@@ -803,8 +783,6 @@ export function RecordItems({
       setSelected((current) => current ? {
         ...current,
         redaction_count: Math.max(0, current.redaction_count - 1),
-        second_reviewed_by_username: null,
-        second_reviewed_at: null,
         redacted_artifact_ready: false,
       } : current)
       setVoidTarget(null)
@@ -1137,7 +1115,6 @@ export function RecordItems({
     ? list.data.count
     : listRows.length
   const pageCount = metadata.data?.page_count ?? 0
-  const secondReviewSatisfied = !selected?.second_review_required || Boolean(selected.second_reviewed_at)
 
   return (
     <>
@@ -1453,11 +1430,6 @@ export function RecordItems({
                   <Badge tone={reviewStateTone(selected.review_state)}>
                     {reviewStateLabel(selected.review_state)}
                   </Badge>
-                  {selected.second_review_required && (
-                    <Badge tone={selected.second_reviewed_at ? 'green' : 'amber'}>
-                      {selected.second_reviewed_at ? 'Second review approved' : 'Second review required'}
-                    </Badge>
-                  )}
                   {selected.redacted_artifact_ready && <Badge tone="green">Redacted PDF ready</Badge>}
                 </div>
                 {pageCount > 0 && (
@@ -1777,7 +1749,6 @@ export function RecordItems({
                       {activeExemptions.map((exemption) => (
                         <option key={exemption.id} value={exemption.id}>
                           {exemption.citation} — {exemption.short_name}
-                          {exemption.requires_second_review ? ' (second review)' : ''}
                         </option>
                       ))}
                     </Select>
@@ -1921,16 +1892,7 @@ export function RecordItems({
                 )}
               </section>
 
-              {canReview && selected.second_review_required && !selected.second_reviewed_at && (
-                <Button
-                  variant="secondary"
-                  onClick={() => secondReviewMutation.mutate()}
-                  disabled={secondReviewMutation.isPending}
-                >
-                  Approve second review
-                </Button>
-              )}
-              {canReview && activeRedactions.length > 0 && secondReviewSatisfied && (
+              {canReview && activeRedactions.length > 0 && (
                 <Button
                   onClick={() => renderMutation.mutate()}
                   disabled={renderMutation.isPending}
@@ -1946,7 +1908,6 @@ export function RecordItems({
                   || redactionAdvisoryMutation.error
                   || acceptProposalMutation.error
                   || rejectProposalMutation.error
-                  || secondReviewMutation.error
                   || renderMutation.error
                   || voidMutation.error
                 }
@@ -2056,8 +2017,7 @@ export function RecordItems({
               {privilegeSelectedCount === 1 ? 'record carries' : 'records carry'}{' '}
               a district-counsel or privilege marker. Read{' '}
               {privilegeSelectedCount === 1 ? 'it' : 'them'} before deciding:
-              withholding one in full needs its own exemption citation and a
-              second review.
+              withholding one in full needs its own exemption citation.
             </p>
           )}
           <p className="text-sm text-ink-muted">

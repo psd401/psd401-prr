@@ -114,8 +114,8 @@ export function CounselDomains() {
           'Email domains belonging to the district’s own legal counsel. '
           + 'Records touching these domains are tagged into the privilege queue '
           + 'so a reviewer reads them before anything ships. An entry withholds '
-          + 'nothing: full withholding still needs a named reviewer, an '
-          + 'exemption citation, and second review.'
+          + 'nothing: full withholding still needs a named reviewer and an '
+          + 'exemption citation.'
         }
         actions={<Button onClick={() => open()}>Add domain</Button>}
       />

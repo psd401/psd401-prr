@@ -12,7 +12,7 @@ const GROUPS = {
   mode: 'batch', sample_size: 2, records_with_redactions: 2,
   groups: [{
     exemption_id: 4, exemption_citation: 'RCW 42.56.250(4)', exemption_name: 'Employee phone',
-    requires_second_review: false, pattern: 'phone', pattern_label: 'Phone number', pending: 5, records: 3,
+    pattern: 'phone', pattern_label: 'Phone number', pending: 5, records: 3,
   }],
 }
 const BATCH = {
@@ -32,7 +32,7 @@ function stub(decideResult: unknown) {
     if (init?.method === 'POST') {
       posts.push({ url, body: JSON.parse(String(init.body)) })
       body = url.endsWith('/decide/') ? decideResult
-        : url.endsWith('/build/') ? { built: 2, awaiting_second_review: 1, already_current: 0, failed: 1 }
+        : url.endsWith('/build/') ? { built: 2, already_current: 0, failed: 1 }
         : BATCH
     }
     return { ok: true, status: 200, text: async () => JSON.stringify(body) } as Response
@@ -81,7 +81,8 @@ it('builds every ready redacted PDF in one action', async () => {
   const posts = stub(BATCH)
   setup()
   await userEvent.click(await screen.findByRole('button', { name: 'Build redacted PDFs' }))
-  expect(await screen.findByText(/Built 2. 1 await second review./)).toBeInTheDocument()
+  expect(await screen.findByText(/^Built 2\./)).toBeInTheDocument()
+  expect(screen.queryByText(/second review/i)).not.toBeInTheDocument()
   expect(screen.getByText(/1 could not be built/)).toBeInTheDocument()
   await waitFor(() => expect(posts).toEqual([{
     url: '/api/staff/redaction-batches/build/', body: { request: 'PRR-2026-0001' },

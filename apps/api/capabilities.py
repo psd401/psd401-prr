@@ -194,10 +194,6 @@ AGENT_CONSTRAINT_DEFINITIONS = {
         "Every redaction or full withholding must reference an active, "
         "protected ExemptionCitation row."
     ),
-    "distinct_second_reviewer": (
-        "A citation flagged for heightened review requires approval by a "
-        "different currently authorized reviewer."
-    ),
     "rasterized_burn_in": (
         "Released redactions are rebuilt as image-only PDF pages so covered "
         "text and document objects are not recoverable."
@@ -1172,15 +1168,13 @@ CAPABILITIES = (
     _capability(
         "redaction_batches.build",
         "Build the immutable redacted PDF for every responsive record on a "
-        "case whose redactions are approved, skipping any still awaiting a "
-        "required second review.",
+        "case whose redactions are approved.",
         "POST",
         "/api/staff/redaction-batches/build/",
         ["/requests/:number/redact"],
         execution="human_only",
         risk="high",
         constraints=[
-            "distinct_second_reviewer",
             "integrity_verified",
             "immutable_artifact",
             "rasterized_burn_in",
@@ -1557,20 +1551,6 @@ CAPABILITIES = (
         constraints=["substantive_reason", "append_only_audit"],
     ),
     _capability(
-        "record_items.second_review",
-        "Approve a heightened-risk review as a distinct named reviewer.",
-        "POST",
-        "/api/staff/record-items/{id}/second-review/",
-        ["/requests/:number/review", "/requests/:number/redact"],
-        execution="human_confirmation",
-        risk="high",
-        constraints=[
-            "human_legal_judgment",
-            "distinct_second_reviewer",
-            "append_only_audit",
-        ],
-    ),
-    _capability(
         "record_items.render_redactions",
         "Build one immutable image-only PDF from the approved redaction plan.",
         "POST",
@@ -1580,7 +1560,6 @@ CAPABILITIES = (
         risk="high",
         constraints=[
             "human_legal_judgment",
-            "distinct_second_reviewer",
             "integrity_verified",
             "immutable_artifact",
             "rasterized_burn_in",
@@ -1840,7 +1819,6 @@ CAPABILITIES = (
         constraints=[
             "records_officer_authority",
             "exemption_citation_required",
-            "distinct_second_reviewer",
             "immutable_artifact",
             "append_only_audit",
         ],

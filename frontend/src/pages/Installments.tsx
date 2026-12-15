@@ -1717,8 +1717,8 @@ export function Installments({
             {generatingLog?.request_number}, installment {generatingLog?.sequence}?
           </p>
           <p className="text-sm text-ink">
-            The PDF is derived from the approved review, citation, redaction, and
-            second-review evidence. It is stored as an immutable artifact and included
+            The PDF is derived from the approved review, citation, and redaction
+            evidence. It is stored as an immutable artifact and included
             in the requester package.
           </p>
           {generateLog.isError && <ErrorNote error={generateLog.error} />}

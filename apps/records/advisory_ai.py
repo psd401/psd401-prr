@@ -1023,7 +1023,6 @@ def _build_advisory_input(run: AdvisoryRun) -> _AdvisoryInput:
                 "citation",
                 "short_name",
                 "description",
-                "requires_second_review",
             )
         )
         if not taxonomy:

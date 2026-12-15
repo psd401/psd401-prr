@@ -15,8 +15,7 @@ the production environment.
 - Adopt and enter the applicable fee schedule before any assessment or fee
   message. The application will not infer a schedule or treat statutory maxima
   as district policy.
-- Review the active exemption taxonomy and provide distinct second-review
-  evidence where a citation requires it.
+- Review the active exemption taxonomy.
 - Name the Records Officers authorized to approve/queue correspondence,
   activate legacy imports, classify JLARC data, and record annual supplements.
 
@@ -407,7 +406,7 @@ in `test_compliance`.
 - Train intake clerks, liaisons, reviewers, Records Officers, application
   administrators, and on-call operators against their distinct roles.
 - Rehearse intake, day-5 response, collection, Vault failure recovery, review,
-  second review, raster redaction, fee/payment, installment release/download,
+  raster redaction, fee/payment, installment release/download,
   no-records closure, failed delivery/reconciliation, and later-located-record
   handling.
 - Record named approvals, rehearsal dates, unresolved exceptions, rollback

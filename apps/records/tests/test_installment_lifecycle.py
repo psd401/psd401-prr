@@ -224,7 +224,7 @@ class ReleaseReadyFilterTests(_InstallmentTestCase):
             release_ready_record_items(RecordItem.objects.all()),
         )
 
-    def test_outstanding_second_review_and_missing_redacted_bytes_block(self):
+    def test_missing_redacted_bytes_block_but_a_heightened_exemption_does_not(self):
         heightened = ExemptionCitation.objects.create(
             citation="RCW 42.56.240(1)",
             short_name="Investigative",
@@ -234,13 +234,25 @@ class ReleaseReadyFilterTests(_InstallmentTestCase):
             citation="RCW 42.56.230(3)",
             short_name="Personnel",
         )
-        awaiting = self.make_item("awaiting.pdf")
+        rendered = self.make_item(
+            "rendered-heightened.pdf",
+            redacted_storage_key="redacted/heightened.pdf",
+            redacted_sha256="e" * 64,
+            redacted_content_length=12,
+            redacted_content_type="application/pdf",
+            redacted_manifest_sha256="f" * 64,
+        )
         Redaction.objects.create(
-            record_item=awaiting,
+            record_item=rendered,
             page_number=1,
             x0=0.1, y0=0.1, x1=0.2, y1=0.2,
             exemption=heightened,
             created_by=self.reviewer,
+        )
+        withheld = self.make_item(
+            "withheld-heightened.pdf",
+            review_state=RecordItem.ReviewState.WITHHELD,
+            withholding_exemption=heightened,
         )
         unrendered = self.make_item("unrendered.pdf")
         Redaction.objects.create(
@@ -257,7 +269,8 @@ class ReleaseReadyFilterTests(_InstallmentTestCase):
             ).values_list("pk", flat=True)
         )
 
-        self.assertNotIn(awaiting.pk, ready)
+        self.assertIn(rendered.pk, ready)
+        self.assertIn(withheld.pk, ready)
         self.assertNotIn(unrendered.pk, ready)
 
     def test_rendered_redacted_record_becomes_ready(self):

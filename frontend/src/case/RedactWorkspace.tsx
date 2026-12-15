@@ -33,8 +33,6 @@ import { useBoxEditor } from './useBoxEditor'
 
 interface RedactRecord extends HandledRecord {
   redaction_count: number
-  second_review_required: boolean
-  second_reviewed_at: string | null
   redacted_artifact_ready: boolean
 }
 
@@ -147,7 +145,6 @@ export function RedactWorkspace({ number }: { number: string }) {
   const suggestionsOnPage = suggestions.filter(
     (row) => row.page_number === pageNumber && row.id !== proposalId,
   )
-  const secondReviewDone = !record?.second_review_required || Boolean(record.second_reviewed_at)
   const nextSuggestion = suggestions.find((row) => !passed.includes(row.id))
 
   const clearDraft = useCallback(() => {
@@ -239,17 +236,6 @@ export function RedactWorkspace({ number }: { number: string }) {
       setRemoveTarget(null)
       setRemoveReason('')
       toast('success', 'Redaction removed.')
-    },
-    onError: (error) => toast('error', error.message),
-  })
-  const secondReview = useMutation({
-    mutationFn: () => api<RedactRecord>(`/api/staff/record-items/${recordId}/second-review/`, {
-      method: 'POST',
-      body: {},
-    }),
-    onSuccess: () => {
-      refresh()
-      toast('success', 'Second review approved.')
     },
     onError: (error) => toast('error', error.message),
   })
@@ -484,7 +470,6 @@ export function RedactWorkspace({ number }: { number: string }) {
                 {activeExemptions.map((row) => (
                   <option key={row.id} value={row.id}>
                     {row.citation} — {row.short_name}
-                    {row.requires_second_review ? ' (second review)' : ''}
                   </option>
                 ))}
               </Select>
@@ -604,12 +589,7 @@ export function RedactWorkspace({ number }: { number: string }) {
               </li>
             ))}
           </ul>
-          {record.second_review_required && !record.second_reviewed_at && (
-            <Button variant="secondary" disabled={secondReview.isPending} onClick={() => secondReview.mutate()}>
-              Approve second review
-            </Button>
-          )}
-          {active.length > 0 && secondReviewDone && !record.redacted_artifact_ready && (
+          {active.length > 0 && !record.redacted_artifact_ready && (
             <Button disabled={build.isPending} onClick={() => build.mutate()}>
               Build redacted PDF
             </Button>

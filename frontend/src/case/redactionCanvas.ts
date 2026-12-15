@@ -13,7 +13,6 @@ export interface Exemption {
   id: number
   citation: string
   short_name: string
-  requires_second_review: boolean
   active: boolean
 }
 
@@ -28,7 +27,6 @@ export interface Redaction {
   exemption: number
   citation: string
   exemption_name: string
-  requires_second_review: boolean
   explanation: string
   created_by_username: string | null
   created_at: string
@@ -56,7 +54,6 @@ export interface RedactionProposal extends NormalizedBox {
   exemption: number
   citation: string
   exemption_name: string
-  requires_second_review: boolean
   confidence: number
   rationale: string
   source_span_ids: string[]

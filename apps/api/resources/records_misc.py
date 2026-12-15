@@ -100,7 +100,6 @@ from apps.records.review import (
     BULK_REVIEW_MAX_ITEMS,
     BULK_REVIEW_STATES,
     BulkSelectionChanged,
-    approve_second_review,
     bulk_review_confirmed_selection,
     bulk_review_records,
     bulk_review_selection,
@@ -148,12 +147,6 @@ class RecordItemSerializer(serializers.ModelSerializer):
         source="reviewed_by.username", read_only=True, default=None)
     redaction_count = serializers.SerializerMethodField()
     withholding_exemption_citations = serializers.SerializerMethodField()
-    second_review_required = serializers.SerializerMethodField()
-    second_reviewed_by_username = serializers.CharField(
-        source="second_reviewed_by.username",
-        read_only=True,
-        default=None,
-    )
     redacted_artifact_ready = serializers.SerializerMethodField()
     handling = serializers.SerializerMethodField()
     handling_label = serializers.SerializerMethodField()
@@ -171,8 +164,7 @@ class RecordItemSerializer(serializers.ModelSerializer):
             "custodians",
             "original_filename", "sha256", "review_state",
             "reviewed_by_username", "reviewed_at", "redaction_count",
-            "second_review_required", "second_reviewed_by_username",
-            "second_reviewed_at", "redacted_artifact_ready",
+            "redacted_artifact_ready",
             "withholding_exemption_citations", "created_at",
             "content_type", "content_length",
             "handling", "handling_label", "handling_detail",
@@ -246,10 +238,6 @@ class RecordItemSerializer(serializers.ModelSerializer):
             1 for redaction in obj.redactions.all()
             if redaction.voided_at is None
         )
-
-    @extend_schema_field(serializers.BooleanField())
-    def get_second_review_required(self, obj):
-        return obj.second_review_required
 
     @extend_schema_field(serializers.BooleanField())
     def get_redacted_artifact_ready(self, obj):
@@ -399,7 +387,6 @@ class RedactionProposalOutputSerializer(serializers.Serializer):
     exemption = serializers.IntegerField()
     citation = serializers.CharField()
     exemption_name = serializers.CharField()
-    requires_second_review = serializers.BooleanField()
     confidence = serializers.FloatField()
     rationale = serializers.CharField()
     source_span_ids = serializers.ListField(child=serializers.CharField())
@@ -484,7 +471,6 @@ class RecordItemViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         "clusters": {
             StaffRole.RECORDS_OFFICER, StaffRole.REVIEWER, StaffRole.ADMIN,
         },
-        "second_review": {StaffRole.RECORDS_OFFICER, StaffRole.REVIEWER},
         "render_redactions": {StaffRole.RECORDS_OFFICER, StaffRole.REVIEWER},
         "build_derivative_action": {StaffRole.RECORDS_OFFICER, StaffRole.REVIEWER},
         "render_media_redactions_action": {
@@ -553,7 +539,6 @@ class RecordItemViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         qs = RecordItem.objects.select_related(
             "request",
             "reviewed_by",
-            "second_reviewed_by",
             "withholding_exemption",
         ).prefetch_related(
             "withholding_exemptions", "redactions", "custodians",
@@ -951,15 +936,6 @@ class RecordItemViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
             _raise_api_validation(exc)
         return Response(self.get_serializer(item).data)
 
-    @action(detail=True, methods=["post"], url_path="second-review")
-    def second_review(self, request, pk=None):
-        item = self.get_object()
-        try:
-            item = approve_second_review(item.pk, actor=request.user)
-        except DjangoValidationError as exc:
-            _raise_api_validation(exc)
-        return Response(self.get_serializer(item).data)
-
     @action(detail=True, methods=["post"], url_path="render-redactions")
     def render_redactions(self, request, pk=None):
         item = self.get_object()
@@ -1180,10 +1156,6 @@ class RedactionSerializer(serializers.ModelSerializer):
         source="exemption.short_name",
         read_only=True,
     )
-    requires_second_review = serializers.BooleanField(
-        source="exemption.requires_second_review",
-        read_only=True,
-    )
     created_by_username = serializers.CharField(
         source="created_by.username",
         read_only=True,
@@ -1208,7 +1180,6 @@ class RedactionSerializer(serializers.ModelSerializer):
             "exemption",
             "citation",
             "exemption_name",
-            "requires_second_review",
             "explanation",
             "created_by_username",
             "created_at",
@@ -1262,10 +1233,6 @@ class RedactionProposalSerializer(serializers.ModelSerializer):
         source="exemption.short_name",
         read_only=True,
     )
-    requires_second_review = serializers.BooleanField(
-        source="exemption.requires_second_review",
-        read_only=True,
-    )
     decision = serializers.SerializerMethodField()
 
     class Meta:
@@ -1282,7 +1249,6 @@ class RedactionProposalSerializer(serializers.ModelSerializer):
             "exemption",
             "citation",
             "exemption_name",
-            "requires_second_review",
             "confidence",
             "rationale",
             "source_span_ids",
