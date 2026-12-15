@@ -37,7 +37,8 @@ test('reviewer-redaction-group-accept', async ({ page }) => {
   await page.getByRole('button', { name: 'Done' }).click()
 
   await page.getByRole('button', { name: 'Build redacted PDFs' }).click()
-  await expect(page.getByText(/Built 3\. 0 await second review\./)).toBeVisible()
+  await expect(page.getByText(/^Built 3\./)).toBeVisible()
+  await expect(page.getByText(/second review/i)).toHaveCount(0)
   await page.screenshot({
     path: path.resolve('../.verification/reviewer-redaction-group-built.png'),
     fullPage: false,

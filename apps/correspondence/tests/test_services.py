@@ -570,8 +570,10 @@ class DraftLifecycleTests(CorrespondenceServiceTestCase):
                 denial_exemption_citation_ids=[self.denial_exemption.pk],
             )
 
-    def test_denial_approval_fails_closed_without_second_review_evidence(self):
-        second_review_citation = ExemptionCitation.objects.create(
+    def test_denial_citing_a_formerly_heightened_exemption_is_approved(self):
+        # Second review was removed (CIO decision, 2026-12-15); a citation
+        # still carrying the old flag is an ordinary denial basis.
+        heightened = ExemptionCitation.objects.create(
             citation="20 U.S.C. § 1232g",
             short_name="FERPA education records",
             requires_second_review=True,
@@ -585,20 +587,16 @@ class DraftLifecycleTests(CorrespondenceServiceTestCase):
                 "20 U.S.C. § 1232g."
             ),
             actor=self.officer,
-            denial_exemption_citation_ids=[second_review_citation.pk],
+            denial_exemption_citation_ids=[heightened.pk],
         )
 
-        with self.assertRaisesMessage(
-            ValidationError,
-            "requires persisted second-review evidence",
-        ):
-            services.approve_draft(
-                draft,
-                actor=self.officer,
-                expected_version=draft.version,
-            )
-        draft.refresh_from_db()
-        self.assertEqual(draft.status, Correspondence.Status.DRAFT)
+        approved = services.approve_draft(
+            draft,
+            actor=self.officer,
+            expected_version=draft.version,
+        )
+
+        self.assertEqual(approved.status, Correspondence.Status.APPROVED)
 
     def test_denial_cannot_be_approved_for_counsel_without_requester_as_to(self):
         draft = services.create_authored_draft(

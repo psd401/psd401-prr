@@ -13,7 +13,6 @@ EXEMPTION_FIELDS = (
     "citation",
     "short_name",
     "description",
-    "requires_second_review",
     "active",
 )
 EXEMPTION_MEANING_FIELDS = frozenset(EXEMPTION_FIELDS).difference({"active"})
@@ -29,8 +28,7 @@ def _snapshot(exemption):
 class ExemptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = ExemptionCitation
-        fields = ["id", "citation", "short_name", "description",
-                  "requires_second_review", "active"]
+        fields = ["id", "citation", "short_name", "description", "active"]
 
     def validate(self, attrs):
         if self.instance and self.instance.is_in_use():

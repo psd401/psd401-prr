@@ -1,4 +1,4 @@
-"""Human review, second-review, preview, and irreversible redaction contracts."""
+"""Human review, preview, and irreversible redaction contracts."""
 
 import hashlib
 import io
@@ -21,7 +21,6 @@ from apps.records.models import (
 )
 from apps.records.preview import preview_pdf_metadata, render_pdf_preview_page
 from apps.records.review import (
-    approve_second_review,
     create_redaction,
     render_redacted_record,
     review_record,
@@ -72,11 +71,7 @@ class RecordReviewTests(TestCase):
         self.reviewer = User.objects.create_user(
             "reviewer-one", "reviewer-one@example.org", "pw", is_staff=True
         )
-        self.second_reviewer = User.objects.create_user(
-            "reviewer-two", "reviewer-two@example.org", "pw", is_staff=True
-        )
         apply_staff_roles(self.reviewer, [StaffRole.REVIEWER])
-        apply_staff_roles(self.second_reviewer, [StaffRole.REVIEWER])
         self.request = PublicRecordsRequest.objects.create(
             requester=Requester.objects.create(email="requester@example.org"),
             description="Student records.",
@@ -152,7 +147,7 @@ class RecordReviewTests(TestCase):
             actor=self.reviewer,
         ).exists())
 
-    def test_ferpa_redaction_requires_distinct_second_review_before_burn_in(self):
+    def test_ferpa_redaction_burns_in_without_a_second_review(self):
         review_record(
             self.item.pk,
             state=RecordItem.ReviewState.RESPONSIVE,
@@ -171,21 +166,11 @@ class RecordReviewTests(TestCase):
             _client=self.client,
         )
         self.item.refresh_from_db()
-        self.assertTrue(self.item.second_review_required)
+        self.assertFalse(hasattr(self.item, "second_review_required"))
 
-        with self.assertRaisesMessage(ValidationError, "second review"):
-            render_redacted_record(
-                self.item.pk,
-                actor=self.reviewer,
-                _client=self.client,
-            )
-        with self.assertRaisesMessage(ValidationError, "different"):
-            approve_second_review(self.item.pk, actor=self.reviewer)
-
-        approve_second_review(self.item.pk, actor=self.second_reviewer)
         rendered = render_redacted_record(
             self.item.pk,
-            actor=self.second_reviewer,
+            actor=self.reviewer,
             _client=self.client,
         )
 
@@ -208,38 +193,6 @@ class RecordReviewTests(TestCase):
             detail__manifest_sha256=rendered.redacted_manifest_sha256,
         ).exists())
         self.assertEqual(redaction.record_item_id, self.item.pk)
-
-    def test_second_review_lock_does_not_join_nullable_review_relations(self):
-        review_record(
-            self.item.pk,
-            state=RecordItem.ReviewState.RESPONSIVE,
-            actor=self.reviewer,
-        )
-        create_redaction(
-            self.item.pk,
-            actor=self.reviewer,
-            page_number=1,
-            x0=0.1,
-            y0=0.1,
-            x1=0.2,
-            y1=0.2,
-            exemption_id=self.ferpa.pk,
-            _client=self.client,
-        )
-
-        with CaptureQueriesContext(connection) as queries:
-            approve_second_review(self.item.pk, actor=self.second_reviewer)
-
-        lock_query = next(
-            query["sql"]
-            for query in queries.captured_queries
-            if 'FROM "records_recorditem"' in query["sql"]
-        )
-        self.assertNotIn('LEFT OUTER JOIN "auth_user"', lock_query)
-        self.assertNotIn(
-            'LEFT OUTER JOIN "records_exemptioncitation"',
-            lock_query,
-        )
 
     def test_redaction_render_lock_does_not_join_nullable_reviewers(self):
         review_record(
@@ -290,10 +243,9 @@ class RecordReviewTests(TestCase):
             exemption_id=self.ferpa.pk,
             _client=self.client,
         )
-        approve_second_review(self.item.pk, actor=self.second_reviewer)
         render_redacted_record(
             self.item.pk,
-            actor=self.second_reviewer,
+            actor=self.reviewer,
             _client=self.client,
         )
 
@@ -307,7 +259,5 @@ class RecordReviewTests(TestCase):
         redaction.refresh_from_db()
         self.assertIsNotNone(redaction.voided_at)
         self.assertEqual(redaction.voided_by, self.reviewer)
-        self.assertFalse(self.item.second_review_required)
-        self.assertIsNone(self.item.second_reviewed_at)
         self.assertEqual(self.item.redacted_storage_key, "")
         self.assertEqual(self.item.redacted_manifest_sha256, "")

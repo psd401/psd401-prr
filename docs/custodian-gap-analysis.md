@@ -46,7 +46,7 @@ apps are actually in use, booster legal structure.
 ## Department record islands (tier 2 — vendor verification needed)
 | Registry slug | Why it gets requested | Sharp edge |
 |---|---|---|
-| special-education | Due process, IEP disputes | Second review mandatory; counsel on complaint files |
+| special-education | Due process, IEP disputes | Counsel on complaint files |
 | health-services | Injury/medication incidents | Near-total exemption for third parties |
 | nutrition-services | Vendor contracts, account data | Free/reduced apps FEDERALLY protected (7 CFR 245.6) — never produce |
 | hr-hiring | Hiring disputes, investigations | Applicant identities generally exempt; finalists differ |

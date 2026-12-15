@@ -139,12 +139,11 @@ redaction service, or reject it with a substantive reason. That append-only
 decision links the proposal to the resulting exemption-backed `Redaction` when
 accepted. There is no accept-all path: proposals are accepted one at a time,
 or a group at a time after a sampled check under the trust policy below.
-Existing distinct second-review and raster burn-in gates still apply to the
-final human-created redaction.
+The raster burn-in gate still applies to the final human-created redaction.
 
 The provider has no path to change request status, scope, collection tasks,
 fees, estimates, correspondence, review state, legal redactions, withholding,
-second review, release, or preservation. Staff may consider a proposal and
+release, or preservation. Staff may consider a proposal and
 then explicitly use the existing human-attributed workflow. The UI preselects
 a completed `responsive` or `non_responsive` recommendation to reduce clerical
 work, but it never submits it. A named reviewer must still press the confirmation
@@ -472,7 +471,7 @@ than a matter of wording:
   audit row keeps the filter but stores a SHA-256 of any free-text search,
   never the typed words.
 * Only `responsive` and `non_responsive` are available. Withholding a record
-  in full needs its own ExemptionCitation and second review, and a duplicate
+  in full needs its own ExemptionCitation, and a duplicate
   finding needs its own judgement, so neither can be expressed by one
   confirmation over a set. A record already withheld or already marked a
   duplicate is left out of a bulk selection for the same reason, and the
@@ -539,11 +538,9 @@ group** opens a `RedactionBatch` and draws a random sample of
 proposal (a rejection needs a reason). Only if every sampled proposal is
 accepted are the rest accepted, each through `accept_redaction_proposal` ->
 `create_redaction` with its own box and exemption citation (rule 3); one
-rejection blocks the group and leaves the rest pending. Second review follows
-from each redaction's exemption as it always has. **Build redacted PDFs**
+rejection blocks the group and leaves the rest pending. **Build redacted PDFs**
 (`redaction_batches.build`) renders every responsive record whose redactions
-are approved and whose required second review is done, and counts the ones
-still waiting. Deciding a group and building PDFs are human-only.
+are approved. Deciding a group and building PDFs are human-only.
 
 The privilege queue follows the same rule. `counsel_domain` and
 `privilege_marker` are deterministic tags derived from stored message
@@ -572,7 +569,7 @@ Automatic results remain proposals. Responsiveness still needs a named human
 decision: one record at a time, or a sampled batch under the trust policy
 above. Each redaction candidate still needs an individual
 named human accept/edit/reject decision with an active exemption citation, one
-at a time or as a sampled group (below); no accept-all path exists. Second review and immutable raster burn-in remain
+at a time or as a sampled group (below); no accept-all path exists. Immutable raster burn-in remains
 unchanged.
 
 Request-intent proposals distinguish exact subject identifiers from topical

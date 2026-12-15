@@ -237,10 +237,6 @@ class DenialExemptionCitationSerializer(serializers.ModelSerializer):
         source="exemption.active",
         read_only=True,
     )
-    requires_second_review = serializers.BooleanField(
-        source="requires_second_review_snapshot",
-        read_only=True,
-    )
 
     class Meta:
         model = CorrespondenceDenialCitation
@@ -250,7 +246,6 @@ class DenialExemptionCitationSerializer(serializers.ModelSerializer):
             "short_name",
             "description",
             "active",
-            "requires_second_review",
         ]
 
 

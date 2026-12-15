@@ -2356,22 +2356,6 @@ class RequestsViewSet(
             "unreviewed_records": prr.record_items.filter(
                 review_state=RecordItem.ReviewState.UNREVIEWED,
             ).count(),
-            "pending_second_review": prr.record_items.filter(
-                second_reviewed_at__isnull=True,
-            ).filter(
-                Q(
-                    review_state=RecordItem.ReviewState.WITHHELD,
-                    withholding_exemption__requires_second_review=True,
-                )
-                | Q(
-                    review_state=RecordItem.ReviewState.WITHHELD,
-                    withholding_exemptions__requires_second_review=True,
-                )
-                | Q(
-                    redactions__voided_at__isnull=True,
-                    redactions__exemption__requires_second_review=True,
-                )
-            ).distinct().count(),
             "responsive_records_unreleased": prr.record_items.filter(
                 review_state=RecordItem.ReviewState.RESPONSIVE,
             ).annotate(
@@ -2407,10 +2391,6 @@ class RequestsViewSet(
                 "messages",
             ),
             "unreviewed_records": ("Review every candidate record", "records"),
-            "pending_second_review": (
-                "Complete required second review",
-                "records",
-            ),
             "responsive_records_unreleased": (
                 "Include every responsive record in a released installment",
                 "releases",

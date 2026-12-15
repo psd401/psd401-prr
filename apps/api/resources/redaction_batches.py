@@ -187,7 +187,6 @@ class RedactionBatchViewSet(viewsets.GenericViewSet):
                 "RedactedRecordsBuilt",
                 fields={
                     "built": serializers.IntegerField(),
-                    "awaiting_second_review": serializers.IntegerField(),
                     "already_current": serializers.IntegerField(),
                     "failed": serializers.IntegerField(),
                 },

@@ -90,6 +90,32 @@ class ExemptionLogTests(TestCase):
         self.installment.items.add(self.item)
         self.client = _ObjectClient()
 
+    def test_heightened_exemption_logs_without_a_second_review(self):
+        heightened = ExemptionCitation.objects.create(
+            citation="RCW 42.56.230(1)",
+            short_name="Personal info in student files",
+            requires_second_review=True,
+        )
+        Redaction.objects.create(
+            record_item=self.item,
+            page_number=1,
+            x0=0.1,
+            y0=0.2,
+            x1=0.3,
+            y1=0.4,
+            exemption=heightened,
+            explanation="Student name.",
+            created_by=self.officer,
+        )
+
+        result = generate_exemption_log(
+            self.installment.pk,
+            actor=self.officer,
+            _client=self.client,
+        )
+
+        self.assertTrue(result.exemption_log_storage_key)
+
     def test_generates_searchable_immutable_log_without_requester_pii_or_storage_keys(self):
         result = generate_exemption_log(
             self.installment.pk,

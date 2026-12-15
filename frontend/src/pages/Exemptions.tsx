@@ -25,7 +25,6 @@ interface Exemption {
   citation: string
   short_name: string
   description: string
-  requires_second_review: boolean
   active: boolean
 }
 
@@ -33,7 +32,6 @@ const emptyForm = {
   citation: '',
   short_name: '',
   description: '',
-  requires_second_review: false,
   active: true,
 }
 
@@ -72,7 +70,6 @@ export function Exemptions({ roles }: { roles: StaffRole[] }) {
         citation: row.citation,
         short_name: row.short_name,
         description: row.description,
-        requires_second_review: row.requires_second_review,
         active: row.active,
       })
     } else {
@@ -118,11 +115,6 @@ export function Exemptions({ roles }: { roles: StaffRole[] }) {
                 cell: (r: Exemption) => r.description || '—',
               },
               {
-                header: 'Second review',
-                cell: (r: Exemption) =>
-                  r.requires_second_review ? <Badge tone="amber">Required</Badge> : '—',
-              },
-              {
                 header: 'Status',
                 cell: (r: Exemption) =>
                   r.active ? <Badge tone="green">Active</Badge> : <Badge>Inactive</Badge>,
@@ -163,16 +155,6 @@ export function Exemptions({ roles }: { roles: StaffRole[] }) {
             />
           </Field>
           <div className="flex gap-5">
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={form.requires_second_review}
-                onChange={(e) =>
-                  setForm({ ...form, requires_second_review: e.target.checked })
-                }
-              />
-              Requires second review
-            </label>
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"

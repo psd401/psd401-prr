@@ -27,8 +27,6 @@ const RECORD = {
   content_type: 'application/pdf',
   review_state: 'responsive',
   redaction_count: 0,
-  second_review_required: false,
-  second_reviewed_at: null,
   redacted_artifact_ready: false,
   handling: 'preview',
   handling_label: 'PDF',
@@ -40,8 +38,8 @@ const RECORD = {
 const SECOND = { ...RECORD, id: 'rec-b', original_filename: 'Staff email.pdf', redaction_count: 2 }
 
 const EXEMPTIONS = [
-  { id: 9, citation: 'RCW 42.56.230(1)', short_name: 'Student information', requires_second_review: false, active: true },
-  { id: 4, citation: 'RCW 42.56.250', short_name: 'Employee records', requires_second_review: false, active: true },
+  { id: 9, citation: 'RCW 42.56.230(1)', short_name: 'Student information', active: true },
+  { id: 4, citation: 'RCW 42.56.250', short_name: 'Employee records', active: true },
 ]
 
 const PROPOSAL = {
@@ -56,7 +54,6 @@ const PROPOSAL = {
   exemption: 9,
   citation: 'RCW 42.56.230(1)',
   exemption_name: 'Student information',
-  requires_second_review: false,
   confidence: 0.91,
   rationale: 'A student name.',
   source_span_ids: [],
@@ -85,7 +82,7 @@ function setup({
       const body = JSON.parse(String(init.body))
       posts.push({ url, body })
       if (url === '/api/staff/redactions/') {
-        return response({ id: 50, ...body, citation: 'RCW 42.56.230(1)', requires_second_review: false }, 201)
+        return response({ id: 50, ...body, citation: 'RCW 42.56.230(1)' }, 201)
       }
       return response({ ...PROPOSAL, decision: { outcome: 'accepted' } })
     }
@@ -260,7 +257,7 @@ it('removes a redaction only with a reason', async () => {
     redactions: [{
       id: 7, record_item: 'rec-a', page_number: 1, x0: 0.1, y0: 0.1, x1: 0.2, y1: 0.2,
       exemption: 9, citation: 'RCW 42.56.230(1)', exemption_name: 'Student information',
-      requires_second_review: false, explanation: '', created_by_username: 'hagelk',
+      explanation: '', created_by_username: 'hagelk',
       created_at: '2026-11-01T12:00:00Z', voided_at: null, void_reason: '',
     }],
   })
@@ -286,28 +283,29 @@ it('dismisses a suggestion only with a reason', async () => {
   }))
 })
 
-it('holds Build back until a required second review is approved', async () => {
+it('builds a student-information redaction with no second review step', async () => {
   const saved = {
     id: 7, record_item: 'rec-a', page_number: 1, x0: 0.1, y0: 0.1, x1: 0.2, y1: 0.2,
     exemption: 9, citation: 'RCW 42.56.230(1)', exemption_name: 'Student information',
-    requires_second_review: true, explanation: 'Names a student.', created_by_username: 'hagelk',
+    explanation: 'Names a student.', created_by_username: 'hagelk',
     created_at: '2026-11-01T12:00:00Z', voided_at: null, void_reason: '',
   }
   const { posts, user } = setup({
-    records: [{ ...RECORD, redaction_count: 1, second_review_required: true }],
+    records: [{ ...RECORD, redaction_count: 1 }],
     redactions: [saved],
   })
   expect(await screen.findByText('Names a student.')).toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: 'Build redacted PDF' })).not.toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'Approve second review' }))
-  await waitFor(() => expect(posts.at(-1)?.url).toBe('/api/staff/record-items/rec-a/second-review/'))
+  expect(screen.queryByText(/second review/i)).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Approve second review' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Build redacted PDF' }))
+  await waitFor(() => expect(posts.at(-1)?.url).toBe('/api/staff/record-items/rec-a/render-redactions/'))
 })
 
-it('builds the redacted PDF when no second review is needed', async () => {
+it('builds the redacted PDF when the only redaction is on page 2', async () => {
   const saved = {
     id: 7, record_item: 'rec-a', page_number: 2, x0: 0.1, y0: 0.1, x1: 0.2, y1: 0.2,
     exemption: 9, citation: 'RCW 42.56.230(1)', exemption_name: 'Student information',
-    requires_second_review: false, explanation: '', created_by_username: 'hagelk',
+    explanation: '', created_by_username: 'hagelk',
     created_at: '2026-11-01T12:00:00Z', voided_at: null, void_reason: '',
   }
   const { posts, user } = setup({ redactions: [saved] })

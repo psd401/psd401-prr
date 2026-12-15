@@ -177,11 +177,6 @@ def denial_basis_evidence(
             "The denial citation snapshot no longer matches the current "
             "exemption taxonomy; edit the draft or create a replacement."
         )
-    if any(row["requires_second_review"] for row in rows):
-        raise ValidationError(
-            "This denial basis requires persisted second-review evidence, "
-            "which correspondence approval does not yet support."
-        )
     return _serialize_evidence(rows)
 
 

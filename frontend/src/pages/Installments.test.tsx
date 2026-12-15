@@ -395,6 +395,20 @@ it('creates an installment from the ready-to-release list without retyping anyth
   )
 })
 
+it('explains an empty ready list without a second approval', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    if (String(input).startsWith('/api/staff/record-items/')) {
+      return response({ count: 0, next: null, previous: null, results: [] })
+    }
+    return listFor(input, [])
+  }))
+  renderPage(['records_officer'], 'PRR-2026-0042')
+
+  const empty = await screen.findByText(/No records are ready to release/)
+  expect(empty).toHaveTextContent(/reviewed/)
+  expect(empty.textContent).not.toMatch(/second approval|heightened/i)
+})
+
 it('asks the ready list only for release-ready, unclaimed records', async () => {
   const fetchMock = vi.fn(async (input: RequestInfo | URL) => listFor(input, [row]))
   vi.stubGlobal('fetch', fetchMock)

@@ -96,8 +96,7 @@ def build_release_package(request_number, *, actor, _client=None) -> Installment
         if not item_ids:
             raise ReleasePackageBlocked(
                 "No records are ready to release. A record is ready once it is "
-                "reviewed, any heightened-review citation has a second approval, "
-                "and any redactions are rendered.",
+                "reviewed and any redactions are rendered.",
                 code="no_ready_records",
                 tab="review",
             )

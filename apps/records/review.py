@@ -51,17 +51,9 @@ def _clear_derived_artifact(item):
     item.redacted_manifest_sha256 = ""
 
 
-def _clear_second_review(item):
-    item.second_reviewed_by = None
-    item.second_reviewed_at = None
-
-
 def _save_invalidated_item(item):
-    _clear_second_review(item)
     _clear_derived_artifact(item)
     item.save(update_fields=[
-        "second_reviewed_by",
-        "second_reviewed_at",
         "redacted_storage_key",
         "redacted_sha256",
         "redacted_content_length",
@@ -229,8 +221,6 @@ def bulk_review_confirmed_selection(
         reviewed_by=actor,
         reviewed_at=now,
         withholding_exemption=None,
-        second_reviewed_by=None,
-        second_reviewed_at=None,
         redacted_storage_key="",
         redacted_sha256="",
         redacted_content_length=None,
@@ -482,7 +472,6 @@ def _review_record(
     item.reviewed_by = actor
     item.reviewed_at = timezone.now()
     item.withholding_exemption = exemptions[0] if exemptions else None
-    _clear_second_review(item)
     _clear_derived_artifact(item)
     item.full_clean(exclude=["withholding_exemptions"])
     item.save(update_fields=[
@@ -490,8 +479,6 @@ def _review_record(
         "reviewed_by",
         "reviewed_at",
         "withholding_exemption",
-        "second_reviewed_by",
-        "second_reviewed_at",
         "redacted_storage_key",
         "redacted_sha256",
         "redacted_content_length",
@@ -589,11 +576,10 @@ def undo_review(record_item_id, *, actor):
         item.reviewed_at = None
         RecordItemWithholdingExemption.objects.filter(record_item=item).delete()
         item.withholding_exemption = None
-        _clear_second_review(item)
         _clear_derived_artifact(item)
         item.save(update_fields=[
             "review_state", "reviewed_by", "reviewed_at", "withholding_exemption",
-            "second_reviewed_by", "second_reviewed_at", "redacted_storage_key",
+            "redacted_storage_key",
             "redacted_sha256", "redacted_content_length", "redacted_content_type",
             "redacted_manifest_sha256",
         ])
@@ -783,36 +769,6 @@ def void_redaction(redaction_id, *, actor, reason):
     return redaction
 
 
-@transaction.atomic
-def approve_second_review(record_item_id, *, actor):
-    _require_reviewer(actor)
-    item = (
-        RecordItem.objects.select_for_update()
-        .select_related("request")
-        .get(pk=record_item_id)
-    )
-    if not item.second_review_required:
-        raise ValidationError("This record does not require a second review.")
-    if item.reviewed_by_id is None:
-        raise ValidationError("The first human review must be completed first.")
-    if item.reviewed_by_id == actor.pk:
-        raise ValidationError("The second review must be performed by a different reviewer.")
-    item.second_reviewed_by = actor
-    item.second_reviewed_at = timezone.now()
-    item.save(update_fields=["second_reviewed_by", "second_reviewed_at"])
-    audit(
-        "record.second_review.approved",
-        target=str(item.pk),
-        actor=actor,
-        request_number=item.request.number,
-        first_reviewer_id=item.reviewed_by_id,
-    )
-    from apps.work_queue.integration import schedule_source_work_item_reconciliation
-
-    schedule_source_work_item_reconciliation("records", item.pk)
-    return item
-
-
 def _redaction_manifest(item, redactions):
     payload = {
         "source_sha256": item.sha256,
@@ -891,8 +847,6 @@ def render_redacted_record(record_item_id, *, actor, _client=None):
     )
     if not redactions:
         raise ValidationError("At least one active redaction is required.")
-    if item.second_review_required and item.second_reviewed_at is None:
-        raise ValidationError("Required second review must be approved before burn-in.")
     manifest_sha256 = _redaction_manifest(item, redactions)
     if (
         item.redacted_storage_key

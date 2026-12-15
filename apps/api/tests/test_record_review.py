@@ -55,10 +55,14 @@ class RecordReviewApiTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         body = response.json()
-        self.assertFalse(body["second_review_required"])
         self.assertFalse(body["redacted_artifact_ready"])
         self.assertIsNone(body["reviewed_at"])
-        self.assertIsNone(body["second_reviewed_by_username"])
+        for gone in (
+            "second_review_required",
+            "second_reviewed_by_username",
+            "second_reviewed_at",
+        ):
+            self.assertNotIn(gone, body)
         for private_field in (
             "storage_key",
             "redacted_storage_key",
@@ -116,7 +120,7 @@ class RecordReviewApiTests(TestCase):
         self.assertEqual(self.item.review_state, RecordItem.ReviewState.WITHHELD)
         self.assertEqual(self.item.reviewed_by, self.reviewer)
         self.assertEqual(response.json()["reviewed_by_username"], self.reviewer.username)
-        self.assertTrue(response.json()["second_review_required"])
+        self.assertNotIn("second_review_required", response.json())
 
     def test_review_lock_query_does_not_join_nullable_withholding_exemption(self):
         """PostgreSQL rejects FOR UPDATE on the nullable side of a join."""
@@ -208,7 +212,7 @@ class RecordReviewApiTests(TestCase):
 
         self.assertEqual(response.status_code, 201, response.content)
         self.assertEqual(response.json()["citation"], self.exemption.citation)
-        self.assertTrue(response.json()["requires_second_review"])
+        self.assertNotIn("requires_second_review", response.json())
         create.assert_called_once_with(
             self.item.pk,
             actor=self.reviewer,
@@ -248,39 +252,7 @@ class RecordReviewApiTests(TestCase):
         self.assertIsNotNone(redaction.voided_at)
         self.assertEqual(response.json()["void_reason"], redaction.void_reason)
 
-    def test_distinct_reviewer_can_approve_required_second_review(self):
-        self.item.review_state = RecordItem.ReviewState.WITHHELD
-        self.item.reviewed_by = self.reviewer
-        self.item.reviewed_at = timezone.now()
-        self.item.withholding_exemption = self.exemption
-        self.item.save(update_fields=[
-            "review_state",
-            "reviewed_by",
-            "reviewed_at",
-            "withholding_exemption",
-        ])
-        second = get_user_model().objects.create_user(
-            "review-api-two",
-            "review-api-two@example.org",
-            "pw",
-            is_staff=True,
-        )
-        apply_staff_roles(second, [StaffRole.REVIEWER])
-        self.client.logout()
-        self.client.login(username=second.username, password="pw")
-
-        response = self.client.post(
-            f"/api/staff/record-items/{self.item.pk}/second-review/",
-            {},
-            content_type="application/json",
-        )
-
-        self.assertEqual(response.status_code, 200, response.content)
-        self.item.refresh_from_db()
-        self.assertEqual(self.item.second_reviewed_by, second)
-        self.assertEqual(response.json()["second_reviewed_by_username"], second.username)
-
-    def test_same_reviewer_cannot_approve_required_second_review(self):
+    def test_second_review_endpoint_is_gone(self):
         self.item.review_state = RecordItem.ReviewState.WITHHELD
         self.item.reviewed_by = self.reviewer
         self.item.reviewed_at = timezone.now()
@@ -298,10 +270,7 @@ class RecordReviewApiTests(TestCase):
             content_type="application/json",
         )
 
-        self.assertEqual(response.status_code, 400, response.content)
-        self.item.refresh_from_db()
-        self.assertIsNone(self.item.second_reviewed_by)
-        self.assertIsNone(self.item.second_reviewed_at)
+        self.assertEqual(response.status_code, 404, response.content)
 
     @patch("apps.api.resources.records_misc.render_redacted_record")
     def test_render_redactions_action_uses_human_actor(self, render):

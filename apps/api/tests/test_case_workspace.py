@@ -650,7 +650,6 @@ class CaseWorkspaceReadModelTests(TestCase):
             "open_tasks": 1,
             "unresolved_clarifications": 0,
             "unreviewed_records": 1,
-            "pending_second_review": 0,
             "responsive_records_unreleased": 0,
             "fee_installment_blockers": 1,
             "open_deposit_gates": 0,
@@ -863,7 +862,7 @@ class CaseWorkspaceReadModelTests(TestCase):
             1,
         )
 
-    def test_closure_readiness_counts_every_distinct_second_review_source(self):
+    def test_closure_readiness_has_no_second_review_blocker(self):
         requires_review = ExemptionCitation.objects.create(
             citation="FERPA 34 CFR 99.30",
             short_name="Student education records",
@@ -928,7 +927,11 @@ class CaseWorkspaceReadModelTests(TestCase):
         response = self.get_as(self.officer, "closure-readiness")
 
         self.assertEqual(response.status_code, 200, response.content)
-        self.assertEqual(response.json()["counts"]["pending_second_review"], 3)
+        self.assertNotIn("pending_second_review", response.json()["counts"])
+        self.assertNotIn(
+            "pending_second_review",
+            {row["code"] for row in response.json()["blockers"]},
+        )
 
     def test_case_read_models_enforce_intake_and_shared_agent_boundaries(self):
         for suffix in ("workspace-summary", "activity", "closure-readiness"):

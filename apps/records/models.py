@@ -631,7 +631,12 @@ class ExemptionCitation(models.Model):
     description = models.TextField(blank=True)
     active = models.BooleanField(default=True)
     requires_second_review = models.BooleanField(
-        default=False, help_text="e.g. FERPA-adjacent exemptions get a second reviewer gate."
+        default=False,
+        help_text=(
+            "Retired: second review was removed on 2026-12-15 and nothing "
+            "gates on this. Kept because the rule-3 immutability triggers and "
+            "frozen denial-letter evidence name it."
+        ),
     )
 
     objects = ExemptionCitationQuerySet.as_manager()
@@ -1098,14 +1103,6 @@ class RecordItem(models.Model):
     review_state = models.CharField(max_length=20, choices=ReviewState.choices, default=ReviewState.UNREVIEWED)
     reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
     reviewed_at = models.DateTimeField(null=True, blank=True)
-    second_reviewed_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        null=True,
-        blank=True,
-        on_delete=models.SET_NULL,
-        related_name="second_reviewed_record_items",
-    )
-    second_reviewed_at = models.DateTimeField(null=True, blank=True)
     withholding_exemption = models.ForeignKey(
         ExemptionCitation,
         null=True,
@@ -1189,20 +1186,6 @@ class RecordItem(models.Model):
             ),
             models.CheckConstraint(
                 condition=(
-                    (
-                        Q(second_reviewed_by__isnull=True)
-                        & Q(second_reviewed_at__isnull=True)
-                    )
-                    | (
-                        Q(second_reviewed_by__isnull=False)
-                        & Q(second_reviewed_at__isnull=False)
-                        & ~Q(second_reviewed_by=models.F("reviewed_by"))
-                    )
-                ),
-                name="records_second_review_complete_and_distinct",
-            ),
-            models.CheckConstraint(
-                condition=(
                     Q(redacted_storage_key="")
                     | Q(review_state="responsive")
                 ),
@@ -1223,23 +1206,6 @@ class RecordItem(models.Model):
                     )
                 }
             )
-
-    @property
-    def second_review_required(self):
-        if self.review_state == self.ReviewState.WITHHELD:
-            if (
-                self.withholding_exemption_id is not None
-                and self.withholding_exemption.requires_second_review
-            ):
-                return True
-            if self.withholding_exemptions.filter(
-                requires_second_review=True,
-            ).exists():
-                return True
-        return self.redactions.filter(
-            voided_at__isnull=True,
-            exemption__requires_second_review=True,
-        ).exists()
 
 
 class RecordItemCustodian(models.Model):
@@ -1288,8 +1254,8 @@ class CounselDomain(models.Model):
     external-sender tag and the sender-domain filter already separate it.
 
     An entry only ever *tags* records for a human to look at. It withholds
-    nothing: the withheld path still requires a named reviewer, an
-    ExemptionCitation, and second review.
+    nothing: the withheld path still requires a named reviewer and an
+    ExemptionCitation.
     """
 
     domain = models.CharField(max_length=253, unique=True)
@@ -3521,7 +3487,7 @@ class RedactionBatch(models.Model):
     accepts or rejects each sampled proposal. Only if every sampled proposal
     is accepted are the rest accepted, each through
     ``redaction_ai.accept_redaction_proposal`` -> ``create_redaction`` with
-    its own exemption citation (rule 3) and its own second-review rule. One
+    its own exemption citation (rule 3). One
     rejection blocks the batch; the sample decisions stand and the rest stay
     pending for one-at-a-time review.
     """

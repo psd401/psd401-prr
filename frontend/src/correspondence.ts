@@ -134,7 +134,6 @@ export interface DenialExemptionCitation {
   short_name: string
   description: string
   active: boolean
-  requires_second_review: boolean
 }
 
 export interface CorrespondenceDelivery {

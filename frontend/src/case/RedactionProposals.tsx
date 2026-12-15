@@ -3,13 +3,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api } from '../api/client'
-import { Badge, Button, Card, ErrorNote, Field, Select, Textarea } from '../ui'
+import { Button, Card, ErrorNote, Field, Select, Textarea } from '../ui'
 
 interface ProposalGroup {
   exemption_id: number
   exemption_citation: string
   exemption_name: string
-  requires_second_review: boolean
   pattern: string
   pattern_label: string
   pending: number
@@ -43,7 +42,6 @@ interface RedactionBatch {
 
 interface Built {
   built: number
-  awaiting_second_review: number
   already_current: number
   failed: number
 }
@@ -222,7 +220,6 @@ export function RedactionProposals({
               <span className="text-sm text-ink-muted">
                 {group.exemption_citation} · {group.pending} proposals on {group.records} records
               </span>
-              {group.requires_second_review && <Badge tone="amber">Second review required</Badge>}
               {data.mode === 'batch' && (
                 <Button
                   type="button"
@@ -247,7 +244,7 @@ export function RedactionProposals({
           </Button>
           {build.data && (
             <span role="status" className="text-sm text-ink">
-              Built {build.data.built}. {build.data.awaiting_second_review} await second review.
+              Built {build.data.built}.
               {build.data.already_current > 0 && ` ${build.data.already_current} already current.`}
               {build.data.failed > 0 && ` ${build.data.failed} could not be built; open them to see why.`}
             </span>

@@ -10,8 +10,7 @@ automatic mode), a reviewer may accept a group after a random sample of
 proposal, a rejection carrying its reason. Only if every sampled proposal is
 accepted are the rest accepted. Every acceptance goes through
 ``redaction_ai.accept_redaction_proposal`` and therefore ``create_redaction``
-with the proposal's own box and exemption citation (rule 3), and the record's
-second-review rule follows from that exemption as it always has. One
+with the proposal's own box and exemption citation (rule 3). One
 rejection blocks the group: the sample decisions stand (and are counted), the
 rest stay pending, and no new batch may cover them; they are decided one at a
 time. A proposal that became undecidable since
@@ -19,8 +18,7 @@ the batch opened (decided, record no longer responsive, source changed) is
 skipped and counted, never forced.
 
 ``build_ready_redacted_records`` renders the redacted PDF for every responsive
-record on the case whose active redactions are not yet rendered and whose
-required second review is done.
+record on the case whose active redactions are not yet rendered.
 """
 
 import random
@@ -78,7 +76,6 @@ def proposal_groups(request: PublicRecordsRequest) -> list[dict[str, Any]]:
             "exemption_id": proposal.exemption_id,
             "exemption_citation": proposal.exemption.citation,
             "exemption_name": proposal.exemption.short_name,
-            "requires_second_review": proposal.exemption.requires_second_review,
             "pattern": proposal.pattern,
             "pattern_label": RedactionProposal.Pattern(proposal.pattern).label,
             "pending": 0,
@@ -244,7 +241,7 @@ def decide_redaction_batch(batch_id, *, actor, judgments: dict) -> RedactionBatc
 def build_ready_redacted_records(request, *, actor) -> dict[str, int]:
     """Render the redacted PDF for every record on the case that is ready."""
     _require_reviewer(actor)
-    built = awaiting = current = failed = 0
+    built = current = failed = 0
     candidates = (
         RecordItem.objects.filter(
             request=request,
@@ -256,9 +253,6 @@ def build_ready_redacted_records(request, *, actor) -> dict[str, int]:
     )
     try:
         for item in candidates:
-            if item.second_review_required and item.second_reviewed_at is None:
-                awaiting += 1
-                continue
             before = item.redacted_manifest_sha256
             try:
                 with transaction.atomic():
@@ -280,13 +274,11 @@ def build_ready_redacted_records(request, *, actor) -> dict[str, int]:
             target=request.number,
             actor=actor,
             built=built,
-            awaiting_second_review=awaiting,
             already_current=current,
             failed=failed,
         )
     return {
         "built": built,
-        "awaiting_second_review": awaiting,
         "already_current": current,
         "failed": failed,
     }

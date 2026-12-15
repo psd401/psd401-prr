@@ -21,7 +21,7 @@ Verified 2026-08-02:
 
 The repository includes the Phase 2 application workflows: public, email, and
 least-privilege staff intake; integrity-checked storage; resumable Vault
-ingest; human review, citation-backed redaction, second review, and raster
+ingest; human review, citation-backed redaction, and raster
 burn-in; exemption logs and installment release; JLARC and fee workflows;
 safe migration; advisory-only AI; and human-only no-records closure. It is not
 production-ready merely because the code is complete. District credentials,

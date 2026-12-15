@@ -18,7 +18,7 @@ export function Review() {
 
   return (
     <>
-      <PageHeader title="Review" subtitle="Record and second-review actions ordered by current due evidence." />
+      <PageHeader title="Review" subtitle="Record review actions ordered by current due evidence." />
       {work.isPending && <Spinner label="Loading review work…" />}
       {work.isError && <ErrorNote error={work.error} />}
       {work.data && <WorkItemRows rows={unwrap(work.data)} />}

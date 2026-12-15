@@ -11,8 +11,7 @@ nothing. A plaintiff's firm needs no entry, because the deterministic
 An entry has exactly one effect: records touching that domain carry the
 ``counsel_domain`` tag and appear in the privilege queue so a human looks at
 them before anything ships. It withholds nothing and redacts nothing — the
-withheld path still requires a named reviewer, an ExemptionCitation, and
-second review.
+withheld path still requires a named reviewer and an ExemptionCitation.
 """
 
 import re

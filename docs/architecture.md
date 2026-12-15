@@ -154,7 +154,7 @@ recorded).
 
 **Collect:** officer defines search scope → Vault holds + searches fire → department liaisons get manual collection tasks with due dates → everything lands in the review queue, deduplicated by content hash.
 
-**Review & Redact:** page-by-page review UI → mark responsive/non-responsive → draw redactions → every redaction requires an exemption citation (enforced) → second-reviewer gate for anything flagged FERPA → burn-in on production.
+**Review & Redact:** page-by-page review UI → mark responsive/non-responsive → draw redactions → every redaction requires an exemption citation (enforced) → burn-in on production. There is no second-reviewer gate (removed 2026-12-15, CIO decision).
 
 **Produce:** assemble installment → auto-generate exemption/withholding log → fee calculation → requester notified → secure download (expiring links) → repeat until closed.
 

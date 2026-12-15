@@ -1129,15 +1129,13 @@ describe('CorrespondencePanel', () => {
       short_name: 'Examination questions',
       description: 'Protected examination material.',
       active: true,
-      requires_second_review: false,
     }
-    const secondReview = {
+    const ferpa = {
       id: 18,
       citation: '20 U.S.C. § 1232g',
       short_name: 'FERPA education records',
       description: 'Education records.',
       active: true,
-      requires_second_review: true,
     }
     let current: Record<string, unknown> | null = null
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -1150,14 +1148,14 @@ describe('CorrespondencePanel', () => {
         return fakeResponse(PAGE([]))
       }
       if (url === '/api/staff/exemptions/') {
-        return fakeResponse(PAGE([eligible, secondReview]))
+        return fakeResponse(PAGE([eligible, ferpa]))
       }
       if (
         url === '/api/staff/correspondence/drafts/denial/'
         && method === 'POST'
       ) {
         const payload = JSON.parse(String(init?.body))
-        expect(payload.exemption_citation_ids).toEqual([17])
+        expect(payload.exemption_citation_ids).toEqual([17, 18])
         current = {
           ...OUTBOUND_DETAIL,
           id: 'denial-draft-1',
@@ -1173,7 +1171,7 @@ describe('CorrespondencePanel', () => {
           failure_category: '',
           delivery_status: null,
           attachments: [],
-          denial_exemption_citations: [eligible],
+          denial_exemption_citations: [eligible, ferpa],
         }
         return fakeResponse(current, 201)
       }
@@ -1198,11 +1196,13 @@ describe('CorrespondencePanel', () => {
     const eligibleBox = within(compose).getByRole('checkbox', {
       name: /RCW 42\.56\.250 — Examination questions/,
     })
-    const secondReviewBox = within(compose).getByRole('checkbox', {
-      name: /20 U\.S\.C\. § 1232g — FERPA education records/,
+    const ferpaBox = within(compose).getByRole('checkbox', {
+      name: /^20 U\.S\.C\. § 1232g — FERPA education records$/,
     })
-    expect(secondReviewBox).toBeDisabled()
+    expect(ferpaBox).toBeEnabled()
+    expect(within(compose).queryByText(/second-review/)).not.toBeInTheDocument()
     await user.click(eligibleBox)
+    await user.click(ferpaBox)
     await user.type(
       within(compose).getByLabelText('Subject'),
       'Denial determination',
@@ -1229,15 +1229,13 @@ describe('CorrespondencePanel', () => {
       short_name: 'Inactive authority',
       description: '',
       active: false,
-      requires_second_review: false,
     }
-    const secondReview = {
+    const ferpa = {
       id: 22,
       citation: '20 U.S.C. § 1232g',
       short_name: 'FERPA education records',
       description: '',
       active: true,
-      requires_second_review: true,
     }
     const denialDraft = {
       ...OUTBOUND_DETAIL,
@@ -1253,7 +1251,7 @@ describe('CorrespondencePanel', () => {
       failure_category: '',
       delivery_status: null,
       attachments: [],
-      denial_exemption_citations: [inactive, secondReview],
+      denial_exemption_citations: [inactive, ferpa],
     }
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)
@@ -1267,7 +1265,7 @@ describe('CorrespondencePanel', () => {
         return fakeResponse(PAGE([]))
       }
       if (url === '/api/staff/exemptions/') {
-        return fakeResponse(PAGE([secondReview]))
+        return fakeResponse(PAGE([ferpa]))
       }
       throw new Error(`Unexpected fetch: ${url}`)
     })
@@ -1283,20 +1281,20 @@ describe('CorrespondencePanel', () => {
       name: 'Edit correspondence draft',
     }).closest('dialog') as HTMLElement
     await within(edit).findByText('RCW 42.56.250')
-    const secondReviewBox = within(edit).getByRole('checkbox', {
-      name: /20 U\.S\.C\. § 1232g — FERPA education records/,
+    const ferpaBox = within(edit).getByRole('checkbox', {
+      name: /^20 U\.S\.C\. § 1232g — FERPA education records$/,
     })
     const inactiveBox = within(edit).getByRole('checkbox', {
       name: /RCW 42\.56\.250 — Inactive authority/,
     })
     expect(inactiveBox).toBeChecked()
     expect(inactiveBox).toBeEnabled()
-    expect(secondReviewBox).toBeChecked()
-    expect(secondReviewBox).toBeEnabled()
+    expect(ferpaBox).toBeChecked()
+    expect(ferpaBox).toBeEnabled()
     await user.click(inactiveBox)
-    await user.click(secondReviewBox)
+    await user.click(ferpaBox)
     expect(inactiveBox).not.toBeChecked()
-    expect(secondReviewBox).not.toBeChecked()
+    expect(ferpaBox).not.toBeChecked()
   })
 
   it('edits structured clarification inputs through canonical rerendering', async () => {
@@ -1762,7 +1760,6 @@ describe('CorrespondencePanel — paginated exemption citations', () => {
             citation: 'RCW 42.56.230(1)',
             short_name: 'Page two citation',
             description: 'A citation returned after the first API page.',
-            requires_second_review: false,
             active: true,
           },
         ], { count: 2, previous: '/api/staff/exemptions/' }))
@@ -1774,7 +1771,6 @@ describe('CorrespondencePanel — paginated exemption citations', () => {
             citation: 'RCW 42.56.210(1)',
             short_name: 'Page one citation',
             description: 'A citation on the first API page.',
-            requires_second_review: false,
             active: true,
           },
         ], {

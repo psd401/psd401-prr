@@ -37,6 +37,8 @@ class WorkItem(models.Model):
         FEE_UNPAID = "fee_unpaid", "Fee or deposit unpaid"
         COLLECTION = "collection", "Collection"
         RECORD_REVIEW = "record_review", "Record review"
+        #: Retired: second review of redactions was removed (2026-12-15).
+        #: Kept so historical rows and their events still read; never opened.
         SECOND_REVIEW = "second_review", "Second review"
 
     class Disposition(models.TextChoices):

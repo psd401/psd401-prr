@@ -73,8 +73,7 @@ SYSTEMS = [
             "1. Determine FERPA path: parent/eligible-student request (FERPA access) "
             "vs third-party PRA request (heavy redaction/withholding likely).\n"
             "2. Export the specific records (attendance, discipline log, enrollment).\n"
-            "3. Route ALL third-party student-record productions to second review.\n"
-            "4. Note: 2024 PowerSchool breach correspondence may itself be responsive "
+            "3. Note: 2024 PowerSchool breach correspondence may itself be responsive "
             "to breach-related requests."),
     },
     {
@@ -246,8 +245,7 @@ SYSTEMS = [
         "search_checklist": (
             "1. FERPA path check (parent vs third party).\n"
             "2. Export IEP/evaluation records from the IEP platform.\n"
-            "3. Due-process/complaint files: coordinate with counsel.\n"
-            "4. Second review mandatory."),
+            "3. Due-process/complaint files: coordinate with counsel."),
     },
     {
         "slug": "health-services", "name": "Health Services (nurse records)",
@@ -261,7 +259,7 @@ SYSTEMS = [
         "search_checklist": (
             "1. Pull nurse/medication/injury logs for the student & window.\n"
             "2. Third-party requests: near-total exemption expected — draft "
-            "withholding log.\n3. Second review mandatory."),
+            "withholding log."),
     },
     {
         "slug": "nutrition-services", "name": "Nutrition Services (POS, meal applications)",
@@ -327,8 +325,7 @@ SYSTEMS = [
             "1. Pull the concern/tip record and investigation file.\n"
             "2. Redact reporter/witness identities per exemptions.\n"
             "3. SRO records: check the law-enforcement MOU — some records are "
-            "the agency's, not the district's (say so, don't silently omit).\n"
-            "4. Second review mandatory for anything involving students."),
+            "the agency's, not the district's (say so, don't silently omit)."),
     },
     {
         "slug": "legal-claims", "name": "Legal / Claims / Settlements",

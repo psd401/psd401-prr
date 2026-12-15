@@ -61,10 +61,6 @@ def _artifact_for_item(item: RecordItem, index: int):
         raise ValidationError(
             f"Record item {item.pk} is not releasable after human review."
         )
-    if item.second_review_required and item.second_reviewed_at is None:
-        raise ValidationError(
-            f"Record item {item.pk} requires an approved second review."
-        )
     if item.review_state == RecordItem.ReviewState.WITHHELD:
         return {
             "record_item_id": str(item.pk),

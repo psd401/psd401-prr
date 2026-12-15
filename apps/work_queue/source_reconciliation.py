@@ -225,23 +225,16 @@ def reconcile_record_item_work(item, *, seed_assignee=True):
         request=item.request,
         eligible=item.review_state == RecordItem.ReviewState.UNREVIEWED,
     )
-    second_review = _reconcile(
+    # Second review of redactions was removed (CIO decision, 2026-12-15).
+    # A second-review item opened before then is retired here, so the
+    # scheduled records backfill closes every one still open; none is opened.
+    _reconcile(
         source_type=WorkItem.SourceType.RECORD_ITEM,
         source_id=item.pk,
         work_kind=WorkItem.WorkKind.SECOND_REVIEW,
         request=item.request,
-        eligible=(
-            item.review_state != RecordItem.ReviewState.UNREVIEWED
-            and item.second_review_required
-            and item.second_reviewed_at is None
-        ),
+        eligible=False,
     )
-    if second_review is not None and (
-        second_review.disposition != WorkItem.Disposition.SOURCE_EXCLUDED
-        or first_review is None
-        or first_review.disposition == WorkItem.Disposition.SOURCE_EXCLUDED
-    ):
-        return second_review
     return first_review
 
 

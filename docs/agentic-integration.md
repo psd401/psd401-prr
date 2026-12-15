@@ -310,8 +310,8 @@ wording snapshot are persisted as protected foreign-key evidence and frozen at
 approval. Approval also requires every selected citation to appear as a
 complete string in the requester-visible body; the approval audit binds that
 basis to the exact approved-body hash. Approval, initial or retry queue, and
-the send claim require the citations to remain active and unchanged, apply the
-current second-review rule, and verify the immutable through rows and body
+the send claim require the citations to remain active and unchanged, and
+verify the immutable through rows and body
 against the approval evidence. Once Django issues a send claim, any
 reconciliation claim, provider result, and canonical denied transition verify
 frozen recipient/basis rows and approval evidence without consulting mutable
@@ -321,11 +321,10 @@ or approval evidence still fail closed.
 The exact current requester must be a `To` recipient at approval, queue/retry,
 and send claim. Counsel-only delivery, requester-only `Cc`, and stale requester
 identity or address snapshots are rejected before transport authorization.
-Citations selected for a full-exemption denial and marked
-`requires_second_review` fail closed at correspondence approval because that
-denial-specific citation set does not yet have its own persisted second-review
-artifact. This is distinct from record-item second-review evidence, which is
-persisted and enforced before redaction burn-in, packaging, and release.
+Nothing in redaction, withholding, burn-in, packaging, release, or denial
+letters has a second review (removed 2026-12-15, CIO decision);
+`ExemptionCitation.requires_second_review` is retired: no screen, API, or
+admin form edits it, and nothing gates on it.
 No-records and out-of-retention determinations require adequate-search evidence
 and must not be represented by inventing an exemption citation or using this
 full-exemption route. Their dedicated route is interactive-session-only and

@@ -48,11 +48,6 @@ def release_ready_record_items(queryset):
         record_item=OuterRef("pk"),
         voided_at__isnull=True,
     )
-    second_review_outstanding = Redaction.objects.filter(
-        record_item=OuterRef("pk"),
-        voided_at__isnull=True,
-        exemption__requires_second_review=True,
-    )
     redacted_artifact_ready = (
         ~Q(redacted_storage_key="")
         & ~Q(redacted_sha256="")
@@ -60,16 +55,9 @@ def release_ready_record_items(queryset):
         & ~Q(redacted_content_type="")
         & ~Q(redacted_manifest_sha256="")
     )
-    withheld_second_review = Q(
-        review_state=RecordItem.ReviewState.WITHHELD,
-    ) & (
-        Q(withholding_exemption__requires_second_review=True)
-        | Q(withholding_exemptions__requires_second_review=True)
-    )
     return (
         queryset.annotate(
             _has_active_redactions=Exists(active_redactions),
-            _needs_redaction_second_review=Exists(second_review_outstanding),
         )
         .filter(
             reviewed_at__isnull=False,
@@ -78,10 +66,6 @@ def release_ready_record_items(queryset):
                 RecordItem.ReviewState.RESPONSIVE,
                 RecordItem.ReviewState.WITHHELD,
             ],
-        )
-        .exclude(
-            Q(second_reviewed_at__isnull=True)
-            & (Q(_needs_redaction_second_review=True) | withheld_second_review)
         )
         .filter(Q(_has_active_redactions=False) | redacted_artifact_ready)
         .distinct()

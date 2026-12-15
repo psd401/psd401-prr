@@ -756,7 +756,6 @@ class DraftActionApiTests(CorrespondenceApiTestCase):
                     "short_name": "Examination questions",
                     "description": "",
                     "active": True,
-                    "requires_second_review": False,
                 }
             ],
         )
@@ -1336,7 +1335,6 @@ class ApprovalDeliveryActionApiTests(CorrespondenceApiTestCase):
                     "short_name": "Examination questions",
                     "description": "Original legal description.",
                     "active": True,
-                    "requires_second_review": False,
                 }
             ],
         )

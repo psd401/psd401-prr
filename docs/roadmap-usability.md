@@ -33,7 +33,7 @@ acknowledgment, case merge, the NextRequest import with legacy timeline,
 one-action approve-and-send, district-editable template wording, the Gmail
 `PRR/Processed` label, the AI intent → Vault query → count → collect → ingest →
 review pipeline, AI redaction candidates bound to exemption citations,
-withhold-in-full with second review, the exemption log, package preparation,
+withhold-in-full, the exemption log, package preparation,
 the expiring token download, and MCP/agent parity for all of it.
 
 | # | Ask | Code reality (2026-09-21) | Evidence |
@@ -134,8 +134,8 @@ revoked link returns 410.
   decision on a visible set, not an accept-all of AI output.
 - Privilege queue: items tagged `counsel_domain` or `privilege_marker` in
   their own filter. The AI may propose withhold-in-full candidates bound to
-  RCW 5.60.060 or RCW 42.56.290; the existing withheld path and second review
-  apply unchanged.
+  RCW 5.60.060 or RCW 42.56.290; the existing withheld path applies
+  unchanged.
 
 Done when: one message in N mailboxes appears once in review with N
 custodians; every out-of-office reply on a case can be marked and released in
