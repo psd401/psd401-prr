@@ -219,9 +219,18 @@ class IntentContractTests(TestCase):
             AdvisoryRun.Kind.REQUEST_INTENT
         )
 
-        self.assertIn("asks_for_records", instruction)
-        self.assertIn("status", instruction)
-        self.assertIn("earlier request", instruction)
+        self.assertIn("asks_for_records (boolean)", instruction)
+        self.assertIn(
+            "It is false for a message that only asks about the status of "
+            "earlier requests",
+            instruction,
+        )
+        self.assertIn("never guess terms", instruction)
+        self.assertIn(
+            "describes an earlier request, not a new one; never scope a "
+            "search from it",
+            instruction,
+        )
 
 
 @override_settings(
