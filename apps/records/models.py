@@ -633,8 +633,9 @@ class ExemptionCitation(models.Model):
     requires_second_review = models.BooleanField(
         default=False,
         help_text=(
-            "Denial letters citing this exemption cannot be approved yet. "
-            "Redaction, withholding, and release do not read it."
+            "Retired: second review was removed on 2026-12-15 and nothing "
+            "gates on this. Kept because the rule-3 immutability triggers and "
+            "frozen denial-letter evidence name it."
         ),
     )
 

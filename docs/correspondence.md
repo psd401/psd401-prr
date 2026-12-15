@@ -43,7 +43,7 @@ claim-bound attachment route remains.
 |---|---|
 | `Correspondence` | One inbound or outbound communication. It carries draft content and structured metadata, immutable approved content and metadata, deterministic RFC Message-ID, opaque reply token, provider identifiers, actors, timestamps, failure category, optimistic version, and any resulting `StatusEvent`. |
 | `CorrespondenceRecipient` | Exact To/Cc/Bcc address and display-name snapshot. It freezes when the parent leaves draft state. |
-| `CorrespondenceDenialCitation` | One protected `ExemptionCitation` FK selected by an accountable Records Officer for a full-exemption denial, plus immutable citation wording and review-requirement snapshots. The set freezes at approval. Current taxonomy and second-review rules remain send-authorization gates; after a send claim, legal effects verify the immutable through rows against the approval digest so a taxonomy edit cannot erase genuine transport evidence. |
+| `CorrespondenceDenialCitation` | One protected `ExemptionCitation` FK selected by an accountable Records Officer for a full-exemption denial, plus immutable citation wording and review-requirement snapshots. The set freezes at approval. The current taxonomy remains a send-authorization gate; after a send claim, legal effects verify the immutable through rows against the approval digest so a taxonomy edit cannot erase genuine transport evidence. |
 | `CorrespondenceDelivery` | The single transport job for an outbound message. Retries and reconciliation reuse this row and its Message-ID; they never create a replacement send identity. |
 | `CorrespondenceDeliveryAttempt` | One lease/send/result attempt. It may be finalized once, then cannot be changed or deleted. |
 | `CorrespondenceDeliveryNotification` | One append-only, privacy-minimized recipient outcome from an inbound RFC 3464 delivery-status notification. It links the retained inbound receipt to the stable outbound delivery without rewriting either delivery result or request state. |
@@ -414,8 +414,8 @@ denied. Each denial has persisted citation join rows with protected,
 non-nullable `ExemptionCitation` foreign keys and human selection attribution.
 Approval freezes a digest of the exact through-row identity, selector,
 timestamp, and exemption taxonomy fields. Approval, initial queue, retry queue,
-and the send claim require the citations to remain active and unchanged,
-enforce the current second-review rule, and verify the frozen through rows
+and the send claim require the citations to remain active and unchanged
+and verify the frozen through rows
 against that approval digest. Approval also requires every selected citation
 to appear as a complete string in the requester-visible body. Matching
 normalizes case and Unicode whitespace but rejects compatibility lookalikes and
@@ -432,9 +432,10 @@ and send claim. A counsel-only `To`, requester only in `Cc`, or a stale
 requester identity/address is rejected. A contact change before claim requires
 a replacement; one after a send claim cannot block reconciliation or erase
 genuine transport evidence.
-A citation marked `requires_second_review` cannot be approved until the product
-has separate persisted second-review evidence; one officer's approval is not
-treated as that evidence. A queued, failed, unknown, or cancelled denial has no
+There is no second review: any active citation can back a denial (the
+`requires_second_review` gate was removed 2026-12-15, CIO decision; the frozen
+snapshot of that retired flag stays in the approval digest so letters approved
+before then still verify). A queued, failed, unknown, or cancelled denial has no
 request-status effect.
 
 `denied` means fully exempt in the request state machine. A no-records or

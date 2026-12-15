@@ -8,10 +8,11 @@ record. Who second-reviewed what, and when, is not lost: every approval wrote
 an append-only ``record.second_review.approved`` AuditLog row (actor, time,
 first reviewer), which this migration does not touch.
 
-``ExemptionCitation.requires_second_review`` stays. The rule-3 immutability
-triggers (0010, 0011, 0020, 0022, 0042) name the column, and correspondence
-still reads it for denial letters. Only its help text changes, which emits no
-SQL.
+``ExemptionCitation.requires_second_review`` stays; nothing gates on it. The rule-3
+immutability triggers (0010, 0011, 0020, 0022, 0042) name the column, and
+approved denial letters froze its value into their evidence digest
+(``CorrespondenceDenialCitation.requires_second_review_snapshot``), so dropping
+it would break both. Only its help text changes, which emits no SQL.
 """
 
 from django.db import migrations, models
@@ -90,7 +91,7 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='exemptioncitation',
             name='requires_second_review',
-            field=models.BooleanField(default=False, help_text='Denial letters citing this exemption cannot be approved yet. Redaction, withholding, and release do not read it.'),
+            field=models.BooleanField(default=False, help_text='Retired: second review was removed on 2026-12-15 and nothing gates on this. Kept because the rule-3 immutability triggers and frozen denial-letter evidence name it.'),
         ),
         migrations.RemoveField(
             model_name='recorditem',

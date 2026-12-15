@@ -82,7 +82,6 @@ function stubProposalFetch() {
         id: 9,
         citation: '20 U.S.C. § 1232g',
         short_name: 'FERPA education records',
-        requires_second_review: true,
         active: true,
       },
     ]))
@@ -254,7 +253,6 @@ describe('record review workspace', () => {
           id: 9,
           citation: '20 U.S.C. § 1232g',
           short_name: 'FERPA education records',
-          requires_second_review: true,
           active: true,
         },
       ]))
@@ -301,7 +299,6 @@ describe('record review workspace', () => {
           id: 9,
           citation: '20 U.S.C. § 1232g',
           short_name: 'FERPA education records',
-          requires_second_review: true,
           active: true,
         },
       ]))
@@ -424,7 +421,6 @@ describe('record review workspace', () => {
           id: 9,
           citation: '20 U.S.C. § 1232g',
           short_name: 'FERPA education records',
-          requires_second_review: true,
           active: true,
         },
       ]))

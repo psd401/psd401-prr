@@ -30,6 +30,8 @@ class ExemptionApiTests(TestCase):
         payload = r.json()
         rows = payload["results"] if isinstance(payload, dict) else payload
         self.assertTrue(any(x["citation"] == "RCW 42.56.230(1)" for x in rows))
+        for row in rows:
+            self.assertNotIn("requires_second_review", row)
 
     def test_create(self):
         r = self.client.post("/api/staff/exemptions/", {
@@ -38,8 +40,10 @@ class ExemptionApiTests(TestCase):
             "requires_second_review": True,
         }, content_type="application/json")
         self.assertEqual(r.status_code, 201)
-        self.assertTrue(ExemptionCitation.objects.filter(
-            citation="RCW 42.56.250(3)").exists())
+        self.assertNotIn("requires_second_review", r.json())
+        # The retired flag is no longer accepted from the API.
+        self.assertFalse(ExemptionCitation.objects.get(
+            citation="RCW 42.56.250(3)").requires_second_review)
 
     def test_update(self):
         r = self.client.patch(f"/api/staff/exemptions/{self.ex.id}/",

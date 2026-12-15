@@ -38,8 +38,8 @@ const RECORD = {
 const SECOND = { ...RECORD, id: 'rec-b', original_filename: 'Staff email.pdf', redaction_count: 2 }
 
 const EXEMPTIONS = [
-  { id: 9, citation: 'RCW 42.56.230(1)', short_name: 'Student information', requires_second_review: true, active: true },
-  { id: 4, citation: 'RCW 42.56.250', short_name: 'Employee records', requires_second_review: false, active: true },
+  { id: 9, citation: 'RCW 42.56.230(1)', short_name: 'Student information', active: true },
+  { id: 4, citation: 'RCW 42.56.250', short_name: 'Employee records', active: true },
 ]
 
 const PROPOSAL = {

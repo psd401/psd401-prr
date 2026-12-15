@@ -120,8 +120,10 @@ class IntakeAttachmentAdmin(admin.ModelAdmin):
 
 @admin.register(ExemptionCitation)
 class ExemptionAdmin(admin.ModelAdmin):
-    list_display = ("citation", "short_name", "requires_second_review", "active")
-    list_filter = ("requires_second_review", "active")
+    list_display = ("citation", "short_name", "active")
+    list_filter = ("active",)
+    # Retired with second review (2026-12-15); not editable here or in the API.
+    exclude = ("requires_second_review",)
 
 
 for m in (Requester, CollectionTask, TimeEntry):

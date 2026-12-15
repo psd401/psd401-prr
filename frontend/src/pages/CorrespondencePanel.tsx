@@ -2093,10 +2093,6 @@ export function CorrespondencePanel({
                         <input
                           type="checkbox"
                           checked={compose.exemptionCitationIds.includes(citation.id)}
-                          disabled={
-                            citation.requires_second_review
-                            && !compose.exemptionCitationIds.includes(citation.id)
-                          }
                           onChange={(event) =>
                             setCompose((state) => ({
                               ...state,
@@ -2114,9 +2110,6 @@ export function CorrespondencePanel({
                           </span>
                           {' — '}
                           {citation.short_name}
-                          {citation.requires_second_review
-                            ? ' (second-review evidence not yet supported)'
-                            : ''}
                         </span>
                       </label>
                     ))}
@@ -2843,7 +2836,7 @@ export function CorrespondencePanel({
                           type="checkbox"
                           checked={edit.exemptionCitationIds.includes(citation.id)}
                           disabled={
-                            (citation.requires_second_review || !citation.active)
+                            !citation.active
                             && !edit.exemptionCitationIds.includes(citation.id)
                           }
                           onChange={(event) =>
@@ -2868,9 +2861,6 @@ export function CorrespondencePanel({
                           {' — '}
                           {citation.short_name}
                           {!citation.active ? ' (inactive; remove before saving)' : ''}
-                          {citation.requires_second_review
-                            ? ' (second-review evidence not yet supported)'
-                            : ''}
                         </span>
                       </label>
                     ))}
