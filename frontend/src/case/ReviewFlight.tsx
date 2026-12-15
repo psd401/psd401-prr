@@ -248,13 +248,18 @@ export function ReviewFlight({ number }: { number: string }) {
     staleTime: 5 * 60 * 1000,
   })
   const readingText = typeof reading.data?.text === 'string' ? reading.data.text : ''
-  const showingImage = Boolean(current?.reviewable) && !(view === 'text' && readingText)
-  // Read only once the page image is on screen: opening it is audited.
+  // Pages are counted once the text has loaded and is empty, or when the
+  // reviewer switches to the image. Counting is audited as opening the
+  // preview, so it is not read while the text is still loading.
+  const showingImage = Boolean(current?.reviewable) && !reading.isPending
+    && !(view === 'text' && readingText)
   const metadata = useQuery({
     queryKey: ['record-preview-metadata', current?.id],
     queryFn: () => api<{ page_count: number }>(`/api/staff/record-items/${current!.id}/preview-metadata/`),
     enabled: current !== null && showingImage,
     staleTime: 5 * 60 * 1000,
+    // A PDF the server refuses to count is refused again on retry.
+    retry: false,
   })
   const pageCount = metadata.data?.page_count ?? 0
   const pageNumber = current && imagePage.id === current.id ? imagePage.page : 1
@@ -551,6 +556,12 @@ export function ReviewFlight({ number }: { number: string }) {
               </div>
             ) : current.reviewable ? (
               <>
+                {metadata.isError && (
+                  <p role="status" className="mb-2 text-sm text-ink">
+                    Could not count the pages of this record. This may not be the whole
+                    record; open it from the Records tab.
+                  </p>
+                )}
                 {pageCount > 1 && (
                   <div className="mb-2 flex items-center gap-1">
                     <Button type="button" variant="ghost" aria-label="Previous page" disabled={pageNumber <= 1} onClick={() => turnPage(-1)}>

@@ -394,6 +394,32 @@ describe('fast review (UX plan step 3)', () => {
       .toHaveAttribute('src', '/api/staff/record-items/b/preview-page/?page=1')
   })
 
+  it('says so when the pages of a record cannot be counted', async () => {
+    stubWith((url) => {
+      if (url.endsWith('/text/')) return { body: { text: '', truncated: false } }
+      if (url.endsWith('/preview-metadata/')) return { status: 400, body: { detail: 'Refused.' } }
+      if (url.includes('/advisory-responsiveness/')) return { body: ADVISORY }
+      if (url.includes('review_state=unreviewed')) {
+        return { body: { count: 1, next: null, previous: null, results: [ROWS[0]] } }
+      }
+      return { body: { count: 0, next: null, previous: null, results: [] } }
+    })
+
+    expect(await screen.findByText(/Could not count the pages of this record/)).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Page 1 of a.pdf' })).toBeInTheDocument()
+  })
+
+  it('does not open the page image while the text is shown', async () => {
+    const { user } = fastReview()
+    await screen.findByLabelText('Record text')
+
+    const metadataReads = () => vi.mocked(fetch).mock.calls
+      .map(([input]) => String(input)).filter((url) => url.endsWith('/preview-metadata/'))
+    expect(metadataReads()).toEqual([])
+    await user.keyboard('t')
+    await waitFor(() => expect(metadataReads()).toEqual(['/api/staff/record-items/n1/preview-metadata/']))
+  })
+
   it('enters focus mode with f and leaves it with Escape', async () => {
     const { user } = fastReview()
     await screen.findByLabelText('Record text')
