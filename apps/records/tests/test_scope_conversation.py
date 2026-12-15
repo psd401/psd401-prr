@@ -199,6 +199,30 @@ class IntentContractTests(TestCase):
         self.assertIn("narrowing_options", instruction)
         self.assertIn("never propose a denial", instruction)
 
+    def test_whether_the_message_asks_for_records_comes_back(self):
+        self.assertIs(
+            self.validate(intent_proposal(asks_for_records=False))["asks_for_records"],
+            False,
+        )
+        self.assertNotIn("asks_for_records", self.validate(intent_proposal()))
+
+    def test_asks_for_records_must_be_true_or_false(self):
+        with self.assertRaisesMessage(ValueError, "asks_for_records"):
+            self.validate(intent_proposal(asks_for_records="no"))
+
+    def test_the_prompt_lets_a_status_inquiry_ask_for_no_records(self):
+        # A requester's status follow-up names no records. Without a way to
+        # say so, the model invented terms, and an attached earlier district
+        # letter was read as a new request (automatic counts on
+        # follow-up emails).
+        instruction = advisory_ai._advisory_system_message(
+            AdvisoryRun.Kind.REQUEST_INTENT
+        )
+
+        self.assertIn("asks_for_records", instruction)
+        self.assertIn("status", instruction)
+        self.assertIn("earlier request", instruction)
+
 
 @override_settings(
     PRR_AI_ADVISORY_ENABLED=True,
@@ -396,8 +420,9 @@ class AutomaticVaultCountTests(TestCase):
     def count(self, **overrides):
         proposal = intent_proposal(
             record_system_slugs=["google-workspace"],
-            **overrides,
+            asks_for_records=True,
         )
+        proposal.update(overrides)
         with patch("apps.records.tasks.execute_vault_count.delay"):
             return vault_counts.request_automatic_vault_count_from_intent(
                 self.request.pk,
@@ -439,6 +464,24 @@ class AutomaticVaultCountTests(TestCase):
 
         self.assertIsNone(self.count())
 
+    def test_no_count_runs_when_the_message_asks_for_no_records(self):
+        # A status follow-up: the model guessed terms anyway. The count must
+        # not run on a guess.
+        self.assertIsNone(self.count(asks_for_records=False))
+        self.assertFalse(VaultCountRun.objects.exists())
+
+    def test_no_count_runs_when_the_proposal_does_not_say(self):
+        # Fails closed: an unattended count needs the model to have said the
+        # message asks for records.
+        proposal = intent_proposal(record_system_slugs=["google-workspace"])
+        with patch("apps.records.tasks.execute_vault_count.delay"):
+            run = vault_counts.request_automatic_vault_count_from_intent(
+                self.request.pk, proposal,
+            )
+
+        self.assertIsNone(run)
+        self.assertFalse(VaultCountRun.objects.exists())
+
     def test_no_count_runs_without_a_query_to_run(self):
         self.assertIsNone(
             self.count(required_search_terms=[], search_terms=[])
@@ -465,6 +508,7 @@ class AutomaticVaultCountTests(TestCase):
     ):
         invoke.return_value = intent_proposal(
             record_system_slugs=["google-workspace"],
+            asks_for_records=True,
         )
         run = AdvisoryRun.objects.create(
             kind=AdvisoryRun.Kind.REQUEST_INTENT,
