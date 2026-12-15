@@ -133,6 +133,8 @@ class BuildReleasePackageTests(_Fixture):
             self._build()
         self.assertEqual(caught.exception.code, "no_ready_records")
         self.assertEqual(caught.exception.tab, "review")
+        self.assertNotIn("second approval", str(caught.exception))
+        self.assertNotIn("heightened", str(caught.exception))
         self.assertFalse(Installment.objects.exists())
 
     def test_an_open_production_deposit_stops_before_anything_changes(self):

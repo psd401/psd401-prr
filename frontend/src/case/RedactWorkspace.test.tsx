@@ -301,7 +301,7 @@ it('builds a student-information redaction with no second review step', async ()
   await waitFor(() => expect(posts.at(-1)?.url).toBe('/api/staff/record-items/rec-a/render-redactions/'))
 })
 
-it('builds the redacted PDF from another page', async () => {
+it('builds the redacted PDF when the only redaction is on page 2', async () => {
   const saved = {
     id: 7, record_item: 'rec-a', page_number: 2, x0: 0.1, y0: 0.1, x1: 0.2, y1: 0.2,
     exemption: 9, citation: 'RCW 42.56.230(1)', exemption_name: 'Student information',

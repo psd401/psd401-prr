@@ -20,7 +20,8 @@ Officer given on the command line:
   mailbox the message was found in;
 * the copy is marked ``DUPLICATE`` through :func:`apps.records.review.review_record`,
   the same per-record service the reviewer's own control uses, which locks the
-  record, refuses active redactions, clears derived artifacts, and writes ``record.reviewed`` with the previous state;
+  record, refuses active redactions, clears derived artifacts, and writes
+  ``record.reviewed`` with the previous state;
 * the copy's retained Vault message is re-pointed at the survivor exactly as
   ingest marks a duplicate at arrival, so a later byte-identical collection
   of the same message attaches its custodian to the record under review and

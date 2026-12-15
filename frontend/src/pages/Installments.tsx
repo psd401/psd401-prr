@@ -701,8 +701,7 @@ export function Installments({
             ) : ready.length === 0 ? (
               <EmptyState>
                 No records are ready to release. A record becomes ready once it
-                has been reviewed, any heightened-review citation has a second
-                approval, and any redactions have been rendered.
+                has been reviewed and any redactions have been rendered.
               </EmptyState>
             ) : (
               <>
