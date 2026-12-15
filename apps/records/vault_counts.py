@@ -365,12 +365,18 @@ def request_automatic_vault_count_from_intent(request_id, proposal):
     officer opens the case costs nothing, and it is the difference between a
     case that answers "how big is this?" on arrival and one that answers it a
     day later. It runs only when the proposal actually maps the request to a
-    Vault-backed system; the officer re-runs it with their own edits from the
-    Collection tab whenever the proposal was wrong.
+    Vault-backed system and says the message asks for records
+    (``asks_for_records``); the officer re-runs it with their own edits from
+    the Collection tab whenever the proposal was wrong.
 
     Returns the queued run, or ``None`` when no automatic count applies.
     """
     if not runtime.get("PRR_AI_AUTOMATIC_REQUEST_INTENT_ENABLED"):
+        return None
+    if proposal.get("asks_for_records") is not True:
+        # Fails closed. A status follow-up names no records; any terms the
+        # model proposed for it are a guess, and an unattended count of a
+        # guess feeds a scope letter. The officer's Count button remains.
         return None
     if not vault_count_enabled():
         return None

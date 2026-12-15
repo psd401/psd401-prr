@@ -78,13 +78,18 @@ prepares its intent proposal after intake commits and every file the requester
 sent has a final malware verdict (the proposal reads those files, so it waits
 for the last scan; a file whose scan never settles leaves the officer's Run
 button as the way in), and a completed proposal
-that maps the request to an active Vault-backed `RecordSystem` queues one
+that says the message asks for records (`asks_for_records: true`) and maps
+the request to an active Vault-backed `RecordSystem` queues one
 entire-organization Gmail count using the proposed query, ending at the
 receipt date. That count creates no hold, export, collection task, status
 change, or requester message, and the officer re-runs it from the Collection
 tab with their own edited scope whenever the proposal was wrong. A count
 produced this way is labelled as automatic in the staff workspace so its scope
-is reviewed before any collection starts. The run does not persist the prompt or a
+is reviewed before any collection starts. A status follow-up, a thank-you, or
+any message naming no records gets `asks_for_records: false` and empty search
+terms, and no automatic count runs; a proposal that omits the field also runs
+none. An attached earlier district letter or installment describes an earlier
+request and is not scoped as a new one. The run does not persist the prompt or a
 second copy of the source text or attachments. The input fingerprint includes
 the full attachment manifest, so a scan verdict or attachment change cannot
 reuse a stale result. A database constraint permanently requires
@@ -104,6 +109,13 @@ Every automatic count is also limited to one per request, quotes each term
 literally (a term cannot become a Vault operator), and cannot hold, export, or
 reveal content. A separate volume cap, for either channel, was considered and
 declined.
+
+Accepted risk (CIO decision, 2026-12-14): the `asks_for_records` gate trusts
+the model's own answer. A model that answers `true` for a status follow-up
+still starts the count. Requiring a required search term, or terms found in the
+request's own text, before an unattended count was considered and declined:
+the text check would not have caught either follow-up that prompted the gate,
+and an anchor requirement would also stop counts on topic-only requests.
 
 A scope-conversation letter states a count the officer types. It is not tied
 to a count run, and a mismatch never blocks sending. When the number differs

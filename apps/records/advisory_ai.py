@@ -139,7 +139,7 @@ _BEDROCK_MAX_DOCUMENTS = 5
 _BEDROCK_MAX_DOCUMENT_BYTES = int(4.5 * 1024 * 1024)
 _BEDROCK_MAX_IMAGES = 20
 _BEDROCK_MAX_IMAGE_BYTES = int(3.75 * 1024 * 1024)
-_REQUEST_INTENT_SCHEMA_VERSION = 8
+_REQUEST_INTENT_SCHEMA_VERSION = 9
 # One message longer than this is cut before it is offered: a long quoted
 # reply chain must not crowd out the rest of the conversation.
 _CASE_MESSAGE_TEXT_LIMIT = 8_000
@@ -155,7 +155,10 @@ SHORT_TITLE_MAX_LENGTH = 80
 #: Request-intent keys a proposal may carry but need not. Optional so a run
 #: stored before the key existed, and a model that omits it, both stay valid.
 _REQUEST_INTENT_OPTIONAL = frozenset(
-    {"short_title", "custodians", "sender_domains", "exclude_senders", "scope_rationale"}
+    {
+        "short_title", "custodians", "sender_domains", "exclude_senders",
+        "scope_rationale", "asks_for_records",
+    }
 )
 
 #: Request-intent output limits. The validator enforces them and the
@@ -1964,6 +1967,10 @@ def _validate_proposal(
             field="short_title",
             maximum=SHORT_TITLE_MAX_LENGTH,
         )
+    if "asks_for_records" in keys:
+        if not isinstance(proposal["asks_for_records"], bool):
+            raise AdvisoryOutputInvalid("asks_for_records must be true or false.")
+        validated["asks_for_records"] = proposal["asks_for_records"]
     validated.update(_validated_scope_fields(proposal))
     return validated
 
@@ -2019,7 +2026,8 @@ def _advisory_system_message(kind: str) -> str:
         )
     elif kind == AdvisoryRun.Kind.REQUEST_INTENT:
         output_contract = (
-            "Return exactly: short_title (string), summary (string), "
+            "Return exactly: short_title (string), asks_for_records "
+            "(boolean), summary (string), "
             "required_search_terms (string array), "
             "search_terms (string array), "
             "record_system_slugs (array using only supplied slugs), "
@@ -2101,7 +2109,17 @@ def _advisory_system_message(kind: str) -> str:
             "requester has since clarified, narrowed, or added, and scope the "
             "proposal to the request as the requester now describes it; never "
             "widen it beyond what the requester asked, and never treat district "
-            "mail as the requester's choice."
+            "mail as the requester's choice. "
+            "asks_for_records is true only when the request or a later "
+            "message asks the district for records. It is false for a "
+            "message that only asks about the status of earlier requests, "
+            "chases an estimate or installment, says thanks, or otherwise "
+            "names no records; then return empty required_search_terms, "
+            "search_terms, record_system_slugs, and narrowing_options, and "
+            "never guess terms. An attachment such as the district's own "
+            "earlier letter, installment, or estimate describes an earlier "
+            "request, not a new one; never scope a search from it unless "
+            "the message itself asks for those records again."
         )
     elif kind == SCOPE_REFINEMENT:
         output_contract = (
