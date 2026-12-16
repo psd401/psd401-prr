@@ -1073,6 +1073,8 @@ BOOKMARK_MAY_EXIST = (
     "a bookmark may already exist on this device; check it in Aware before retrying"
 )
 _HTTP_STATUS = re.compile(r"\bHTTP (\d{3})\b")
+# Aware's error codes are upper-case words such as BAD_REQUEST.
+_AWARE_KIND = re.compile(r"[A-Z][A-Z0-9_]{0,63}")
 _REDACT = re.compile(
     r"https?://\S+|host='[^']*'|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b",
     re.IGNORECASE,
@@ -1080,16 +1082,22 @@ _REDACT = re.compile(
 
 
 def _safe_alta_error(exc: BaseException, *, action: str = "bookmark") -> str:
-    """A short class-plus-status description of an Aware failure. Stored and
-    emailed, so it never carries a URL, a hostname, or a device id."""
+    """A short class-plus-status description of an Aware failure, with Aware's
+    own error code and message when it sent them. Stored and emailed, so it
+    never carries a URL, a hostname, or a device id."""
     from apps.integrations.avigilon import client as alta
 
     status = _HTTP_STATUS.search(str(exc))
     detail = type(exc).__name__ + (f", HTTP {status.group(1)}" if status else "")
+    kind = str(getattr(exc, "kind", ""))
+    if _AWARE_KIND.fullmatch(kind):
+        detail += f" {kind}"
+    reason = _REDACT.sub("<redacted>", " ".join(str(getattr(exc, "detail", "")).split()))
+    reason = reason.rstrip(".")
     logger.debug("Aware %s failed: %s", action, _REDACT.sub("<redacted>", str(exc)))
     if isinstance(exc, alta.AltaWriteUncertain):
         return f"Aware {action} uncertain ({detail}): {BOOKMARK_MAY_EXIST}."
-    return f"Aware {action} failed ({detail})."
+    return f"Aware {action} failed ({detail})" + (f": {reason}." if reason else ".")
 
 
 def _camera_line(ch) -> str:

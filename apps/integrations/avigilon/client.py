@@ -90,7 +90,13 @@ def _now() -> dt.datetime:
 
 
 class AltaError(RuntimeError):
-    pass
+    """``kind`` and ``detail`` carry the error code and message Aware sent
+    back, when it sent them; both are empty otherwise."""
+
+    def __init__(self, *args: object, kind: str = "", detail: str = ""):
+        super().__init__(*args)
+        self.kind = kind
+        self.detail = detail
 
 
 class AltaNotConfigured(AltaError):
@@ -401,7 +407,7 @@ def _status_error(response, where: str) -> AltaError:
     detail = f" {kind}" if kind else ""
     if message:
         detail += f": {message}"
-    return AltaError(f"{where} returned HTTP {status}{detail}.")
+    return AltaError(f"{where} returned HTTP {status}{detail}.", kind=kind, detail=message)
 
 
 def _decode(response, where: str) -> Any:

@@ -989,6 +989,35 @@ class HoldPathTests(TestCase):
                 ),
                 "Aware bookmark failed (AltaError, HTTP 400).",
             ),
+            "aware reason": (
+                alta.AltaError(
+                    "Alta POST /bookmarks returned HTTP 400 BAD_REQUEST: name too long.",
+                    kind="BAD_REQUEST",
+                    detail="name must be at most 40 characters",
+                ),
+                (
+                    "Aware bookmark failed (AltaError, HTTP 400 BAD_REQUEST): "
+                    "name must be at most 40 characters."
+                ),
+            ),
+            "aware reason naming an address": (
+                alta.AltaError(
+                    "Alta POST /bookmarks returned HTTP 400 BAD_REQUEST.",
+                    kind="BAD_REQUEST",
+                    detail=f"device {DEVICE_GUID} not placed, see {FAKE_BASE}/api/v1/devices",
+                ),
+                (
+                    "Aware bookmark failed (AltaError, HTTP 400 BAD_REQUEST): "
+                    "device <redacted> not placed, see <redacted>."
+                ),
+            ),
+            "aware kind that is not a code": (
+                alta.AltaError(
+                    "Alta POST /bookmarks returned HTTP 400.",
+                    kind="see https://example.invalid",
+                ),
+                "Aware bookmark failed (AltaError, HTTP 400).",
+            ),
             "transport": (
                 requests.ConnectionError(
                     "HTTPSConnectionPool(host='example.us4.aware.avasecurity.com', "
