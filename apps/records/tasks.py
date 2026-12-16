@@ -1613,9 +1613,12 @@ def _run_footage_hold(fp, run: _HoldRun, *, only_new: bool, widened_from) -> Non
                 return
             why = "each camera's oldest retained footage is after the window end"
             if no_video:
-                why = (
-                    f"{not_retained} retain footage only from after the window "
-                    f"end, {no_video} record no video"
+                why = ", ".join(
+                    part for part in (
+                        f"{not_retained} retain footage only from after the window end"
+                        if not_retained else "",
+                        f"{no_video} record no video",
+                    ) if part
                 )
             triage.record_outside_retention_review(
                 fp,

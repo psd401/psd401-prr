@@ -530,7 +530,8 @@ class HoldPathTests(TestCase):
         manual.assert_not_called()
         review.assert_called_once()
         checklist = prr.events.get(note__startswith="TRIAGE:")
-        self.assertIn("1 record no video", checklist.note)
+        self.assertIn("1 camera(s) in scope (1 record no video)", checklist.note)
+        self.assertNotIn("0 retain", checklist.note)
         self.assertIn("HUMAN MUST COMPLETE", checklist.note)
 
     def test_unknown_oldest_footage_holds_from_window_start_and_says_so(self):
