@@ -178,6 +178,7 @@ def preservation_confirmation_text(fp: FootagePreservation) -> str | None:
         return None
     gaps = sum(hold.state == CameraHold.State.GAP for hold in rows)
     not_retained = sum(hold.state == CameraHold.State.NOT_RETAINED for hold in rows)
+    no_video = sum(hold.state == CameraHold.State.NO_VIDEO for hold in rows)
     pending = sum(hold.state == CameraHold.State.PENDING for hold in rows)
     failed = sum(hold.state == CameraHold.State.FAILED for hold in rows)
 
@@ -206,6 +207,8 @@ def preservation_confirmation_text(fp: FootagePreservation) -> str | None:
     ]
     if not_retained:
         parts.append(f"{not_retained} with no retained footage for the window")
+    if no_video:
+        parts.append(f"{no_video} recording no video")
     if pending:   # not yet attempted, which is not the same as failed
         parts.append(f"{pending} pending")
     parts.append(f"{failed} failed")

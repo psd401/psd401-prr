@@ -32,11 +32,11 @@ LONG_AGO = dt.datetime(2026, 1, 1, tzinfo=dt.UTC)
 
 
 def camera(camera_id, name, site, *, pruned_to: dt.datetime | None = LONG_AGO,
-           status="CONNECTED", sources=("0",)):
+           status="CONNECTED", sources=("0",), supports_video: bool | None = None):
     return alta.Camera(
         id=camera_id, name=name, site=site, device_group_id=f"group-{site}",
         server_group_id="server-1", status=status, pruned_to=pruned_to,
-        sources=sources,
+        sources=sources, supports_video=supports_video,
     )
 
 
@@ -494,6 +494,44 @@ class HoldPathTests(TestCase):
             AuditLog.objects.filter(action="footage.expired_window",
                                     target=prr.number).exists()
         )
+
+    def test_a_device_with_no_video_is_recorded_not_bookmarked_and_raises_no_notice(self):
+        cameras = [
+            camera("cam-1", "Gym Entrance", "PHS"),
+            camera("cam-2", "Placeholder", "PHS", status="UNPLACED", supports_video=False),
+        ]
+        prr = make_request(f"video at Peninsula High School on {days_ago(2)}")
+        with aware(cameras) as m, \
+             mock.patch("apps.records.tasks.notifications.notify_footage_manual_hold") as manual, \
+             mock.patch("apps.records.triage.notifications.notify_adequate_search_review") as review:
+            fp = preserve(prr)
+
+        self.assertEqual([c.args[0].id for c in m.hold.call_args_list], ["cam-1"])
+        no_video = fp.camera_holds.get(camera_id="cam-2")
+        self.assertEqual(no_video.state, CameraHold.State.NO_VIDEO)
+        self.assertEqual((no_video.clip_id, no_video.error), ("", ""))
+        self.assertIn("records no video", no_video.coverage_note)
+        self.assertEqual(fp.state, FootagePreservation.State.HELD)
+        manual.assert_not_called()
+        review.assert_not_called()
+        self.assertTrue(prr.events.filter(note__contains="1 recording no video").exists())
+        self.assertIn("1 recording no video", confirmation(fp))
+
+    def test_every_device_with_no_video_goes_to_human_review(self):
+        cameras = [camera("cam-1", "Placeholder", "PHS", supports_video=False)]
+        prr = make_request(f"video at Peninsula High School on {days_ago(2)}")
+        with aware(cameras) as m, \
+             mock.patch("apps.records.tasks.notifications.notify_footage_manual_hold") as manual, \
+             mock.patch("apps.records.triage.notifications.notify_adequate_search_review") as review:
+            fp = preserve(prr)
+
+        self.assertEqual(fp.state, FootagePreservation.State.EXPIRED)
+        m.hold.assert_not_called()
+        manual.assert_not_called()
+        review.assert_called_once()
+        checklist = prr.events.get(note__startswith="TRIAGE:")
+        self.assertIn("1 record no video", checklist.note)
+        self.assertIn("HUMAN MUST COMPLETE", checklist.note)
 
     def test_unknown_oldest_footage_holds_from_window_start_and_says_so(self):
         cam = camera("cam-1", "Gym", "PHS", pruned_to=None)

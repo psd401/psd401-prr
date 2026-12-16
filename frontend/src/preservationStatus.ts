@@ -16,6 +16,7 @@ export const PRESERVATION_STATE_TONES: Record<string, PreservationTone> = {
   failed: 'red',
   gap: 'amber',
   not_retained: 'amber',
+  no_video: 'neutral',
   release_failed: 'red',
 }
 
@@ -34,6 +35,7 @@ export const PRESERVATION_STATE_LABELS: Record<string, string> = {
   // Camera-level states
   gap: `Footage gap — ${ADEQUATE_SEARCH}`,
   not_retained: `No retained footage — ${ADEQUATE_SEARCH}`,
+  no_video: 'No video: nothing to bookmark; exclude it with a reason',
   failed: 'Failed',
   release_failed: 'Not yet confirmed deleted — bookmark may still exist; the release retries automatically',
 }

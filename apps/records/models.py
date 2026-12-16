@@ -2829,6 +2829,8 @@ class CameraHold(models.Model):
         HELD = "held", "Held (Aware bookmark)"
         GAP = "gap", "Bookmarked with a footage gap"
         NOT_RETAINED = "not_retained", "No retained footage for the window"
+        # Aware reports the device records no video: nothing to bookmark.
+        NO_VIDEO = "no_video", "No video: nothing to bookmark"
         FAILED = "failed", "Failed"
         RELEASED = "released", "Released"
         # Release asked Aware to delete the bookmark and Aware has not yet

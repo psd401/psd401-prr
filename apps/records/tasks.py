@@ -1183,6 +1183,19 @@ def _hold_one_camera(fp, cam, ch) -> None:
     if end > timezone.now():
         notes.append("The window ends after the hold ran; later footage did not exist yet.")
 
+    if cam.supports_video is False:
+        ch.state = CameraHold.State.NO_VIDEO
+        ch.coverage_fraction = None
+        ch.error = ""
+        ch.hold_claimed_at = None  # no create was attempted
+        notes.append(
+            "Aware reports this device records no video, so there is nothing "
+            "to bookmark. Exclude it with a reason once confirmed."
+        )
+        ch.coverage_note = " ".join(notes)[:500]
+        ch.save()
+        return
+
     pruned_to = cam.pruned_to
     if pruned_to is not None:
         # Aware times are UTC; a naive one must not be read as server-local.
@@ -1591,18 +1604,24 @@ def _run_footage_hold(fp, run: _HoldRun, *, only_new: bool, widened_from) -> Non
     held = counts[CameraHold.State.HELD]
     gap = counts[CameraHold.State.GAP]
     not_retained = counts[CameraHold.State.NOT_RETAINED]
+    no_video = counts[CameraHold.State.NO_VIDEO]
     failed = counts[CameraHold.State.FAILED] + counts[CameraHold.State.PENDING]
 
     if held + gap == 0:
         if failed == 0 and not missing:
             if not _finish_hold_run(fp, run, FootagePreservation.State.EXPIRED):
                 return
+            why = "each camera's oldest retained footage is after the window end"
+            if no_video:
+                why = (
+                    f"{not_retained} retain footage only from after the window "
+                    f"end, {no_video} record no video"
+                )
             triage.record_outside_retention_review(
                 fp,
                 reason=(
                     "Aware holds no footage for the requested window on any of "
-                    f"the {not_retained} camera(s) in scope (each camera's oldest "
-                    "retained footage is after the window end)."
+                    f"the {not_retained + no_video} camera(s) in scope ({why})."
                 ),
             )
         else:
@@ -1631,7 +1650,12 @@ def _run_footage_hold(fp, run: _HoldRun, *, only_new: bool, widened_from) -> Non
             _no_cameras_at(fp, empty)
         return
 
-    complete = held == holds.count() and not missing and not empty
+    # A device that records no video has nothing to hold, so it does not
+    # make the preservation partial.
+    complete = (
+        held == holds.exclude(state=CameraHold.State.NO_VIDEO).count()
+        and not missing and not empty
+    )
     if not _finish_hold_run(
         fp, run,
         FootagePreservation.State.HELD if complete else FootagePreservation.State.PARTIAL,
@@ -1647,6 +1671,7 @@ def _run_footage_hold(fp, run: _HoldRun, *, only_new: bool, widened_from) -> Non
         held = counts[CameraHold.State.HELD]
         gap = counts[CameraHold.State.GAP]
         not_retained = counts[CameraHold.State.NOT_RETAINED]
+        no_video = counts[CameraHold.State.NO_VIDEO]
         failed = counts[CameraHold.State.FAILED] + counts[CameraHold.State.PENDING]
     if reported.exists():
         scope = f" at {triage.describe_sites(named)}" if named else " (district-wide)"
@@ -1655,7 +1680,9 @@ def _run_footage_hold(fp, run: _HoldRun, *, only_new: bool, widened_from) -> Non
             note=(
                 f"Footage preservation{scope}: {held} camera(s) held, {gap} with "
                 f"footage gaps, {failed} failed, {not_retained} with no retained "
-                "footage for the window. Review the hold and exclude irrelevant "
+                "footage for the window"
+                + (f", {no_video} recording no video" if no_video else "")
+                + ". Review the hold and exclude irrelevant "
                 "cameras (reason required)."
             ),
         )
