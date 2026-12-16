@@ -1076,9 +1076,19 @@ _HTTP_STATUS = re.compile(r"\bHTTP (\d{3})\b")
 # Aware's error codes are upper-case words such as BAD_REQUEST.
 _AWARE_KIND = re.compile(r"[A-Z][A-Z0-9_]{0,63}")
 _REDACT = re.compile(
-    r"https?://\S+|host='[^']*'|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b",
-    re.IGNORECASE,
+    r"""
+    https?://\S+
+    | host='[^']*'
+    | \b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b  # device guid
+    | \b[0-9a-f]{2}(?:[:-][0-9a-f]{2}){5}\b  # MAC address
+    | \b\d{1,3}(?:\.\d{1,3}){3}\b  # IPv4
+    | \b[0-9a-f]{1,4}(?::[0-9a-f]{0,4}){3,7}\b  # IPv6: 3+ colons, so 11:00:00 stays
+    | \b(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}\b  # hostname
+    """,
+    re.IGNORECASE | re.VERBOSE,
 )
+#: Aware's message is stored on the hold and emailed; longer ones are cut.
+_AWARE_REASON_MAX = 200
 
 
 def _safe_alta_error(exc: BaseException, *, action: str = "bookmark") -> str:
@@ -1094,6 +1104,8 @@ def _safe_alta_error(exc: BaseException, *, action: str = "bookmark") -> str:
         detail += f" {kind}"
     reason = _REDACT.sub("<redacted>", " ".join(str(getattr(exc, "detail", "")).split()))
     reason = reason.rstrip(".")
+    if len(reason) > _AWARE_REASON_MAX:
+        reason = reason[:_AWARE_REASON_MAX - 1].rstrip() + "…"
     logger.debug("Aware %s failed: %s", action, _REDACT.sub("<redacted>", str(exc)))
     if isinstance(exc, alta.AltaWriteUncertain):
         return f"Aware {action} uncertain ({detail}): {BOOKMARK_MAY_EXIST}."

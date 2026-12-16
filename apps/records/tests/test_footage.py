@@ -1011,6 +1011,32 @@ class HoldPathTests(TestCase):
                     "device <redacted> not placed, see <redacted>."
                 ),
             ),
+            "aware reason naming network identifiers": (
+                alta.AltaError(
+                    "Alta POST /bookmarks returned HTTP 400 BAD_REQUEST.",
+                    kind="BAD_REQUEST",
+                    detail=(
+                        "device 10.20.3.14 (MAC aa:bb:cc:dd:ee:ff, 2001:db8::7:1) on "
+                        "nvr-02.district.example not placed at 11:00:00Z"
+                    ),
+                ),
+                (
+                    "Aware bookmark failed (AltaError, HTTP 400 BAD_REQUEST): "
+                    "device <redacted> (MAC <redacted>, <redacted>) on <redacted> "
+                    "not placed at 11:00:00Z."
+                ),
+            ),
+            "aware reason that runs long": (
+                alta.AltaError(
+                    "Alta POST /bookmarks returned HTTP 400 BAD_REQUEST.",
+                    kind="BAD_REQUEST",
+                    detail="x " * 300,
+                ),
+                (
+                    "Aware bookmark failed (AltaError, HTTP 400 BAD_REQUEST): "
+                    + ("x " * 100)[:199] + "…."
+                ),
+            ),
             "aware kind that is not a code": (
                 alta.AltaError(
                     "Alta POST /bookmarks returned HTTP 400.",
@@ -1036,7 +1062,8 @@ class HoldPathTests(TestCase):
                 hold = fp.camera_holds.get()
                 self.assertEqual(hold.state, CameraHold.State.FAILED)
                 self.assertEqual(hold.error, expected)
-                for leak in ("://", "example.us4", DEVICE_GUID, "/api/"):
+                for leak in ("://", "example.us4", DEVICE_GUID, "/api/", "10.20.3.14",
+                             "aa:bb", "db8", "district.example"):
                     self.assertNotIn(leak, hold.error + hold.coverage_note)
 
     def test_an_uncertain_create_says_a_bookmark_may_already_exist(self):
