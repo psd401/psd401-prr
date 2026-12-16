@@ -514,7 +514,7 @@ def record_bookmark(camera_hold, bookmark_id: object, reason: object, *, actor=N
     from apps.integrations.avigilon import client as alta
 
     from .models import CameraHold
-    from .tasks import FULL_COVERAGE, _safe_alta_error
+    from .tasks import FOOTAGE_HOLD_STALL_MINUTES, FULL_COVERAGE, _safe_alta_error
 
     actor = _require_current_records_officer(
         actor=actor,
@@ -553,10 +553,22 @@ def record_bookmark(camera_hold, bookmark_id: object, reason: object, *, actor=N
             CameraHold.State.FAILED, CameraHold.State.PENDING,
         ):
             return "This camera already has a bookmark or needs none."
-        if preservation.camera_holds.filter(clip_id=bookmark_id).exists():
+        # A run claims a camera before its Aware create; a claim older than
+        # the stall limit belongs to a run that stopped.
+        live_claim = timezone.now() - dt.timedelta(minutes=FOOTAGE_HOLD_STALL_MINUTES)
+        if hold.hold_claimed_at is not None and hold.hold_claimed_at > live_claim:
             return (
-                "That bookmark is already recorded for another camera. Make "
-                "one bookmark per camera, so excluding one keeps the others."
+                "The automatic hold may still be bookmarking this camera. Try "
+                f"again in {FOOTAGE_HOLD_STALL_MINUTES} minutes."
+            )
+        # Any request's: releasing that hold would delete this one's footage.
+        if CameraHold.objects.filter(clip_id=bookmark_id).exclude(
+            state=CameraHold.State.RELEASED,
+        ).exists():
+            return (
+                "That bookmark is already recorded as a camera's hold. Make one "
+                "bookmark per camera and request, so releasing or excluding one "
+                "keeps the others."
             )
         return None
 

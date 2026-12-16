@@ -314,9 +314,12 @@ class PreservationApiTests(TestCase):
     def test_record_bookmark_on_a_manual_hold_makes_it_partial_so_release_deletes_it(
         self, _coverage,
     ):
+        # A run that stopped mid-camera leaves its claim; one older than the
+        # stall limit belongs to a dead run.
         hold = self._failed_camera(
             preservation_state=FootagePreservation.State.MANUAL,
             state=CameraHold.State.PENDING,
+            hold_claimed_at=timezone.now() - dt.timedelta(minutes=16),
         )
 
         self.assertEqual(self._record(hold).status_code, 200)
@@ -330,17 +333,32 @@ class PreservationApiTests(TestCase):
             "thin reason": ({}, {"reason": "fixed"}),
             "blank bookmark id": ({}, {"bookmark_id": "   "}),
             "bookmark id already on another camera": ({}, {"bookmark_id": "clip-1"}),
+            "bookmark id already on another request's hold": ({}, {"bookmark_id": "bm-other"}),
+            "bookmark id too long": ({}, {"bookmark_id": "b" * 101}),
+            "reason too long": ({}, {"reason": "r" * (triage.BOOKMARK_REASON_MAX_LENGTH + 1)}),
             "camera already bookmarked": ({"clip_id": "clip-9"}, {}),
             "camera excluded": ({"excluded_at": timezone.now()}, {}),
             "camera has no retained footage": ({"state": CameraHold.State.NOT_RETAINED}, {}),
+            "camera still being bookmarked": (
+                {"state": CameraHold.State.PENDING, "hold_claimed_at": timezone.now()}, {}),
             "hold still running": (
                 {"preservation_state": FootagePreservation.State.PENDING}, {}),
             "hold released": (
                 {"preservation_state": FootagePreservation.State.RELEASED}, {}),
         }
+        other_fp = FootagePreservation.objects.create(
+            request=PublicRecordsRequest.objects.create(
+                requester=self.prr.requester, description="gym footage, another day"),
+            window_start=self.fp.window_start, window_end=self.fp.window_end,
+            state=FootagePreservation.State.HELD, detected_dates_note="",
+        )
+        CameraHold.objects.create(
+            preservation=other_fp, camera_id="cam-3", camera_name="Bus Loop",
+            site="PHS", clip_id="bm-other", state=CameraHold.State.HELD,
+        )
         for name, (hold_fields, post_fields) in cases.items():
             with self.subTest(name):
-                CameraHold.objects.filter(camera_id="cam-3").delete()
+                CameraHold.objects.filter(preservation=self.fp, camera_id="cam-3").delete()
                 hold = self._failed_camera(**hold_fields)
                 before = (hold.state, hold.clip_id)
 
@@ -351,6 +369,25 @@ class PreservationApiTests(TestCase):
                 hold.refresh_from_db()
                 self.assertEqual((hold.state, hold.clip_id), before)
         coverage.assert_not_called()
+
+    def test_record_bookmark_rechecks_after_reading_aware(self):
+        hold = self._failed_camera()
+
+        def recorded_meanwhile(*_args):
+            CameraHold.objects.filter(pk=hold.pk).update(
+                clip_id="bm-first", state=CameraHold.State.HELD)
+            return 1.0
+
+        with mock.patch(
+            "apps.integrations.avigilon.client.hand_bookmark_coverage",
+            side_effect=recorded_meanwhile,
+        ):
+            r = self._record(hold)
+
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("already has a bookmark", r.json()["detail"])
+        hold.refresh_from_db()
+        self.assertEqual(hold.clip_id, "bm-first")
 
     def test_record_bookmark_aware_refusal_is_shown_and_changes_nothing(self):
         from apps.integrations.avigilon import client as alta
