@@ -917,6 +917,58 @@ def delete_bookmark(bookmark_id: str) -> None:
         _delete_bookmark(api, bookmark_id)
 
 
+class BookmarkNotAHold(AltaError):
+    """Aware has the bookmark, but it cannot serve as this camera's hold. The
+    message names only the bookmark id staff typed, so it may be shown to them."""
+
+
+def hand_bookmark_coverage(
+    bookmark_id: str, device_id: str, start: dt.datetime, end: dt.datetime
+) -> float:
+    """Read back a bookmark someone made by hand in Aware and return the
+    share of [start, end] it spans for ``device_id``, 0 to 1, taking the
+    least-covered head. This measures the bookmark, not the footage under it.
+    Raises AltaNotFound if Aware has no such bookmark, BookmarkNotAHold if it
+    expires or does not include the camera, and AltaError on any other failure."""
+    _bookmark_path(bookmark_id)  # refuse a blank id before signing in
+    with _client() as api:
+        stored = _get_bookmark(api, bookmark_id)
+    if stored.get("expiry_time") is not None:
+        raise BookmarkNotAHold(
+            f"Aware bookmark {bookmark_id} expires; a hold needs a bookmark with no expiry."
+        )
+    spans: dict[str, list[tuple[dt.datetime, dt.datetime]]] = {}
+    entries = stored.get("device_infos")
+    for entry in entries if isinstance(entries, list) else []:
+        entry = _as_dict(entry)
+        if str(entry.get("device_id") or "") != device_id:
+            continue
+        try:
+            span = (_parse_time(entry.get("start_time")), _parse_time(entry.get("end_time")))
+        except (TypeError, ValueError, OverflowError):
+            continue
+        spans.setdefault(str(entry.get("source") or ""), []).append(span)
+    if not spans:
+        raise BookmarkNotAHold(f"Aware bookmark {bookmark_id} does not include this camera.")
+    window = (end - start).total_seconds()
+    if window <= 0:
+        return 1.0
+    return min(_spanned_seconds(head, start, end) / window for head in spans.values())
+
+
+def _spanned_seconds(
+    spans: list[tuple[dt.datetime, dt.datetime]], start: dt.datetime, end: dt.datetime
+) -> float:
+    covered = 0.0
+    reached = start
+    for span_start, span_end in sorted(spans):
+        span_start, span_end = max(span_start, reached), min(span_end, end)
+        if span_end > span_start:
+            covered += (span_end - span_start).total_seconds()
+            reached = span_end
+    return covered
+
+
 # ---------------------------------------------------------------------------
 # verify_alta
 # ---------------------------------------------------------------------------

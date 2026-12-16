@@ -583,3 +583,55 @@ class RetiredClipInterfaceTests(fakes.TenantTestCase):
         for name in ("list_cameras", "create_clip_hold", "delete_clip"):
             with self.subTest(name=name):
                 self.assertFalse(hasattr(client, name))
+
+
+class HandBookmarkCoverageTests(fakes.TenantTestCase):
+    """A bookmark someone made by hand in Aware, read back before the app
+    records it as a camera's hold."""
+
+    def _stored(self, entries, expiry_time=None):
+        self.tenant.on(
+            "GET", "/bookmarks/bm-hand",
+            fakes.response(200, {"device_infos": entries, "expiry_time": expiry_time}),
+        )
+
+    def _entry(self, source, start=START, end=END, device_id="guid-1"):
+        return {
+            "device_id": device_id, "source": source,
+            "start_time": _iso(start), "end_time": _iso(end),
+        }
+
+    def test_a_bookmark_spanning_the_window_on_every_head_covers_all_of_it(self):
+        self._stored([self._entry("1"), self._entry("2"), self._entry("1", device_id="guid-9")])
+
+        self.assertEqual(client.hand_bookmark_coverage("bm-hand", "guid-1", START, END), 1.0)
+
+    def test_coverage_is_the_least_covered_head(self):
+        half = START + (END - START) / 2
+        self._stored([self._entry("1"), self._entry("2", start=half)])
+
+        self.assertEqual(client.hand_bookmark_coverage("bm-hand", "guid-1", START, END), 0.5)
+
+    def test_a_bookmark_wider_than_the_window_counts_only_the_window(self):
+        self._stored([self._entry("1", start=START - dt.timedelta(days=1),
+                                  end=END + dt.timedelta(days=1))])
+
+        self.assertEqual(client.hand_bookmark_coverage("bm-hand", "guid-1", START, END), 1.0)
+
+    def test_a_bookmark_that_expires_is_refused(self):
+        self._stored([self._entry("1")], expiry_time=_iso(END + dt.timedelta(days=30)))
+
+        with self.assertRaisesRegex(client.BookmarkNotAHold, "expires"):
+            client.hand_bookmark_coverage("bm-hand", "guid-1", START, END)
+
+    def test_a_bookmark_without_this_camera_is_refused(self):
+        self._stored([self._entry("1", device_id="guid-9")])
+
+        with self.assertRaisesRegex(client.BookmarkNotAHold, "does not include this camera"):
+            client.hand_bookmark_coverage("bm-hand", "guid-1", START, END)
+
+    def test_a_bookmark_aware_does_not_have_raises_not_found(self):
+        self.tenant.on("GET", "/bookmarks/bm-hand", fakes.json_not_found())
+
+        with self.assertRaises(client.AltaNotFound):
+            client.hand_bookmark_coverage("bm-hand", "guid-1", START, END)

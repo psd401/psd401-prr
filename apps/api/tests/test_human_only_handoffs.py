@@ -1,5 +1,6 @@
 import uuid
 from typing import Any
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
@@ -90,6 +91,37 @@ class HumanOnlyRuntimeBoundaryTests(TestCase):
             **self.auth,
         )
         self.assert_handoff(response)
+
+    def test_token_cannot_record_a_hand_made_bookmark(self):
+        preservation = FootagePreservation.objects.create(
+            request=self.prr,
+            window_start=timezone.now(),
+            window_end=timezone.now(),
+            state=FootagePreservation.State.PARTIAL,
+        )
+        camera = CameraHold.objects.create(
+            preservation=preservation,
+            camera_id="camera-1",
+            camera_name="Front entry",
+            state=CameraHold.State.FAILED,
+        )
+        with mock.patch(
+            "apps.integrations.avigilon.client.hand_bookmark_coverage",
+        ) as coverage:
+            response = self.client.post(
+                f"/api/staff/preservations/{preservation.id}/record-bookmark/",
+                {
+                    "camera_hold_id": camera.id,
+                    "bookmark_id": "bm-hand",
+                    "reason": "Facilities made this bookmark by hand in Aware.",
+                },
+                content_type="application/json",
+                **self.auth,
+            )
+        self.assert_handoff(response)
+        coverage.assert_not_called()
+        camera.refresh_from_db()
+        self.assertEqual(camera.clip_id, "")
 
     def test_token_has_no_release_route(self):
         # Release is automatic (rule 7); there is no route to hand off.

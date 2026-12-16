@@ -493,6 +493,123 @@ def exclude_camera(camera_hold, reason: object, *, actor=None):
     return camera_hold
 
 
+#: The reason goes into the camera's 500-character coverage note with the
+#: officer's name and the measured span, so it is capped below that.
+BOOKMARK_REASON_MAX_LENGTH = 300
+
+RECORDABLE_PRESERVATION_STATES = (
+    FootagePreservation.State.PARTIAL,
+    FootagePreservation.State.MANUAL,
+)
+
+
+def record_bookmark(camera_hold, bookmark_id: object, reason: object, *, actor=None):
+    """Record a bookmark someone made by hand in Aware as one camera's hold,
+    after reading it back from Aware. Human + substantive reason required.
+    Only a camera with no bookmark of its own, on a hold that finished
+    PARTIAL or MANUAL, can take one. A MANUAL hold becomes PARTIAL, so the
+    automatic release deletes the hand-made bookmark with the rest."""
+    from django.db.models import CharField
+
+    from apps.integrations.avigilon import client as alta
+
+    from .models import CameraHold
+    from .tasks import FULL_COVERAGE, _safe_alta_error
+
+    actor = _require_current_records_officer(
+        actor=actor,
+        message="Current Records Officer authority is required to record a bookmark.",
+    )
+    reason = _reason_text(reason)
+    if len(reason) < 10:
+        raise PreservationRefused(
+            "Recording a hand-made bookmark requires a substantive reason (e.g. "
+            "'facilities bookmarked this camera in Aware after the automatic "
+            "hold failed'). It is part of the adequate-search documentation."
+        )
+    if not isinstance(bookmark_id, str) or not bookmark_id.strip():
+        raise PreservationRefused("Enter the Aware bookmark id.")
+    bookmark_id = bookmark_id.strip()
+    clip_max = cast(CharField, CameraHold._meta.get_field("clip_id")).max_length or 100
+    if len(bookmark_id) > clip_max:
+        raise PreservationRefused(
+            f"An Aware bookmark id must contain at most {clip_max} characters."
+        )
+    if len(reason) > BOOKMARK_REASON_MAX_LENGTH:
+        raise PreservationRefused(
+            "A bookmark reason must contain at most "
+            f"{BOOKMARK_REASON_MAX_LENGTH} characters."
+        )
+
+    def refusal(hold, preservation) -> str | None:
+        if preservation.state not in RECORDABLE_PRESERVATION_STATES:
+            return (
+                "A hand-made bookmark can be recorded only on a hold that "
+                "finished partly held or needing a manual hold."
+            )
+        if hold.excluded_at is not None:
+            return "This camera is excluded from the hold."
+        if hold.clip_id or hold.state not in (
+            CameraHold.State.FAILED, CameraHold.State.PENDING,
+        ):
+            return "This camera already has a bookmark or needs none."
+        if preservation.camera_holds.filter(clip_id=bookmark_id).exists():
+            return (
+                "That bookmark is already recorded for another camera. Make "
+                "one bookmark per camera, so excluding one keeps the others."
+            )
+        return None
+
+    message = refusal(camera_hold, camera_hold.preservation)
+    if message:
+        raise PreservationRefused(message)
+
+    fp = camera_hold.preservation
+    try:
+        fraction = alta.hand_bookmark_coverage(
+            bookmark_id, camera_hold.camera_id, fp.window_start, fp.window_end,
+        )
+    except alta.BookmarkNotAHold as exc:
+        raise PreservationRefused(str(exc)) from exc
+    except alta.AltaNotFound as exc:
+        raise PreservationRefused(
+            f"Aware has no bookmark with id {bookmark_id}. Check the id in Aware."
+        ) from exc
+    except Exception as exc:  # shown without addresses
+        raise PreservationRefused(
+            _safe_alta_error(exc, action="bookmark read-back") + " Try again."
+        ) from exc
+
+    # Aware was read outside the lock; recheck under it before writing.
+    with transaction.atomic():
+        fp = FootagePreservation.objects.select_for_update().get(pk=fp.pk)
+        hold = CameraHold.objects.select_for_update().get(pk=camera_hold.pk)
+        message = refusal(hold, fp)
+        if message:
+            raise PreservationRefused(message)
+        hold.clip_id = bookmark_id
+        hold.state = (
+            CameraHold.State.HELD if fraction >= FULL_COVERAGE else CameraHold.State.GAP
+        )
+        hold.coverage_fraction = fraction
+        hold.error = ""
+        hold.hold_claimed_at = None
+        hold.coverage_note = (
+            f"Bookmark made by hand in Aware, recorded by "
+            f"{actor.get_username()}: {reason} The bookmark spans "
+            f"{fraction:.0%} of the window; footage under it was not measured."
+        )[:500]
+        hold.save()
+        if fp.state == FootagePreservation.State.MANUAL:
+            fp.state = FootagePreservation.State.PARTIAL
+            fp.save(update_fields=["state"])
+        audit("footage.bookmark_recorded", target=fp.request.number, actor=actor,
+              camera=hold.camera_name or hold.camera_id, bookmark=bookmark_id,
+              reason=reason)
+    camera_hold.refresh_from_db()
+    return camera_hold
+
+
 def _reason_text(reason: object) -> str:
     """A reason must be text. Anything else (a list, a number, a JSON object
     from an API body) is refused like an empty one, never coerced."""

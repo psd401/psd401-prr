@@ -13,6 +13,7 @@ import {
   EmptyState,
   ErrorNote,
   Field,
+  Input,
   MIN_REASON_LENGTH,
   Modal,
   Spinner,
@@ -86,6 +87,20 @@ function excludable(preservation: Preservation, hold: CameraHold) {
   return !hold.excluded_at
     && !FINISHED_CAMERA_STATES.has(hold.state)
     && !FINISHED_PRESERVATION_STATES.has(preservation.state)
+}
+
+// A hand-made Aware bookmark can stand in for a camera the automatic hold
+// could not bookmark (triage.record_bookmark checks the same conditions).
+const RECORDABLE_PRESERVATION_STATES = new Set(['partial', 'manual'])
+const RECORDABLE_CAMERA_STATES = new Set(['failed', 'pending'])
+/** triage.BOOKMARK_REASON_MAX_LENGTH */
+const MAX_BOOKMARK_REASON_LENGTH = 300
+
+function recordable(preservation: Preservation, hold: CameraHold) {
+  return !hold.excluded_at
+    && !hold.clip_id
+    && RECORDABLE_CAMERA_STATES.has(hold.state)
+    && RECORDABLE_PRESERVATION_STATES.has(preservation.state)
 }
 
 /** A release already ran but some Aware bookmarks may still exist. */
@@ -320,6 +335,75 @@ function ExcludeDialog({
   )
 }
 
+/** Record a bookmark someone made by hand in Aware as this camera's hold.
+ * The server reads it back from Aware before saving it. */
+function RecordBookmarkDialog({
+  hold,
+  pending,
+  error,
+  onClose,
+  onSubmit,
+}: {
+  hold: CameraHold
+  pending: boolean
+  error: unknown
+  onClose: () => void
+  onSubmit: (bookmarkId: string, reason: string) => void
+}) {
+  const [bookmarkId, setBookmarkId] = useState('')
+  const [reason, setReason] = useState('')
+  const blocked = pending || !bookmarkId.trim() || reasonTooShort(reason)
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    if (blocked) return
+    onSubmit(bookmarkId.trim(), reason)
+  }
+
+  return (
+    <Modal open title={`Record bookmark for ${hold.camera_name}`} onClose={onClose} dismissible={!pending}>
+      <form onSubmit={submit} className="space-y-4">
+        <p className="text-sm text-ink-muted">
+          Use this when someone made the Aware bookmark for{' '}
+          <span className="font-heading font-bold">{hold.camera_name}</span> by hand. The
+          bookmark is checked in Aware before it is saved, and it is deleted with the rest
+          of the hold when the hold is released.
+        </p>
+        <Field label="Aware bookmark id">
+          <Input
+            value={bookmarkId}
+            onChange={(e) => setBookmarkId(e.target.value)}
+            maxLength={100}
+            required
+          />
+        </Field>
+        <Field label="Reason" hint={reasonHint('recorded in the audit trail')}>
+          <Textarea
+            rows={3}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            minLength={MIN_REASON_LENGTH}
+            maxLength={MAX_BOOKMARK_REASON_LENGTH}
+            required
+          />
+        </Field>
+        {reasonShortfall(reason) && (
+          <p aria-live="polite" className="text-sm text-ink-muted">{reasonShortfall(reason)}</p>
+        )}
+        {error != null && <ErrorNote error={error} />}
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="ghost" onClick={onClose} disabled={pending}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={blocked}>
+            {pending ? 'Recording…' : 'Record bookmark'}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
 export function Preservations({
   roles,
   requestNumber,
@@ -335,6 +419,7 @@ export function Preservations({
   // Only Records Officer buttons set these, so a set target implies canExclude.
   const [excluding, setExcluding] = useState<ExcludeTarget | null>(null)
   const [widening, setWidening] = useState<Preservation | null>(null)
+  const [recording, setRecording] = useState<ExcludeTarget | null>(null)
 
   const list = useQuery({
     queryKey: ['preservations', requestNumber ?? 'all', activeStateFilter],
@@ -370,6 +455,29 @@ export function Preservations({
       closeExclude()
     },
   })
+
+  const recordBookmark = useMutation({
+    mutationFn: ({ preservationId, holdId, bookmarkId, reason }: { preservationId: number; requestNumber: string; holdId: number; bookmarkId: string; reason: string }) =>
+      api<CameraHold>(`/api/staff/preservations/${preservationId}/record-bookmark/`, {
+        method: 'POST',
+        body: { camera_hold_id: holdId, bookmark_id: bookmarkId, reason },
+      }),
+    onSuccess: (_hold, { requestNumber }) => {
+      refreshAfterChange(requestNumber)
+      toast('success', 'Bookmark recorded for this camera.')
+      closeRecord()
+    },
+  })
+
+  function openRecord(preservationId: number, requestNumber: string, hold: CameraHold) {
+    recordBookmark.reset()
+    setRecording({ preservationId, requestNumber, hold })
+  }
+
+  function closeRecord() {
+    setRecording(null)
+    recordBookmark.reset()
+  }
 
   const widen = useMutation({
     mutationFn: ({ preservationId, reason }: { preservationId: number; requestNumber: string; reason: string }) =>
@@ -547,10 +655,19 @@ export function Preservations({
                       header: '',
                       align: 'right',
                       cell: (h: CameraHold) =>
-                        !canExclude || !excludable(p, h) ? null : (
-                          <Button variant="ghost" onClick={() => openExclude(p.id, p.request_number, h)}>
-                            Exclude
-                          </Button>
+                        !canExclude ? null : (
+                          <span className="flex justify-end gap-1">
+                            {recordable(p, h) && (
+                              <Button variant="ghost" onClick={() => openRecord(p.id, p.request_number, h)}>
+                                Record bookmark
+                              </Button>
+                            )}
+                            {excludable(p, h) && (
+                              <Button variant="ghost" onClick={() => openExclude(p.id, p.request_number, h)}>
+                                Exclude
+                              </Button>
+                            )}
+                          </span>
                         ),
                     },
                   ]}
@@ -579,6 +696,24 @@ export function Preservations({
               requestNumber: excluding.requestNumber,
               holdId: excluding.hold.id,
               reason: excludeReason,
+            })
+          }
+        />
+      )}
+
+      {recording && (
+        <RecordBookmarkDialog
+          hold={recording.hold}
+          pending={recordBookmark.isPending}
+          error={recordBookmark.error}
+          onClose={closeRecord}
+          onSubmit={(bookmarkId, recordReason) =>
+            recordBookmark.mutate({
+              preservationId: recording.preservationId,
+              requestNumber: recording.requestNumber,
+              holdId: recording.hold.id,
+              bookmarkId,
+              reason: recordReason,
             })
           }
         />

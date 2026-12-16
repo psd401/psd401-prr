@@ -289,6 +289,7 @@ class AgentCapabilityRegistryTests(SimpleTestCase):
             by_id["correspondence.draft_estimate_revision"]["constraints"],
         )
         self.assertEqual(by_id["preservations.exclude_camera"]["execution"], "human_only")
+        self.assertEqual(by_id["preservations.record_bookmark"]["execution"], "human_only")
         # Release is automatic (rule 7): no capability, human or agent.
         self.assertNotIn("preservations.release", by_id)
         self.assertEqual(

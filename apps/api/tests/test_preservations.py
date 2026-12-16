@@ -262,6 +262,139 @@ class PreservationApiTests(TestCase):
         self.assertIsNone(self.held.excluded_by_id)
         self.assertEqual(self.held.exclusion_reason, "")
 
+    # -- record-bookmark action ------------------------------------------
+
+    RECORD_REASON = "Facilities made this bookmark by hand after the automatic hold failed."
+
+    def _failed_camera(self, **fields):
+        self.fp.state = fields.pop("preservation_state", FootagePreservation.State.PARTIAL)
+        self.fp.save(update_fields=["state"])
+        values = {"camera_id": "cam-3", "camera_name": "Bus Loop", "site": "PHS",
+                  "state": CameraHold.State.FAILED, "error": "Aware bookmark failed."}
+        values.update(fields)
+        return CameraHold.objects.create(preservation=self.fp, **values)
+
+    def _record(self, hold, bookmark_id="bm-hand", reason=RECORD_REASON):
+        return self.client.post(
+            f"/api/staff/preservations/{self.fp.id}/record-bookmark/",
+            {"camera_hold_id": hold.id, "bookmark_id": bookmark_id, "reason": reason},
+            content_type="application/json",
+        )
+
+    @mock.patch("apps.integrations.avigilon.client.hand_bookmark_coverage", return_value=1.0)
+    def test_record_bookmark_holds_a_failed_camera(self, coverage):
+        hold = self._failed_camera()
+
+        r = self._record(hold, bookmark_id="  bm-hand  ")
+
+        self.assertEqual(r.status_code, 200)
+        hold.refresh_from_db()
+        self.assertEqual(hold.state, CameraHold.State.HELD)
+        self.assertEqual(hold.clip_id, "bm-hand")
+        self.assertEqual(hold.coverage_fraction, 1.0)
+        self.assertEqual(hold.error, "")
+        self.assertIn("by hand", hold.coverage_note)
+        self.assertIn(self.RECORD_REASON, hold.coverage_note)
+        coverage.assert_called_once_with(
+            "bm-hand", "cam-3", self.fp.window_start, self.fp.window_end,
+        )
+        self.assertEqual(r.json()["state"], CameraHold.State.HELD)
+
+    @mock.patch("apps.integrations.avigilon.client.hand_bookmark_coverage", return_value=0.5)
+    def test_record_bookmark_short_of_the_window_is_a_gap(self, _coverage):
+        hold = self._failed_camera()
+
+        self.assertEqual(self._record(hold).status_code, 200)
+
+        hold.refresh_from_db()
+        self.assertEqual(hold.state, CameraHold.State.GAP)
+        self.assertEqual(hold.coverage_fraction, 0.5)
+
+    @mock.patch("apps.integrations.avigilon.client.hand_bookmark_coverage", return_value=1.0)
+    def test_record_bookmark_on_a_manual_hold_makes_it_partial_so_release_deletes_it(
+        self, _coverage,
+    ):
+        hold = self._failed_camera(
+            preservation_state=FootagePreservation.State.MANUAL,
+            state=CameraHold.State.PENDING,
+        )
+
+        self.assertEqual(self._record(hold).status_code, 200)
+
+        self.fp.refresh_from_db()
+        self.assertEqual(self.fp.state, FootagePreservation.State.PARTIAL)
+
+    @mock.patch("apps.integrations.avigilon.client.hand_bookmark_coverage", return_value=1.0)
+    def test_record_bookmark_refusals_leave_the_camera_unchanged(self, coverage):
+        cases = {
+            "thin reason": ({}, {"reason": "fixed"}),
+            "blank bookmark id": ({}, {"bookmark_id": "   "}),
+            "bookmark id already on another camera": ({}, {"bookmark_id": "clip-1"}),
+            "camera already bookmarked": ({"clip_id": "clip-9"}, {}),
+            "camera excluded": ({"excluded_at": timezone.now()}, {}),
+            "camera has no retained footage": ({"state": CameraHold.State.NOT_RETAINED}, {}),
+            "hold still running": (
+                {"preservation_state": FootagePreservation.State.PENDING}, {}),
+            "hold released": (
+                {"preservation_state": FootagePreservation.State.RELEASED}, {}),
+        }
+        for name, (hold_fields, post_fields) in cases.items():
+            with self.subTest(name):
+                CameraHold.objects.filter(camera_id="cam-3").delete()
+                hold = self._failed_camera(**hold_fields)
+                before = (hold.state, hold.clip_id)
+
+                r = self._record(hold, **post_fields)
+
+                self.assertEqual(r.status_code, 400, r.content)
+                self.assertTrue(r.json()["detail"])
+                hold.refresh_from_db()
+                self.assertEqual((hold.state, hold.clip_id), before)
+        coverage.assert_not_called()
+
+    def test_record_bookmark_aware_refusal_is_shown_and_changes_nothing(self):
+        from apps.integrations.avigilon import client as alta
+
+        hold = self._failed_camera()
+        with mock.patch(
+            "apps.integrations.avigilon.client.hand_bookmark_coverage",
+            side_effect=alta.BookmarkNotAHold("Aware bookmark bm-hand does not include this camera."),
+        ):
+            r = self._record(hold)
+
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("does not include this camera", r.json()["detail"])
+        hold.refresh_from_db()
+        self.assertEqual((hold.state, hold.clip_id), (CameraHold.State.FAILED, ""))
+
+    def test_record_bookmark_other_aware_failures_are_not_echoed(self):
+        from apps.integrations.avigilon import client as alta
+
+        hold = self._failed_camera()
+        for exc, shown in (
+            (alta.AltaNotFound("GET https://aware.example/bookmarks/x returned 404"),
+             "Aware has no bookmark with id bm-hand"),
+            (alta.AltaError("GET https://aware.example/bookmarks/x returned HTTP 503."),
+             "Aware bookmark read-back failed (AltaError, HTTP 503)"),
+        ):
+            with self.subTest(type(exc).__name__), mock.patch(
+                "apps.integrations.avigilon.client.hand_bookmark_coverage", side_effect=exc,
+            ):
+                r = self._record(hold)
+                self.assertEqual(r.status_code, 400)
+                self.assertIn(shown, r.json()["detail"])
+                self.assertNotIn("aware.example", r.json()["detail"])
+        hold.refresh_from_db()
+        self.assertEqual((hold.state, hold.clip_id), (CameraHold.State.FAILED, ""))
+
+    def test_record_bookmark_unknown_hold_404(self):
+        r = self.client.post(
+            f"/api/staff/preservations/{self.fp.id}/record-bookmark/",
+            {"camera_hold_id": 999999, "bookmark_id": "bm-hand", "reason": self.RECORD_REASON},
+            content_type="application/json",
+        )
+        self.assertEqual(r.status_code, 404)
+
     def test_exclude_camera_unknown_hold_404(self):
         r = self.client.post(
             f"/api/staff/preservations/{self.fp.id}/exclude-camera/",
