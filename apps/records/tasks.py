@@ -1083,12 +1083,16 @@ _REDACT = re.compile(
     | \b[0-9a-f]{2}(?:[:-][0-9a-f]{2}){5}\b  # MAC address
     | \b\d{1,3}(?:\.\d{1,3}){3}\b  # IPv4
     | \b[0-9a-f]{1,4}(?::[0-9a-f]{0,4}){3,7}\b  # IPv6: 3+ colons, so 11:00:00 stays
+    | \b[0-9a-f]{1,4}::[0-9a-f]{1,4}\b  # compressed IPv6 with one "::"
     | \b(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}\b  # hostname
     """,
     re.IGNORECASE | re.VERBOSE,
 )
 #: Aware's message is stored on the hold and emailed; longer ones are cut.
 _AWARE_REASON_MAX = 200
+#: Redaction reads at most this much of Aware's message. Generous, so the
+#: cut to _AWARE_REASON_MAX never exposes part of an unredacted identifier.
+_AWARE_REASON_SCAN_MAX = 1000
 
 
 def _safe_alta_error(exc: BaseException, *, action: str = "bookmark") -> str:
@@ -1102,14 +1106,17 @@ def _safe_alta_error(exc: BaseException, *, action: str = "bookmark") -> str:
     kind = str(getattr(exc, "kind", ""))
     if _AWARE_KIND.fullmatch(kind):
         detail += f" {kind}"
-    reason = _REDACT.sub("<redacted>", " ".join(str(getattr(exc, "detail", "")).split()))
+    raw = " ".join(str(getattr(exc, "detail", "")).split())[:_AWARE_REASON_SCAN_MAX]
+    reason = _REDACT.sub("<redacted>", raw)
     reason = reason.rstrip(".")
     if len(reason) > _AWARE_REASON_MAX:
         reason = reason[:_AWARE_REASON_MAX - 1].rstrip() + "…"
     logger.debug("Aware %s failed: %s", action, _REDACT.sub("<redacted>", str(exc)))
     if isinstance(exc, alta.AltaWriteUncertain):
         return f"Aware {action} uncertain ({detail}): {BOOKMARK_MAY_EXIST}."
-    return f"Aware {action} failed ({detail})" + (f": {reason}." if reason else ".")
+    if reason and not reason.endswith("…"):
+        reason += "."
+    return f"Aware {action} failed ({detail})" + (f": {reason}" if reason else ".")
 
 
 def _camera_line(ch) -> str:
