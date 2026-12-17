@@ -516,10 +516,11 @@ def record_bookmark(camera_hold, bookmark_id: object, reason: object, *, actor=N
     from .models import CameraHold
     from .tasks import FOOTAGE_HOLD_STALL_MINUTES, FULL_COVERAGE, _safe_alta_error
 
-    actor = _require_current_records_officer(
-        actor=actor,
-        message="Current Records Officer authority is required to record a bookmark.",
-    )
+    authority = "Current Records Officer authority is required to record a bookmark."
+    # The authority check locks the user row, so it needs a transaction; this
+    # one ends before Aware is read, and the write below checks again.
+    with transaction.atomic():
+        actor = _require_current_records_officer(actor=actor, message=authority)
     reason = _reason_text(reason)
     if len(reason) < 10:
         raise PreservationRefused(
@@ -594,6 +595,7 @@ def record_bookmark(camera_hold, bookmark_id: object, reason: object, *, actor=N
 
     # Aware was read outside the lock; recheck under it before writing.
     with transaction.atomic():
+        actor = _require_current_records_officer(actor=actor, message=authority)
         fp = FootagePreservation.objects.select_for_update().get(pk=fp.pk)
         hold = CameraHold.objects.select_for_update().get(pk=camera_hold.pk)
         message = refusal(hold, fp)

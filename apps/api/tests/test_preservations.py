@@ -4,7 +4,8 @@ import datetime as dt
 from unittest import mock
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
+from django.db import transaction
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
 from apps.api.identity import apply_staff_roles
@@ -656,3 +657,48 @@ class PreservationApiTests(TestCase):
                 response = post()
                 self.assertEqual(response.status_code, 500)
                 self.assertNotIn("srv/app", response.content.decode())
+
+
+class RecordBookmarkTransactionTests(TransactionTestCase):
+    """Outside TestCase's wrapping transaction, as a real request runs.
+    PostgreSQL refuses the authority lock (select_for_update) in autocommit."""
+
+    def setUp(self):
+        self.officer = get_user_model().objects.create_user(
+            "officer", "officer@psd401.net", "pw", is_staff=True)
+        self.client.login(username="officer", password="pw")
+        self.fp = FootagePreservation.objects.create(
+            request=PublicRecordsRequest.objects.create(
+                requester=Requester.objects.create(email="jane@example.org"),
+                description="camera footage of the bus loop"),
+            window_start=timezone.now() - dt.timedelta(days=2),
+            window_end=timezone.now(),
+            state=FootagePreservation.State.PARTIAL,
+            detected_dates_note="",
+        )
+        self.hold = CameraHold.objects.create(
+            preservation=self.fp, camera_id="cam-3", camera_name="Bus Loop",
+            site="PHS", state=CameraHold.State.FAILED, error="Aware bookmark failed.")
+
+    @mock.patch("apps.integrations.avigilon.client.hand_bookmark_coverage", return_value=1.0)
+    def test_record_bookmark_checks_authority_inside_a_transaction(self, _coverage):
+        in_transaction = []
+        real_check = triage._require_current_records_officer
+
+        def check(**kwargs):
+            in_transaction.append(transaction.get_connection().in_atomic_block)
+            return real_check(**kwargs)
+
+        with mock.patch.object(triage, "_require_current_records_officer", side_effect=check):
+            r = self.client.post(
+                f"/api/staff/preservations/{self.fp.id}/record-bookmark/",
+                {"camera_hold_id": self.hold.id, "bookmark_id": "bm-hand",
+                 "reason": "Facilities made this bookmark by hand in Aware."},
+                content_type="application/json",
+            )
+
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(in_transaction)
+        self.assertTrue(all(in_transaction), in_transaction)
+        self.hold.refresh_from_db()
+        self.assertEqual(self.hold.clip_id, "bm-hand")
