@@ -1183,7 +1183,9 @@ def _hold_one_camera(fp, cam, ch) -> None:
     if end > timezone.now():
         notes.append("The window ends after the hold ran; later footage did not exist yet.")
 
-    if cam.supports_video is False:
+    # Both signals, so a placed camera with a wrong flag still gets its hold
+    # (and, if Aware refuses it, the URGENT notice).
+    if cam.supports_video is False and cam.status == "UNPLACED":
         ch.state = CameraHold.State.NO_VIDEO
         ch.coverage_fraction = None
         ch.error = ""

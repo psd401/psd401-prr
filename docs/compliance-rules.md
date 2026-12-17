@@ -131,7 +131,9 @@ Aware did not report, is recorded as a footage gap, and the preservation is
 then PARTIAL, never HELD. PARTIAL sends an URGENT notice naming each failed,
 gap, or unverified camera.
 A device Aware reports as recording no video (`capabilities.supportsVideo`
-false, such as a placeholder record) keeps its row as `NO_VIDEO`. It gets no
+false) and as not placed (live status `UNPLACED`), such as a placeholder
+record, keeps its row as `NO_VIDEO`. A placed device with the same flag takes
+the normal hold path. It gets no
 bookmark and no URGENT notice, and it does not make the preservation PARTIAL.
 The row stays on the hold until a human excludes it with a reason. When no
 in-scope camera records video or retains the window, the preservation goes to

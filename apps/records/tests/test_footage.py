@@ -517,8 +517,19 @@ class HoldPathTests(TestCase):
         self.assertTrue(prr.events.filter(note__contains="1 recording no video").exists())
         self.assertIn("1 recording no video", confirmation(fp))
 
+    def test_a_placed_device_flagged_no_video_is_still_bookmarked(self):
+        # A wrong supportsVideo flag on a placed camera must not skip its hold:
+        # only an UNPLACED device is recorded as no video.
+        cam = camera("cam-1", "Gym Entrance", "PHS", supports_video=False)
+        prr = make_request(f"video at Peninsula High School on {days_ago(2)}")
+        with aware([cam]) as m:
+            fp = preserve(prr)
+
+        m.hold.assert_called_once()
+        self.assertEqual(fp.camera_holds.get().state, CameraHold.State.HELD)
+
     def test_every_device_with_no_video_goes_to_human_review(self):
-        cameras = [camera("cam-1", "Placeholder", "PHS", supports_video=False)]
+        cameras = [camera("cam-1", "Placeholder", "PHS", status="UNPLACED", supports_video=False)]
         prr = make_request(f"video at Peninsula High School on {days_ago(2)}")
         with aware(cameras) as m, \
              mock.patch("apps.records.tasks.notifications.notify_footage_manual_hold") as manual, \
