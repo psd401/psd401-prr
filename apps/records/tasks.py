@@ -1202,6 +1202,7 @@ def _hold_one_camera(fp, cam, ch) -> None:
     from . import triage
     from .models import CameraHold
 
+    claimed_at = ch.hold_claimed_at
     start = fp.window_start.astimezone(dt.UTC)
     end = fp.window_end.astimezone(dt.UTC)
     notes = []
@@ -1222,7 +1223,7 @@ def _hold_one_camera(fp, cam, ch) -> None:
             "to bookmark. Exclude it with a reason once confirmed."
         )
         ch.coverage_note = " ".join(notes)[:500]
-        ch.save()
+        _save_own_hold(ch, claimed_at)
         return
 
     pruned_to = cam.pruned_to
@@ -1246,7 +1247,7 @@ def _hold_one_camera(fp, cam, ch) -> None:
             "on this device may still hold older footage: check them in Aware."
         )
         ch.coverage_note = " ".join(notes)[:500]
-        ch.save()
+        _save_own_hold(ch, claimed_at)
         return
     else:
         hold_start = max(start, pruned_to)
@@ -1270,13 +1271,15 @@ def _hold_one_camera(fp, cam, ch) -> None:
         else:
             ch.hold_claimed_at = None  # Aware made no bookmark; a rerun may retry
         ch.coverage_note = " ".join(notes)[:500]
-        ch.save()
+        _save_own_hold(ch, claimed_at)
         return
 
     # The bookmark exists now: record it before anything else can fail, so a
     # rerun never makes a second one and a release can still delete it.
     ch.clip_id = str(bookmark.id)[:100]
-    ch.save(update_fields=["clip_id"])
+    if not _save_own_hold(ch, claimed_at, ("clip_id",)):
+        _record_extra_bookmark(fp, ch)
+        return
     try:
         # Score against when this bookmark was made: a camera reached late in
         # a long run had more footage to store than existed when the run began.
@@ -1293,7 +1296,7 @@ def _hold_one_camera(fp, cam, ch) -> None:
         if head_notes:
             notes.append("Short coverage: " + "; ".join(head_notes) + ".")
         ch.coverage_note = " ".join(notes)[:500]
-        ch.save()
+        _save_own_hold(ch, claimed_at)
     except Exception as exc:  # the bookmark stands; say so
         logger.exception("Recording footage hold %s failed after its bookmark", ch.pk)
         ch.state = CameraHold.State.FAILED
@@ -1302,7 +1305,41 @@ def _hold_one_camera(fp, cam, ch) -> None:
             "the bookmark: the bookmark exists, but its coverage is unconfirmed; "
             "check it in Aware."
         )[:500]
-        ch.save(update_fields=["state", "error"])
+        _save_own_hold(ch, claimed_at, ("state", "error"))
+
+
+#: The camera-hold fields a hold run writes.
+_RUN_FIELDS = ("clip_id", "state", "coverage_fraction", "coverage_note", "error", "hold_claimed_at")
+
+
+def _save_own_hold(ch, claimed_at, fields=_RUN_FIELDS) -> bool:
+    """Save a run's outcome for one camera only while the run still holds its
+    claim. Recording a hand-made bookmark (triage.record_bookmark) clears the
+    claim, so a run that finishes late never overwrites it."""
+    from .models import CameraHold
+
+    return bool(CameraHold.objects.filter(pk=ch.pk, hold_claimed_at=claimed_at).update(
+        **{name: getattr(ch, name) for name in fields},
+    ))
+
+
+def _record_extra_bookmark(fp, ch) -> None:
+    """A hand-made bookmark took this camera while the run was making its own.
+    Only release and a human exclusion delete a bookmark (rule 7), so the
+    run's stays in Aware, unrecorded; the audit names it for a person."""
+    from apps.audit.models import audit
+
+    from .models import CameraHold
+
+    recorded = CameraHold.objects.filter(pk=ch.pk).values_list("clip_id", flat=True).first()
+    logger.warning("Footage hold %s: a hand-made bookmark took camera %s first", fp.pk, ch.pk)
+    audit(
+        "footage.extra_bookmark_kept",
+        target=fp.request.number,
+        camera=ch.camera_name or ch.camera_id,
+        bookmark=ch.clip_id,
+        recorded_bookmark=recorded or "",
+    )
 
 
 def _window_predates_flat_retention(fp) -> bool:

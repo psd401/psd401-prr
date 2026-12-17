@@ -532,3 +532,68 @@ describe('Preservations — cache refresh after a change', () => {
     })
   })
 })
+
+describe('Preservations — record a hand-made bookmark', () => {
+  function withFailedCamera(overrides: Record<string, unknown> = {}) {
+    const base = heldPreservation(overrides)
+    return {
+      ...base,
+      camera_holds: [
+        ...base.camera_holds,
+        {
+          id: 3, camera_id: 'cam-3', camera_name: 'Bus Loop', site: 'XRH',
+          clip_id: null, state: 'failed', error: 'Aware bookmark failed (AltaError, HTTP 400).',
+          coverage_fraction: null, coverage_note: '', excluded_at: null,
+          excluded_by: null, exclusion_reason: '',
+        },
+      ],
+    }
+  }
+
+  it('offers Record bookmark only on a failed camera of a partial or manual hold', async () => {
+    for (const [state, offered] of [
+      ['partial', true], ['manual', true], ['held', false], ['released', false],
+    ] as const) {
+      vi.stubGlobal('fetch', vi.fn(async () => fakeResponse(page([withFailedCamera({ state })]))))
+      const view = renderPage(<Preservations roles={['records_officer']} />)
+      await screen.findByText('Bus Loop')
+      expect(screen.queryAllByRole('button', { name: 'Record bookmark' })).toHaveLength(offered ? 1 : 0)
+      view.unmount()
+    }
+  })
+
+  it('is not offered without the Records Officer role', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => fakeResponse(page([withFailedCamera()]))))
+    renderPage(<Preservations roles={['admin']} />)
+    await screen.findByText('Bus Loop')
+    expect(screen.queryByRole('button', { name: 'Record bookmark' })).not.toBeInTheDocument()
+  })
+
+  it('posts the bookmark id and reason, and shows a refusal', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).endsWith('/record-bookmark/') && init?.method === 'POST') {
+        return fakeResponse({ detail: 'Aware bookmark bm-x does not include this camera.' }, 400)
+      }
+      return fakeResponse(page([withFailedCamera()]))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const user = userEvent.setup()
+    renderPage(<Preservations roles={['records_officer']} />)
+
+    await user.click(await screen.findByRole('button', { name: 'Record bookmark' }))
+    const dialog = await screen.findByRole('dialog')
+    const submit = within(dialog).getByRole('button', { name: 'Record bookmark' })
+    await user.type(within(dialog).getByLabelText(/Aware bookmark id/), 'bm-x')
+    expect(submit).toBeDisabled()
+    await user.type(within(dialog).getByLabelText(/Reason/), 'Facilities bookmarked it by hand.')
+    await user.click(submit)
+
+    expect(await within(dialog).findByRole('alert'))
+      .toHaveTextContent('does not include this camera')
+    const post = fetchMock.mock.calls.find(([url, init]) =>
+      String(url).endsWith('/api/staff/preservations/7/record-bookmark/') && init?.method === 'POST')
+    expect(JSON.parse(String(post?.[1]?.body))).toEqual({
+      camera_hold_id: 3, bookmark_id: 'bm-x', reason: 'Facilities bookmarked it by hand.',
+    })
+  })
+})

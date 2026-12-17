@@ -84,6 +84,7 @@ class PreservationViewSet(viewsets.ReadOnlyModelViewSet):
         "retrieve": {StaffRole.RECORDS_OFFICER, StaffRole.ADMIN},
         "exclude_camera": {StaffRole.RECORDS_OFFICER},
         "widen": {StaffRole.RECORDS_OFFICER},
+        "record_bookmark": {StaffRole.RECORDS_OFFICER},
     }
 
     def get_queryset(self):
@@ -120,6 +121,32 @@ class PreservationViewSet(viewsets.ReadOnlyModelViewSet):
         except triage.PreservationRefused as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
 
+        return Response(PreservationCameraHoldSerializer(camera_hold).data)
+
+    @action(detail=True, methods=["post"], url_path="record-bookmark")
+    def record_bookmark(self, request, pk=None):
+        handoff = human_only_handoff(
+            request,
+            capability_id="preservations.record_bookmark",
+            action="Record a bookmark made by hand in Aware as a camera's hold.",
+        )
+        if handoff:
+            return handoff
+        preservation = self.get_object()
+        try:
+            camera_hold = preservation.camera_holds.get(pk=request.data.get("camera_hold_id"))
+        except (CameraHold.DoesNotExist, ValueError, TypeError):
+            return Response({"detail": "Camera hold not found."},
+                            status=status.HTTP_404_NOT_FOUND)
+        try:
+            camera_hold = triage.record_bookmark(
+                camera_hold,
+                request.data.get("bookmark_id"),
+                request.data.get("reason"),
+                actor=request.user,
+            )
+        except triage.PreservationRefused as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
         return Response(PreservationCameraHoldSerializer(camera_hold).data)
 
     @action(detail=True, methods=["post"], url_path="widen")

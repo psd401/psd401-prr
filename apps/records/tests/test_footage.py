@@ -84,6 +84,14 @@ def aware(cameras=FAKE_CAMERAS, *, groups=FAKE_GROUPS, hold=full_hold):
         yield SimpleNamespace(list=m_list, groups=m_groups, hold=m_hold)
 
 
+def record_by_hand(camera_id: str) -> None:
+    """What triage.record_bookmark writes, done while a hold run is mid-create."""
+    CameraHold.objects.filter(camera_id=camera_id).update(
+        clip_id="bm-hand", state=CameraHold.State.HELD, hold_claimed_at=None,
+        coverage_note="Bookmark made by hand in Aware.", error="",
+    )
+
+
 def days_ago(days: int) -> str:
     return (timezone.localdate() - dt.timedelta(days=days)).isoformat()
 
@@ -544,6 +552,41 @@ class HoldPathTests(TestCase):
         self.assertIn("1 camera(s) in scope (1 record no video)", checklist.note)
         self.assertNotIn("0 retain", checklist.note)
         self.assertIn("HUMAN MUST COMPLETE", checklist.note)
+
+    def test_a_late_run_never_overwrites_a_hand_recorded_bookmark(self):
+        # A stalled run swept to MANUAL can still finish its Aware create
+        # after the officer records a hand-made bookmark on that camera.
+        def recorded_meanwhile(cam, start, end, *, name, description):
+            record_by_hand(cam.id)
+            return full_hold(cam, start, end, name=name, description=description)
+
+        prr = make_request(f"video at Peninsula High School on {days_ago(2)}")
+        with aware([camera("cam-1", "Gym", "PHS")], hold=recorded_meanwhile), \
+             mock.patch(f"{CLIENT}.delete_bookmark") as delete:
+            fp = preserve(prr)
+
+        ch = fp.camera_holds.get()
+        self.assertEqual((ch.clip_id, ch.state), ("bm-hand", CameraHold.State.HELD))
+        self.assertIn("by hand", ch.coverage_note)
+        # Only release and a human exclusion delete a bookmark (rule 7): the
+        # run's extra one stays, and the audit names it for a person.
+        delete.assert_not_called()
+        entry = AuditLog.objects.get(action="footage.extra_bookmark_kept")
+        self.assertEqual(entry.target, prr.number)
+        self.assertEqual(entry.detail["bookmark"], "bm-cam-1")
+        self.assertEqual(entry.detail["recorded_bookmark"], "bm-hand")
+
+    def test_a_late_failure_never_overwrites_a_hand_recorded_bookmark(self):
+        def recorded_then_failed(cam, start, end, *, name, description):
+            record_by_hand(cam.id)
+            raise RuntimeError("bookmark rejected")
+
+        prr = make_request(f"video at Peninsula High School on {days_ago(2)}")
+        with aware([camera("cam-1", "Gym", "PHS")], hold=recorded_then_failed):
+            fp = preserve(prr)
+
+        ch = fp.camera_holds.get()
+        self.assertEqual((ch.clip_id, ch.state, ch.error), ("bm-hand", CameraHold.State.HELD, ""))
 
     def test_unknown_oldest_footage_holds_from_window_start_and_says_so(self):
         cam = camera("cam-1", "Gym", "PHS", pruned_to=None)

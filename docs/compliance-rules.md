@@ -171,7 +171,14 @@ text (HELD/PARTIAL only) is shown to staff for correspondence they write; it is
 never sent automatically.
 
 Camera exclusion is human-only with a reason: it goes through
-`triage.exclude_camera()`, AST-guarded like `revise_estimate`. Release is
+`triage.exclude_camera()`, AST-guarded like `revise_estimate`. When someone
+bookmarks a camera by hand in Aware after the automatic hold failed, the
+Records Officer records it with a reason through `triage.record_bookmark()`
+(human-only). Aware is read first: the bookmark must have no expiry and must
+include that camera, and its span of the window sets HELD or GAP. Only a
+camera with no bookmark of its own, on a PARTIAL or MANUAL hold, can take one,
+and one bookmark serves one camera. A MANUAL hold becomes PARTIAL, so the
+automatic release deletes the hand-made bookmark with the rest. Release is
 automatic. There is no release button, API action, or capability, and no
 reason or attestation is collected. `tasks.release_due_footage_preservations`
 runs hourly (beat, at :20) and after every transition into a closed status,
@@ -261,9 +268,9 @@ the staff UI must have an agent-accessible atomic REST primitive. Register it in
 `apps/api/capabilities.py` in the same change; `test_agent_capabilities` scans
 production frontend API calls and fails if the GUI and capability catalog drift.
 
-Agent parity does not weaken rules 6 or 7: estimate revisions, denials, and
-camera exclusions remain accountable-human handoffs rather than autonomous agent
-actions.
+Agent parity does not weaken rules 6 or 7: estimate revisions, denials,
+camera exclusions, and recorded hand-made bookmarks remain accountable-human
+handoffs rather than autonomous agent actions.
 
 ## Rule 11 — Every integration fails closed and uses least privilege
 

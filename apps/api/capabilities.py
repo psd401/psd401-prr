@@ -922,6 +922,24 @@ CAPABILITIES = (
         ],
     ),
     _capability(
+        "preservations.record_bookmark",
+        (
+            "Record a bookmark made by hand in Aware as one camera's hold, "
+            "after reading it back from Aware."
+        ),
+        "POST",
+        "/api/staff/preservations/{id}/record-bookmark/",
+        ["/requests/:number/collect"],
+        execution="human_only",
+        risk="high",
+        constraints=[
+            "records_officer_authority",
+            "substantive_reason",
+            "accountable_human_actor",
+            "interactive_staff_session",
+        ],
+    ),
+    _capability(
         "preservations.widen",
         (
             "Widen a site-narrowed footage preservation hold to every camera "
