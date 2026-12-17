@@ -47,6 +47,18 @@ class DeviceListTests(fakes.TenantTestCase):
             ),
         )
 
+    def test_whether_a_device_records_video_comes_from_its_capabilities(self):
+        cameras = self._devices(
+            fakes.device("none", "Placeholder", capabilities={"supportsVideo": False}),
+            fakes.device("video", "Gym", capabilities={"supportsVideo": True}),
+            fakes.device("unsaid", "Hall"),
+        )
+
+        self.assertEqual(
+            [(c.id, c.supports_video) for c in cameras],
+            [("none", False), ("video", True), ("unsaid", None)],
+        )
+
     def test_the_list_is_one_plain_get_without_paging(self):
         self._devices(fakes.device("guid-1", "A"))
 

@@ -238,6 +238,27 @@ describe('Preservations — Aware bookmark holds', () => {
     expect(screen.getByText('Short coverage: head 0: 40%')).toBeInTheDocument()
   })
 
+  it('counts every camera row it lists, not only the held ones', async () => {
+    // Staff UI rule 4: the count above the table equals the rows in it. A
+    // no-video or failed camera is a row the officer must act on.
+    const preservation = heldPreservation({
+      held_count: 1,
+      camera_holds: [
+        ...heldPreservation().camera_holds,
+        {
+          id: 3, camera_id: 'cam-3', camera_name: 'Placeholder', site: 'XRH',
+          clip_id: '', state: 'no_video', error: '', coverage_fraction: null,
+          coverage_note: '', excluded_at: null, excluded_by: null, exclusion_reason: '',
+        },
+      ],
+    })
+    vi.stubGlobal('fetch', vi.fn(async () => fakeResponse(page([preservation]))))
+    renderPage(<Preservations roles={['records_officer']} />)
+
+    expect(await screen.findByText('Cameras (3)')).toBeInTheDocument()
+    expect(screen.getAllByRole('row')).toHaveLength(4)
+  })
+
   it('offers the confirmation text to copy and never sends it', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => fakeResponse(page([heldPreservation()]))))
     const user = userEvent.setup()

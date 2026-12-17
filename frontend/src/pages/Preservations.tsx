@@ -492,7 +492,7 @@ export function Preservations({
               )}
 
               <p className="mb-2 font-heading text-xs font-bold uppercase tracking-wide text-ink-muted">
-                Camera holds ({p.held_count})
+                Cameras ({p.camera_holds.length})
               </p>
 
               {p.camera_holds.length === 0 ? (

@@ -90,9 +90,10 @@ def device(
     active=True,
     status="CONNECTED",
     pruned_to: str | None = "2026-10-26T20:37:42.086Z",
+    capabilities: dict | None = None,
 ):
     heads = heads if heads is not None else [head("1")]
-    return {
+    record = {
         "guid": guid,
         "name": name,
         "device_group_id": group,
@@ -109,6 +110,9 @@ def device(
             "source_live": [live for _sid, _config, live in heads],
         },
     }
+    if capabilities is not None:
+        record["capabilities"] = capabilities
+    return record
 
 
 def groups():
