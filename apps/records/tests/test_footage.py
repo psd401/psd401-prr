@@ -32,11 +32,11 @@ LONG_AGO = dt.datetime(2026, 1, 1, tzinfo=dt.UTC)
 
 
 def camera(camera_id, name, site, *, pruned_to: dt.datetime | None = LONG_AGO,
-           status="CONNECTED", sources=("0",)):
+           status="CONNECTED", sources=("0",), supports_video: bool | None = None):
     return alta.Camera(
         id=camera_id, name=name, site=site, device_group_id=f"group-{site}",
         server_group_id="server-1", status=status, pruned_to=pruned_to,
-        sources=sources,
+        sources=sources, supports_video=supports_video,
     )
 
 
@@ -502,6 +502,56 @@ class HoldPathTests(TestCase):
             AuditLog.objects.filter(action="footage.expired_window",
                                     target=prr.number).exists()
         )
+
+    def test_a_device_with_no_video_is_recorded_not_bookmarked_and_raises_no_notice(self):
+        cameras = [
+            camera("cam-1", "Gym Entrance", "PHS"),
+            camera("cam-2", "Placeholder", "PHS", status="UNPLACED", supports_video=False),
+        ]
+        prr = make_request(f"video at Peninsula High School on {days_ago(2)}")
+        with aware(cameras) as m, \
+             mock.patch("apps.records.tasks.notifications.notify_footage_manual_hold") as manual, \
+             mock.patch("apps.records.triage.notifications.notify_adequate_search_review") as review:
+            fp = preserve(prr)
+
+        self.assertEqual([c.args[0].id for c in m.hold.call_args_list], ["cam-1"])
+        no_video = fp.camera_holds.get(camera_id="cam-2")
+        self.assertEqual(no_video.state, CameraHold.State.NO_VIDEO)
+        self.assertEqual((no_video.clip_id, no_video.error), ("", ""))
+        self.assertIn("records no video", no_video.coverage_note)
+        self.assertEqual(fp.state, FootagePreservation.State.HELD)
+        manual.assert_not_called()
+        review.assert_not_called()
+        self.assertTrue(prr.events.filter(note__contains="1 recording no video").exists())
+        self.assertIn("1 recording no video", confirmation(fp))
+
+    def test_a_placed_device_flagged_no_video_is_still_bookmarked(self):
+        # A wrong supportsVideo flag on a placed camera must not skip its hold:
+        # only an UNPLACED device is recorded as no video.
+        cam = camera("cam-1", "Gym Entrance", "PHS", supports_video=False)
+        prr = make_request(f"video at Peninsula High School on {days_ago(2)}")
+        with aware([cam]) as m:
+            fp = preserve(prr)
+
+        m.hold.assert_called_once()
+        self.assertEqual(fp.camera_holds.get().state, CameraHold.State.HELD)
+
+    def test_every_device_with_no_video_goes_to_human_review(self):
+        cameras = [camera("cam-1", "Placeholder", "PHS", status="UNPLACED", supports_video=False)]
+        prr = make_request(f"video at Peninsula High School on {days_ago(2)}")
+        with aware(cameras) as m, \
+             mock.patch("apps.records.tasks.notifications.notify_footage_manual_hold") as manual, \
+             mock.patch("apps.records.triage.notifications.notify_adequate_search_review") as review:
+            fp = preserve(prr)
+
+        self.assertEqual(fp.state, FootagePreservation.State.EXPIRED)
+        m.hold.assert_not_called()
+        manual.assert_not_called()
+        review.assert_called_once()
+        checklist = prr.events.get(note__startswith="TRIAGE:")
+        self.assertIn("1 camera(s) in scope (1 record no video)", checklist.note)
+        self.assertNotIn("0 retain", checklist.note)
+        self.assertIn("HUMAN MUST COMPLETE", checklist.note)
 
     def test_a_late_run_never_overwrites_a_hand_recorded_bookmark(self):
         # A stalled run swept to MANUAL can still finish its Aware create
@@ -1032,6 +1082,61 @@ class HoldPathTests(TestCase):
                 ),
                 "Aware bookmark failed (AltaError, HTTP 400).",
             ),
+            "aware reason": (
+                alta.AltaError(
+                    "Alta POST /bookmarks returned HTTP 400 BAD_REQUEST: name too long.",
+                    kind="BAD_REQUEST",
+                    detail="name must be at most 40 characters",
+                ),
+                (
+                    "Aware bookmark failed (AltaError, HTTP 400 BAD_REQUEST): "
+                    "name must be at most 40 characters."
+                ),
+            ),
+            "aware reason naming an address": (
+                alta.AltaError(
+                    "Alta POST /bookmarks returned HTTP 400 BAD_REQUEST.",
+                    kind="BAD_REQUEST",
+                    detail=f"device {DEVICE_GUID} not placed, see {FAKE_BASE}/api/v1/devices",
+                ),
+                (
+                    "Aware bookmark failed (AltaError, HTTP 400 BAD_REQUEST): "
+                    "device <redacted> not placed, see <redacted>."
+                ),
+            ),
+            "aware reason naming network identifiers": (
+                alta.AltaError(
+                    "Alta POST /bookmarks returned HTTP 400 BAD_REQUEST.",
+                    kind="BAD_REQUEST",
+                    detail=(
+                        "device 192.0.2.14 (MAC aa:bb:cc:dd:ee:ff, 2001:db8::7:1, fe80::1) on "  # docs-boundary: allow (redactor test)
+                        "nvr-02.district.example not placed at 11:00:00Z"
+                    ),
+                ),
+                (
+                    "Aware bookmark failed (AltaError, HTTP 400 BAD_REQUEST): "
+                    "device <redacted> (MAC <redacted>, <redacted>, <redacted>) on <redacted> "
+                    "not placed at 11:00:00Z."
+                ),
+            ),
+            "aware reason that runs long": (
+                alta.AltaError(
+                    "Alta POST /bookmarks returned HTTP 400 BAD_REQUEST.",
+                    kind="BAD_REQUEST",
+                    detail="x " * 300,
+                ),
+                (
+                    "Aware bookmark failed (AltaError, HTTP 400 BAD_REQUEST): "
+                    + ("x " * 100)[:199] + "…"
+                ),
+            ),
+            "aware kind that is not a code": (
+                alta.AltaError(
+                    "Alta POST /bookmarks returned HTTP 400.",
+                    kind="see https://example.invalid",
+                ),
+                "Aware bookmark failed (AltaError, HTTP 400).",
+            ),
             "transport": (
                 requests.ConnectionError(
                     "HTTPSConnectionPool(host='example.us4.aware.avasecurity.com', "
@@ -1050,7 +1155,8 @@ class HoldPathTests(TestCase):
                 hold = fp.camera_holds.get()
                 self.assertEqual(hold.state, CameraHold.State.FAILED)
                 self.assertEqual(hold.error, expected)
-                for leak in ("://", "example.us4", DEVICE_GUID, "/api/"):
+                for leak in ("://", "example.us4", DEVICE_GUID, "/api/", "192.0.2.14",
+                             "aa:bb", "db8", "fe80", "district.example"):
                     self.assertNotIn(leak, hold.error + hold.coverage_note)
 
     def test_an_uncertain_create_says_a_bookmark_may_already_exist(self):

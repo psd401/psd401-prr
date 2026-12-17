@@ -90,7 +90,13 @@ def _now() -> dt.datetime:
 
 
 class AltaError(RuntimeError):
-    pass
+    """``kind`` and ``detail`` carry the error code and message Aware sent
+    back, when it sent them; both are empty otherwise."""
+
+    def __init__(self, *args: object, kind: str = "", detail: str = ""):
+        super().__init__(*args)
+        self.kind = kind
+        self.detail = detail
 
 
 class AltaNotConfigured(AltaError):
@@ -136,6 +142,9 @@ class Camera:
     # them is unverified), but the window may still hold their footage, so a
     # hold reports each as an uncovered head for a hand check.
     skipped_sources: tuple[str, ...] = ()
+    # capabilities.supportsVideo: False for a placeholder device that records
+    # nothing; None when Aware does not say.
+    supports_video: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -401,7 +410,7 @@ def _status_error(response, where: str) -> AltaError:
     detail = f" {kind}" if kind else ""
     if message:
         detail += f": {message}"
-    return AltaError(f"{where} returned HTTP {status}{detail}.")
+    return AltaError(f"{where} returned HTTP {status}{detail}.", kind=kind, detail=message)
 
 
 def _decode(response, where: str) -> Any:
@@ -611,7 +620,13 @@ def _camera(device: dict, group_names: dict[str, str]) -> Camera:
         pruned_to=_pruned_to(device.get("pruned_to"), guid),
         sources=sources,
         skipped_sources=skipped,
+        supports_video=_supports_video(device),
     )
+
+
+def _supports_video(device: dict) -> bool | None:
+    value = _as_dict(device.get("capabilities")).get("supportsVideo")
+    return value if isinstance(value, bool) else None
 
 
 def _groups(api: _Api) -> list[DeviceGroup]:

@@ -66,7 +66,14 @@ and cited from code, tests, and ADRs; never renumber them.
    only the cameras it added. Widening only preserves more, so it is a direct
    action, not a human-only handoff. Zero cameras at a named site goes to human
    adequate-search review plus an URGENT notice (`NO_CAMERAS`), never "held";
-   PARTIAL sends an URGENT notice naming each short camera. Where no camera
+   PARTIAL sends an URGENT notice naming each short camera. A device Aware
+   reports as recording no video (`capabilities.supportsVideo` false) and
+   as not placed (live status `UNPLACED`) keeps a `NO_VIDEO` row with no
+   bookmark and no URGENT notice (Reese Herber's decision, 2026-12-16, after
+   placeholder devices failed every Swift Water hold); a placed device with
+   the flag is held as usual. The
+   row stays on the Preservations page and in the status note
+   until a human checks Aware and excludes it with a reason. Where no camera
    retains the window, a human completes the search and chooses the response.
    There is no auto-denial code path and none may be added. Camera exclusion
    is human-only with a reason (`triage.exclude_camera()`, AST-guarded against

@@ -1073,23 +1073,50 @@ BOOKMARK_MAY_EXIST = (
     "a bookmark may already exist on this device; check it in Aware before retrying"
 )
 _HTTP_STATUS = re.compile(r"\bHTTP (\d{3})\b")
+# Aware's error codes are upper-case words such as BAD_REQUEST.
+_AWARE_KIND = re.compile(r"[A-Z][A-Z0-9_]{0,63}")
 _REDACT = re.compile(
-    r"https?://\S+|host='[^']*'|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b",
-    re.IGNORECASE,
+    r"""
+    https?://\S+
+    | host='[^']*'
+    | \b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b  # device guid
+    | \b[0-9a-f]{2}(?:[:-][0-9a-f]{2}){5}\b  # MAC address
+    | \b\d{1,3}(?:\.\d{1,3}){3}\b  # IPv4
+    | \b[0-9a-f]{1,4}(?::[0-9a-f]{0,4}){3,7}\b  # IPv6: 3+ colons, so 11:00:00 stays
+    | \b[0-9a-f]{1,4}::[0-9a-f]{1,4}\b  # compressed IPv6 with one "::"
+    | \b(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}\b  # hostname
+    """,
+    re.IGNORECASE | re.VERBOSE,
 )
+#: Aware's message is stored on the hold and emailed; longer ones are cut.
+_AWARE_REASON_MAX = 200
+#: Redaction reads at most this much of Aware's message. Generous, so the
+#: cut to _AWARE_REASON_MAX never exposes part of an unredacted identifier.
+_AWARE_REASON_SCAN_MAX = 1000
 
 
 def _safe_alta_error(exc: BaseException, *, action: str = "bookmark") -> str:
-    """A short class-plus-status description of an Aware failure. Stored and
-    emailed, so it never carries a URL, a hostname, or a device id."""
+    """A short class-plus-status description of an Aware failure, with Aware's
+    own error code and message when it sent them. Stored and emailed, so it
+    never carries a URL, a hostname, or a device id."""
     from apps.integrations.avigilon import client as alta
 
     status = _HTTP_STATUS.search(str(exc))
     detail = type(exc).__name__ + (f", HTTP {status.group(1)}" if status else "")
+    kind = str(getattr(exc, "kind", ""))
+    if _AWARE_KIND.fullmatch(kind):
+        detail += f" {kind}"
+    raw = " ".join(str(getattr(exc, "detail", "")).split())[:_AWARE_REASON_SCAN_MAX]
+    reason = _REDACT.sub("<redacted>", raw)
+    reason = reason.rstrip(".")
+    if len(reason) > _AWARE_REASON_MAX:
+        reason = reason[:_AWARE_REASON_MAX - 1].rstrip() + "…"
     logger.debug("Aware %s failed: %s", action, _REDACT.sub("<redacted>", str(exc)))
     if isinstance(exc, alta.AltaWriteUncertain):
         return f"Aware {action} uncertain ({detail}): {BOOKMARK_MAY_EXIST}."
-    return f"Aware {action} failed ({detail})."
+    if reason and not reason.endswith("…"):
+        reason += "."
+    return f"Aware {action} failed ({detail})" + (f": {reason}" if reason else ".")
 
 
 def _camera_line(ch) -> str:
@@ -1183,6 +1210,21 @@ def _hold_one_camera(fp, cam, ch) -> None:
         notes.append(f"Camera status {cam.status} when the hold ran.")
     if end > timezone.now():
         notes.append("The window ends after the hold ran; later footage did not exist yet.")
+
+    # Both signals, so a placed camera with a wrong flag still gets its hold
+    # (and, if Aware refuses it, the URGENT notice).
+    if cam.supports_video is False and cam.status == "UNPLACED":
+        ch.state = CameraHold.State.NO_VIDEO
+        ch.coverage_fraction = None
+        ch.error = ""
+        ch.hold_claimed_at = None  # no create was attempted
+        notes.append(
+            "Aware reports this device records no video, so there is nothing "
+            "to bookmark. Exclude it with a reason once confirmed."
+        )
+        ch.coverage_note = " ".join(notes)[:500]
+        _save_own_hold(ch, claimed_at)
+        return
 
     pruned_to = cam.pruned_to
     if pruned_to is not None:
@@ -1628,18 +1670,27 @@ def _run_footage_hold(fp, run: _HoldRun, *, only_new: bool, widened_from) -> Non
     held = counts[CameraHold.State.HELD]
     gap = counts[CameraHold.State.GAP]
     not_retained = counts[CameraHold.State.NOT_RETAINED]
+    no_video = counts[CameraHold.State.NO_VIDEO]
     failed = counts[CameraHold.State.FAILED] + counts[CameraHold.State.PENDING]
 
     if held + gap == 0:
         if failed == 0 and not missing:
             if not _finish_hold_run(fp, run, FootagePreservation.State.EXPIRED):
                 return
+            why = "each camera's oldest retained footage is after the window end"
+            if no_video:
+                why = ", ".join(
+                    part for part in (
+                        f"{not_retained} retain footage only from after the window end"
+                        if not_retained else "",
+                        f"{no_video} record no video",
+                    ) if part
+                )
             triage.record_outside_retention_review(
                 fp,
                 reason=(
                     "Aware holds no footage for the requested window on any of "
-                    f"the {not_retained} camera(s) in scope (each camera's oldest "
-                    "retained footage is after the window end)."
+                    f"the {not_retained + no_video} camera(s) in scope ({why})."
                 ),
             )
         else:
@@ -1668,7 +1719,12 @@ def _run_footage_hold(fp, run: _HoldRun, *, only_new: bool, widened_from) -> Non
             _no_cameras_at(fp, empty)
         return
 
-    complete = held == holds.count() and not missing and not empty
+    # A device that records no video has nothing to hold, so it does not
+    # make the preservation partial.
+    complete = (
+        held == holds.exclude(state=CameraHold.State.NO_VIDEO).count()
+        and not missing and not empty
+    )
     if not _finish_hold_run(
         fp, run,
         FootagePreservation.State.HELD if complete else FootagePreservation.State.PARTIAL,
@@ -1684,6 +1740,7 @@ def _run_footage_hold(fp, run: _HoldRun, *, only_new: bool, widened_from) -> Non
         held = counts[CameraHold.State.HELD]
         gap = counts[CameraHold.State.GAP]
         not_retained = counts[CameraHold.State.NOT_RETAINED]
+        no_video = counts[CameraHold.State.NO_VIDEO]
         failed = counts[CameraHold.State.FAILED] + counts[CameraHold.State.PENDING]
     if reported.exists():
         scope = f" at {triage.describe_sites(named)}" if named else " (district-wide)"
@@ -1692,7 +1749,9 @@ def _run_footage_hold(fp, run: _HoldRun, *, only_new: bool, widened_from) -> Non
             note=(
                 f"Footage preservation{scope}: {held} camera(s) held, {gap} with "
                 f"footage gaps, {failed} failed, {not_retained} with no retained "
-                "footage for the window. Review the hold and exclude irrelevant "
+                "footage for the window"
+                + (f", {no_video} recording no video" if no_video else "")
+                + ". Review the hold and exclude irrelevant "
                 "cameras (reason required)."
             ),
         )

@@ -4,6 +4,7 @@ import datetime as dt
 from unittest import mock
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import User
 from django.db import transaction
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
@@ -664,7 +665,7 @@ class RecordBookmarkTransactionTests(TransactionTestCase):
     PostgreSQL refuses the authority lock (select_for_update) in autocommit."""
 
     def setUp(self):
-        self.officer = get_user_model().objects.create_user(
+        self.officer = User.objects.create_user(
             "officer", "officer@psd401.net", "pw", is_staff=True)
         self.client.login(username="officer", password="pw")
         self.fp = FootagePreservation.objects.create(

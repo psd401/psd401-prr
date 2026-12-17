@@ -310,8 +310,11 @@ class CreateBookmarkTests(_BookmarkTestCase):
             fakes.response(400, {"kind": "BAD_REQUEST", "message": "end before start"}),
         )
 
-        with self.assertRaisesRegex(client.AltaError, "BAD_REQUEST: end before start"):
+        with self.assertRaisesRegex(client.AltaError, "BAD_REQUEST: end before start") as caught:
             self._hold()
+
+        self.assertEqual(caught.exception.kind, "BAD_REQUEST")
+        self.assertEqual(caught.exception.detail, "end before start")
 
 
 class CoverageTests(_BookmarkTestCase):
