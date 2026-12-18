@@ -4,8 +4,8 @@
 
 This repository uses OpenWiki for recurring code documentation. Start with `openwiki/quickstart.md`, then follow its links to architecture, workflows, domain concepts, operations, integrations, testing guidance, and source maps.
 
-OpenWiki deployment pages use the same direct production CDK command documented
-below.
+OpenWiki deployment pages describe the same deploy documented below: the
+`Deploy` workflow running the production CDK command on merge.
 
 The scheduled OpenWiki GitHub Actions workflow refreshes the repository wiki. Do not hand-edit generated OpenWiki pages unless explicitly asked; prefer updating source code/docs and letting OpenWiki regenerate.
 
@@ -173,17 +173,20 @@ uv run python manage.py makemigrations --settings=config.test_settings
 uv run python manage.py seed_exemptions                       # exemption taxonomy
 uv sync --locked && docker compose up -d db redis minio      # deps from uv.lock; dev services
 uv run celery -A config worker -l info && uv run celery -A config beat -l info
-cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod
 ```
 
 Tests use SQLite via `config/test_settings.py`; runtime is Postgres 16. Timezone is
 America/Los_Angeles and deadline math depends on it.
 
-Production is the sole deployed target (`prr.psd401.net`). After merging to
-`main`, the single CDK deploy command above — documented in
-[`docs/aws-deploy.md`](docs/aws-deploy.md) — is the whole deployment path; do not
-add a step between merge and that command, and do not treat local or CI tests as
-prerequisites. No dev environment (`<dev-host>`, decommissioned 2026-10-13).
+Production is the sole deployed target (`prr.psd401.net`). Merging to `main`
+starts `.github/workflows/deploy.yml`, which waits for the `prod` environment's
+approval and then runs `cdk deploy psd401-prr-prod` through the
+psd-aws-infra-owned OIDC role ([`docs/aws-deploy.md`](docs/aws-deploy.md)). That
+is the whole deployment path; do not add a step between merge and it. **Agents
+never run `cdk deploy` (or any apply) against the real account from a machine**
+(psd-dev-standards standards/08, PR flow step 5); a local deploy is break-glass
+under standard 08, declared by the CIO or repo owner, with a `break-glass` issue.
+No dev environment (`<dev-host>`, decommissioned 2026-10-13).
 
 ## Staff UI rules
 

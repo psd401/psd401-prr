@@ -7,13 +7,10 @@ staff guidance, and production rollout.
 The implementation is merged and live at `prr.psd401.net`. The deployed merge
 commit is `fd5ae4d002d232e91215cabe3287e918d193c326`.
 
-Future application releases use the single production command:
-
-```bash
-cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod
-```
-
-Nothing runs between merge and that command. CDK performs backup, migration,
+Future application releases ship on merge through the `Deploy` workflow
+(`.github/workflows/deploy.yml`), which runs the single production CDK deploy
+behind the `prod` environment's approval ([aws-deploy.md](../aws-deploy.md)).
+Nothing runs between merge and that workflow. CDK performs backup, migration,
 container replacement, health handling, and automatic rollback inside it.
 
 Staff guidance remains in

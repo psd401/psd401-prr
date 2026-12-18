@@ -9,14 +9,30 @@ Production is `prr.psd401.net`. Application releases use the existing
 
 ## Deploy
 
-From a checkout of merged `main`, run:
+Merge to `main`. The `Deploy` workflow (`.github/workflows/deploy.yml`) starts
+on the push, waits for a reviewer on the `prod` GitHub Environment to approve
+(self-approval is allowed, psd-dev-standards standards/08), assumes the
+`psd-deploy-psd401-prr-prod` role through GitHub OIDC, and runs:
 
 ```bash
-cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod
+cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never
 ```
 
 That is the complete production deployment procedure. Nothing runs between
-merge and this command.
+merge and that workflow. To redeploy the current `main` (after a failed run,
+for instance), use **Run workflow** on the `Deploy` workflow's page.
+
+The role belongs to `psd401/psd-aws-infra`, never this repository (standard 08,
+"Deploy roles and OIDC"); its ARN is the repository variable
+`AWS_APPLY_ROLE_ARN_PROD`. Its trust is pinned to this repository's
+`:environment:prod` subject.
+
+**Nobody deploys from a laptop as routine, and an agent never does**
+(standard 08, PR flow step 5). Running the command above with
+`--profile psd401-prr-prod` from a machine is break-glass under standard 08:
+only when production is down or at risk and the workflow is too slow, or the
+workflow itself is broken; declared by the CIO or the repo owner; recorded in a
+`break-glass` issue in this repository within one business day.
 
 CDK packages the repository as an immutable application asset, sends it to the
 existing production host, builds the application image, creates an application

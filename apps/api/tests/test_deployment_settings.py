@@ -631,15 +631,53 @@ class DeploymentReadinessTests(SimpleTestCase):
             runbook.index("set +o history"), runbook.index("export AWS_DEFAULT_REGION")
         )
 
-    def test_recurring_deployment_is_one_direct_cdk_command(self):
+    def test_recurring_deployment_is_the_gated_ci_workflow(self):
+        """standards/08 PR flow steps 4 and 5: merge triggers the deploy
+        through an environment-pinned OIDC role; nobody deploys from a laptop
+        as routine, and an agent never does."""
         root = Path(settings.BASE_DIR)
-        runbook = (root / "docs" / "aws-deploy.md").read_text()
-        command = (
-            "bunx cdk deploy psd401-prr-prod --require-approval never "
-            "--profile psd401-prr-prod"
+        workflow = yaml.safe_load(
+            (root / ".github/workflows/deploy.yml").read_text()
         )
+        # PyYAML reads the bare `on:` key as True.
+        triggers = workflow[True]
+        self.assertEqual(triggers["push"]["branches"], ["main"])
+        self.assertIn("workflow_dispatch", triggers)
+        self.assertFalse(workflow["concurrency"]["cancel-in-progress"])
+        self.assertEqual(workflow["permissions"], {"contents": "read"})
+        (job,) = workflow["jobs"].values()
+        self.assertEqual(job["environment"], "prod")
+        self.assertEqual(job["permissions"]["id-token"], "write")
+        steps = job["steps"]
+        credentials = next(
+            step for step in steps
+            if step.get("uses", "").startswith("aws-actions/configure-aws-credentials@")
+        )
+        self.assertRegex(credentials["uses"], r"@[0-9a-f]{40}$")
+        self.assertEqual(
+            credentials["with"]["role-to-assume"],
+            "${{ vars.AWS_APPLY_ROLE_ARN_PROD }}",
+        )
+        self.assertNotIn("aws-access-key-id", credentials["with"])
+        runs = [step["run"] for step in steps if "run" in step]
+        self.assertEqual(
+            runs,
+            [
+                "bun install --frozen-lockfile",
+                "bunx cdk deploy psd401-prr-prod --require-approval never",
+            ],
+        )
+        # A job holding production credentials never restores a cache.
+        for step in steps:
+            self.assertNotIn("cache", step.get("with", {}), step.get("name"))
+            self.assertFalse(step.get("uses", "").startswith("./"), step.get("name"))
 
+        runbook = (root / "docs" / "aws-deploy.md").read_text()
+        command = "bunx cdk deploy psd401-prr-prod --require-approval never"
+        laptop_command = command + " --profile psd401-prr-prod"
         self.assertEqual(runbook.count(command), 1)
+        self.assertNotIn(laptop_command, runbook)
+        self.assertIn("break-glass", runbook)
         obsolete_names = (
             "production_deploy_cli.py",
             "production_release_gate.py",
@@ -660,14 +698,18 @@ class DeploymentReadinessTests(SimpleTestCase):
         for relative_path in (
             "AGENTS.md",
             "README.md",
-            "docs/decisions/0002-production-only-deployments.md",
             "docs/ux/casework-rollout-readiness.md",
         ):
             source = (root / relative_path).read_text()
             with self.subTest(instruction=relative_path):
-                self.assertIn(command, source)
+                self.assertIn("deploy.yml", source)
+                self.assertNotIn(laptop_command, source)
                 for obsolete in obsolete_names:
                     self.assertNotIn(obsolete, source)
+        # The ADR keeps its original decision text as history, with the
+        # amendment above it.
+        adr = (root / "docs/decisions/0002-production-only-deployments.md").read_text()
+        self.assertLess(adr.index("Amended 2026-12-18"), adr.index(laptop_command))
 
         for relative_path in (
             ".github/workflows/claude-release-seal.yml",

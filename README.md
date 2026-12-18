@@ -246,13 +246,13 @@ cloud, production identity groups, or production secrets.
 
 ## Production deployment
 
-Production is `prr.psd401.net`. After changes merge to `main`, run:
+Production is `prr.psd401.net`. Merging to `main` starts the `Deploy` workflow
+(`.github/workflows/deploy.yml`): after a reviewer approves on the `prod`
+GitHub Environment, it assumes the deploy role through GitHub OIDC and runs
+`cdk deploy psd401-prr-prod`. Nobody deploys from a laptop as routine, and an
+agent never does (psd-dev-standards standards/08).
 
-```bash
-cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod
-```
-
-Nothing runs between merge and that command. CDK packages the repository,
+Nothing runs between merge and that workflow. CDK packages the repository,
 builds the application image on the existing host, creates an application
 backup, applies Django migrations, replaces the application containers, and
 automatically restores the previous image if replacement fails. The host's
@@ -297,7 +297,8 @@ implementations). Runtime is Postgres 16; timezone is America/Los_Angeles and th
 deadline math depends on it.
 
 The repository's GitHub Actions run code-quality, dependency, OpenWiki, and
-review checks. They do not control or authorize production deployment.
+review checks on pull requests, and the `Deploy` workflow ships each merge to
+production behind the `prod` environment's approval.
 
 ## Operational setup
 

@@ -67,8 +67,9 @@ exists only until the separate inventory/decommission removes it. One
 documented Google Admin/Auth Platform task creates the client and grants the
 reader the one-time Workspace Groups Reader role.
 
-There is no GitHub Actions deployment identity yet because deployment is not
-being automated and not every developer has AWS access. CI continues to test
+There was no GitHub Actions deployment identity at first because deployment
+was not automated. Since 2026-12-18 the `Deploy` workflow assumes
+psd-aws-infra's `psd-deploy-psd401-prr-prod` OIDC role (ADR 0002 amendment). CI continues to test
 the code and Terraform statically without receiving production credentials.
 
 Reconsider Cognito only if a real requirement appears for multiple identity
