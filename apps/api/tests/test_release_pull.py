@@ -33,6 +33,8 @@ aws() {
   done
   case "$verb" in
     get-object)
+      if [ -n "${FAKE_AWS_ERROR:-}" ]; then echo "An error occurred ($FAKE_AWS_ERROR) when calling the GetObject operation" >&2; return 254; fi
+      if [ ! -d "$FAKE_S3/$bucket" ]; then echo "An error occurred (NoSuchBucket) when calling the GetObject operation" >&2; return 254; fi
       if [ -f "$FAKE_S3/$bucket/$key" ]; then cp "$FAKE_S3/$bucket/$key" "$out"; return 0; fi
       echo "An error occurred (NoSuchKey) when calling the GetObject operation" >&2; return 254 ;;
     put-object)
@@ -87,8 +89,9 @@ class ReleasePullTests(SimpleTestCase):
         (self.bucket / "current.json").write_text(json.dumps(pointer), encoding="utf-8")
         return pointer
 
-    def _run(self):
+    def _run(self, **extra):
         environment = os.environ.copy()
+        environment.update(extra)
         environment.update(
             {
                 "FAKE_S3": str(self.s3),
@@ -116,6 +119,44 @@ class ReleasePullTests(SimpleTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout + result.stderr, "")
         self.assertEqual(self._runs(), [])
+
+    def test_no_bucket_is_quiet_before_the_move(self):
+        self.bucket.rmdir()
+        result = self._run()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout + result.stderr, "")
+
+    def test_a_denied_pointer_fails_loudly(self):
+        result = self._run(FAKE_AWS_ERROR="AccessDenied")
+        self.assertEqual(result.returncode, 69)
+        self.assertIn("AccessDenied", result.stderr)
+
+    def test_an_interrupted_request_is_reported_on_the_next_run(self):
+        self._pointer(sha256=self._release_zip())
+        self.state.mkdir()
+        (self.state / "handled").write_text("123456-1\n", encoding="utf-8")
+        result = self._run()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self._runs(), [])
+        status = self._status()
+        self.assertEqual(status["result"], "failed")
+        self.assertEqual(status["exit_code"], 70)
+        self._run()
+        self.assertEqual(self._runs(), [])
+
+    def test_a_terminated_release_is_reported(self):
+        archive = self.directory / "release.zip"
+        with zipfile.ZipFile(archive, "w") as handle:
+            handle.writestr("infra/aws/prr-release.sh", "#!/bin/bash\nkill -TERM $PPID\nsleep 5\n")
+        data = archive.read_bytes()
+        (self.bucket / "releases").mkdir(exist_ok=True)
+        (self.bucket / "releases" / f"{RELEASE_ID}.zip").write_bytes(data)
+        self._pointer(sha256=hashlib.sha256(data).hexdigest())
+        result = self._run()
+        self.assertEqual(result.returncode, 143)
+        status = self._status()
+        self.assertEqual(status["result"], "failed")
+        self.assertEqual(status["exit_code"], 143)
 
     def test_a_new_release_runs_its_own_script_and_reports_success(self):
         pointer = self._pointer(sha256=self._release_zip())
