@@ -11,6 +11,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from apps.audit.models import AuditLog
+from apps.records.converter_sandbox import SandboxResult
 from apps.records.media_review import (
     _cut_segments,
     _filters_for,
@@ -237,12 +238,11 @@ class MediaRenderTests(_Base):
             return_value={"duration_seconds": 60.0, "has_video": True,
                           "has_audio": True, "width": 640, "height": 480},
         ), patch("apps.records.media_review._binary", return_value="/usr/bin/true"), \
-             patch("apps.records.media_review.subprocess.run") as run, \
-             patch("apps.records.media_review.Path.is_file", return_value=True), \
-             patch("apps.records.media_review.Path.read_bytes",
-                   return_value=b"redacted output"), \
-             patch("apps.records.media_review.Path.write_bytes"):
-            run.return_value = type("R", (), {"returncode": 0, "stderr": b""})()
+             patch("apps.records.media_review.converter_sandbox.run_tool") as run:
+            run.return_value = SandboxResult(
+                returncode=0, stdout=b"", stderr=b"",
+                outputs={"output.mp4": b"redacted output"},
+            )
             updated = render_media_redactions(
                 item.pk, actor=self.user, _client=self.stub
             )
@@ -272,13 +272,13 @@ class MediaRenderTests(_Base):
             return_value={"duration_seconds": 60.0, "has_video": True,
                           "has_audio": True, "width": 640, "height": 480},
         ), patch("apps.records.media_review._binary", return_value="/usr/bin/true"), \
-             patch("apps.records.media_review.subprocess.run") as run, \
-             patch("apps.records.media_review.Path.is_file", return_value=True), \
-             patch("apps.records.media_review.Path.read_bytes", return_value=b"out"), \
-             patch("apps.records.media_review.Path.write_bytes"):
-            run.return_value = type("R", (), {"returncode": 0, "stderr": b""})()
+             patch("apps.records.media_review.converter_sandbox.run_tool") as run:
+            run.return_value = SandboxResult(
+                returncode=0, stdout=b"", stderr=b"", outputs={"output.mp4": b"out"},
+            )
             render_media_redactions(item.pk, actor=self.user, _client=self.stub)
-        command = run.call_args[0][0]
+        self.assertEqual(run.call_args[0][0], "ffmpeg")
+        command = run.call_args[0][1]
         self.assertIn("libx264", command)
         self.assertNotIn("copy", command)
 

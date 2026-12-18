@@ -185,10 +185,15 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "apps.api.authentication.StaffSessionAuthentication",
         "apps.api.authentication.PersonalAccessTokenAuthentication",
-        "rest_framework.authentication.TokenAuthentication",
+        "apps.api.authentication.HashedServiceTokenAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "apps.api.permissions.IsStaffOrReadOnlyAgent",
+    ],
+    # One ceiling per signed-in credential; endpoints with their own
+    # throttle_classes (the public form, requester downloads) keep theirs.
+    "DEFAULT_THROTTLE_CLASSES": [
+        "apps.api.throttles.StaffApiPerCredentialThrottle",
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
@@ -285,6 +290,7 @@ SPECTACULAR_SETTINGS = {
 }
 
 MIDDLEWARE = [
+    "apps.api.client_address.TrustedProxyClientAddressMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "apps.api.middleware.ApplicationSecurityHeadersMiddleware",
@@ -545,6 +551,13 @@ PRR_AI_AUTOMATIC_REQUEST_INTENT_ENABLED = _parse_strict_boolean(
 # never held, so the Settings page spells that consequence out; outside the
 # window the request still gets a human search, and there is still no
 # automatic denial anywhere.
+
+# The converter sandbox (apps/records/converter_sandbox.py): the address of
+# the isolated service that runs LibreOffice, ffmpeg, and OCRmyPDF over
+# untrusted files, where no credential can be reached. An infrastructure
+# address, so it stays here rather than in the settings store. Blank runs
+# the converters in-process, which only development may do (api.E020).
+PRR_CONVERTER_SANDBOX_URL = os.environ.get("PRR_CONVERTER_SANDBOX_URL", "").strip()
 
 # Object storage (S3 or MinIO — identical API)
 OBJECT_STORE = {

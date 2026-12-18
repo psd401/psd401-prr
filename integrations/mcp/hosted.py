@@ -12,6 +12,8 @@ from mcp.server.transport_security import TransportSecuritySettings
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import JSONResponse
 
+from apps.api.client_address import client_address
+
 from .client import PRRClient, StaffAPIError
 from .tools import create_mcp_server
 
@@ -50,6 +52,7 @@ class DjangoPRRClient(PRRClient):
         trusted_proxy_headers,
     ):
         self.authorization = authorization
+        self.remote_addr = remote_addr
         token = _token_from_authorization(authorization)
         self._uses_personal_token = bool(
             token and token.startswith("prr_pat_")
@@ -100,7 +103,10 @@ class DjangoPRRClient(PRRClient):
             return existing
         headers = Headers(scope=scope)
         client = scope.get("client")
-        remote_addr = client[0] if client else None
+        remote_addr = client_address(
+            client[0] if client else None,
+            headers.get("x-forwarded-for"),
+        )
         secure, trusted_proxy_headers = cls._security_from_scope(
             scope,
             headers,

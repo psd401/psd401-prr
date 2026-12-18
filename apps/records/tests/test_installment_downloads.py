@@ -4,6 +4,7 @@ import hashlib
 import io
 import uuid
 from datetime import timedelta
+from typing import Any
 from unittest.mock import patch
 
 from django.test import TestCase
@@ -14,7 +15,13 @@ from apps.records.models import Installment, PublicRecordsRequest, Requester
 from apps.records.storage import ObjectIntegrityError
 
 
-class InstallmentDownloadTests(TestCase):
+def _drain(response: Any):
+    """Read a streamed download to the end and close it, as a browser does."""
+    b"".join(response.streaming_content)
+    response.close()
+
+
+class _ReleasedInstallment(TestCase):
     def setUp(self):
         requester = Requester.objects.create(email="requester@example.org")
         self.prr = PublicRecordsRequest.objects.create(
@@ -47,6 +54,8 @@ class InstallmentDownloadTests(TestCase):
         """The bytes, one path deeper, behind any access code."""
         return self.url(token) + "package/"
 
+
+class InstallmentDownloadTests(_ReleasedInstallment):
     @patch("apps.records.requester_downloads.load_verified_object")
     def test_valid_link_streams_only_the_verified_package(self, verify):
         verify.return_value = io.BytesIO(self.package)
@@ -162,3 +171,70 @@ class InstallmentDownloadTests(TestCase):
         self.assertFalse(AuditLog.objects.filter(
             action="installment.downloaded",
         ).exists())
+
+
+class InstallmentDownloadResourceTests(_ReleasedInstallment):
+    """A link cannot be used to fill the host's disk (security audit M1).
+
+    Every delivery copies the whole package to local scratch space to verify
+    it before a byte leaves. That disk also holds the database, so the number
+    of copies in flight for one link is capped, and no copy starts without
+    room for it.
+    """
+
+    def setUp(self):
+        super().setUp()
+        from django.core.cache import cache
+
+        cache.clear()
+
+    @patch("apps.records.requester_downloads.load_verified_object")
+    def test_one_link_cannot_run_more_than_its_concurrent_downloads(self, verify):
+        from django.test import override_settings
+
+        verify.side_effect = lambda *a, **k: io.BytesIO(self.package)
+        with override_settings(PRR_INSTALLMENT_CONCURRENT_DOWNLOADS=2):
+            first = self.client.get(self.package_url(), REMOTE_ADDR="203.0.113.8")
+            second = self.client.get(self.package_url(), REMOTE_ADDR="198.51.100.8")
+            third = self.client.get(self.package_url(), REMOTE_ADDR="192.0.2.8")
+            self.assertEqual(first.status_code, 200)
+            self.assertEqual(second.status_code, 200)
+            self.assertEqual(third.status_code, 429)
+            self.assertEqual(verify.call_count, 2)
+
+            # Finishing a download frees its slot.
+            _drain(first)
+            fourth = self.client.get(self.package_url(), REMOTE_ADDR="192.0.2.8")
+            self.assertEqual(fourth.status_code, 200)
+            for response in (second, fourth):
+                _drain(response)
+
+    @patch("apps.records.requester_downloads.load_verified_object")
+    def test_a_failed_read_frees_its_slot(self, verify):
+        from django.test import override_settings
+
+        verify.side_effect = ObjectIntegrityError("bad")
+        with override_settings(PRR_INSTALLMENT_CONCURRENT_DOWNLOADS=1):
+            for _ in range(3):
+                response = self.client.get(self.package_url())
+                self.assertEqual(response.status_code, 503)
+        self.assertEqual(verify.call_count, 3)
+
+    @patch("apps.records.requester_downloads.load_verified_object")
+    @patch("apps.records.requester_downloads.shutil.disk_usage")
+    def test_no_copy_starts_without_room_for_it(self, usage, verify):
+        from types import SimpleNamespace
+
+        usage.return_value = SimpleNamespace(total=10, used=10, free=1024)
+
+        response = self.client.get(self.package_url())
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response["Retry-After"], "300")
+        verify.assert_not_called()
+        self.assertTrue(
+            AuditLog.objects.filter(
+                action="installment.download_blocked",
+                detail__reason="insufficient_scratch_space",
+            ).exists()
+        )

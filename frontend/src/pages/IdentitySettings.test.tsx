@@ -102,6 +102,7 @@ it('lists identity status and forgets a rotated token after the admin dismisses 
             accounts: [{
               username: 'mcp-shared-reader',
               token_created_at: '2026-07-30T17:00:00Z',
+              token_expires_at: '2027-07-30T17:00:00Z',
               scope_valid: true,
             }],
           },
@@ -121,6 +122,7 @@ it('lists identity status and forgets a rotated token after the admin dismisses 
 
   expect(await screen.findByText('mcp-shared-reader')).toBeInTheDocument()
   expect(screen.getByText('Exact scope')).toBeInTheDocument()
+  expect(screen.getByText(/stops working .* unless rotated/)).toBeInTheDocument()
 
   await user.click(screen.getByRole('button', { name: 'Rotate mcp-shared-reader' }))
   const confirmation = screen.getByRole('dialog', { name: 'Rotate integration token' })

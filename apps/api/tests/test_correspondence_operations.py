@@ -5,8 +5,8 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.test import TestCase, override_settings
-from rest_framework.authtoken.models import Token
 
+from apps.api import service_tokens
 from apps.api.identity import apply_staff_roles
 from apps.api.models import StaffRole
 
@@ -71,8 +71,8 @@ class CorrespondenceOperationsApiTests(TestCase):
         }
 
     def token_headers(self, user):
-        token = Token.objects.create(user=user)
-        return {"HTTP_AUTHORIZATION": f"Token {token.key}"}
+        token = service_tokens.issue(user=user)
+        return {"HTTP_AUTHORIZATION": f"Token {token.plaintext}"}
 
     def test_operations_snapshot_is_officer_or_admin_only(self):
         with patch(

@@ -45,6 +45,7 @@ class IntegrationIdentityConsolePermission(BasePermission):
 class IntegrationIdentityAccountSerializer(serializers.Serializer):
     username = serializers.CharField()
     token_created_at = serializers.DateTimeField(allow_null=True)
+    token_expires_at = serializers.DateTimeField(allow_null=True, required=False)
     scope_valid = serializers.BooleanField()
 
 
@@ -113,6 +114,7 @@ class IntegrationIdentityViewSet(viewsets.ViewSet):
                     {
                         "username": account.username,
                         "token_created_at": account.token_created_at,
+                        "token_expires_at": account.token_expires_at,
                         "scope_valid": account.scope_valid,
                     }
                     for account in accounts
@@ -196,7 +198,7 @@ class IntegrationIdentityViewSet(viewsets.ViewSet):
                 provisioned.user,
                 definition.permission,
             ),
-            "token": provisioned.token.key,
+            "token": provisioned.plaintext,
         }
         response_serializer = IntegrationIdentityCredentialSerializer(payload)
         return Response(

@@ -190,6 +190,14 @@ export class PrrHostingStack extends cdk.Stack {
     const backupsBucket = new s3.Bucket(this, "BackupsBucket", {
       bucketName: `psd401-prr-backups-${config.envName}`,
       versioned: true,
+      // Ransomware with admin credentials can delete versions; Object Lock in
+      // compliance mode cannot be bypassed, even by root, for 30 days. No
+      // lifecycle rule deletes backups anyway, so this changes no retention.
+      // Enabling it on the existing bucket is an in-place update.
+      objectLockEnabled: true,
+      objectLockDefaultRetention: s3.ObjectLockRetention.compliance(
+        cdk.Duration.days(30),
+      ),
       encryption: s3.BucketEncryption.S3_MANAGED,
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
       enforceSSL: true,
@@ -1061,6 +1069,14 @@ export class PrrHostingStack extends cdk.Stack {
       'python3 - "$release/.env.app" <<\'PY\'',
       ...directDeploymentRuntimeFilePython,
       "PY",
+      // The application containers run as the image's unprivileged user
+      // (10001, docker-compose.deploy.yml) and read the keyless Google
+      // configuration mounted from here. Hand the directory to that user,
+      // read-only, and to nobody else. Root still reads it, so a rollback to
+      // a release whose containers ran as root keeps working.
+      "mkdir -p /srv/prr/secrets",
+      "chown -R 10001:10001 /srv/prr/secrets",
+      "chmod -R u=rX,go= /srv/prr/secrets",
       'docker build --quiet --build-arg "PRR_RELEASE_SHA=$version" --tag "$image" "$release"',
       'replacement_image_id="$(docker image inspect --format \'{{.Id}}\' "$image")"',
       'test -n "$replacement_image_id"',
@@ -1151,6 +1167,13 @@ export class PrrHostingStack extends cdk.Stack {
       'install -o root -g root -m 644 "$release/infra/aws/prr-disk-usage@.timer" /etc/systemd/system/prr-disk-usage@.timer',
       "systemctl daemon-reload",
       `systemctl enable --now prr-disk-usage@${config.envName}.timer`,
+      // Off-host audit: new ledger rows reach the write-once backups prefix
+      // every 15 minutes instead of only with the daily backup.
+      'install -o root -g root -m 755 "$release/infra/aws/run-audit-ship.sh" /usr/local/sbin/prr-run-audit-ship',
+      'install -o root -g root -m 644 "$release/infra/aws/prr-audit-ship@.service" /etc/systemd/system/prr-audit-ship@.service',
+      'install -o root -g root -m 644 "$release/infra/aws/prr-audit-ship@.timer" /etc/systemd/system/prr-audit-ship@.timer',
+      "systemctl daemon-reload",
+      `systemctl enable --now prr-audit-ship@${config.envName}.timer`,
       "run_application_backup() {",
       '  if ! /usr/bin/timeout --signal=TERM --kill-after=15s 600s systemctl --wait start prr-app-backup@prod.service; then systemctl stop prr-app-backup@prod.service >/dev/null 2>&1 || true; echo "application_backup_unavailable" >&2; return 1; fi',
       "}",
@@ -1226,6 +1249,12 @@ export class PrrHostingStack extends cdk.Stack {
       // signatures, and web is not replaced until the scanner is healthy.
       "compose_runtime up -d --no-deps clamav",
       'await_container_health "$gmail_inbound_mode" clamav healthy replacement_scanner_unavailable',
+      // The converter sandbox (apps/records/converter_sandbox.py) must be up
+      // before the replacement worker sends it a file. Compose recreates it
+      // when its image or configuration changed; a sandbox that never turns
+      // healthy fails the deploy and rolls back.
+      "compose_runtime up -d --no-deps converter",
+      'await_container_health "$gmail_inbound_mode" converter healthy replacement_converter_unavailable',
       "compose_runtime up -d --no-deps --force-recreate web",
       'web_id="$(compose_runtime ps -q web)"',
       'test -n "$web_id"',
@@ -1629,7 +1658,7 @@ export class PrrHostingStack extends cdk.Stack {
     // Disaster recovery only. The compound target tag is unique to this
     // stack so the policy cannot pick up another team's instances.
     new dlm.CfnLifecyclePolicy(this, "SnapshotPolicy", {
-      description: `psd401-prr ${config.envName} daily EBS snapshots - 14 day retention - disaster recovery only not records retention`,
+      description: `psd401-prr ${config.envName} EBS snapshots - daily 14 and hourly 48 - disaster recovery only not records retention`,
       state: "ENABLED",
       executionRoleArn: snapshotRole.roleArn,
       policyDetails: {
@@ -1647,6 +1676,13 @@ export class PrrHostingStack extends cdk.Stack {
               times: ["09:00"],
             },
             retainRule: { count: 14 },
+          },
+          {
+            // Bounds database loss to an hour between daily app backups.
+            name: `psd401-prr-${config.envName}-hourly`,
+            copyTags: true,
+            createRule: { interval: 1, intervalUnit: "HOURS" },
+            retainRule: { count: 48 },
           },
         ],
       },
@@ -1754,8 +1790,33 @@ export class PrrHostingStack extends cdk.Stack {
           "at a monthly charge and another key policy to maintain.",
       },
     ]);
+    // The audit stream holds back rows while a write transaction is open, so
+    // it reports how far behind it is; an hour behind, or silence for an
+    // hour, means the off-host copy is no longer minutes old.
+    const auditStreamAlarm = new cloudwatch.Alarm(this, "AuditStreamLagAlarm", {
+      alarmName: `psd401-prr-${config.envName}-audit-stream-behind`,
+      alarmDescription:
+        "The 15-minute off-host audit stream is over an hour behind or has stopped reporting.",
+      metric: new cloudwatch.Metric({
+        namespace: "PSD401/PRR",
+        metricName: "AuditStreamLagSeconds",
+        dimensionsMap: { Environment: config.envName },
+        period: cdk.Duration.minutes(30),
+        statistic: "Maximum",
+      }),
+      threshold: 3600,
+      evaluationPeriods: 2,
+      comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
+      treatMissingData: cloudwatch.TreatMissingData.BREACHING,
+    });
+
     const alarmAction = new cloudwatchActions.SnsAction(alarmTopic);
-    for (const alarm of [appBackupAlarm, rootDiskAlarm, gmailInboundPollAlarm]) {
+    for (const alarm of [
+      appBackupAlarm,
+      rootDiskAlarm,
+      gmailInboundPollAlarm,
+      auditStreamAlarm,
+    ]) {
       alarm.addAlarmAction(alarmAction);
       alarm.addOkAction(alarmAction);
     }

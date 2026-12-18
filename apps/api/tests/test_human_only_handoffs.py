@@ -5,8 +5,8 @@ from unittest import mock
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.utils import timezone
-from rest_framework.authtoken.models import Token
 
+from apps.api import service_tokens
 from apps.api.identity import apply_staff_roles
 from apps.api.models import StaffRole
 from apps.records.models import (
@@ -28,7 +28,7 @@ class HumanOnlyRuntimeBoundaryTests(TestCase):
             is_staff=True,
         )
         apply_staff_roles(self.officer, {StaffRole.RECORDS_OFFICER})
-        self.token = Token.objects.create(user=self.officer)
+        self.token = service_tokens.issue(user=self.officer)
         requester = Requester.objects.create(email="requester@example.org")
         self.prr = PublicRecordsRequest.objects.create(
             requester=requester,
@@ -38,7 +38,7 @@ class HumanOnlyRuntimeBoundaryTests(TestCase):
     @property
     def auth(self) -> dict[str, Any]:
         # Any: these are WSGI environ extras, not the client's typed keywords.
-        return {"HTTP_AUTHORIZATION": f"Token {self.token.key}"}
+        return {"HTTP_AUTHORIZATION": f"Token {self.token.plaintext}"}
 
     def assert_handoff(self, response):
         self.assertEqual(response.status_code, 403)

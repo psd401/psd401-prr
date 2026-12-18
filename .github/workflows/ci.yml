@@ -391,6 +391,12 @@ jobs:
       - name: Audit production frontend dependencies
         run: bun audit --production
 
+      # The build tools run on every developer's machine and in CI; a dev
+      # server with a remote-code-execution advisory is a district risk even
+      # though it never ships. Block on high and critical across all deps.
+      - name: Audit frontend build tools
+        run: bun audit --audit-level=high
+
       - name: Run frontend tests with coverage
         run: bun run test:coverage
 

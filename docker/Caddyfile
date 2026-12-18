@@ -3,10 +3,50 @@
 
 {
 	email {$ACME_EMAIL}
+
+	servers {
+		# A client gets 15 seconds to send its request headers and two
+		# minutes of idle keep-alive, so a slow-headers (slowloris) client
+		# cannot hold connections open. There is no whole-body deadline:
+		# a Records Officer uploading a large recording over a slow link
+		# must still finish. The body is bounded by size below instead.
+		timeouts {
+			read_header 15s
+			read_body 30m
+			idle 2m
+		}
+		max_header_size 32KB
+		# UDP 443 is closed at the security group, so HTTP/3 would only
+		# advertise a port nobody can reach.
+		protocols h1 h2
+	}
 }
 
 {$PRR_HOSTNAME} {
+	# TLS 1.3 only, with the hybrid post-quantum key exchange preferred
+	# (X25519 + ML-KEM-768, FIPS 203), then classical X25519 and P-256 for
+	# clients that do not offer it yet. Traffic recorded today cannot be
+	# decrypted later by a quantum computer when the hybrid group was used
+	# (NSA advisory PP-26-4956, December 2026).
+	tls {
+		protocols tls1.3
+		curves x25519mlkem768 x25519 secp256r1
+	}
+
 	encode zstd gzip
+
+	# Size ceilings checked here, before a byte reaches the application.
+	# The public form accepts at most 50 MiB of attachments (the registry's
+	# PRR_INTAKE_ATTACHMENT_TOTAL_MAX_BYTES); everything else is bounded by
+	# the largest staff upload, 2 GiB (PRR_RECORD_UPLOAD_TOTAL_MAX_BYTES).
+	# The application still enforces its own, configurable limits.
+	@public_intake path /api/public/requests /api/public/requests/
+	request_body @public_intake {
+		max_size 60MB
+	}
+	request_body {
+		max_size 2200MB
+	}
 
 	reverse_proxy web:8000 {
 		# Set rather than forwarded. Django trusts this header on the AWS

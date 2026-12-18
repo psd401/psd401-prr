@@ -6,8 +6,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.utils import timezone
-from rest_framework.authtoken.models import Token
 
+from apps.api import service_tokens
 from apps.api.identity import apply_staff_roles
 from apps.api.models import StaffRole
 from apps.audit.models import AuditLog
@@ -93,7 +93,7 @@ class RequesterCorrectionApiTests(TestCase):
         agent.user_permissions.add(
             Permission.objects.get(codename="read_staff_api")
         )
-        token, _ = Token.objects.get_or_create(user=agent)
+        token, _ = (service_tokens.issue(agent), True)
 
         response = self.client.post(
             self.url,
@@ -103,7 +103,7 @@ class RequesterCorrectionApiTests(TestCase):
                 "reason": FORWARDED_REASON,
             },
             content_type="application/json",
-            HTTP_AUTHORIZATION=f"Token {token.key}",
+            HTTP_AUTHORIZATION=f"Token {token.plaintext}",
         )
 
         self.assertEqual(response.status_code, 403)

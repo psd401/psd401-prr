@@ -6,8 +6,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.test import TestCase, override_settings
 from django.utils import timezone
-from rest_framework.authtoken.models import Token
 
+from apps.api import service_tokens
 from apps.api.identity import StaffRole, apply_staff_roles
 from apps.api.resources.requests import (
     INITIAL_RESPONSE_STEPS,
@@ -146,7 +146,7 @@ class CaseWorkspaceReadModelTests(TestCase):
                 codename="read_staff_api",
             )
         )
-        cls.agent_token = Token.objects.create(user=cls.agent)
+        cls.agent_token = service_tokens.issue(user=cls.agent)
 
     @classmethod
     def _user(cls, username, role):
@@ -942,7 +942,7 @@ class CaseWorkspaceReadModelTests(TestCase):
                 self.client.logout()
                 agent = self.client.get(
                     f"/api/staff/requests/{self.prr.number}/{suffix}/",
-                    HTTP_AUTHORIZATION=f"Token {self.agent_token.key}",
+                    HTTP_AUTHORIZATION=f"Token {self.agent_token.plaintext}",
                 )
                 self.assertEqual(agent.status_code, 200, agent.content)
                 agent_text = str(agent.json())

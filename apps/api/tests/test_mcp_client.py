@@ -8,8 +8,8 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import LiveServerTestCase, SimpleTestCase
 from django.utils import timezone
-from rest_framework.authtoken.models import Token
 
+from apps.api import service_tokens
 from apps.audit.models import audit
 from apps.records.models import (
     CollectionTask,
@@ -45,8 +45,8 @@ class PRRClientTests(LiveServerTestCase):
     def setUp(self):
         self.officer = get_user_model().objects.create_user(
             "officer", "officer@psd401.net", "pw", is_staff=True)
-        self.token = Token.objects.create(user=self.officer)
-        self.prr_client = PRRClient(self.live_server_url, self.token.key)
+        self.token = service_tokens.issue(user=self.officer)
+        self.prr_client = PRRClient(self.live_server_url, self.token.plaintext)
 
         self.r1 = make_request(
             description="All emails about the stadium project",
@@ -360,8 +360,8 @@ class PRRClientTests(LiveServerTestCase):
     def test_non_staff_token_raises_http_error(self):
         civilian = get_user_model().objects.create_user(
             "civilian", "civilian@example.com", "pw", is_staff=False)
-        civilian_token = Token.objects.create(user=civilian)
-        civilian_client = PRRClient(self.live_server_url, civilian_token.key)
+        civilian_token = service_tokens.issue(user=civilian)
+        civilian_client = PRRClient(self.live_server_url, civilian_token.plaintext)
 
         with self.assertRaises(requests.exceptions.HTTPError):
             civilian_client.list_requests()

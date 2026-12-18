@@ -193,6 +193,14 @@ rather than at process start, so this no longer needs a recreate of
 web/worker/beat — which also means the escape hatch can be opened during the
 incident it exists for rather than only at the boot before it:
 
+0. Before any incident, enroll the vaulted superuser's authenticator on the
+   host: `docker compose exec web python manage.py enroll_break_glass_totp
+   <superuser>`. It prints an `otpauth://` URI once; add it to an
+   authenticator app kept with the vaulted password. Break-glass password
+   sign-in (outside local mode) refuses an account with no enrolled factor,
+   needs a fresh code with the password, refuses a reused code, writes an
+   `auth.break_glass_sign_in` audit row, and sends the records team an URGENT
+   notice every time it is used. Re-run the command to replace a lost phone.
 1. At **Configuration > District settings**, turn on the Django admin
    break-glass route and then break-glass password sign-in, each with a
    written reason, for a named, vaulted break-glass production superuser.

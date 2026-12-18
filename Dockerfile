@@ -5,7 +5,7 @@ RUN bun install --frozen-lockfile
 COPY frontend/ .
 RUN bun run build
 
-FROM python:3.12-slim
+FROM python:3.12-slim-trixie
 ARG PRR_RELEASE_SHA
 RUN case "$PRR_RELEASE_SHA" in (""|*[!0-9a-f]*) exit 64;; esac \
     && test "${#PRR_RELEASE_SHA}" -eq 40
@@ -54,9 +54,24 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH=/opt/venv/bin:$PATH
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev
+# Two unprivileged identities. Production runs the application as `prr`
+# (10001) and the converter sandbox as `converter` (10002), each with every
+# capability dropped (docker-compose.deploy.yml). /work is the sandbox's
+# scratch space, owned by the sandbox alone. Local development compose mounts
+# the source tree and keeps running as root, so the default user is unchanged.
+RUN groupadd --system --gid 10001 prr \
+    && useradd --system --uid 10001 --gid 10001 --create-home --home-dir /home/prr prr \
+    && groupadd --system --gid 10002 converter \
+    && useradd --system --uid 10002 --gid 10002 --create-home --home-dir /home/converter converter \
+    && install -d -o 10002 -g 10002 -m 700 /work
 COPY . .
 COPY --from=frontend-build /frontend/dist frontend/dist
-RUN DJANGO_SECRET_KEY=build-only-high-entropy-placeholder-not-present-at-runtime-1234567890 \
-    DJANGO_DEBUG=false python manage.py collectstatic --noinput
+# The deployment unpacks releases under umask 077, so normalize: every file is
+# world-readable and only root can write, which is what both unprivileged
+# users need and all they get.
+RUN chmod -R a+rX,go-w /app \
+    && DJANGO_SECRET_KEY=build-only-high-entropy-placeholder-not-present-at-runtime-1234567890 \
+    DJANGO_DEBUG=false python manage.py collectstatic --noinput \
+    && chmod -R a+rX,go-w /app/staticfiles
 ENTRYPOINT ["docker/entrypoint.sh"]
 CMD ["gunicorn", "-k", "uvicorn.workers.UvicornWorker", "config.asgi:application", "--bind", "0.0.0.0:8000", "--workers", "4", "--timeout", "300"]

@@ -17,6 +17,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
 
+from apps.api import service_tokens
 from apps.api.identity import apply_staff_roles
 from apps.api.models import StaffRole
 from apps.audit.models import AuditLog
@@ -289,14 +290,14 @@ class RedactionBatchApiTests(RedactionBatchTests):
         self.assertEqual(built.json()["built"], 3)
 
     def test_token_callers_are_handed_off_for_decide_and_build(self):
-        from rest_framework.authtoken.models import Token
+
         from rest_framework.test import APIClient
 
         self._proposal(self.phone, "phone")
         batch = create_redaction_batch(
             self.prr, exemption_id=self.phone.pk, pattern="phone", actor=self.reviewer,
         )
-        token = Token.objects.create(user=self.reviewer).key
+        token = service_tokens.issue(user=self.reviewer).plaintext
         for url, body in (
             (f"/api/staff/redaction-batches/{batch.pk}/decide/",
              {"judgments": {pk: {"accept": True} for pk in batch.sample_ids}}),

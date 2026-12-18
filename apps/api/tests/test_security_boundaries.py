@@ -174,7 +174,7 @@ class ProductionSecurityCheckTests(SimpleTestCase):
         # would leave nobody able to sign in.
         self.assertSetEqual(
             ids,
-            {"api.E001", "api.E002", "api.E003", "api.E004"},
+            {"api.E001", "api.E002", "api.E003", "api.E004", "api.E020"},
         )
 
     @override_settings(
@@ -188,6 +188,7 @@ class ProductionSecurityCheckTests(SimpleTestCase):
         OIDC_RP_CLIENT_ID="client-id",
         OIDC_RP_CLIENT_SECRET="client-secret",
         PRR_GOOGLE_GROUP_CREDENTIALS_FILE="/run/secrets/google-groups.json",
+        PRR_CONVERTER_SANDBOX_URL="http://converter:8100",
     )
     def test_secure_production_configuration_passes_custom_checks(self):
         self.assertEqual(production_security_checks(None), [])
@@ -204,6 +205,7 @@ class ProductionSecurityCheckTests(SimpleTestCase):
         OIDC_RP_CLIENT_ID="client-id",
         OIDC_RP_CLIENT_SECRET="client-secret",
         PRR_GOOGLE_GROUP_CREDENTIALS_FILE="/run/secrets/google-groups.json",
+        PRR_CONVERTER_SANDBOX_URL="http://converter:8100",
     )
     def test_wildcard_host_configuration_fails_deployment_checks(self):
         ids = {message.id for message in production_security_checks(None)}
@@ -234,6 +236,7 @@ class ProductionSecurityCheckTests(SimpleTestCase):
         OIDC_RP_CLIENT_ID="client-id",
         OIDC_RP_CLIENT_SECRET="client-secret",
         PRR_GOOGLE_GROUP_CREDENTIALS_FILE="/run/secrets/google-groups.json",
+        PRR_CONVERTER_SANDBOX_URL="http://converter:8100",
     )
     def test_deployment_mode_cannot_use_debug_or_environment_label_to_bypass_checks(self):
         ids = {message.id for message in production_security_checks(None)}

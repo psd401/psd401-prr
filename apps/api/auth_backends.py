@@ -31,6 +31,31 @@ from django.contrib.auth.backends import ModelBackend
 logger = logging.getLogger(__name__)
 
 
+def _local_mode() -> bool:
+    from apps.configuration import runtime
+
+    return str(runtime.get("PRR_AUTH_MODE")).lower() == "local"
+
+
+def notify_break_glass_sign_in(user, request) -> None:
+    from apps.records import notifications
+
+    try:
+        notifications.notify_inbound_mailbox(
+            signal_type="auth.break_glass_sign_in",
+            subject="[URGENT] Break-glass password sign-in used",
+            template_name="notifications/break_glass_sign_in.txt",
+            context={
+                "username": user.get_username(),
+                "ip_address": getattr(request, "META", {}).get("REMOTE_ADDR", ""),
+            },
+            condition_key=f"break-glass:{user.pk}:{user.last_login}",
+            immediate=True,
+        )
+    except Exception:  # the sign-in is audited even if the mail fails
+        logger.exception("Could not send the break-glass sign-in alert.")
+
+
 def password_sign_in_allowed() -> bool:
     """Whether a district password may be exchanged for a session right now."""
     from apps.configuration import runtime
@@ -47,9 +72,63 @@ def password_sign_in_allowed() -> bool:
 class GatedPasswordBackend(ModelBackend):
     """``ModelBackend``, but only while the application says passwords count."""
 
-    def authenticate(self, request, username=None, password=None, **kwargs):
+    def authenticate(
+        self, request, username=None, password=None, totp_code=None, **kwargs
+    ):
         if not password_sign_in_allowed():
             return None
-        return super().authenticate(
+        user = super().authenticate(
             request, username=username, password=password, **kwargs
         )
+        if user is None:
+            return None
+        try:
+            local = _local_mode()
+        except Exception:
+            logger.exception("Sign-in mode could not be read; refusing.")
+            return None
+        if local:
+            return user
+        # Break-glass: Google sign-in is bypassed, so a password alone is not
+        # enough. The account must hold an enrolled authenticator and present
+        # a fresh code; every success is audited and alerted.
+        if not self._second_factor_ok(user, totp_code):
+            logger.warning("Break-glass sign-in refused: second factor.")
+            return None
+        from apps.audit.models import audit
+
+        audit(
+            "auth.break_glass_sign_in",
+            target=user.get_username(),
+            actor=user,
+            ip_address=getattr(request, "META", {}).get("REMOTE_ADDR"),
+        )
+        notify_break_glass_sign_in(user, request)
+        return user
+
+    @staticmethod
+    def _second_factor_ok(user, code) -> bool:
+        from django.db import transaction
+
+        from apps.configuration import secrets
+
+        from . import totp
+        from .models import BreakGlassTotp
+
+        with transaction.atomic():
+            factor = (
+                BreakGlassTotp.objects.select_for_update()
+                .filter(user=user)
+                .first()
+            )
+            if factor is None:
+                return False
+            try:
+                secret = factor.secret()
+            except secrets.SecretUnreadable:
+                return False
+            step = totp.matching_step(secret, code, after_step=factor.last_step)
+            if step is None:
+                return False
+            BreakGlassTotp.objects.filter(pk=factor.pk).update(last_step=step)
+        return True

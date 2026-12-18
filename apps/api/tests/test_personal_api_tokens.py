@@ -11,6 +11,7 @@ from django.test import Client, TestCase, override_settings
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
 
+from apps.api import service_tokens
 from apps.api.identity import StaffRole, apply_staff_roles
 from apps.api.models import PersonalAccessToken, StaffIdentity
 from apps.audit.models import AuditLog
@@ -404,8 +405,8 @@ class PersonalAccessTokenAuthorizationTests(TestCase):
                 codename="read_staff_api",
             )
         )
-        token = Token.objects.create(user=principal)
-        auth = {"HTTP_AUTHORIZATION": f"Token {token.key}"}
+        token = service_tokens.issue(principal)
+        auth = {"HTTP_AUTHORIZATION": f"Token {token.plaintext}"}
 
         self.assert_handoff(
             self.client.get(self.endpoint, **auth),

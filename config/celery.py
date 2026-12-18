@@ -9,6 +9,10 @@ app.config_from_object("django.conf:settings", namespace="CELERY")
 app.autodiscover_tasks()
 
 app.conf.beat_schedule = {
+    "clear-expired-sessions": {
+        "task": "apps.records.tasks.clear_expired_sessions",
+        "schedule": crontab(hour=3, minute=40),
+    },
     "prepare-missing-request-intents": {
         "task": "apps.records.tasks.prepare_missing_request_intents",
         "schedule": crontab(minute="5,25,45"),  # a few readings at a time

@@ -342,19 +342,68 @@ class PublicIntakeEndpointTests(TestCase):
         PRR_PUBLIC_INTAKE_PER_IP_RATE="100/hour",
         PRR_PUBLIC_INTAKE_GLOBAL_RATE="1/day",
     )
-    def test_global_throttle_enforces_one_ceiling_across_source_ips(self):
-        first = self.post_json(
-            client=Client(enforce_csrf_checks=True),
-            remote_addr="203.0.113.31",
-        )
-        second = self.post_json(
-            client=Client(enforce_csrf_checks=True),
-            remote_addr="203.0.113.32",
-        )
+    def test_the_overall_ceiling_alerts_staff_but_never_closes_the_form(self):
+        # Changed contract (security audit H3, 2026-12-18): this used to
+        # refuse the second requester. A ceiling everyone shares let about
+        # fifty addresses close the statutory intake channel for a day, so
+        # it now tells the records team and keeps accepting requests.
+        with mock.patch(
+            "apps.records.throttles.notifications.notify_inbound_mailbox"
+        ) as notify:
+            first = self.post_json(
+                client=Client(enforce_csrf_checks=True),
+                remote_addr="203.0.113.31",
+            )
+            second = self.post_json(
+                client=Client(enforce_csrf_checks=True),
+                remote_addr="198.51.100.32",
+            )
+            third = self.post_json(
+                client=Client(enforce_csrf_checks=True),
+                remote_addr="192.0.2.33",
+            )
 
         self.assertEqual(first.status_code, 201)
-        self.assertEqual(second.status_code, 429)
-        self.assertEqual(PublicRecordsRequest.objects.count(), 1)
+        self.assertEqual(second.status_code, 201)
+        self.assertEqual(third.status_code, 201)
+        self.assertEqual(PublicRecordsRequest.objects.count(), 3)
+        notify.assert_called_once()
+        self.assertEqual(notify.call_args.kwargs["signal_type"], "intake.surge")
+
+    @override_settings(
+        PRR_PUBLIC_INTAKE_PER_IP_RATE="100/hour",
+        PRR_PUBLIC_INTAKE_PER_NETWORK_RATE="2/hour",
+    )
+    def test_one_network_cannot_rotate_addresses_past_its_own_ceiling(self):
+        statuses = [
+            self.post_json(
+                client=Client(enforce_csrf_checks=True),
+                remote_addr=f"203.0.113.{host}",
+            ).status_code
+            for host in (40, 41, 42)
+        ]
+        elsewhere = self.post_json(
+            client=Client(enforce_csrf_checks=True),
+            remote_addr="198.51.100.40",
+        )
+
+        self.assertEqual(statuses, [201, 201, 429])
+        self.assertEqual(elsewhere.status_code, 201)
+
+    @override_settings(PRR_PUBLIC_INTAKE_PER_IP_RATE="1/hour")
+    def test_a_refused_requester_is_told_where_to_email_instead(self):
+        self.post_json(remote_addr="203.0.113.60")
+        refused = self.post_json(remote_addr="203.0.113.60")
+
+        self.assertEqual(refused.status_code, 429)
+        self.assertIn(runtime.get("PRR_GMAIL_MAILBOX"), refused.json()["detail"])
+
+    def test_the_network_key_groups_ipv4_by_24_and_ipv6_by_48(self):
+        from apps.records.throttles import network_of
+
+        self.assertEqual(network_of("203.0.113.7"), "203.0.113.0/24")
+        self.assertEqual(network_of("2001:db8:1:2::9"), "2001:db8:1::/48")
+        self.assertEqual(network_of("not an address"), "not an address")
 
     def test_proxy_aware_per_ip_key_uses_the_rightmost_forwarded_address(self):
         from apps.records.throttles import PublicIntakePerIpThrottle

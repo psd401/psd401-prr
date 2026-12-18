@@ -8,6 +8,8 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from rest_framework.authtoken.models import Token
 
+from apps.api import service_tokens
+
 MCP_PERMISSION = ("records", "read_staff_api")
 OUTBOUND_PERMISSION = (
     "correspondence",
@@ -59,6 +61,7 @@ class ProvisionedIntegrationIdentity:
     definition: IntegrationIdentityDefinition
     user: object
     token: Token
+    plaintext: str
     created_user: bool
     rotated: bool
 
@@ -68,6 +71,7 @@ class IntegrationIdentityAccountStatus:
     username: str
     token_created_at: object | None
     scope_valid: bool
+    token_expires_at: object | None = None
 
 
 def _current_identity(user, *, lock):
@@ -152,6 +156,9 @@ def integration_identity_statuses():
             IntegrationIdentityAccountStatus(
                 username=user.get_username(),
                 token_created_at=token_created_by_user.get(user.pk),
+                token_expires_at=service_tokens.expires_at(
+                    token_created_by_user.get(user.pk),
+                ),
                 scope_valid=is_exact_service_identity_row(
                     user,
                     definition.permission,
@@ -249,11 +256,12 @@ def provision_integration_identity(
         )
     if existing:
         existing.delete()
-    token = Token.objects.create(user=user)
+    issued = service_tokens.issue(user)
     return ProvisionedIntegrationIdentity(
         definition=definition,
         user=user,
-        token=token,
+        token=issued.token,
+        plaintext=issued.plaintext,
         created_user=created,
         rotated=bool(existing),
     )

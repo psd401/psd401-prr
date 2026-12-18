@@ -22,9 +22,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
-import subprocess
-import tempfile
 from pathlib import Path
 
 from django.core.exceptions import ValidationError
@@ -34,6 +33,7 @@ from django.utils import timezone
 from apps.audit.models import audit
 from apps.configuration import runtime
 
+from . import converter_sandbox
 from .handling import MEDIA, handling_for_item
 from .models import MediaRedaction, RecordItem
 from .storage import (
@@ -57,22 +57,48 @@ def _binary(name: str) -> str:
     return resolved
 
 
+_SAFE_SUFFIX = re.compile(r"^\.[a-z0-9]{1,8}$")
+
+
+def _run_media_tool(tool, arguments, *, inputs, outputs, timeout):
+    """Run ffmpeg or ffprobe where a hostile file reaches no credential."""
+    try:
+        return converter_sandbox.run_tool(
+            tool,
+            arguments,
+            inputs=inputs,
+            outputs=outputs,
+            timeout=timeout,
+            local_binary=_binary(tool),
+        )
+    except FileNotFoundError as exc:
+        raise MediaToolUnavailable(
+            f"{tool} is not installed, so audio and video records cannot be "
+            "inspected or redacted in this environment."
+        ) from exc
+    except converter_sandbox.SandboxUnavailable as exc:
+        raise MediaToolUnavailable(
+            "The media converter sandbox is unavailable, so this record "
+            "cannot be inspected or redacted right now."
+        ) from exc
+    except converter_sandbox.SandboxRefused as exc:
+        raise ValidationError("This media record could not be read.") from exc
+
+
 def probe_media(payload: bytes) -> dict:
     """Read duration and stream shape without decoding the whole file."""
-    with tempfile.TemporaryDirectory() as workspace:
-        source = Path(workspace) / "input"
-        source.write_bytes(payload)
-        completed = subprocess.run(
-            [
-                _binary("ffprobe"), "-v", "error",
-                "-print_format", "json",
-                "-show_format", "-show_streams",
-                str(source),
-            ],
-            capture_output=True,
-            timeout=runtime.get("PRR_MEDIA_TOOL_TIMEOUT_SECONDS"),
-            check=False,
-        )
+    completed = _run_media_tool(
+        "ffprobe",
+        [
+            "-v", "error",
+            "-print_format", "json",
+            "-show_format", "-show_streams",
+            "{workspace}/input",
+        ],
+        inputs={"input": payload},
+        outputs=[],
+        timeout=runtime.get("PRR_MEDIA_TOOL_TIMEOUT_SECONDS"),
+    )
     if completed.returncode != 0:
         raise ValidationError("This media record could not be read.")
     probed = json.loads(completed.stdout or b"{}")
@@ -288,47 +314,49 @@ def render_media_redactions(record_item_id, *, actor=None, _client=None):
             )
 
     suffix = Path(item.original_filename or "media.mp4").suffix.lower() or ".mp4"
-    with tempfile.TemporaryDirectory() as workspace:
-        root = Path(workspace)
-        source_path = root / f"input{suffix}"
-        source_path.write_bytes(payload)
-        output_path = root / f"output{suffix}"
-        video_filter, audio_filter = _filters_for(redactions, probe)
-        segments = _cut_segments(redactions, duration)
+    if not _SAFE_SUFFIX.match(suffix):
+        suffix = ".mp4"
+    source_name = f"input{suffix}"
+    output_name = f"output{suffix}"
+    video_filter, audio_filter = _filters_for(redactions, probe)
+    segments = _cut_segments(redactions, duration)
 
-        select = ""
-        if len(segments) != 1 or segments[0] != (0.0, duration):
-            spans = "+".join(
-                f"between(t,{start:.3f},{end:.3f})" for start, end in segments
-            )
-            select = f"select='{spans}',setpts=N/FRAME_RATE/TB"
-            audio_select = f"aselect='{spans}',asetpts=N/SR/TB"
-            audio_filter = f"{audio_filter},{audio_select}" if audio_filter else audio_select
-            video_filter = f"{video_filter},{select}" if video_filter else select
-
-        command = [_binary("ffmpeg"), "-y", "-i", str(source_path)]
-        if video_filter and probe["has_video"]:
-            command += ["-vf", video_filter]
-        if audio_filter and probe["has_audio"]:
-            command += ["-af", audio_filter]
-        # Re-encode rather than copy: a stream copy would leave the original
-        # frames intact and only change the container, releasing exactly the
-        # material the redaction was meant to remove.
-        command += ["-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac"]
-        if not probe["has_video"]:
-            command = [c for c in command if c not in {"-c:v", "libx264", "-preset", "veryfast"}]
-        command.append(str(output_path))
-
-        completed = subprocess.run(
-            command,
-            capture_output=True,
-            timeout=runtime.get("PRR_MEDIA_RENDER_TIMEOUT_SECONDS"),
-            check=False,
+    select = ""
+    if len(segments) != 1 or segments[0] != (0.0, duration):
+        spans = "+".join(
+            f"between(t,{start:.3f},{end:.3f})" for start, end in segments
         )
-        if completed.returncode != 0 or not output_path.is_file():
-            detail = (completed.stderr or b"").decode("utf-8", "replace")[-400:]
-            raise ValidationError(f"Redacted media could not be produced. {detail}")
-        rendered = output_path.read_bytes()
+        select = f"select='{spans}',setpts=N/FRAME_RATE/TB"
+        audio_select = f"aselect='{spans}',asetpts=N/SR/TB"
+        audio_filter = f"{audio_filter},{audio_select}" if audio_filter else audio_select
+        video_filter = f"{video_filter},{select}" if video_filter else select
+
+    arguments = ["-y", "-i", "{workspace}/" + source_name]
+    if video_filter and probe["has_video"]:
+        arguments += ["-vf", video_filter]
+    if audio_filter and probe["has_audio"]:
+        arguments += ["-af", audio_filter]
+    # Re-encode rather than copy: a stream copy would leave the original
+    # frames intact and only change the container, releasing exactly the
+    # material the redaction was meant to remove.
+    arguments += ["-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac"]
+    if not probe["has_video"]:
+        arguments = [
+            c for c in arguments if c not in {"-c:v", "libx264", "-preset", "veryfast"}
+        ]
+    arguments.append("{workspace}/" + output_name)
+
+    completed = _run_media_tool(
+        "ffmpeg",
+        arguments,
+        inputs={source_name: payload},
+        outputs=[output_name],
+        timeout=runtime.get("PRR_MEDIA_RENDER_TIMEOUT_SECONDS"),
+    )
+    rendered = completed.outputs.get(output_name)
+    if completed.returncode != 0 or rendered is None:
+        detail = (completed.stderr or b"").decode("utf-8", "replace")[-400:]
+        raise ValidationError(f"Redacted media could not be produced. {detail}")
 
     if not rendered:
         raise ValidationError("The redacted media render produced no output.")
