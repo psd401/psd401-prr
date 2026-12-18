@@ -154,7 +154,7 @@ class IacGateWiringTests(SimpleTestCase):
             text = workflow.read_text(encoding="utf-8")
             found = [m.group(0) for m in state_changing.finditer(text)]
             if workflow.name == "terraform-prod.yml":
-                self.assertEqual(found, ["terraform apply -no-color tfplan"])
+                self.assertEqual(found, ['terraform apply -no-color "$RUNNER_TEMP/tfplan"'])
             else:
                 self.assertEqual(found, [], f"{workflow.name} changes Terraform state.")
 
@@ -167,14 +167,30 @@ class IacGateWiringTests(SimpleTestCase):
         self.assertEqual(apply["environment"], "prod")
         self.assertIn("refs/heads/main", apply["if"])
         self.assertEqual(apply["concurrency"]["cancel-in-progress"], False)
+        # The plan exists before the environment's reviewer approves: the
+        # apply job applies the plan job's sealed plan and never plans itself.
+        self.assertEqual(apply["needs"], "plan")
+        self.assertNotIn("terraform plan", str(apply["steps"]))
         names = _step_names(apply)
-        self.assertLess(names.index("Plan"), names.index("Apply the saved plan"))
-        self.assertIn("-out=tfplan", _step(apply, "Plan")["run"])
-        # The plan job holds the read-only role only.
+        self.assertLess(names.index("Open the sealed plan (age)"), names.index("Assume the deploy role"))
+        self.assertLess(names.index("Assume the deploy role"), names.index("Apply the saved plan"))
+        self.assertEqual(
+            _step(apply, "Open the sealed plan (age)")["env"]["PSD_PLAN_KEY"],
+            "${{ secrets.PSD_PLAN_KEY }}",
+        )
+        # The plan job holds the read-only role only, and the binary plan
+        # leaves it sealed (standards/08, "Plan encryption").
         plan = prod["jobs"]["plan"]
         role = _step(plan, "Assume the plan role")["with"]["role-to-assume"]
         self.assertEqual(role, "${{ vars.AWS_PLAN_ROLE_ARN }}")
         self.assertNotIn("environment", plan)
+        self.assertIn("push", plan["if"])
+        plan_names = _step_names(plan)
+        self.assertLess(plan_names.index("Seal the saved plan for apply (age)"), plan_names.index("Keep the sealed plan for apply"))
+        uploads = [s for s in plan["steps"] if "upload-artifact" in str(s.get("uses", ""))]
+        for upload in uploads:
+            self.assertNotRegex(upload["with"]["path"], r"tfplan(?!\.age)")
+        self.assertTrue(any(u["with"]["path"].endswith("tfplan.age") for u in uploads))
 
     def test_the_python_setup_action_can_skip_the_project_environment(self):
         """The two Checkov lanes need uv, not the application's dependencies."""
