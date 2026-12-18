@@ -287,8 +287,9 @@ echo. Every other business/data API requires an explicit identity.
 
 Staff upload invitations (`apps/records/upload_invites.py`) live under
 `/api/public/upload-invites/<token>/` but are not anonymous in effect: a caller
-must hold a live invitation link (only its SHA-256 is stored), and everything
-past the sign-in button also requires that the Google sign-in in this browser
+must hold a live invitation link (the invitation row keeps only its SHA-256;
+the link itself exists only in the email and its queued notification payload),
+and everything past the sign-in button also requires that the Google sign-in in this browser
 session verified the exact invited district account. Before that, the page
 learns only that the link is valid and a masked address. The sign-in proves
 identity only: it grants no staff role and no session for anyone without one.

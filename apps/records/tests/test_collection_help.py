@@ -71,29 +71,29 @@ def person(email, name, title="", department="", **kwargs):
 @override_settings(**DOMAIN)
 class DirectoryTests(TestCase):
     def setUp(self):
-        person("avery.lindqvist@psd401.net", "Avery Lindqvist", "Principal", "Harbor Heights")
-        person("jordan.o@psd401.net", "Jordan Okafor", "Teacher")
-        person("casey.brandt@psd401.net", "Casey Brandt", "Coach", "Athletics")
-        person("casey.other@psd401.net", "Casey Otherton", "Custodian")
+        person("custodian.alpha@psd401.net", "Custodian Alpha", "Principal", "School A")
+        person("custodian.bravo@psd401.net", "Custodian Bravo", "Teacher")
+        person("custodian.charlie@psd401.net", "Custodian Charlie", "Coach", "Athletics")
+        person("charlie.delta@psd401.net", "Charlie Delta", "Custodian")
 
     def test_search_matches_every_word_across_name_title_and_department(self):
-        self.assertEqual([p.email for p in directory.search("avery heights")], ["avery.lindqvist@psd401.net"])
-        self.assertEqual(len(directory.search("casey")), 2)
+        self.assertEqual([p.email for p in directory.search("alpha school")], ["custodian.alpha@psd401.net"])
+        self.assertEqual(len(directory.search("charlie")), 2)
         self.assertEqual(directory.search("   "), [])
 
     def test_inactive_people_are_not_offered(self):
-        DistrictPerson.objects.filter(email="jordan.o@psd401.net").update(active=False)
-        self.assertEqual(directory.search("jordan"), [])
+        DistrictPerson.objects.filter(email="custodian.bravo@psd401.net").update(active=False)
+        self.assertEqual(directory.search("bravo"), [])
 
     def test_a_full_name_resolves_to_exactly_one_account(self):
-        resolution = directory.resolve_name("Ms. Avery Lindqvist")
+        resolution = directory.resolve_name("Ms. Custodian Alpha")
         self.assertTrue(resolution.resolved)
-        self.assertEqual(resolution.email, "avery.lindqvist@psd401.net")
+        self.assertEqual(resolution.email, "custodian.alpha@psd401.net")
 
     def test_an_ambiguous_name_is_left_for_a_person_with_candidates(self):
-        resolution = directory.resolve_name("Casey")
+        resolution = directory.resolve_name("Charlie")
         self.assertFalse(resolution.resolved)
-        self.assertEqual(set(resolution.candidates), {"casey.brandt@psd401.net", "casey.other@psd401.net"})
+        self.assertEqual(set(resolution.candidates), {"custodian.charlie@psd401.net", "charlie.delta@psd401.net"})
         self.assertEqual(resolution.as_dict()["email"], "")
 
     def test_an_address_is_used_only_inside_the_district(self):
@@ -103,8 +103,8 @@ class DirectoryTests(TestCase):
         self.assertFalse(directory.resolve_name("").resolved)
 
     def test_resolve_names_drops_repeats(self):
-        names = [r.name for r in directory.resolve_names(["Avery Lindqvist", "avery lindqvist", "", "Casey Brandt"])]
-        self.assertEqual(names, ["Avery Lindqvist", "Casey Brandt"])
+        names = [r.name for r in directory.resolve_names(["Custodian Alpha", "custodian alpha", "", "Custodian Charlie"])]
+        self.assertEqual(names, ["Custodian Alpha", "Custodian Charlie"])
 
     def test_sync_reads_google_and_retires_accounts_google_no_longer_lists(self):
         old = person("left@psd401.net", "Gone Person", source=DistrictPerson.Source.GOOGLE)
@@ -517,11 +517,11 @@ class UploadInviteTests(TestCase):
             )
 
     def test_apostrophes_and_ampersands_are_not_html_escaped(self):
-        self._invite(name="Pat O'Neil", instructions="Bus & route records from the coach's office.")
+        self._invite(name="Staff O'Example", instructions="Bus & route records from the coach's office.")
         message = self.sent[0]
         text = message.get_body(preferencelist=("plain",)).get_content()
         self.assertIn("Bus & route records from the coach's office.", text)
-        self.assertIn("Hello Pat,", text)
+        self.assertIn("Hello Staff,", text)
         self.assertNotIn("&#x27;", text)
         html = message.get_body(preferencelist=("html",)).get_content()
         self.assertIn("coach&#x27;s office", html)

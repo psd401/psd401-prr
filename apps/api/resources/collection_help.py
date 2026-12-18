@@ -32,7 +32,7 @@ def _raise(exc) -> NoReturn:
 
 
 class DistrictPersonSerializer(serializers.ModelSerializer):
-    class Meta:
+    class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
         model = DistrictPerson
         fields = ["email", "name", "title", "department"]
 
@@ -93,7 +93,7 @@ class CollectionSuggestionSerializer(serializers.ModelSerializer):
     source_label = serializers.CharField(source="get_source_display", read_only=True)
     decided_by_name = serializers.SerializerMethodField()
 
-    class Meta:
+    class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
         model = CollectionSuggestion
         fields = [
             "id", "system_name", "system_slug", "custodian_title", "custodian_email",
@@ -170,7 +170,7 @@ class UploadInviteSerializer(serializers.ModelSerializer):
     system_name = serializers.SerializerMethodField()
     expired = serializers.SerializerMethodField()
 
-    class Meta:
+    class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
         model = RecordUploadInvite
         fields = [
             "id", "email", "name", "instructions", "state", "state_label", "due_date",
