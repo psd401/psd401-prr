@@ -1,0 +1,13 @@
+# ABOUTME: Ships new audit rows off the host every 15 minutes.
+# ABOUTME: The daily app backup remains the complete, verified ledger copy.
+[Unit]
+Description=PSD401 PRR audit stream to S3 every 15 minutes (%i)
+
+[Timer]
+OnCalendar=*:0/15
+OnBootSec=10min
+Persistent=true
+Unit=prr-audit-ship@%i.service
+
+[Install]
+WantedBy=timers.target

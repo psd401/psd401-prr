@@ -15,9 +15,18 @@ def _utc_iso(value):
 class Command(BaseCommand):
     help = "Export the complete append-only audit ledger as canonical JSON Lines."
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--after-id",
+            type=int,
+            default=0,
+            help="Only rows with a larger id (the 15-minute off-host stream).",
+        )
+
     def handle(self, *args, **options):
         rows = (
-            AuditLog.objects.order_by("pk")
+            AuditLog.objects.filter(pk__gt=options["after_id"])
+            .order_by("pk")
             .values(
                 "id",
                 "at",

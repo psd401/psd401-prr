@@ -1587,14 +1587,17 @@ describe.each(environments)("psd401-prr-%s identity", (envName, config) => {
 describe.each(environments)("psd401-prr-%s backups", (envName, config) => {
   const template = templateFor(config);
 
-  test("snapshots this instance only, daily, for fourteen days", () => {
+  test("snapshots this instance only, daily for fourteen days and hourly for two", () => {
+    // The hourly schedule bounds database loss to an hour between the daily
+    // app backups; EBS snapshots are crash-consistent and PostgreSQL replays
+    // its WAL on start.
     template.hasResourceProperties("AWS::DLM::LifecyclePolicy", {
       State: "ENABLED",
       PolicyDetails: {
         ResourceTypes: ["INSTANCE"],
         TargetTags: [{ Key: "psd401-prr-backup", Value: envName }],
         Schedules: [
-          {
+          Match.objectLike({
             CopyTags: true,
             CreateRule: {
               Interval: 24,
@@ -1602,10 +1605,32 @@ describe.each(environments)("psd401-prr-%s backups", (envName, config) => {
               Times: ["09:00"],
             },
             RetainRule: { Count: 14 },
-          },
+          }),
+          Match.objectLike({
+            CopyTags: true,
+            CreateRule: { Interval: 1, IntervalUnit: "HOURS" },
+            RetainRule: { Count: 48 },
+          }),
         ],
       },
     });
+  });
+
+  test("locks every backup object against deletion for thirty days", () => {
+    template.hasResourceProperties("AWS::S3::Bucket", {
+      BucketName: `psd401-prr-backups-${envName}`,
+      ObjectLockEnabled: true,
+      ObjectLockConfiguration: {
+        ObjectLockEnabled: "Enabled",
+        Rule: { DefaultRetention: { Mode: "COMPLIANCE", Days: 30 } },
+      },
+    });
+  });
+
+  test("installs and starts the 15-minute audit stream on every deploy", () => {
+    const text = JSON.stringify(template.toJSON());
+    expect(text).toContain("prr-run-audit-ship");
+    expect(text).toContain(`systemctl enable --now prr-audit-ship@${envName}.timer`);
   });
 
   test("alarms when the daily app backup fails or stops reporting", () => {

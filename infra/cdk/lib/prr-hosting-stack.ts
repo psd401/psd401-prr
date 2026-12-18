@@ -190,6 +190,14 @@ export class PrrHostingStack extends cdk.Stack {
     const backupsBucket = new s3.Bucket(this, "BackupsBucket", {
       bucketName: `psd401-prr-backups-${config.envName}`,
       versioned: true,
+      // Ransomware with admin credentials can delete versions; Object Lock in
+      // compliance mode cannot be bypassed, even by root, for 30 days. No
+      // lifecycle rule deletes backups anyway, so this changes no retention.
+      // Enabling it on the existing bucket is an in-place update.
+      objectLockEnabled: true,
+      objectLockDefaultRetention: s3.ObjectLockRetention.compliance(
+        cdk.Duration.days(30),
+      ),
       encryption: s3.BucketEncryption.S3_MANAGED,
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
       enforceSSL: true,
@@ -1159,6 +1167,13 @@ export class PrrHostingStack extends cdk.Stack {
       'install -o root -g root -m 644 "$release/infra/aws/prr-disk-usage@.timer" /etc/systemd/system/prr-disk-usage@.timer',
       "systemctl daemon-reload",
       `systemctl enable --now prr-disk-usage@${config.envName}.timer`,
+      // Off-host audit: new ledger rows reach the write-once backups prefix
+      // every 15 minutes instead of only with the daily backup.
+      'install -o root -g root -m 755 "$release/infra/aws/run-audit-ship.sh" /usr/local/sbin/prr-run-audit-ship',
+      'install -o root -g root -m 644 "$release/infra/aws/prr-audit-ship@.service" /etc/systemd/system/prr-audit-ship@.service',
+      'install -o root -g root -m 644 "$release/infra/aws/prr-audit-ship@.timer" /etc/systemd/system/prr-audit-ship@.timer',
+      "systemctl daemon-reload",
+      `systemctl enable --now prr-audit-ship@${config.envName}.timer`,
       "run_application_backup() {",
       '  if ! /usr/bin/timeout --signal=TERM --kill-after=15s 600s systemctl --wait start prr-app-backup@prod.service; then systemctl stop prr-app-backup@prod.service >/dev/null 2>&1 || true; echo "application_backup_unavailable" >&2; return 1; fi',
       "}",
@@ -1643,7 +1658,7 @@ export class PrrHostingStack extends cdk.Stack {
     // Disaster recovery only. The compound target tag is unique to this
     // stack so the policy cannot pick up another team's instances.
     new dlm.CfnLifecyclePolicy(this, "SnapshotPolicy", {
-      description: `psd401-prr ${config.envName} daily EBS snapshots - 14 day retention - disaster recovery only not records retention`,
+      description: `psd401-prr ${config.envName} EBS snapshots - daily 14 and hourly 48 - disaster recovery only not records retention`,
       state: "ENABLED",
       executionRoleArn: snapshotRole.roleArn,
       policyDetails: {
@@ -1661,6 +1676,13 @@ export class PrrHostingStack extends cdk.Stack {
               times: ["09:00"],
             },
             retainRule: { count: 14 },
+          },
+          {
+            // Bounds database loss to an hour between daily app backups.
+            name: `psd401-prr-${config.envName}-hourly`,
+            copyTags: true,
+            createRule: { interval: 1, intervalUnit: "HOURS" },
+            retainRule: { count: 48 },
           },
         ],
       },
