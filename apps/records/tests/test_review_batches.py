@@ -15,6 +15,7 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
+from apps.api import service_tokens
 from apps.api.identity import apply_staff_roles
 from apps.api.models import StaffRole
 from apps.audit.models import AuditLog
@@ -345,17 +346,17 @@ class ApiTests(_Fixture):
         self.assertEqual(decided.json()["applied_count"], 5)
 
     def test_a_token_caller_is_handed_off_and_decides_nothing(self):
-        from rest_framework.authtoken.models import Token
+
 
         batch = create_cluster_batch(
             [i.pk for i in self._items(3)], state=R.RESPONSIVE, actor=self.reviewer,
         )
-        token = Token.objects.create(user=self.reviewer)
+        token = service_tokens.issue(user=self.reviewer)
         response = APIClient().post(
             f"/api/staff/review-batches/{batch.pk}/decide/",
             {"judgments": dict.fromkeys(batch.sample_ids, "responsive")},
             format="json",
-            HTTP_AUTHORIZATION=f"Token {token.key}",
+            HTTP_AUTHORIZATION=f"Token {token.plaintext}",
         )
         self.assertEqual(response.status_code, 403, response.content)
         self.assertEqual(response.json()["code"], "human_approval_required")

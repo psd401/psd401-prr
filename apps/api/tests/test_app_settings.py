@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 
+from apps.api import service_tokens
 from apps.api.identity import StaffRole, apply_staff_roles
 from apps.audit.models import AuditLog
 from apps.configuration import runtime
@@ -58,15 +59,15 @@ class AppSettingApiTests(TestCase):
         # The catalog marks this change human_only: an attributed personal
         # token (hosted MCP, scripts) gets the handoff, not the change, even
         # when it belongs to an Application Admin.
-        from rest_framework.authtoken.models import Token
+
 
         self.client.logout()
-        token = Token.objects.create(user=self.admin)
+        token = service_tokens.issue(user=self.admin)
         response = self.client.patch(
             "/api/staff/settings/AUTO_ACK_SAFETY_NET/",
             {"value": True, "reason": "Scripted enablement of the safety net."},
             content_type="application/json",
-            HTTP_AUTHORIZATION=f"Token {token.key}",
+            HTTP_AUTHORIZATION=f"Token {token.plaintext}",
         )
         self.assertEqual(response.status_code, 403)
         self.assertEqual(response.json()["code"], "human_approval_required")

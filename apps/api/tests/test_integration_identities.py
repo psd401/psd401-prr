@@ -10,6 +10,7 @@ from django.test import Client, TestCase, override_settings
 from django.utils.dateparse import parse_datetime
 from rest_framework.authtoken.models import Token
 
+from apps.api import service_tokens
 from apps.api.identity import StaffRole, apply_staff_roles
 from apps.api.resources.integration_identities import (
     IntegrationIdentityViewSet,
@@ -57,13 +58,13 @@ class IntegrationIdentityConsoleTests(TestCase):
             "mcp-reader",
             permission("records", "read_staff_api"),
         )
-        reader_token = Token.objects.create(user=reader)
+        reader_token = service_tokens.issue(user=reader)
         broadened_reader = self.service_user(
             "mcp-reader-broadened",
             permission("records", "read_staff_api"),
             permission("correspondence", "deliver_outbound_correspondence"),
         )
-        broadened_token = Token.objects.create(user=broadened_reader)
+        broadened_token = service_tokens.issue(user=broadened_reader)
 
         response = self.client.get(self.endpoint)
 
@@ -227,10 +228,10 @@ class IntegrationIdentityConsoleTests(TestCase):
         self.client.logout()
         for user in token_callers:
             with self.subTest(username=user.username):
-                token = Token.objects.create(user=user)
+                token = service_tokens.issue(user=user)
                 response = self.client.get(
                     self.endpoint,
-                    **self.auth(token.key),
+                    **self.auth(token.plaintext),
                 )
                 self.assertEqual(response.status_code, 403)
                 self.assertEqual(

@@ -8,24 +8,26 @@ from django.core.management import call_command
 from django.test import TestCase
 from rest_framework.authtoken.models import Token
 
+from apps.api import service_tokens
+
 
 class TokenAuthenticationTests(TestCase):
     def setUp(self):
         self.staff = get_user_model().objects.create_user(
             "agent", "agent@psd401.net", "pw", is_staff=True)
-        self.staff_token = Token.objects.create(user=self.staff)
+        self.staff_token = service_tokens.issue(user=self.staff)
         self.civilian = get_user_model().objects.create_user(
             "agent-civilian", "agent-civilian@example.com", "pw", is_staff=False)
-        self.civilian_token = Token.objects.create(user=self.civilian)
+        self.civilian_token = service_tokens.issue(user=self.civilian)
 
     def test_valid_staff_token_grants_access(self):
         r = self.client.get("/api/staff/requests/",
-                            HTTP_AUTHORIZATION=f"Token {self.staff_token.key}")
+                            HTTP_AUTHORIZATION=f"Token {self.staff_token.plaintext}")
         self.assertEqual(r.status_code, 200)
 
     def test_non_staff_token_forbidden(self):
         r = self.client.get("/api/staff/requests/",
-                            HTTP_AUTHORIZATION=f"Token {self.civilian_token.key}")
+                            HTTP_AUTHORIZATION=f"Token {self.civilian_token.plaintext}")
         self.assertEqual(r.status_code, 403)
 
     def test_no_credentials_rejected(self):
@@ -44,8 +46,8 @@ class ReadOnlyMcpTokenTests(TestCase):
                 codename="read_staff_api",
             )
         )
-        self.token = Token.objects.create(user=self.agent)
-        self.auth = {"HTTP_AUTHORIZATION": f"Token {self.token.key}"}
+        self.token = service_tokens.issue(user=self.agent)
+        self.auth = {"HTTP_AUTHORIZATION": f"Token {self.token.plaintext}"}
 
     def test_scoped_mcp_token_can_read_staff_resources(self):
         response = self.client.get("/api/staff/requests/", **self.auth)
@@ -91,14 +93,16 @@ class ReadOnlyMcpTokenTests(TestCase):
         self.assertFalse(user.is_staff)
         self.assertFalse(user.has_usable_password())
         self.assertTrue(user.has_perm("records.read_staff_api"))
-        self.assertIn(token.key, output.getvalue())
+        printed = output.getvalue().strip().splitlines()[-1]
+        self.assertNotIn(token.key, output.getvalue())
+        self.assertEqual(token.key, service_tokens.digest(printed))
 
 
 class OpenApiDocsTests(TestCase):
     def setUp(self):
         self.staff = get_user_model().objects.create_user(
             "docs-agent", "docs-agent@psd401.net", "pw", is_staff=True)
-        self.token = Token.objects.create(user=self.staff)
+        self.token = service_tokens.issue(user=self.staff)
 
     def test_swagger_ui_anonymous_rejected(self):
         r = self.client.get("/api/docs/")
@@ -106,7 +110,7 @@ class OpenApiDocsTests(TestCase):
 
     def test_swagger_ui_staff_token_accepted(self):
         r = self.client.get("/api/docs/",
-                            HTTP_AUTHORIZATION=f"Token {self.token.key}")
+                            HTTP_AUTHORIZATION=f"Token {self.token.plaintext}")
         self.assertEqual(r.status_code, 200)
 
     def test_redoc_anonymous_rejected(self):
@@ -115,12 +119,12 @@ class OpenApiDocsTests(TestCase):
 
     def test_redoc_staff_token_accepted(self):
         r = self.client.get("/api/redoc/",
-                            HTTP_AUTHORIZATION=f"Token {self.token.key}")
+                            HTTP_AUTHORIZATION=f"Token {self.token.plaintext}")
         self.assertEqual(r.status_code, 200)
 
     def test_schema_with_token_returns_openapi_document(self):
         r = self.client.get("/api/schema/",
-                            HTTP_AUTHORIZATION=f"Token {self.token.key}",
+                            HTTP_AUTHORIZATION=f"Token {self.token.plaintext}",
                             HTTP_ACCEPT="application/json")
         self.assertEqual(r.status_code, 200)
         payload = r.json()

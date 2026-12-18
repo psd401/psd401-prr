@@ -13,9 +13,9 @@ from django.core.exceptions import SuspiciousOperation
 from django.test import RequestFactory, TestCase, override_settings
 from django.utils import timezone
 from rest_framework import serializers
-from rest_framework.authtoken.models import Token
 from rest_framework.exceptions import PermissionDenied
 
+from apps.api import service_tokens
 from apps.api.identity import (
     GoogleDirectoryUnavailable,
     GoogleGroupDirectory,
@@ -573,11 +573,11 @@ class StaffTokenRevalidationTests(TestCase):
             last_group_check_at=timezone.now() - timedelta(minutes=5),
         )
         apply_staff_roles(user, {StaffRole.LIAISON})
-        token = Token.objects.create(user=user)
+        token = service_tokens.issue(user=user)
 
         response = self.client.get(
             "/api/staff/collection-tasks/",
-            HTTP_AUTHORIZATION=f"Token {token.key}",
+            HTTP_AUTHORIZATION=f"Token {token.plaintext}",
         )
 
         self.assertEqual(response.status_code, 403)

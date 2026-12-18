@@ -17,6 +17,7 @@ from rest_framework.exceptions import AuthenticationFailed
 
 from apps.configuration import runtime
 
+from . import service_tokens
 from .models import PersonalAccessToken
 
 PERSONAL_TOKEN_MARKER = "prr_pat_"
@@ -132,4 +133,38 @@ class PersonalAccessTokenAuthenticationScheme(OpenApiAuthenticationExtension):
             "in": "header",
             "name": "Authorization",
             "description": "Personal token using `Token prr_pat_…`.",
+        }
+
+
+class HashedServiceTokenAuthentication(TokenAuthentication):
+    """Authenticate an integration token by its digest and enforce its age."""
+
+    def authenticate_credentials(self, key):
+        model = self.get_model()
+        token = (
+            model.objects.select_related("user")
+            .filter(key=service_tokens.digest(key))
+            .first()
+        )
+        if token is None or not token.user.is_active:
+            _authentication_failure("invalid_token", "The token is invalid.")
+        expiry = service_tokens.expires_at(token.created)
+        if expiry is not None and expiry <= timezone.now():
+            _authentication_failure(
+                "token_expired",
+                "The integration token has expired. Rotate it in Settings.",
+            )
+        return token.user, token
+
+
+class HashedServiceTokenAuthenticationScheme(OpenApiAuthenticationExtension):
+    target_class = "apps.api.authentication.HashedServiceTokenAuthentication"
+    name = "tokenAuth"
+
+    def get_security_definition(self, auto_schema):
+        return {
+            "type": "apiKey",
+            "in": "header",
+            "name": "Authorization",
+            "description": "Integration token using `Token prr_svc_…`.",
         }

@@ -8,8 +8,8 @@ from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
 from django.utils import timezone
-from rest_framework.authtoken.models import Token
 
+from apps.api import service_tokens
 from apps.api.identity import apply_staff_roles
 from apps.api.models import StaffRole
 from apps.audit.models import AuditLog
@@ -96,8 +96,8 @@ class CorrespondenceApiTestCase(TestCase):
         self.client.force_login(user or self.officer)
 
     def token_headers(self, user):
-        token = Token.objects.create(user=user)
-        return {"HTTP_AUTHORIZATION": f"Token {token.key}"}
+        token = service_tokens.issue(user=user)
+        return {"HTTP_AUTHORIZATION": f"Token {token.plaintext}"}
 
     def general_draft(self, *, actor=None, prr=None):
         return services.create_authored_draft(

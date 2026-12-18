@@ -7,8 +7,8 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
 from django.utils import timezone
-from rest_framework.authtoken.models import Token
 
+from apps.api import service_tokens
 from apps.api.identity import apply_staff_roles
 from apps.api.models import StaffRole
 from apps.audit.models import AuditLog
@@ -351,7 +351,7 @@ class EmailIntakeRedirectTests(TestCase):
                 self.assertEqual(self.source.status, RequestStatus.RECEIVED)
 
     def test_a_token_caller_gets_the_human_handoff_instead(self):
-        token = Token.objects.create(user=self.officer)
+        token = service_tokens.issue(user=self.officer)
         self.client.logout()
 
         response = self.client.post(
@@ -365,7 +365,7 @@ class EmailIntakeRedirectTests(TestCase):
                 "expected_version": 1,
             },
             content_type="application/json",
-            HTTP_AUTHORIZATION=f"Token {token.key}",
+            HTTP_AUTHORIZATION=f"Token {token.plaintext}",
         )
 
         self.assertEqual(response.status_code, 403)

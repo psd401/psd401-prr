@@ -10,9 +10,9 @@ import hashlib
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.utils import timezone
-from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
+from apps.api import service_tokens
 from apps.api.identity import apply_staff_roles
 from apps.api.models import StaffRole
 from apps.audit.models import AuditLog
@@ -265,9 +265,9 @@ class BulkReviewByFilterTests(TestCase):
     def test_a_token_caller_is_handed_off_for_a_filter_decision(self):
         self._item(1)
         preview = self._preview()
-        token = Token.objects.create(user=self.reviewer)
+        token = service_tokens.issue(user=self.reviewer)
         self.api.force_authenticate(None)
-        self.api.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        self.api.credentials(HTTP_AUTHORIZATION=f"Token {token.plaintext}")
 
         response = self._confirm(preview)
 

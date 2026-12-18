@@ -20,6 +20,7 @@ from apps.audit.models import audit
 from apps.configuration import runtime
 
 from .authentication import (
+    HashedServiceTokenAuthentication,
     PersonalAccessTokenAuthentication,
     StaffSessionAuthentication,
 )
@@ -143,7 +144,7 @@ class PersonalAccessTokenLifecycleView(APIView):
     authentication_classes = [
         StaffSessionAuthentication,
         PersonalAccessTokenAuthentication,
-        TokenAuthentication,
+        HashedServiceTokenAuthentication,
     ]
     permission_classes = [PersonalAccessTokenPermission]
 

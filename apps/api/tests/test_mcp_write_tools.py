@@ -112,7 +112,7 @@ class MCPWriteToolAcceptanceTests(TransactionTestCase):
             "mcp_readonly",
             "mcp-write-shared-readonly",
         )
-        self.shared_readonly_token = provisioned.token.key
+        self.shared_readonly_token = provisioned.plaintext
 
     async def call_tools(self, token, calls, *, authorization_scheme="Token"):
         application = create_application()
