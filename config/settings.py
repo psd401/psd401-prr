@@ -396,7 +396,7 @@ PRR_TEST_FIXTURE_SEED_ENABLED = False
 # instance has DEBUG false and never reaches it, which is what keeps Google
 # sign-in the deployed default. The Django admin follows the password rule
 # (local mode on a development deployment), so it needs no switch of its own.
-if DEBUG:  # noqa: SIM102 - the settings test reads seeds under a bare `if DEBUG:`
+if DEBUG:  # noqa: SIM102
     if not os.environ.get("PRR_AUTH_MODE"):
         PRR_AUTH_MODE = "local"
 

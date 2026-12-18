@@ -11,8 +11,10 @@ break-glass under standard 08, and runs this.
 It changes exactly one sign-in setting, through ``services.set_value`` or
 ``services.set_secret``: the same history row, audit row, authority check and
 lockout rule as the Settings page. The change is attributed to ``--operator``,
-who must be an active Application Admin. A secret is read from stdin, so it
-never appears in the shell history or the process list.
+who must be an active Application Admin. That name is typed by the operator;
+the AWS session log (who opened the SSM session) is the identity of record,
+and the break-glass issue ties the two together. A secret is read from stdin,
+so it never appears in the shell history or the process list.
 """
 
 import sys
@@ -66,6 +68,10 @@ class Command(BaseCommand):
             )
         if is_secret:
             value = (options.get("stdin") or sys.stdin).readline().strip()
+            if not value:
+                raise CommandError(
+                    "No secret was read from stdin; nothing was changed."
+                )
         else:
             if options["value"] is None:
                 raise CommandError("--value is required.")

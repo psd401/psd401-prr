@@ -82,6 +82,13 @@ class Command(BaseCommand):
                 pending[spec.key] = bootstrap_value(spec, strict=True)
             except ValueError as exc:
                 refused.append(str(exc))
+        production_refusal = signin.production_mode_blocker(
+            lambda key: pending.get(key)
+        )
+        if production_refusal:
+            # Never preserved: production in local mode is a site nobody can
+            # sign in to (standard 19 rule 1 refuses the password door).
+            refused.append(f"PRR_AUTH_MODE: {production_refusal}")
         if refused:
             raise CommandError(
                 "Deployed setting values the registry refuses; fix them in "

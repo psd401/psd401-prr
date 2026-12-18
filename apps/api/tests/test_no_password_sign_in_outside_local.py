@@ -122,6 +122,17 @@ class ProductionRefusesLocalModeTests(TestCase):
 
     @GOOGLE
     @override_settings(PRR_DEPLOYMENT_MODE="production")
+    def test_local_mode_is_refused_even_while_google_is_broken(self):
+        """The lockout rule waives itself when sign-in is already broken (no
+        client secret here); the production rule never does."""
+        with self.assertRaises(ValidationError):
+            services.set_value(
+                "PRR_AUTH_MODE", "local", actor=self.admin, reason=REASON
+            )
+        self.assertEqual(runtime.get_uncached("PRR_AUTH_MODE"), "google")
+
+    @GOOGLE
+    @override_settings(PRR_DEPLOYMENT_MODE="production")
     def test_switching_production_to_local_sign_in_is_refused(self):
         with self.assertRaises(ValidationError) as raised:
             services.set_value(
@@ -129,6 +140,28 @@ class ProductionRefusesLocalModeTests(TestCase):
             )
         self.assertIn("production", " ".join(raised.exception.messages))
         self.assertEqual(runtime.get_uncached("PRR_AUTH_MODE"), "google")
+
+
+class ProductionImportRefusesLocalModeTests(TestCase):
+    """The deploy-time import is the other way a value reaches the store."""
+
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+    @override_settings(PRR_AUTH_MODE="local", PRR_DEPLOYMENT_MODE="production")
+    def test_the_import_refuses_local_mode_on_production(self):
+        with self.assertRaises(CommandError) as raised:
+            call_command("import_environment_settings", verbosity=0)
+
+        self.assertIn("PRR_AUTH_MODE", str(raised.exception))
+        self.assertFalse(AppSetting.objects.exists())
+
+    @override_settings(PRR_AUTH_MODE="local", PRR_DEPLOYMENT_MODE="development")
+    def test_a_developer_machine_imports_local_mode(self):
+        call_command("import_environment_settings", verbosity=0)
+
+        self.assertEqual(runtime.get_uncached("PRR_AUTH_MODE"), "local")
 
 
 class StaleSwitchRowsTests(TestCase):
@@ -145,6 +178,32 @@ class StaleSwitchRowsTests(TestCase):
         self.assertEqual(
             set(AppSetting.objects.values_list("key", flat=True)), {"PRR_AUTH_MODE"}
         )
+
+    @override_settings(PRR_DEPLOYMENT_MODE="production")
+    def test_a_stored_local_mode_on_production_becomes_google_on_the_record(self):
+        AppSetting.objects.create(key="PRR_AUTH_MODE", value="local")
+        migration = importlib.import_module(
+            "apps.configuration.migrations.0004_retire_break_glass_switches"
+        )
+
+        migration.drop_retired_switches(django_apps, None)
+
+        self.assertEqual(AppSetting.objects.get(key="PRR_AUTH_MODE").value, "google")
+        change = AppSettingChange.objects.get(key="PRR_AUTH_MODE")
+        self.assertEqual((change.old_value, change.new_value), ("local", "google"))
+        self.assertIn("standard 19", change.reason)
+
+    @override_settings(PRR_DEPLOYMENT_MODE="development")
+    def test_a_developer_machine_keeps_its_stored_local_mode(self):
+        AppSetting.objects.create(key="PRR_AUTH_MODE", value="local")
+        migration = importlib.import_module(
+            "apps.configuration.migrations.0004_retire_break_glass_switches"
+        )
+
+        migration.drop_retired_switches(django_apps, None)
+
+        self.assertEqual(AppSetting.objects.get(key="PRR_AUTH_MODE").value, "local")
+        self.assertFalse(AppSettingChange.objects.exists())
 
 
 @GOOGLE
@@ -187,9 +246,24 @@ class RecoverSignInSettingTests(TestCase):
             stdout=io.StringIO(),
         )
 
-        self.assertTrue(
-            services._secret_resolver()("PRR_GOOGLE_OIDC_CLIENT_SECRET")
+        self.assertEqual(
+            runtime.get_secret("PRR_GOOGLE_OIDC_CLIENT_SECRET"),
+            "GOCSPX-restored-secret",
         )
+
+    def test_an_empty_secret_is_refused_rather_than_clearing_it(self):
+        with self.assertRaises(CommandError):
+            call_command(
+                "recover_sign_in_setting",
+                "PRR_GOOGLE_OIDC_CLIENT_SECRET",
+                "--secret-from-stdin",
+                "--operator",
+                "app-admin",
+                "--reason",
+                REASON,
+                stdin=io.StringIO("\n"),
+            )
+        self.assertFalse(AppSettingChange.objects.exists())
 
     def test_only_sign_in_settings_can_be_recovered(self):
         with self.assertRaises(CommandError):

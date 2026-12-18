@@ -478,6 +478,9 @@ def _assigned_names(tree):
 def _debug_only_assigned_names(tree):
     """Names assigned only under ``if DEBUG:``, never at module level.
 
+    It reads a bare ``if DEBUG:`` only, which is why ``config/settings.py``
+    keeps that block un-collapsed (``noqa: SIM102``).
+
     The distinction is the whole point of the Phase C exception: a
     development seed is invisible to a deployed instance, and a module-level
     assignment is not.
