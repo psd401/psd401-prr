@@ -1,8 +1,9 @@
-# The application release (docs/aws-deploy.md, "Deploy"). CI zips the merged
-# commit (git archive, without infra/cdk and infra/terraform), this uploads it,
-# and the association's command fetches it on the host, builds the image,
-# backs up, migrates, swaps containers and rolls back on failure. Changing the
-# command re-runs the association, and Terraform waits for it to succeed.
+# The application release (docs/aws-deploy.md, "The release pull"). CI zips
+# the merged commit (git archive, without infra/cdk and infra/terraform), this
+# uploads it and then points current.json at it. The host's timer
+# (infra/aws/run-release-pull.sh) checks the zip's SHA-256, runs the release's
+# own infra/aws/prr-release.sh, and writes status/<request>.json, which the
+# merge's workflow waits for. Nothing here reaches into the host.
 
 resource "aws_s3_bucket" "releases" {
   #checkov:skip=CKV_AWS_144:Release zips are rebuilt from git; a second-Region copy adds nothing
@@ -44,22 +45,56 @@ resource "aws_s3_bucket_ownership_controls" "releases" {
 }
 
 # A rollback goes to a release still on the host (/srv/prr/cdk-releases), so
-# a zip is needed only until its deploy has run.
+# a zip, and its result, is needed only until its deploy has run. The pointer
+# stays: only its old versions expire.
 resource "aws_s3_bucket_lifecycle_configuration" "releases" {
   bucket = aws_s3_bucket.releases.id
 
   rule {
-    id     = "expire-old-releases"
+    id     = "abort-incomplete-uploads"
     status = "Enabled"
     filter {}
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 1
+    }
+  }
+
+  rule {
+    id     = "expire-old-releases"
+    status = "Enabled"
+    filter {
+      prefix = "releases/"
+    }
     expiration {
       days = 90
     }
     noncurrent_version_expiration {
       noncurrent_days = 7
     }
-    abort_incomplete_multipart_upload {
-      days_after_initiation = 1
+  }
+
+  rule {
+    id     = "expire-old-status"
+    status = "Enabled"
+    filter {
+      prefix = "status/"
+    }
+    expiration {
+      days = 90
+    }
+    noncurrent_version_expiration {
+      noncurrent_days = 7
+    }
+  }
+
+  rule {
+    id     = "expire-old-pointers"
+    status = "Enabled"
+    filter {
+      prefix = "current.json"
+    }
+    noncurrent_version_expiration {
+      noncurrent_days = 7
     }
   }
 }
@@ -98,4 +133,25 @@ resource "aws_s3_object" "release" {
   content_type = "application/zip"
 
   depends_on = [aws_s3_bucket_public_access_block.releases]
+}
+
+# Written after the zip, so the host never reads a pointer to a missing
+# release. Every field is one the host checks before it uses it.
+locals {
+  release_pointer = jsonencode({
+    request_id           = var.release_request
+    release_id           = var.release_id
+    key                  = local.release_key
+    sha256               = filesha256(var.release_archive)
+    bedrock_profile_arns = join(",", [for m in var.advisory_models : "${m}=${aws_bedrock_inference_profile.advisory[m].arn}"])
+  })
+}
+
+resource "aws_s3_object" "pointer" {
+  bucket       = aws_s3_bucket.releases.id
+  key          = "current.json"
+  content      = local.release_pointer
+  content_type = "application/json"
+
+  depends_on = [aws_s3_object.release]
 }

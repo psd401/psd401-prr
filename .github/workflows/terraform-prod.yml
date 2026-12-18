@@ -59,6 +59,7 @@ jobs:
       pull-requests: write
     outputs:
       changes: ${{ steps.plan.outputs.changes }}
+      release_request: ${{ steps.release.outputs.request }}
     defaults:
       run:
         working-directory: infra/terraform/envs/prod
@@ -77,14 +78,19 @@ jobs:
       # standard 08 CI order: build artifacts, then plan. The release is the
       # commit's tracked files, without the infrastructure code the host
       # never uses (infra/aws stays: the host installs its units from it).
+      # Each run is one release request: the host deploys a request once, and
+      # a re-run of this workflow is a new request.
       - name: Build the release archive
+        id: release
         working-directory: ${{ github.workspace }}
         run: |
           git archive --format=zip -o "$RUNNER_TEMP/release.zip" HEAD -- . ':(exclude)infra/cdk' ':(exclude)infra/terraform'
           {
             echo "TF_VAR_release_id=$(git rev-parse HEAD)"
             echo "TF_VAR_release_archive=$RUNNER_TEMP/release.zip"
+            echo "TF_VAR_release_request=${{ github.run_id }}-${{ github.run_attempt }}"
           } >> "$GITHUB_ENV"
+          echo "request=${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
 
       - name: Assume the plan role
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739  # v6.3.3
@@ -215,7 +221,8 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.plan.outputs.changes == 'true'
     runs-on: ubuntu-latest
     environment: prod
-    timeout-minutes: 60
+    # The apply, then up to 60 minutes for the host's release.
+    timeout-minutes: 80
     # One apply against the one state at a time, never cancelled halfway.
     concurrency:
       group: terraform-psd401-prr-prod-apply
@@ -287,3 +294,26 @@ jobs:
         run: |
           terraform init -lockfile=readonly
           terraform apply -no-color "$RUNNER_TEMP/tfplan"
+
+      # The apply wrote the release and pointed current.json at it; the host's
+      # timer deploys it and reports status/<request>.json (docs/aws-deploy.md,
+      # "The release pull"). A release that fails, or never reports, fails
+      # this job. The host's own script has rolled back by then.
+      - name: Wait for the host's release result
+        env:
+          RELEASE_REQUEST: ${{ needs.plan.outputs.release_request }}
+          RELEASE_BUCKET: psd401-prr-releases-prod
+        run: |
+          deadline=$((SECONDS + 3600))
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            if aws s3api get-object --bucket "$RELEASE_BUCKET" --key "status/${RELEASE_REQUEST}.json" "$RUNNER_TEMP/status.json" >/dev/null 2>&1; then
+              cat "$RUNNER_TEMP/status.json"
+              result="$(jq -r .result "$RUNNER_TEMP/status.json")"
+              if [ "$result" = "succeeded" ]; then exit 0; fi
+              echo "::error::The host reported release request ${RELEASE_REQUEST} as ${result}; see journalctl -u prr-release-pull@prod on the host."
+              exit 1
+            fi
+            sleep 20
+          done
+          echo "::error::No result for release request ${RELEASE_REQUEST} after 60 minutes; see journalctl -u prr-release-pull@prod on the host."
+          exit 1

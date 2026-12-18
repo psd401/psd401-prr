@@ -97,3 +97,8 @@ variable "release_archive" {
   description = "Path to the release zip CI built with git archive. CI sets TF_VAR_release_archive."
   type        = string
 }
+
+variable "release_request" {
+  description = "This release request's id, <run id>-<run attempt>. CI sets TF_VAR_release_request."
+  type        = string
+}

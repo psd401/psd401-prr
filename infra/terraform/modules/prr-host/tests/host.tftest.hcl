@@ -30,6 +30,7 @@ variables {
   host_ami                  = "ami-0ac74609c6396bed3"
   release_id                = "0123456789abcdef0123456789abcdef01234567"
   release_archive           = "tests/fixtures/release.zip"
+  release_request           = "123456789-1"
   advisory_models = [
     "us.amazon.nova-2-lite-v1:0",
     "us.anthropic.claude-opus-5-5",
@@ -114,10 +115,10 @@ run "names_match_what_cdk_built" {
   }
 }
 
-run "release_command" {
+run "release_pointer" {
   command = plan
 
-  # The profile ARNs are known at plan here, so the rendered command is too.
+  # The profile ARNs are known at plan here, so the pointer is too.
   override_resource {
     target          = aws_bedrock_inference_profile.advisory
     override_during = plan
@@ -129,21 +130,29 @@ run "release_command" {
     error_message = "Each release is stored under its commit SHA."
   }
   assert {
-    condition     = strcontains(local.release_command, "release=/srv/prr/cdk-releases/0123456789abcdef0123456789abcdef01234567\n")
-    error_message = "The host keeps each release under its commit SHA, where rollback finds it."
+    condition     = aws_s3_object.pointer.key == "current.json" && aws_s3_bucket.releases.bucket == "psd401-prr-releases-prod"
+    error_message = "The host reads current.json in the releases bucket (infra/aws/run-release-pull.sh)."
   }
   assert {
-    condition     = strcontains(local.release_command, "asset_bucket=psd401-prr-releases-prod\nasset_key=releases/0123456789abcdef0123456789abcdef01234567.zip\n")
-    error_message = "The command fetches this release from the releases bucket."
+    condition = jsondecode(local.release_pointer) == {
+      request_id           = "123456789-1"
+      release_id           = "0123456789abcdef0123456789abcdef01234567"
+      key                  = "releases/0123456789abcdef0123456789abcdef01234567.zip"
+      sha256               = filesha256("tests/fixtures/release.zip")
+      bedrock_profile_arns = "us.amazon.nova-2-lite-v1:0=arn:aws:bedrock:us-west-2:338414773271:application-inference-profile/mockprofile,us.anthropic.claude-opus-5-5=arn:aws:bedrock:us-west-2:338414773271:application-inference-profile/mockprofile,us.openai.gpt-6.1-terra=arn:aws:bedrock:us-west-2:338414773271:application-inference-profile/mockprofile"
+    }
+    error_message = "The pointer carries exactly the five fields the host checks."
   }
-  assert {
-    condition     = !strcontains(local.release_command, "cdk-hnb659fds")
-    error_message = "Nothing may fetch from CDK's asset bucket, which the instance boundary denies."
+}
+
+run "release_request_is_a_run_id" {
+  command = plan
+
+  variables {
+    release_request = "1; reboot"
   }
-  assert {
-    condition     = aws_ssm_association.application.parameters.executionTimeout == "3300" && aws_ssm_association.application.wait_for_success_timeout_seconds == 3600
-    error_message = "The command stops before Terraform's wait does."
-  }
+
+  expect_failures = [var.release_request]
 }
 
 run "release_id_is_a_full_sha" {

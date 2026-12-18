@@ -20,4 +20,5 @@ module "prr" {
   host_ami                  = var.host_ami
   release_id                = var.release_id
   release_archive           = var.release_archive
+  release_request           = var.release_request
 }

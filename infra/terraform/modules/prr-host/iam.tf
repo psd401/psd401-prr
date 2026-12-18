@@ -169,10 +169,16 @@ data "aws_iam_policy_document" "runtime" {
       values   = ["PSD401/PRR"]
     }
   }
-  # The release zip the deploy association downloads (release.tf).
+  # The release pull (release.tf, infra/aws/run-release-pull.sh): the
+  # pointer and the zips it reads, and the result it reports. Nothing else in
+  # the releases bucket.
   statement {
     actions   = ["s3:GetObject"]
-    resources = ["${aws_s3_bucket.releases.arn}/releases/*"]
+    resources = ["${aws_s3_bucket.releases.arn}/current.json", "${aws_s3_bucket.releases.arn}/releases/*"]
+  }
+  statement {
+    actions   = ["s3:PutObject"]
+    resources = ["${aws_s3_bucket.releases.arn}/status/*"]
   }
 }
 
