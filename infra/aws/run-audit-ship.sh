@@ -41,8 +41,19 @@ fi
 work=$(mktemp -d "$state_dir/.audit-stream.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 docker --host unix:///var/run/docker.sock exec "$web_container" \
-  python manage.py export_audit_log --after-id "$after_id" --settle-seconds 300 >"$work/rows.jsonl"
+  python manage.py export_audit_log --after-id "$after_id" --settle-seconds 300 \
+  >"$work/rows.jsonl" 2>"$work/export.err"
+lag=$(sed -n 's/.*audit-stream-lag-seconds=\([0-9][0-9]*\).*/\1/p' "$work/export.err" | tail -n 1)
+publish_lag() {
+  # Rows are held back while a write transaction is open; the alarm fires if
+  # this stays over an hour or stops arriving.
+  aws cloudwatch put-metric-data \
+    --namespace PSD401/PRR \
+    --metric-data "MetricName=AuditStreamLagSeconds,Dimensions=[{Name=Environment,Value=${environment}}],Value=${lag:-0},Unit=Seconds" \
+    --no-cli-pager >/dev/null || echo "could not publish audit stream lag" >&2
+}
 if [ ! -s "$work/rows.jsonl" ]; then
+  publish_lag
   exit 0
 fi
 last_id=$(tail -n 1 "$work/rows.jsonl" | sed -n 's/.*"id":\([0-9][0-9]*\).*/\1/p')
@@ -66,3 +77,4 @@ aws s3api put-object \
   --no-cli-pager >/dev/null
 printf '%s\n' "$last_id" >"$work/cursor"
 mv -f "$work/cursor" "$cursor_file"
+publish_lag

@@ -169,3 +169,15 @@ class PostQuantumRuntimeCheckTests(SimpleTestCase):
     def test_the_app_image_is_on_a_base_that_ships_openssl_3_5(self):
         dockerfile = (Path(settings.BASE_DIR) / "Dockerfile").read_text()
         self.assertIn("FROM python:3.12-slim-trixie", dockerfile)
+
+
+class ConverterRunsOneJobAtATimeTests(SimpleTestCase):
+    """Every job runs as the same uid, so two jobs in flight could read each
+    other's inputs if one were exploited. One job at a time removes that."""
+
+    def test_the_deployed_converter_and_the_server_default_run_one_job(self):
+        compose = yaml.safe_load((ROOT / "docker-compose.deploy.yml").read_text())
+        env = compose["services"]["converter"]["environment"]
+        self.assertEqual(str(env["CONVERTER_MAX_JOBS"]), "1")
+        server = (ROOT / "docker/converter/server.py").read_text()
+        self.assertIn('os.environ.get("CONVERTER_MAX_JOBS", "1")', server)

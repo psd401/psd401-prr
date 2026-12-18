@@ -1790,8 +1790,33 @@ export class PrrHostingStack extends cdk.Stack {
           "at a monthly charge and another key policy to maintain.",
       },
     ]);
+    // The audit stream holds back rows while a write transaction is open, so
+    // it reports how far behind it is; an hour behind, or silence for an
+    // hour, means the off-host copy is no longer minutes old.
+    const auditStreamAlarm = new cloudwatch.Alarm(this, "AuditStreamLagAlarm", {
+      alarmName: `psd401-prr-${config.envName}-audit-stream-behind`,
+      alarmDescription:
+        "The 15-minute off-host audit stream is over an hour behind or has stopped reporting.",
+      metric: new cloudwatch.Metric({
+        namespace: "PSD401/PRR",
+        metricName: "AuditStreamLagSeconds",
+        dimensionsMap: { Environment: config.envName },
+        period: cdk.Duration.minutes(30),
+        statistic: "Maximum",
+      }),
+      threshold: 3600,
+      evaluationPeriods: 2,
+      comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
+      treatMissingData: cloudwatch.TreatMissingData.BREACHING,
+    });
+
     const alarmAction = new cloudwatchActions.SnsAction(alarmTopic);
-    for (const alarm of [appBackupAlarm, rootDiskAlarm, gmailInboundPollAlarm]) {
+    for (const alarm of [
+      appBackupAlarm,
+      rootDiskAlarm,
+      gmailInboundPollAlarm,
+      auditStreamAlarm,
+    ]) {
       alarm.addAlarmAction(alarmAction);
       alarm.addOkAction(alarmAction);
     }

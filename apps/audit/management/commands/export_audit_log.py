@@ -82,8 +82,10 @@ class Command(BaseCommand):
             open_since = oldest_open_write_start()
             if open_since is not None:
                 cutoff = min(cutoff, open_since - OPEN_TRANSACTION_MARGIN)
+        held_since = None
         for row in rows:
             if cutoff is not None and row["at"] >= cutoff:
+                held_since = row["at"]
                 break
             row["at"] = _utc_iso(row["at"])
             payload = json.dumps(
@@ -93,3 +95,10 @@ class Command(BaseCommand):
                 sort_keys=True,
             )
             self.stdout.write(payload)
+        if options["settle_seconds"] > 0:
+            # How long the oldest row still held back has waited; the ship job
+            # publishes it so a stream stuck behind an open transaction alarms.
+            lag = 0
+            if held_since is not None:
+                lag = max(0, int((timezone.now() - held_since).total_seconds()))
+            self.stderr.write(f"audit-stream-lag-seconds={lag}")

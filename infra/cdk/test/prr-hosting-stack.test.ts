@@ -1627,6 +1627,18 @@ describe.each(environments)("psd401-prr-%s backups", (envName, config) => {
     });
   });
 
+  test("alarms when the audit stream falls an hour behind or stops reporting", () => {
+    template.hasResourceProperties("AWS::CloudWatch::Alarm", {
+      AlarmName: `psd401-prr-${envName}-audit-stream-behind`,
+      MetricName: "AuditStreamLagSeconds",
+      Namespace: "PSD401/PRR",
+      Threshold: 3600,
+      ComparisonOperator: "GreaterThanThreshold",
+      TreatMissingData: "breaching",
+      AlarmActions: Match.anyValue(),
+    });
+  });
+
   test("installs and starts the 15-minute audit stream on every deploy", () => {
     const text = JSON.stringify(template.toJSON());
     expect(text).toContain("prr-run-audit-ship");
@@ -1672,7 +1684,7 @@ describe.each(environments)("psd401-prr-%s backups", (envName, config) => {
   });
 
   test("alarms when inbound Gmail polling fails or stops reporting", () => {
-    template.resourceCountIs("AWS::CloudWatch::Alarm", 3);
+    template.resourceCountIs("AWS::CloudWatch::Alarm", 4);
     template.hasResourceProperties("AWS::CloudWatch::Alarm", {
       AlarmName: `psd401-prr-${envName}-gmail-inbound-missing-or-failed`,
       ComparisonOperator: "LessThanThreshold",
@@ -1720,7 +1732,7 @@ describe.each(environments)("psd401-prr-%s backups", (envName, config) => {
     });
 
     const alarms = Object.values(template.findResources("AWS::CloudWatch::Alarm"));
-    expect(alarms).toHaveLength(3);
+    expect(alarms).toHaveLength(4);
     for (const alarm of alarms) {
       expect(alarm.Properties.AlarmActions).toEqual([{ Ref: topicId }]);
       expect(alarm.Properties.OKActions).toEqual([{ Ref: topicId }]);

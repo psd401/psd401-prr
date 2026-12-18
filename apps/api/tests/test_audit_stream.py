@@ -102,6 +102,38 @@ class IncrementalExportTests(TestCase):
 
         self.assertIsNone(oldest_open_write_start())
 
+    def test_the_export_reports_how_far_behind_it_is(self):
+        with _written_minutes_ago(30):
+            audit("test.old", target="a")
+        with _written_minutes_ago(10):
+            audit("test.held", target="b")
+        err = StringIO()
+
+        with patch(
+            "apps.audit.management.commands.export_audit_log.oldest_open_write_start",
+            return_value=timezone.now() - timedelta(minutes=20),
+        ):
+            call_command(
+                "export_audit_log", "--after-id", "0", "--settle-seconds", "300",
+                stdout=StringIO(), stderr=err,
+            )
+
+        lag = int(err.getvalue().split("audit-stream-lag-seconds=")[1].split()[0])
+        self.assertGreaterEqual(lag, 599)
+        self.assertLess(lag, 700)
+
+    def test_a_caught_up_export_reports_no_lag(self):
+        with _written_minutes_ago(30):
+            audit("test.old", target="a")
+        err = StringIO()
+
+        call_command(
+            "export_audit_log", "--after-id", "0", "--settle-seconds", "300",
+            stdout=StringIO(), stderr=err,
+        )
+
+        self.assertIn("audit-stream-lag-seconds=0", err.getvalue())
+
     def test_without_a_cursor_the_whole_ledger_is_exported(self):
         audit("test.one", target="a")
         audit("test.two", target="b")
@@ -117,6 +149,7 @@ class AuditShipJobContractTests(SimpleTestCase):
         script = (AWS / "run-audit-ship.sh").read_text(encoding="utf-8")
         self.assertIn("export_audit_log --after-id", script)
         self.assertIn("--settle-seconds", script)
+        self.assertIn("MetricName=AuditStreamLagSeconds", script)
         self.assertIn("app-backups/audit-stream/", script)
         self.assertIn('--if-none-match "*"', script)
         self.assertIn("--server-side-encryption AES256", script)

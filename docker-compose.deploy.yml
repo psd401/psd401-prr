@@ -233,7 +233,9 @@ services:
     environment:
       CONVERTER_PORT: "8100"
       CONVERTER_WORK_ROOT: /work
-      CONVERTER_MAX_JOBS: "2"
+      # One job at a time: every job runs as uid 10002, so a converter
+      # exploited by one file could otherwise read another job's inputs.
+      CONVERTER_MAX_JOBS: "1"
     networks: [converter]
     read_only: true
     tmpfs:

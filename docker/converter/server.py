@@ -14,7 +14,12 @@ answers 200.
 
 Nothing in a job is trusted: the tool must be on the allowlist, every name is
 one safe path segment, only regular files are accepted, the body and the
-timeout are bounded, and at most a few jobs run at once.
+timeout are bounded, and one job runs at a time by default.
+
+Limit: every job runs as the same uid in one container. Running jobs
+concurrently would let a converter exploited by one file read another job's
+workspace, so production keeps ``CONVERTER_MAX_JOBS`` at 1. Raising it
+needs per-job uids or containers first.
 """
 from __future__ import annotations
 
@@ -237,7 +242,7 @@ def main():
         max_body_bytes=int(
             os.environ.get("CONVERTER_MAX_BODY_BYTES", str(2 * 1024**3))
         ),
-        max_concurrent_jobs=int(os.environ.get("CONVERTER_MAX_JOBS", "2")),
+        max_concurrent_jobs=int(os.environ.get("CONVERTER_MAX_JOBS", "1")),
         work_root=os.environ.get("CONVERTER_WORK_ROOT") or None,
     )
     server.serve_forever()
