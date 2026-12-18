@@ -4,26 +4,41 @@
 > (standards/22 Part E). This repo is not private, so it keeps no `docs/restricted/`;
 > the values are with each system's owner.
 
-Production is `prr.psd401.net`. Application releases use the existing
-`psd401-prr-prod` CDK stack and no other deployment mechanism.
+Production is `prr.psd401.net`. Its infrastructure is the Terraform root
+`infra/terraform/prod` (ADR 0005), and every merge to `main` deploys it from
+GitHub. No deploy runs from a laptop.
 
 ## Deploy
 
-From a checkout of merged `main`, run:
+Merge to `main`. The `Deploy` workflow (`.github/workflows/deploy.yml`) then:
 
-```bash
-cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod
-```
+1. plans `infra/terraform/prod` as the read-only plan role and, only when the
+   merge changed that root or `exceptions.yml`, waits for a reviewer to
+   approve the `prod` environment and carries out the saved plan as the
+   deploy role `psd-deploy-psd401-prr-prod`;
+2. waits for a reviewer to approve the `prod` environment again, uploads the
+   merged commit's `git archive` to `psd401-prr-releases-prod` under its
+   SHA-256, and sends the host the Run Command document
+   `psd401-prr-prod-release`, which checks the archive's SHA-256, unpacks it
+   and runs that commit's `deploy/release.sh`.
 
-That is the complete production deployment procedure. Nothing runs between
-merge and this command.
+That is the complete production deployment procedure. A pull request that
+changes `infra/terraform/prod` shows the plan as a comment; reviewers read the
+plan. The host's output stays in Systems Manager (Run Command history), not in
+the public Actions log.
 
-CDK packages the repository as an immutable application asset, sends it to the
-existing production host, builds the application image, creates an application
+The CDK stack and its command
+(`bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod`)
+are retired: the stack was deleted at the cutover and `infra/cdk` goes in the
+next change (ADR 0005, step 9). Never run that command: with the stack gone it
+would try to build a second host.
+
+The release script (`deploy/release.sh`) is the one CDK ran. It
+builds the application image, creates an application
 backup, applies Django migrations, replaces the web, worker, beat, and Caddy
 containers, and retains the previous application image for automatic rollback
-when replacement fails. These are implementation steps inside the CDK
-deployment, not external gates or operator decisions.
+when replacement fails. These are implementation steps inside the release,
+not external gates or operator decisions.
 
 The release transaction also preserves an already-approved inbound Gmail
 activation only from the exact private activation overlay. It validates the
@@ -183,7 +198,7 @@ role's only Secrets Manager permission is reading the runtime secret below.
 ## Runtime secret
 
 `DJANGO_SECRET_KEY` and `PRR_SETTINGS_ENCRYPTION_KEY` move out of `.env.app`
-into the AWS Secrets Manager secret `psd401-prr/prod/runtime`
+into the AWS Secrets Manager secret `psd401-prr-prod-runtime`
 (psd-dev-standards standards/04 rule 15a). Every Django process reads it at
 start through the instance role (`config/runtime_secrets.py`) once
 `PRR_RUNTIME_SECRET_ID` is set; without that variable nothing changes. A
@@ -242,7 +257,7 @@ change.
    ```bash
    web_id="$(docker ps -q --filter label=com.docker.compose.project=app --filter label=com.docker.compose.service=web)"
    live_dir="$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.project.working_dir" }}' "$web_id")"
-   python3 - "$live_dir/.env.app" <<'PY' | aws secretsmanager put-secret-value --secret-id psd401-prr/prod/runtime --secret-string file:///dev/stdin --query VersionId --output text
+   python3 - "$live_dir/.env.app" <<'PY' | aws secretsmanager put-secret-value --secret-id psd401-prr-prod-runtime --secret-string file:///dev/stdin --query VersionId --output text
    import json, sys
    values = {}
    for line in open(sys.argv[1], encoding="utf-8"):
@@ -272,7 +287,7 @@ change.
 Confirm a current version exists without reading it:
 
 ```bash
-aws secretsmanager describe-secret --secret-id psd401-prr/prod/runtime --query VersionIdsToStages --profile psd401-prr-prod --region us-west-2
+aws secretsmanager describe-secret --secret-id psd401-prr-prod-runtime --query VersionIdsToStages --profile psd401-prr-prod --region us-west-2
 ```
 
 Keep a break-glass copy of the secret in the district Bitwarden vault, copied
@@ -281,7 +296,7 @@ terminal, ticket, or chat.
 
 ### 2. Turn it on (code change, then deploy)
 
-`PRR_RUNTIME_SECRET_ID: psd401-prr/prod/runtime` is set in the `x-app-runtime`
+`PRR_RUNTIME_SECRET_ID: psd401-prr-prod-runtime` is set in the `x-app-runtime`
 block of `docker-compose.aws.yml`; the deploy that carries it switches every
 Django process over. Before that deploy, this dry run in the live web
 container printed `match` on 2026-10-14. It read the secret through the
@@ -292,7 +307,7 @@ prints `match` only then.
 
 ```bash
 web_id="$(docker ps -q --filter label=com.docker.compose.project=app --filter label=com.docker.compose.service=web)"
-docker exec -e PRR_RUNTIME_SECRET_ID=psd401-prr/prod/runtime "$web_id" python -c 'import os; from config.runtime_secrets import read_runtime_secret; read_runtime_secret(os.environ); print("match")'
+docker exec -e PRR_RUNTIME_SECRET_ID=psd401-prr-prod-runtime "$web_id" python -c 'import os; from config.runtime_secrets import read_runtime_secret; read_runtime_secret(os.environ); print("match")'
 ```
 
 During that deploy `.env.app` still held the keys, and a process refused to

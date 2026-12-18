@@ -4,8 +4,7 @@
 
 This repository uses OpenWiki for recurring code documentation. Start with `openwiki/quickstart.md`, then follow its links to architecture, workflows, domain concepts, operations, integrations, testing guidance, and source maps.
 
-OpenWiki deployment pages use the same direct production CDK command documented
-below.
+OpenWiki deployment pages describe the same GitHub deploy documented below.
 
 The scheduled OpenWiki GitHub Actions workflow refreshes the repository wiki. Do not hand-edit generated OpenWiki pages unless explicitly asked; prefer updating source code/docs and letting OpenWiki regenerate.
 
@@ -159,10 +158,11 @@ Full annotated map: [`docs/architecture.md`](docs/architecture.md) §10. What it
   format (`apps/records/handling.py`).
 - `templates/correspondence/` holds versioned requester templates with COUNSEL
   REVIEW REQUIRED markers.
-- `infra/cdk/` (TypeScript, bun) is the only AWS provisioning path — no console,
-  CLI, or Terraform. Stack `psd401-prr-prod` hosts production. It is moving to
-  Terraform in place ([ADR 0005](docs/decisions/0005-terraform-migration.md));
-  until that ADR's cutover step, CDK stays the only path.
+- `infra/terraform/prod/` is the only AWS provisioning path for production — no
+  console, CLI, or CDK. GitHub plans it on pull requests and applies it on merge
+  as psd-aws-infra's roles ([ADR 0005](docs/decisions/0005-terraform-migration.md)).
+  `infra/cdk/` is retired (its stack was deleted at the cutover) and is removed
+  in ADR 0005 step 9; never deploy it.
 - `openwiki/` is generated, except `openwiki/INSTRUCTIONS.md` (the wiki brief) and
   `.openwikiignore`, which are hand-written.
 
@@ -175,17 +175,17 @@ uv run python manage.py makemigrations --settings=config.test_settings
 uv run python manage.py seed_exemptions                       # exemption taxonomy
 uv sync --locked && docker compose up -d db redis minio      # deps from uv.lock; dev services
 uv run celery -A config worker -l info && uv run celery -A config beat -l info
-cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod
+cd infra/terraform/prod && terraform init -backend=false && terraform validate   # local check only
 ```
 
 Tests use SQLite via `config/test_settings.py`; runtime is Postgres 16. Timezone is
 America/Los_Angeles and deadline math depends on it.
 
-Production is the sole deployed target (`prr.psd401.net`). After merging to
-`main`, the single CDK deploy command above — documented in
-[`docs/aws-deploy.md`](docs/aws-deploy.md) — is the whole deployment path; do not
-add a step between merge and that command, and do not treat local or CI tests as
-prerequisites. No dev environment (`<dev-host>`, decommissioned 2026-10-13).
+Production is the sole deployed target (`prr.psd401.net`). Merging to `main` is
+the whole deployment path: the `Deploy` workflow (`.github/workflows/deploy.yml`),
+documented in [`docs/aws-deploy.md`](docs/aws-deploy.md), deploys once a reviewer
+approves the `prod` environment. Do not add a step between merge and that
+workflow, and never apply, import, or deploy from a laptop. No dev environment (`<dev-host>`, decommissioned 2026-10-13).
 
 ## Staff UI rules
 

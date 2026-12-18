@@ -1,0 +1,110 @@
+---
+# schemas/iac/exceptions.schema.json (PSD401/.github) backs this file
+# (psd-dev-standards standards/08-iac.md, "Exceptions file"). One entry per
+# deviation of infra/terraform/prod; each inline checkov:skip cites its entry.
+# These cover the production host as CDK built it, adopted in place
+# (docs/decisions/0005-terraform-migration.md), and expire a year out so
+# each is looked at again.
+exceptions:
+  - id: prr-http-redirect
+    standard: "08-iac.md#inbound-from-the-internet"
+    rule: "Checkov CKV_AWS_260: no security group allows ingress from 0.0.0.0/0 to port 80"
+    reason: >-
+      Port 80 on the public web front end serves only the ACME HTTP-01
+      challenge and Caddy's redirect to 443, which standard 08 allows on a
+      public web front end.
+    scope: "infra/terraform/prod/host.tf#aws_vpc_security_group_ingress_rule.http"
+    approved_by: "CIO"
+    status: active
+    expires: "2027-12-17"
+
+  - id: prr-host-public-ip
+    standard: "08-iac.md#ec2-hosts"
+    rule: "EC2 baseline: no public IP unless exceptions.yml says why"
+    reason: >-
+      The host is the public web front end for the public records request
+      form and the staff app, behind an Elastic IP owned by psd-aws-infra
+      (elastic_ips), with no load balancer in front. Only 443 and 80 are open
+      (prr-http-redirect); access to the host is Session Manager only.
+    scope: "infra/terraform/prod/host.tf#aws_instance.host"
+    approved_by: "CIO"
+    status: active
+    expires: "2027-12-17"
+
+  - id: prr-host-patch-tag
+    standard: "08-iac.md#ec2-hosts"
+    rule: "EC2 baseline: psd:patch tag on the instance (Patch Manager selects by it)"
+    reason: >-
+      Not tagged yet. A weekly Patch Manager install can reboot the only
+      production host, which runs PostgreSQL and the deadline clocks; when
+      it runs is a decision for the CIO. Until then the host is patched by
+      hand as docs/aws-deploy.md describes.
+    scope: "infra/terraform/prod/host.tf#aws_instance.host"
+    approved_by: "CIO"
+    status: active
+    expires: "2027-06-30"
+
+  - id: prr-host-monitoring
+    standard: "08-iac.md#platform-aws-terraform"
+    rule: "Checkov CKV_AWS_126 (detailed monitoring) and CKV_AWS_135 (EBS optimized)"
+    reason: >-
+      Detailed monitoring is off, as it was under CDK; the app publishes its
+      own PSD401/PRR metrics and alarms on them (standard 12, cost). A t3a
+      instance is EBS-optimized by default, and the attribute only reports
+      false for it.
+    scope: "infra/terraform/prod/host.tf#aws_instance.host"
+    approved_by: "CIO"
+    status: active
+    expires: "2027-12-17"
+
+  - id: prr-runtime-secret
+    standard: "08-iac.md#platform-aws-terraform"
+    rule: "Checkov CKV2_AWS_57 (automatic rotation) and CKV_AWS_149 (KMS CMK)"
+    reason: >-
+      The secret holds the Django signing key and the key that encrypts the
+      district settings. Rotating either signs out every session or makes
+      the settings unreadable, so rotation is a person's procedure
+      (docs/aws-deploy.md, "Runtime secret"). It uses the AWS managed key,
+      as the CDK secret did; the instance boundary grants no KMS
+      administration.
+    scope: "infra/terraform/prod/secret.tf#aws_secretsmanager_secret.runtime"
+    approved_by: "CIO"
+    status: active
+    expires: "2027-12-17"
+
+  - id: prr-buckets-sse-s3
+    standard: "08-iac.md#platform-aws-terraform"
+    rule: "Checkov CKV_AWS_145: S3 buckets are encrypted with KMS by default"
+    reason: >-
+      SSE-S3 (AES256), as under CDK. The backups bucket's write condition
+      requires AES256, S3 server access logging can't deliver to an SSE-KMS
+      target, and the releases bucket holds archives of this public
+      repository.
+    scope: "infra/terraform/prod/buckets.tf"
+    approved_by: "CIO"
+    status: active
+    expires: "2027-12-17"
+
+  - id: prr-buckets-no-expiry
+    standard: "12-cloud-cost.md"
+    rule: "Checkov CKV2_AWS_61: an S3 bucket has a lifecycle configuration"
+    reason: >-
+      Public records are kept by the retention schedule the app applies
+      (RCW 40.14), never by bucket age; backups are kept by object lock
+      (COMPLIANCE, 30 days); access logs stay with the records they log
+      until an expiry is chosen.
+    scope: "infra/terraform/prod/buckets.tf"
+    approved_by: "CIO"
+    status: active
+    expires: "2027-12-17"
+
+  - id: prr-releases-not-backed-up
+    standard: "08-iac.md#backups"
+    rule: "Every prod stateful resource carries psd:backup; none needs a reason"
+    reason: >-
+      The releases bucket holds source archives rebuilt from git commits;
+      nothing in it is lost if it is lost.
+    scope: "infra/terraform/prod/buckets.tf#aws_s3_bucket.releases"
+    approved_by: "CIO"
+    status: active
+    expires: "2027-12-17"

@@ -1,0 +1,206 @@
+# Production infrastructure and releases (docs/decisions/0005-terraform-migration.md).
+#
+# Pull request touching infra/terraform/prod: the org's reusable IaC checks
+# plan it as the read-only plan role and post the plan as a sticky comment.
+# Push to main: the same checks plan again. If the merge changed
+# infra/terraform/prod, the reusable's own job in the prod environment
+# carries that saved plan out after a reviewer approves. Then the release job,
+# also in the prod environment, uploads the merged commit's source archive
+# and has the host deploy it through the Run Command document
+# psd401-prr-prod-release (deploy/release.sh).
+#
+# Both jobs that change anything run only in the prod environment, whose
+# required reviewer is the gate, as psd-aws-infra's deploy role
+# psd-deploy-psd401-prr-prod (OIDC, no stored keys). Nothing here runs on a
+# laptop.
+name: Deploy
+
+"on":
+  pull_request:
+    paths:
+      - "infra/terraform/prod/**"
+      - "exceptions.yml"
+      - ".github/workflows/deploy.yml"
+  push:
+    branches: [main]
+  # Weekly drift scan: the reusable's plan job opens or updates a drift issue
+  # when the scheduled plan finds changes (standards/08-iac.md "Drift").
+  schedule:
+    - cron: "0 10 * * 1" # Mondays 10:00 UTC = 02:00 Pacific
+
+permissions:
+  contents: read
+
+# One production change at a time, queued in merge order; never cancelled
+# halfway. Pull request plans queue per branch.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('deploy-plan-{0}', github.head_ref) || 'deploy-prod' }}
+  cancel-in-progress: false
+
+jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      infra: ${{ steps.diff.outputs.infra }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      # Only a push needs the answer. When the push is more than the one
+      # commit a squash merge makes, the infrastructure is treated as changed,
+      # so a change is never skipped.
+      - name: Did this push change the infrastructure?
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -eu
+          infra=false
+          if [ "$EVENT" = push ]; then
+            if [ "$(git rev-parse HEAD^ 2>/dev/null || true)" = "$BEFORE" ]; then
+              if git diff --name-only HEAD^ HEAD | grep -qE '^(infra/terraform/prod/|exceptions\.yml$)'; then
+                infra=true
+              fi
+            else
+              infra=true
+            fi
+          fi
+          echo "infra=$infra" >> "$GITHUB_OUTPUT"
+          echo "Infrastructure changed: $infra"
+
+  prod:
+    needs: changes
+    # yamllint disable-line rule:line-length
+    uses: PSD401/.github/.github/workflows/reusable-iac-checks.yml@b6b09acd52bc46440c86b2172700f763016ce47b # v1.24.13
+    # A called workflow can only narrow this grant: id-token for OIDC,
+    # pull-requests for the plan comment, issues for the drift issue,
+    # security-events for Checkov's SARIF upload.
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      security-events: write
+      id-token: write
+    with:
+      working_directory: infra/terraform/prod
+      platform: aws
+      tier: a-production
+      environment: prod
+      account_alias: prod
+      # Repository variables: role ARNs and the plan's public key are not
+      # secret. The plan role is read-only; the deploy role is trusted only
+      # for this repository's prod environment.
+      plan_role_arn: ${{ vars.AWS_PLAN_ROLE_ARN }}
+      apply_role_arn: ${{ vars.AWS_APPLY_ROLE_ARN_PROD }}
+      apply: ${{ github.event_name == 'push' && needs.changes.outputs.infra == 'true' }}
+      plan_recipient: ${{ vars.PSD_PLAN_RECIPIENT_PROD }}
+      runner: ${{ vars.PSD_LINUX_RUNNER || 'github' }}
+    secrets:
+      PSD_ENV_FILE_CONTENTS: ${{ secrets.PSD_ENV_FILE_CONTENTS }}
+      # Passed by name only: the reusable's job in the prod environment
+      # resolves the environment secret of this name.
+      PSD_PLAN_KEY: ${{ secrets.PSD_PLAN_KEY }}
+
+  release:
+    name: release
+    needs: prod
+    if: github.event_name == 'push'
+    environment: prod
+    runs-on: ubuntu-latest
+    # The host's own deploy allows 55 minutes (infra/terraform/prod/ssm.tf).
+    timeout-minutes: 65
+    permissions:
+      contents: read
+      id-token: write # OIDC for the deploy role; the org default token is read-only
+    env:
+      AWS_REGION: us-west-2
+      RELEASE_BUCKET: psd401-prr-releases-prod
+      RELEASE_DOCUMENT: psd401-prr-prod-release
+      HOST_NAME_TAG: psd401-prr-prod
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Tracked files only, so nothing ignored (.env, node_modules, local
+      # scratch) can reach the host. The archive's bytes depend only on the
+      # commit, so its SHA-256 names it.
+      - name: Build the source archive
+        id: archive
+        run: |
+          set -eu
+          git archive --format=zip --output "$RUNNER_TEMP/release.zip" HEAD
+          sha256="$(sha256sum "$RUNNER_TEMP/release.zip" | cut -d' ' -f1)"
+          echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
+          echo "Release archive $sha256 for $GITHUB_SHA"
+
+      - name: Configure AWS credentials (OIDC, deploy role)
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN_PROD }}
+          aws-region: us-west-2
+
+      - name: Upload the archive
+        env:
+          SHA256: ${{ steps.archive.outputs.sha256 }}
+        run: |
+          set -eu
+          key="releases/$SHA256.zip"
+          if aws s3api head-object --bucket "$RELEASE_BUCKET" --key "$key" >/dev/null 2>&1; then
+            echo "Already uploaded."
+          else
+            aws s3api put-object --bucket "$RELEASE_BUCKET" --key "$key" \
+              --body "$RUNNER_TEMP/release.zip" \
+              --checksum-algorithm SHA256 --server-side-encryption AES256 >/dev/null
+          fi
+
+      # The host's output stays on the host: this repository is public, so
+      # its Actions logs are too. Only the command's status and the script's
+      # own one-word failure codes are printed.
+      - name: Deploy it on the host
+        env:
+          SHA256: ${{ steps.archive.outputs.sha256 }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -eu
+          instances="$(aws ec2 describe-instances \
+            --filters "Name=tag:Name,Values=$HOST_NAME_TAG" "Name=tag:psd:repo,Values=psd401-prr" "Name=instance-state-name,Values=running" \
+            --query 'Reservations[].Instances[].InstanceId' --output text)"
+          if [ "$(wc -w <<< "$instances")" -ne 1 ]; then
+            echo "::error::Expected one running production host, found: ${instances:-none}"
+            exit 1
+          fi
+          command_id="$(aws ssm send-command \
+            --document-name "$RELEASE_DOCUMENT" \
+            --instance-ids "$instances" \
+            --parameters "releaseSha256=$SHA256,commitSha=$COMMIT" \
+            --comment "psd401-prr ${COMMIT:0:12}" \
+            --timeout-seconds 600 \
+            --query Command.CommandId --output text)"
+          echo "Run Command $command_id on $instances"
+          deadline=$((SECONDS + 3500))
+          status=Pending
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            sleep 20
+            status="$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instances" \
+              --query Status --output text 2>/dev/null || echo Pending)"
+            case "$status" in
+              Pending|InProgress|Delayed) continue ;;
+              *) break ;;
+            esac
+          done
+          echo "Release status: $status"
+          if [ "$status" != Success ]; then
+            aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instances" \
+              --query StandardErrorContent --output text 2>/dev/null \
+              | grep -E '^[a-z][a-z0-9_]*$' | tail -n 20 || true
+            echo "::error::The release did not finish ($status). The host rolls back on its own; read the full output in Systems Manager, Run Command history, command $command_id."
+            exit 1
+          fi
