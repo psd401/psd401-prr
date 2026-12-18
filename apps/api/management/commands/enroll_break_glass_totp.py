@@ -21,7 +21,11 @@ class Command(BaseCommand):
             ._default_manager.filter(username=options["username"])
             .first()
         )
-        if user is None or not user.is_superuser or not user.is_active:
+        if (
+            user is None
+            or not getattr(user, "is_superuser", False)
+            or not user.is_active
+        ):
             raise CommandError("Break-glass factors are only for active superusers.")
         secret = totp.new_secret()
         BreakGlassTotp.objects.update_or_create(

@@ -178,4 +178,4 @@ class BreakGlassTotp(models.Model):
         return sealed_secrets.decrypt(self.secret_sealed)
 
     def __str__(self):
-        return f"break-glass factor for {self.user_id}"
+        return f"break-glass factor {self.pk}"

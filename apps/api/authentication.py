@@ -3,6 +3,7 @@
 import hashlib
 import hmac
 from datetime import timedelta
+from typing import NoReturn
 
 from django.conf import settings
 from django.db.models import Q
@@ -13,6 +14,7 @@ from rest_framework.authentication import (
     TokenAuthentication,
     get_authorization_header,
 )
+from rest_framework.authtoken.models import Token
 from rest_framework.exceptions import AuthenticationFailed
 
 from apps.configuration import runtime
@@ -49,7 +51,7 @@ class StaffSessionAuthenticationScheme(OpenApiAuthenticationExtension):
         }
 
 
-def _authentication_failure(code, detail):
+def _authentication_failure(code, detail) -> NoReturn:
     raise AuthenticationFailed({"code": code, "detail": detail})
 
 
@@ -140,9 +142,8 @@ class HashedServiceTokenAuthentication(TokenAuthentication):
     """Authenticate an integration token by its digest and enforce its age."""
 
     def authenticate_credentials(self, key):
-        model = self.get_model()
         token = (
-            model.objects.select_related("user")
+            Token.objects.select_related("user")
             .filter(key=service_tokens.digest(key))
             .first()
         )

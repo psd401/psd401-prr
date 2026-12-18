@@ -2,8 +2,7 @@
 # ABOUTME: tokens; the first refusal in a window alerts the records team once.
 from unittest.mock import patch
 
-from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import Permission, User
 from django.core.cache import cache
 from django.test import TestCase
 
@@ -26,7 +25,7 @@ def _rate(values):
 class ServiceTokenCeilingTests(TestCase):
     def setUp(self):
         cache.clear()
-        agent = get_user_model().objects.create_user("mcp-ceiling")
+        agent = User.objects.create_user("mcp-ceiling")
         agent.set_unusable_password()
         agent.save(update_fields=["password"])
         agent.user_permissions.add(
@@ -35,16 +34,14 @@ class ServiceTokenCeilingTests(TestCase):
                 codename="read_staff_api",
             )
         )
-        self.auth = {
-            "HTTP_AUTHORIZATION": f"Token {service_tokens.issue(agent).plaintext}",
-        }
+        self.header = f"Token {service_tokens.issue(agent).plaintext}"
 
     def test_an_integration_token_is_refused_past_its_own_ceiling(self):
         with _rate({"PRR_SERVICE_TOKEN_API_RATE": "2/min"}), patch(
             "apps.api.throttles.notifications.notify_inbound_mailbox",
         ):
             codes = [
-                self.client.get("/api/staff/requests/", **self.auth).status_code
+                self.client.get("/api/staff/requests/", HTTP_AUTHORIZATION=self.header).status_code
                 for _ in range(3)
             ]
 
@@ -55,7 +52,7 @@ class ServiceTokenCeilingTests(TestCase):
             "apps.api.throttles.notifications.notify_inbound_mailbox",
         ) as notify:
             for _ in range(4):
-                self.client.get("/api/staff/requests/", **self.auth)
+                self.client.get("/api/staff/requests/", HTTP_AUTHORIZATION=self.header)
 
         notify.assert_called_once()
         self.assertEqual(
@@ -68,7 +65,7 @@ class ServiceTokenCeilingTests(TestCase):
 class StaffSessionCeilingTests(TestCase):
     def setUp(self):
         cache.clear()
-        self.officer = get_user_model().objects.create_user(
+        self.officer = User.objects.create_user(
             "ceiling-officer", "ceiling-officer@psd401.net", "pw", is_staff=True,
         )
 

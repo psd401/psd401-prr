@@ -2,7 +2,7 @@
 # ABOUTME: docs (which load third-party script from a CDN) are off in production.
 from datetime import timedelta
 
-from django.contrib.auth import get_user_model
+from django.contrib.auth.models import User
 from django.contrib.sessions.models import Session
 from django.test import TestCase, override_settings
 from django.utils import timezone
@@ -41,22 +41,22 @@ class ExpiredSessionSweepTests(TestCase):
 
 class ProductionApiDocsTests(TestCase):
     def setUp(self):
-        staff = get_user_model().objects.create_user(
+        staff = User.objects.create_user(
             "docs-prod", "docs-prod@psd401.net", "pw", is_staff=True, is_superuser=True,
         )
-        self.auth = {
-            "HTTP_AUTHORIZATION": f"Token {service_tokens.issue(staff).plaintext}",
-        }
+        self.header = f"Token {service_tokens.issue(staff).plaintext}"
 
     @override_settings(PRR_DEPLOYMENT_MODE="production")
     def test_the_cdn_backed_docs_pages_are_not_served_in_production(self):
         for path in ("/api/docs/", "/api/redoc/"):
             with self.subTest(path=path):
-                self.assertEqual(self.client.get(path, **self.auth).status_code, 404)
+                self.assertEqual(self.client.get(path, HTTP_AUTHORIZATION=self.header).status_code, 404)
 
     @override_settings(PRR_DEPLOYMENT_MODE="production")
     def test_agents_still_read_the_schema_in_production(self):
         response = self.client.get(
-            "/api/schema/", HTTP_ACCEPT="application/json", **self.auth,
+            "/api/schema/",
+            HTTP_ACCEPT="application/json",
+            HTTP_AUTHORIZATION=self.header,
         )
         self.assertEqual(response.status_code, 200)

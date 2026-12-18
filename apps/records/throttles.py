@@ -37,6 +37,9 @@ class _AtomicFixedWindowThrottle(SimpleRateThrottle):
 
     rejection_reason = "rate_limit"
     timer = time.time
+    # Set by SimpleRateThrottle.__init__ (or per request) from parse_rate.
+    num_requests: int
+    duration: int
 
     def _count(self, request, view):
         """Count this request in its window; ``None`` when nothing is counted."""

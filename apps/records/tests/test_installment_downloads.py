@@ -4,6 +4,7 @@ import hashlib
 import io
 import uuid
 from datetime import timedelta
+from typing import Any
 from unittest.mock import patch
 
 from django.test import TestCase
@@ -12,6 +13,12 @@ from django.utils import timezone
 from apps.audit.models import AuditLog
 from apps.records.models import Installment, PublicRecordsRequest, Requester
 from apps.records.storage import ObjectIntegrityError
+
+
+def _drain(response: Any):
+    """Read a streamed download to the end and close it, as a browser does."""
+    b"".join(response.streaming_content)
+    response.close()
 
 
 class _ReleasedInstallment(TestCase):
@@ -196,13 +203,11 @@ class InstallmentDownloadResourceTests(_ReleasedInstallment):
             self.assertEqual(verify.call_count, 2)
 
             # Finishing a download frees its slot.
-            b"".join(first.streaming_content)
-            first.close()
+            _drain(first)
             fourth = self.client.get(self.package_url(), REMOTE_ADDR="192.0.2.8")
             self.assertEqual(fourth.status_code, 200)
             for response in (second, fourth):
-                b"".join(response.streaming_content)
-                response.close()
+                _drain(response)
 
     @patch("apps.records.requester_downloads.load_verified_object")
     def test_a_failed_read_frees_its_slot(self, verify):

@@ -57,15 +57,19 @@ class StaffApiPerCredentialThrottle(_AtomicFixedWindowThrottle):
 
     def allow_request(self, request, view):
         setting, identity = self._credential(request)
-        if identity is None:
+        if setting is None or identity is None:
             return True
         self._identity = identity
         self.rate = runtime.get(setting)
-        self.num_requests, self.duration = self.parse_rate(self.rate)
-        count = self._count(request, view)
-        if count is None or count <= self.num_requests:
+        limit, duration = self.parse_rate(self.rate)
+        if limit is None or duration is None:
             return True
-        if count == self.num_requests + 1:
+        self.num_requests = limit
+        self.duration = duration
+        count = self._count(request, view)
+        if count is None or count <= limit:
+            return True
+        if count == limit + 1:
             self._alert(request, setting)
         logger.warning("Request throttled: %s", self.rejection_reason)
         return False

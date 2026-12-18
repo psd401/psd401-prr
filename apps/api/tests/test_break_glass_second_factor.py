@@ -3,7 +3,8 @@
 from io import StringIO
 from unittest.mock import patch
 
-from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth import authenticate
+from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core.management import call_command
 from django.test import TestCase, override_settings
@@ -30,7 +31,7 @@ class BreakGlassSecondFactorTests(TestCase):
     def setUp(self):
         cache.clear()
         self.addCleanup(cache.clear)
-        self.admin = get_user_model().objects.create_user(
+        self.admin = User.objects.create_user(
             "glass-admin", "glass-admin@psd401.net", "district-password",
             is_staff=True, is_superuser=True,
         )

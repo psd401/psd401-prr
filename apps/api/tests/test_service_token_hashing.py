@@ -6,8 +6,7 @@ from io import StringIO
 from unittest.mock import patch
 
 from django.apps import apps as django_apps
-from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import Permission, User
 from django.core.management import call_command
 from django.test import TestCase
 from django.utils import timezone
@@ -17,7 +16,7 @@ from apps.api import service_tokens
 
 
 def _readonly_agent(username="mcp-hash"):
-    agent = get_user_model().objects.create_user(username)
+    agent = User.objects.create_user(username)
     agent.set_unusable_password()
     agent.save(update_fields=["password"])
     agent.user_permissions.add(
