@@ -41,7 +41,7 @@ fi
 work=$(mktemp -d "$state_dir/.audit-stream.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 docker --host unix:///var/run/docker.sock exec "$web_container" \
-  python manage.py export_audit_log --after-id "$after_id" >"$work/rows.jsonl"
+  python manage.py export_audit_log --after-id "$after_id" --settle-seconds 300 >"$work/rows.jsonl"
 if [ ! -s "$work/rows.jsonl" ]; then
   exit 0
 fi
