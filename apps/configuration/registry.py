@@ -1833,6 +1833,32 @@ SETTINGS: tuple[SettingSpec, ...] = (
         ),
     ),
     SettingSpec(
+        key="PRR_STAFF_API_RATE",
+        type=values.RATE,
+        default="1200/min",
+        category=CATEGORY_ACCESS,
+        label="Staff API limit per person",
+        consequence=(
+            "How many staff API calls one signed-in person or one personal "
+            "token may make. The staff application stays far below it; a "
+            "burst past it is refused and the records team is alerted, which "
+            "stops stolen credentials from copying every record at once."
+        ),
+    ),
+    SettingSpec(
+        key="PRR_SERVICE_TOKEN_API_RATE",
+        type=values.RATE,
+        default="300/min",
+        category=CATEGORY_ACCESS,
+        label="Staff API limit per integration token",
+        consequence=(
+            "How many staff API calls one integration token, such as the "
+            "shared read-only MCP token, may make. Past it the token is "
+            "refused for the rest of the period and the records team is "
+            "alerted."
+        ),
+    ),
+    SettingSpec(
         key="PRR_SERVICE_TOKEN_MAX_AGE_DAYS",
         type=values.INTEGER,
         default=365,

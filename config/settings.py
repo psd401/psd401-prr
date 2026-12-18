@@ -190,6 +190,11 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "apps.api.permissions.IsStaffOrReadOnlyAgent",
     ],
+    # One ceiling per signed-in credential; endpoints with their own
+    # throttle_classes (the public form, requester downloads) keep theirs.
+    "DEFAULT_THROTTLE_CLASSES": [
+        "apps.api.throttles.StaffApiPerCredentialThrottle",
+    ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
