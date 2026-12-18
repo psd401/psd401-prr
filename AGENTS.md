@@ -183,9 +183,10 @@ Production is the sole deployed target (`prr.psd401.net`). After merging to
 `main`, `.github/workflows/deploy.yml` runs the single CDK deploy command above
 (without `--profile`; GitHub OIDC supplies the credentials) once the `prod`
 environment's reviewer approves — documented in
-[`docs/aws-deploy.md`](docs/aws-deploy.md). That is the whole deployment path; do
-not add a step between merge and that command, and do not treat local or CI tests
-as prerequisites. Agents never run the deploy from a laptop (psd-dev-standards
+[`docs/aws-deploy.md`](docs/aws-deploy.md). That is the whole deployment path: the
+reviewer's approval (psd-dev-standards 08's prod gate) is the only thing between
+merge and that command; add no other step, and do not treat local or CI tests as
+prerequisites. Agents never run the deploy from a laptop (psd-dev-standards
 08); the local command is a person's break-glass only. No dev environment
 (`<dev-host>`, decommissioned 2026-10-13).
 

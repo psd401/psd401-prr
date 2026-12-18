@@ -18,8 +18,9 @@ on:
 permissions:
   contents: read
 
-# One deploy at a time, in merge order; a newer merge never cancels a deploy
-# that is already changing the host.
+# One deploy at a time. A running deploy is never cancelled; GitHub keeps one
+# pending run per group, so a newer merge replaces a run still waiting for
+# approval, and the run the reviewer approves deploys the newest main.
 concurrency:
   group: deploy-prod
   cancel-in-progress: false
@@ -27,7 +28,9 @@ concurrency:
 jobs:
   deploy:
     name: Deploy psd401-prr-prod
-    if: vars.AWS_DEPLOY_ROLE_ARN != ''
+    # main only, for dispatch too: a dispatched run uses the chosen branch's
+    # copy of this file.
+    if: github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: prod

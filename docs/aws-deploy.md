@@ -18,7 +18,9 @@ cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never
 ```
 
 That is the complete production deployment procedure. Nothing runs between
-merge and this command. The deploy role is managed in `psd401/psd-aws-infra`
+merge and this command except the reviewer's approval. One deploy runs at a
+time and is never cancelled; a newer merge replaces a run still waiting for
+approval, so the approved run deploys the newest `main`. The deploy role is managed in `psd401/psd-aws-infra`
 (app-bootstrap entry `psd401-prr`) and may only assume the account's CDK
 bootstrap roles; no AWS key is stored in GitHub. Its ARN is the repository
 variable `AWS_DEPLOY_ROLE_ARN`; the job is skipped while that is unset.
