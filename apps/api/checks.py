@@ -117,3 +117,24 @@ def post_quantum_tls_checks(app_configs, **kwargs):
             id="api.W021",
         )
     ]
+
+
+# The advisory models' Bedrock application inference profiles
+# (config/bedrock_profiles.py). The deployment writes the map on every
+# release; without it, each model call is denied at IAM, because PRR's runtime
+# grant covers only its own profiles. A warning, not an error: advisory AI is
+# optional, and the records system must not refuse to start over it.
+@register(Tags.security, deploy=True)
+def bedrock_profile_checks(app_configs, **kwargs):
+    if settings.PRR_DEPLOYMENT_MODE != "production":
+        return []
+    if settings.PRR_BEDROCK_PROFILE_ARNS:
+        return []
+    return [
+        Warning(
+            "PRR_BEDROCK_PROFILE_ARNS is empty in production, so every advisory "
+            "model call will be denied: the deployment writes it to .env.app "
+            "(infra/cdk/lib/advisory-bedrock.ts).",
+            id="api.W022",
+        )
+    ]
