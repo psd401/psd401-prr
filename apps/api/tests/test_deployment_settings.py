@@ -1,6 +1,7 @@
 # ABOUTME: Tests for the settings needed to serve the SPA/static assets
 # ABOUTME: under the multi-user Docker deployment (whitenoise wiring).
 import json
+import re
 from pathlib import Path
 
 import yaml
@@ -621,7 +622,21 @@ class DeploymentReadinessTests(SimpleTestCase):
         runbook = (Path(settings.BASE_DIR) / "docs" / "aws-deploy.md").read_text()
 
         self.assertIn("psd401-prr/prod/runtime", runbook)
-        self.assertNotIn("get-secret-value", runbook)
+        # One read exists: the copy to the psd401-prr-* name (step 5), whose
+        # output goes straight into put-secret-value and never to a terminal.
+        commands = re.sub(r"\\\n\s*", " ", runbook)
+        reads = [
+            " ".join(line.split())
+            for line in commands.splitlines()
+            if "get-secret-value" in line
+        ]
+        self.assertEqual(len(reads), 1, reads)
+        self.assertRegex(
+            reads[0],
+            r"get-secret-value .*--secret-id psd401-prr/prod/runtime .*"
+            r"\| aws secretsmanager put-secret-value .*--secret-id psd401-prr-prod-runtime"
+            r" --secret-string file:///dev/stdin --query VersionId --output text$",
+        )
         self.assertNotIn("--generate-secret", runbook)
         self.assertIn("verify_settings_secrets", runbook)
         # Operator credentials pasted on the host must never reach root's

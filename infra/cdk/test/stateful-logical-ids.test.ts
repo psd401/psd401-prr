@@ -61,6 +61,14 @@ const HOSTING_STATEFUL: readonly StatefulResource[] = [
       "key. Replacing it strands every encrypted district setting.",
   },
   {
+    logicalId: "RuntimeSecretRepoNamed",
+    type: "AWS::SecretsManager::Secret",
+    retained: true,
+    why:
+      "The same keys under the psd401-prr-* name psd-aws-infra's runtime " +
+      "boundary reads. Replacing it strands every encrypted district setting.",
+  },
+  {
     logicalId: "InstanceC1063A87",
     type: "AWS::EC2::Instance",
     // Retain since the subnet handover (psd401/psd-aws-infra#42): the

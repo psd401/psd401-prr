@@ -1461,10 +1461,14 @@ describe.each(environments)("psd401-prr-%s identity", (envName, config) => {
     expect(actionsFor(secretStatements[0])).toEqual([
       "secretsmanager:GetSecretValue",
     ]);
-    const secretId = Object.keys(
-      template.findResources("AWS::SecretsManager::Secret"),
-    )[0];
-    expect(secretStatements[0].Resource).toEqual({ Ref: secretId });
+    // The old container and its psd401-prr-* successor, both empty in the
+    // stack, both retained, read by this one statement while the value moves
+    // (docs/aws-deploy.md, "Move the secret to its psd401-prr-* name").
+    expect(secretStatements[0].Resource).toEqual(
+      ["RuntimeSecret", "RuntimeSecretRepoNamed"].map((logicalId) => ({
+        Ref: logicalId,
+      })),
+    );
   });
 
   test("registers the host with least-privilege Systems Manager permissions", () => {
@@ -1593,17 +1597,24 @@ describe.each(environments)("psd401-prr-%s identity", (envName, config) => {
     // the signing key the settings store is encrypted under and silently
     // strand every stored secret, so there is no SecretString and no
     // GenerateSecretString: an operator copies the live value in.
-    template.resourceCountIs("AWS::SecretsManager::Secret", 1);
-    const secrets = Object.values(
-      template.findResources("AWS::SecretsManager::Secret"),
+    // Two while the value moves to the psd401-prr-* name (docs/aws-deploy.md,
+    // "Move the secret to its psd401-prr-* name"); both stay empty here.
+    template.resourceCountIs("AWS::SecretsManager::Secret", 2);
+    const secrets = template.findResources("AWS::SecretsManager::Secret");
+    expect(secrets.RuntimeSecret.Properties.Name).toBe(
+      `psd401-prr/${envName}/runtime`,
     );
-    expect(secrets[0].DeletionPolicy).toBe("Retain");
-    expect(secrets[0].UpdateReplacePolicy).toBe("Retain");
-    expect(secrets[0].Properties.Name).toBe(`psd401-prr/${envName}/runtime`);
-    expect(secrets[0].Properties.SecretString).toBeUndefined();
-    expect(secrets[0].Properties.GenerateSecretString).toBeUndefined();
-    expect(Object.keys(template.toJSON().Outputs ?? {})).toContain(
-      "RuntimeSecretArn",
+    expect(secrets.RuntimeSecretRepoNamed.Properties.Name).toBe(
+      `psd401-prr-${envName}-runtime`,
+    );
+    for (const secret of Object.values(secrets)) {
+      expect(secret.DeletionPolicy).toBe("Retain");
+      expect(secret.UpdateReplacePolicy).toBe("Retain");
+      expect(secret.Properties.SecretString).toBeUndefined();
+      expect(secret.Properties.GenerateSecretString).toBeUndefined();
+    }
+    expect(Object.keys(template.toJSON().Outputs ?? {})).toEqual(
+      expect.arrayContaining(["RuntimeSecretArn", "RepoNamedRuntimeSecretArn"]),
     );
 
     // The retired Google sign-in copy stays gone.
