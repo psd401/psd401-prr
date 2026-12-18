@@ -1,7 +1,7 @@
 #!/bin/bash
 set -Eeuo pipefail
 umask 077
-if test "$${PRR_CDK_DEPLOYMENT_LOCKED:-0}" != "1"; then
+if test "${PRR_CDK_DEPLOYMENT_LOCKED:-0}" != "1"; then
   exec python3 - "$0" <<'PY'
 import fcntl
 import os
@@ -35,18 +35,18 @@ finally:
         except OSError: pass
 PY
 fi
-release=/srv/prr/cdk-releases/${release_id}
-version=${release_id}
-asset_bucket=${release_bucket}
-asset_key=${release_key}
-archive="/srv/prr/.cdk-application-$${version}.zip"
-image="psd401-prr:cdk-$${version}"
+release="/srv/prr/cdk-releases/${PRR_RELEASE_ID:?}"
+version="${PRR_RELEASE_ID:?}"
+asset_bucket="${PRR_RELEASE_BUCKET:?}"
+asset_key="${PRR_RELEASE_KEY:?}"
+archive="/srv/prr/.cdk-application-${version}.zip"
+image="psd401-prr:cdk-${version}"
 mkdir -p /srv/prr/cdk-releases
 if test ! -d "$release"; then
-  stage="$${release}.stage"
+  stage="${release}.stage"
   rm -rf -- "$stage"
   mkdir "$stage"
-  aws s3 cp "s3://$${asset_bucket}/$${asset_key}" "$archive" --no-progress
+  aws s3 cp "s3://${asset_bucket}/${asset_key}" "$archive" --no-progress
   python3 -m zipfile -e "$archive" "$stage"
   mv "$stage" "$release"
 fi
@@ -67,7 +67,7 @@ else
 fi
 previous_container_ids=()
 if test "$deployment_start_mode" = warm; then previous_container_ids=("$previous_web_id" "$previous_worker_id" "$previous_beat_id"); fi
-gmail_modes="$(python3 - "$activation_overlay" $${previous_container_ids[@]+"$${previous_container_ids[@]}"} <<'PY'
+gmail_modes="$(python3 - "$activation_overlay" ${previous_container_ids[@]+"${previous_container_ids[@]}"} <<'PY'
 import json
 import os
 import pathlib
@@ -166,11 +166,12 @@ ln -s /srv/prr/runtime-config/.env "$release/.env"
 mv -- "$runtime_app_env_stage" "$release/.env.app"
 chmod 600 "$release/.env.app"
 python3 - "$release/.env.app" <<'PY'
+import os
 import pathlib
 import sys
 path = pathlib.Path(sys.argv[1])
 lines = path.read_text(encoding='utf-8').splitlines()
-values = {'RUN_MIGRATIONS': 'false', 'AUTO_SEED': 'false', 'PRR_BEDROCK_PROFILE_ARNS': '${bedrock_profile_arns}'}
+values = {'RUN_MIGRATIONS': 'false', 'AUTO_SEED': 'false', 'PRR_BEDROCK_PROFILE_ARNS': os.environ['PRR_RELEASE_BEDROCK_PROFILE_ARNS']}
 for key, value in values.items():
     replacement = f'{key}={value}'
     indexes = [index for index, line in enumerate(lines) if line.startswith(f'{key}=')]
@@ -219,12 +220,12 @@ verify_previous_runtime() {
 }
 deployment_mutated=0
 rollback() {
-  code="$${1:-$?}"
+  code="${1:-$?}"
   trap - ERR TERM INT HUP
   if test "$BASHPID" != "$$"; then exit "$code"; fi
   if test "$deployment_mutated" -eq 1; then
     if test "$deployment_start_mode" = warm; then
-      rollback_tag="psd401-prr:rollback-$${version}"
+      rollback_tag="psd401-prr:rollback-${version}"
       docker tag "$previous_image" "$rollback_tag" || true
       export PRR_RELEASE_IMAGE="$rollback_tag"
       compose_previous_runtime up -d --no-deps clamav || true
@@ -250,6 +251,11 @@ install -o root -g root -m 644 "$release/infra/aws/prr-audit-ship@.service" /etc
 install -o root -g root -m 644 "$release/infra/aws/prr-audit-ship@.timer" /etc/systemd/system/prr-audit-ship@.timer
 systemctl daemon-reload
 systemctl enable --now prr-audit-ship@prod.timer
+install -o root -g root -m 755 "$release/infra/aws/run-release-pull.sh" /usr/local/sbin/prr-run-release-pull
+install -o root -g root -m 644 "$release/infra/aws/prr-release-pull@.service" /etc/systemd/system/prr-release-pull@.service
+install -o root -g root -m 644 "$release/infra/aws/prr-release-pull@.timer" /etc/systemd/system/prr-release-pull@.timer
+systemctl daemon-reload
+systemctl enable --now prr-release-pull@prod.timer
 run_application_backup() {
   if ! /usr/bin/timeout --signal=TERM --kill-after=15s 600s systemctl --wait start prr-app-backup@prod.service; then systemctl stop prr-app-backup@prod.service >/dev/null 2>&1 || true; echo "application_backup_unavailable" >&2; return 1; fi
 }

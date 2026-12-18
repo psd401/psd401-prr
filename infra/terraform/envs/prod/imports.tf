@@ -162,16 +162,6 @@ import {
 }
 
 import {
-  to = module.prr.aws_ssm_document.email_diagnostics
-  id = "${var.repo}-${var.environment}-email-diagnostics"
-}
-
-import {
-  to = module.prr.aws_ssm_association.application
-  id = var.application_association_id
-}
-
-import {
   to = module.prr.aws_sns_topic.alarms
   id = local.alarms_topic_arn
 }

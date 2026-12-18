@@ -1,0 +1,12 @@
+# ABOUTME: Checks the releases bucket for a new release every minute.
+# ABOUTME: A run that finds nothing new exits at once.
+[Unit]
+Description=PSD401 PRR release pull every minute (%i)
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+Unit=prr-release-pull@%i.service
+
+[Install]
+WantedBy=timers.target

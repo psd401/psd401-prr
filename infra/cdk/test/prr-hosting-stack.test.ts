@@ -1704,6 +1704,13 @@ describe.each(environments)("psd401-prr-%s backups", (envName, config) => {
     expect(text).toContain(`systemctl enable --now prr-audit-ship@${envName}.timer`);
   });
 
+  test("installs and starts the release pull timer on every deploy", () => {
+    const text = JSON.stringify(template.toJSON());
+    expect(text).toContain("/usr/local/sbin/prr-run-release-pull");
+    expect(text).toContain("/etc/systemd/system/prr-release-pull@.timer");
+    expect(text).toContain(`systemctl enable --now prr-release-pull@${envName}.timer`);
+  });
+
   test("alarms when the daily app backup fails or stops reporting", () => {
     const template = templateFor(config);
     template.hasResourceProperties("AWS::CloudWatch::Alarm", {
