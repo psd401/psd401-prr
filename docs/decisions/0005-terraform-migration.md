@@ -57,30 +57,35 @@ they do now (ADR 0002, `docs/aws-deploy.md`).
 Each line is a pull request unless it says otherwise. Steps marked **person**
 are done by a person; agents never apply, import or deploy against the account.
 
-1. psd-aws-infra: the app's entry in `local.apps` (plan and deploy roles,
-   services, subnet, image owner, metric namespace).
-2. psd-aws-infra: import the Elastic IP allocation and list it in
-   `elastic_ips`.
+1. psd-aws-infra: the app's entry in `local.apps` with no services yet: its
+   plan and deploy roles and boundaries (psd401/psd-aws-infra#296).
+2. psd-aws-infra: import the Elastic IP allocation.
 3. psd-aws-infra: `ssm` in `modules/app-bootstrap` (documents and associations
    named `<repo>-*`, run only on the app's own tagged instances).
-4. This repo: `infra/terraform/prod/` with the `import` blocks and a plan
-   workflow on pull requests. Merged only once its plan shows imports and no
-   other change, which needs step 5 first.
-5. This repo, CDK, **person deploys once (break-glass)**: every resource
-   `RETAIN`, termination protection off, and `psd:repo = psd401-prr` on every
-   resource (the module's deploy role changes only EC2 resources carrying that
-   tag, and can't add it to one that lacks it). Security group rules take no
-   tags from CloudFormation, so a person tags those two rules too.
-6. **Person:** delete the CloudFormation stack `psd401-prr-prod`. The resources
+4. This repo, CDK, **person deploys once (break-glass)**:
+   - every resource `RETAIN`, termination protection off;
+   - `psd:repo = psd401-prr` on every resource (the deploy role changes only
+     EC2 resources carrying that tag and can't add it to one that lacks it);
+     security group rules take no tags from CloudFormation, so a person tags
+     the rules too;
+   - `psd-boundary-instance-psd401-prr` (from step 1) on the runtime role;
+   - the DLM policy and its role removed, and `psd:backup = daily-14d` on the
+     instance, so no `psd401-prr-*` role is left without the instance boundary
+     (psd-aws-infra RUNBOOK.md §5 step 5, option b).
+5. psd-aws-infra: the entry's services (`ec2`, `s3`, `secretsmanager`,
+   `cloudwatch`, `bedrock`, `ssm`), `elastic_ips` and `metric_namespaces`.
+6. This repo: `infra/terraform/prod/` with the `import` blocks and a plan
+   workflow on pull requests.
+7. **Person:** delete the CloudFormation stack `psd401-prr-prod`. The resources
    stay.
-7. Merge step 4. The deploy workflow imports; the first plan after import
-   shows no changes.
-8. This repo: the release path (releases bucket, the association, the deploy
+8. Merge step 6 and approve its apply. The first plan after import shows no
+   changes beyond the imports.
+9. This repo: the release path (releases bucket, the association, the deploy
    workflow), the new secret and its value (**person copies it**), the alarms
-   on `psd-alerts`, the Bedrock profiles, `psd:backup`. One PR each where they
-   can be separated.
-9. This repo: delete `infra/cdk/`, amend ADR 0002 and `docs/aws-deploy.md`, and
-   update `AGENTS.md`.
+   on `psd-alerts`, the Bedrock profiles. One PR each where they can be
+   separated.
+10. This repo: delete `infra/cdk/`, amend ADR 0002 and `docs/aws-deploy.md`,
+    and update `AGENTS.md`.
 
-Until step 7 a deploy is still the CDK command, run by a person. Between steps
-6 and 7 no deploy runs.
+Until step 8 a deploy is still the CDK command, run by a person. Between steps
+7 and 8 no deploy runs.
