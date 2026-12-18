@@ -16,7 +16,6 @@ export interface PrrEnvConfig {
   readonly volumeSizeGiB: number;
   // Who the CloudWatch alarms email, through one SNS topic. Each address must
   // confirm the subscription from AWS's email before any alarm reaches it.
-  readonly alarmEmails: readonly string[];
 }
 
 // Ubuntu 24.04 LTS amd64 gp3 AMI, refreshed automatically via SSM parameter
@@ -37,7 +36,6 @@ const shared = {
   instanceType: "t3a.large",
   volumeSizeGiB: 50,
   // The district technology alerts mailbox (the CIO, 2026-10-13).
-  alarmEmails: ["techalerts@psd401.net"],
 } as const;
 
 export const prodConfig: PrrEnvConfig = {

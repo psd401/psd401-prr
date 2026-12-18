@@ -35,7 +35,9 @@ export const PSD_DISTRICT_TAGS = {
   "psd:environment": prodConfig.envName,
   "psd:owner": "krishagel",
   "psd:managed-by": "cdk",
-  "psd:repo": "psd401/psd401-prr",
+  // The repository's name alone: psd-aws-infra's deploy roles change only
+  // EC2 resources whose psd:repo is the repo name (ADR 0005).
+  "psd:repo": "psd401-prr",
   // Overridden per stack. Present here so every resource carries the key even
   // if a future stack forgets; `student-pii` is the fail-closed default.
   "psd:data-classification": "student-pii",

@@ -551,8 +551,8 @@ service-account key.
    ```
 
    The CDK deployment creates the missing-or-failed alarm for this metric and
-   treats missing telemetry as breaching. It emails `techalerts@psd401.net` through
-   the `psd401-prr-prod-alarms` SNS topic when it fires and when it clears. The
+   treats missing telemetry as breaching. It notifies the shared
+   `psd-alerts` topic when it fires and when it clears. The
    fixed Systems Manager diagnostic remains the canonical detailed intake-health
    check.
 4. The diagnostic document runs `verify_gmail` read-only. If it fails before

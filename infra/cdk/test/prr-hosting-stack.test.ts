@@ -377,6 +377,20 @@ describe.each(environments)("psd401-prr-%s network", (envName, config) => {
     });
   });
 
+  // ADR 0005 step 4: deleting the stack must leave every resource in place
+  // for Terraform to import, so nothing in it may carry Delete or Snapshot.
+  test("retains every resource, so deleting the stack keeps them all", () => {
+    const resources = template.toJSON().Resources as Record<
+      string,
+      { Type: string; DeletionPolicy?: string; UpdateReplacePolicy?: string }
+    >;
+    const notRetained = Object.entries(resources)
+      .filter(([, r]) => r.Type !== "AWS::CDK::Metadata")
+      .filter(([, r]) => r.DeletionPolicy !== "Retain" || r.UpdateReplacePolicy !== "Retain")
+      .map(([id, r]) => `${id} (${r.Type})`);
+    expect(notRetained).toEqual([]);
+  });
+
   // Both left the stack and were imported back during the subnet handover.
   // Retain keeps the host, and the Elastic IP on it, if either ever leaves
   // the stack again.
@@ -1587,32 +1601,20 @@ describe.each(environments)("psd401-prr-%s identity", (envName, config) => {
 describe.each(environments)("psd401-prr-%s backups", (envName, config) => {
   const template = templateFor(config);
 
-  test("snapshots this instance only, daily for fourteen days and hourly for two", () => {
-    // The hourly schedule bounds database loss to an hour between the daily
-    // app backups; EBS snapshots are crash-consistent and PostgreSQL replays
-    // its WAL on start.
-    template.hasResourceProperties("AWS::DLM::LifecyclePolicy", {
-      State: "ENABLED",
-      PolicyDetails: {
-        ResourceTypes: ["INSTANCE"],
-        TargetTags: [{ Key: "psd401-prr-backup", Value: envName }],
-        Schedules: [
-          Match.objectLike({
-            CopyTags: true,
-            CreateRule: {
-              Interval: 24,
-              IntervalUnit: "HOURS",
-              Times: ["09:00"],
-            },
-            RetainRule: { Count: 14 },
-          }),
-          Match.objectLike({
-            CopyTags: true,
-            CreateRule: { Interval: 1, IntervalUnit: "HOURS" },
-            RetainRule: { Count: 48 },
-          }),
-        ],
-      },
+  // psd-dev-standards 08 "Backups": psd-aws-infra's AWS Backup plan picks
+  // the host up by its psd:backup tag, and an app writes no DLM policy
+  // (ADR 0005). daily-14d keeps the fourteen daily recovery points the DLM
+  // policy kept; its forty-eight hourly snapshots end with it.
+  test("leaves host snapshots to the shared AWS Backup plan", () => {
+    template.resourceCountIs("AWS::DLM::LifecyclePolicy", 0);
+    const roles = Object.values(template.findResources("AWS::IAM::Role"));
+    for (const role of roles) {
+      expect(JSON.stringify(role.Properties.AssumeRolePolicyDocument)).not.toContain(
+        "dlm.amazonaws.com",
+      );
+    }
+    template.hasResourceProperties("AWS::EC2::Instance", {
+      Tags: Match.arrayWith([{ Key: "psd:backup", Value: "daily-14d" }]),
     });
   });
 
@@ -1705,60 +1707,30 @@ describe.each(environments)("psd401-prr-%s backups", (envName, config) => {
     });
   });
 
-  test("every alarm notifies techalerts@ when it fires and when it clears", () => {
-    template.resourceCountIs("AWS::SNS::Topic", 1);
-    const topicId = Object.keys(template.findResources("AWS::SNS::Topic"))[0];
-    template.hasResourceProperties("AWS::SNS::Topic", {
-      TopicName: `psd401-prr-${envName}-alarms`,
-    });
-
-    template.resourceCountIs("AWS::SNS::Subscription", 1);
-    template.hasResourceProperties("AWS::SNS::Subscription", {
-      Protocol: "email",
-      Endpoint: "techalerts@psd401.net",
-      TopicArn: { Ref: topicId },
-    });
-
-    // Publishing to the topic over plain HTTP is denied.
-    template.hasResourceProperties("AWS::SNS::TopicPolicy", {
-      PolicyDocument: Match.objectLike({
-        Statement: Match.arrayWith([
-          Match.objectLike({
-            Effect: "Deny",
-            Condition: { Bool: { "aws:SecureTransport": "false" } },
-          }),
-        ]),
-      }),
-    });
-
+  // psd-dev-standards 08 rule 4 and standard 20 rule 34: alarms go to the
+  // account's shared psd-alerts topic, which emails the team, never to a
+  // topic of the app's own.
+  test("every alarm notifies psd-alerts when it fires and when it clears", () => {
+    template.resourceCountIs("AWS::SNS::Topic", 0);
+    template.resourceCountIs("AWS::SNS::Subscription", 0);
+    const psdAlerts = `arn:aws:sns:us-west-2:${config.account}:psd-alerts`;
     const alarms = Object.values(template.findResources("AWS::CloudWatch::Alarm"));
     expect(alarms).toHaveLength(4);
     for (const alarm of alarms) {
-      expect(alarm.Properties.AlarmActions).toEqual([{ Ref: topicId }]);
-      expect(alarm.Properties.OKActions).toEqual([{ Ref: topicId }]);
+      expect(alarm.Properties.AlarmActions).toEqual([psdAlerts]);
+      expect(alarm.Properties.OKActions).toEqual([psdAlerts]);
     }
   });
 
-  test("uses a DLM-compatible lifecycle description", () => {
-    const policies = template.findResources("AWS::DLM::LifecyclePolicy");
-    const descriptions = Object.values(policies).map(
-      (policy) => policy.Properties.Description,
-    );
-
-    expect(descriptions).toHaveLength(1);
-    expect(descriptions[0]).toMatch(/^[0-9A-Za-z _-]+$/);
-  });
-
-  test("tags the instance for that policy and nothing else's", () => {
+  test("tags the instance with no DLM target tag", () => {
     template.hasResourceProperties("AWS::EC2::Instance", {
       // The district tag set comes from the app (lib/app.ts, covered in
-      // test/app.test.ts); this stack adds only the classification. What
-      // matters here is that exactly one DLM target tag exists, so the
-      // snapshot policy cannot pick up another team's instances.
+      // test/app.test.ts); this stack adds the classification and the
+      // backup plan.
       Tags: [
         { Key: "Name", Value: `psd401-prr-${envName}` },
+        { Key: "psd:backup", Value: "daily-14d" },
         { Key: "psd:data-classification", Value: "student-pii" },
-        { Key: "psd401-prr-backup", Value: envName },
       ],
     });
   });

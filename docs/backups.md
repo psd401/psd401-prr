@@ -2,8 +2,12 @@
 
 Production has two independent recovery layers:
 
-- AWS Data Lifecycle Manager takes a daily encrypted EBS snapshot and retains
-  14 snapshots. This is whole-host disaster recovery, not records retention.
+- The district's shared AWS Backup plan (psd-aws-infra, selected by the
+  instance's `psd:backup = daily-14d` tag) takes a daily backup of the host and
+  keeps 14. This is whole-host disaster recovery, not records retention. It
+  replaced the stack's own Data Lifecycle Manager policy and its hourly
+  snapshots (ADR 0005); snapshots that policy already took stay until someone
+  deletes them.
 - `prr-app-backup@prod.timer` creates a daily PostgreSQL custom-format dump and
   a canonical, independently readable audit-ledger export in
   `psd401-prr-backups-prod`.
@@ -119,8 +123,8 @@ For an alarm:
 5. Perform the restore drill below if the failure involved PostgreSQL tooling,
    the manifest, checksums, or S3.
 
-The alarm emails `techalerts@psd401.net` through the `psd401-prr-prod-alarms` SNS
-topic when it fires and when it clears. Alarm state and service logs remain the
+The alarm notifies the account's shared `psd-alerts` topic when it fires and
+when it clears; psd-aws-infra decides who that emails. Alarm state and service logs remain the
 authoritative checks.
 
 ## Restore drill
@@ -176,7 +180,7 @@ above.
 ## Retention and deletion
 
 There is deliberately no lifecycle deletion rule and no backup-delete
-permission in the runtime role. The 14-snapshot DLM setting is a recovery
+permission in the runtime role. The 14-day AWS Backup plan is a recovery
 window, not authorization to dispose of application backups or public records.
 Once the CIO records the governing retention schedule, encode it as a separate
 tested infrastructure change that preserves legal holds. Until then, backups

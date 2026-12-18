@@ -272,7 +272,9 @@ describe("district tag set", () => {
     const bucket = tagsOf(resources["RecordsBucket880EC200"]?.Properties);
     expect(bucket["psd:application"]).toBe("psd401-prr");
     expect(bucket["psd:environment"]).toBe("prod");
-    expect(bucket["psd:repo"]).toBe("psd401/psd401-prr");
+    // The repository's name alone: psd-aws-infra's deploy role changes only
+    // EC2 resources whose psd:repo is the repo name (ADR 0005).
+    expect(bucket["psd:repo"]).toBe("psd401-prr");
     expect(bucket["psd:managed-by"]).toBe("cdk");
     // The records bucket holds FERPA-covered student records.
     expect(bucket["psd:data-classification"]).toBe("student-pii");
