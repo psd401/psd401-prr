@@ -370,7 +370,7 @@ class AutomaticRecordAdvisoryTests(TestCase):
                 content_length=100,
                 content_type="application/pdf",
                 sha256=f"{index:064x}",
-                ocr_text="" if index % 2 else "  \n\t ",
+                ocr_text=("", "  \n\t ", "\u00a0", "\u3000 \u2003")[index % 4],
             )
         newest = RecordItem.objects.create(
             request=self.request,
@@ -398,6 +398,21 @@ class AutomaticRecordAdvisoryTests(TestCase):
             {self.item.pk, newest.pk},
         )
         self.assertEqual(delay.call_count, 2)
+
+    def test_searchable_text_filter_matches_python_strip_exactly(self):
+        # Postgres's \\S keeps U+00A0 and U+3000; the input builder strips
+        # them. The filter's class must be exactly Python's whitespace set.
+        import re
+        import sys
+
+        from apps.records import tasks
+
+        python_whitespace = {chr(c) for c in range(sys.maxunicode + 1) if chr(c).isspace()}
+        self.assertEqual(set(tasks.PYTHON_WHITESPACE), python_whitespace)
+        self.assertNotIn("\\", tasks.SEARCHABLE_TEXT_PATTERN)
+        for blank in ("", " \t\n", "\u00a0", "\u3000\u2003\u202f"):
+            self.assertIsNone(re.search(tasks.SEARCHABLE_TEXT_PATTERN, blank), repr(blank))
+        self.assertIsNotNone(re.search(tasks.SEARCHABLE_TEXT_PATTERN, "\u00a0a\u3000"))
 
     @patch("apps.records.tasks.execute_advisory_analysis.delay")
     def test_planned_pause_does_not_exhaust_supervisor_retry_budget(self, delay):
