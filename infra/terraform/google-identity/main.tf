@@ -59,6 +59,12 @@ resource "google_project_service" "vault" {
   disable_on_destroy = false
 }
 
+resource "google_project_service" "admin_directory" {
+  project            = google_project.identity.project_id
+  service            = "admin.googleapis.com"
+  disable_on_destroy = false
+}
+
 resource "google_project_service" "iam" {
   project            = google_project.identity.project_id
   service            = "iam.googleapis.com"
@@ -96,6 +102,24 @@ resource "google_service_account" "group_reader" {
   description  = "Read-only identity used by PRR production to verify configured role-group membership."
 
   depends_on = [
+    google_project_service.iam,
+    google_project_service.iam_credentials,
+    google_project_service.resource_manager,
+  ]
+}
+
+# Name lookup for staff screens (apps/records/directory.py): the Admin SDK
+# users.list, read-only, called as this account itself. It holds no private
+# key and no domain-wide delegation; a Workspace admin assigns it a custom
+# admin role with only "Users > Read" (README step "Directory reader").
+resource "google_service_account" "directory_reader" {
+  project      = google_project.identity.project_id
+  account_id   = "prr-directory-reader"
+  display_name = "PRR staff directory reader"
+  description  = "Read-only identity used by PRR production to look up district staff names and addresses."
+
+  depends_on = [
+    google_project_service.admin_directory,
     google_project_service.iam,
     google_project_service.iam_credentials,
     google_project_service.resource_manager,
@@ -240,6 +264,21 @@ resource "google_service_account_iam_member" "aws_runtime_vault_token_creator" {
   for_each = var.aws_runtimes
 
   service_account_id = google_service_account.vault.name
+  role               = "roles/iam.serviceAccountTokenCreator"
+  member = format(
+    "principalSet://iam.googleapis.com/projects/%s/locations/global/workloadIdentityPools/%s/attribute.aws_role/%s",
+    google_project.identity.number,
+    google_iam_workload_identity_pool.aws_runtime["shared"].workload_identity_pool_id,
+    each.value.role_name,
+  )
+}
+
+# The runtime mints this account's own access token (no Workspace subject),
+# so Token Creator on this one account is the whole grant.
+resource "google_service_account_iam_member" "aws_runtime_directory_reader_token_creator" {
+  for_each = var.aws_runtimes
+
+  service_account_id = google_service_account.directory_reader.name
   role               = "roles/iam.serviceAccountTokenCreator"
   member = format(
     "principalSet://iam.googleapis.com/projects/%s/locations/global/workloadIdentityPools/%s/attribute.aws_role/%s",

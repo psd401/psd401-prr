@@ -123,12 +123,35 @@ def preview_pdf_metadata(record_item_id, *, actor=None, _client=None):
     return result
 
 
+#: The sharpest a zoomed page is drawn. At 400% a letter page is about
+#: 3,400 pixels wide: enough to read small print, small enough to send.
+PREVIEW_MAX_DPI = 400
+PREVIEW_MAX_PIXELS = 6000
+
+
+def preview_dpi(zoom) -> int:
+    """Resolution for a page shown at ``zoom`` percent.
+
+    Zooming in on a page drawn at the base resolution only stretches its
+    pixels, so a reviewer zooming to read small print got a blur. The page is
+    drawn finer as the zoom rises, never coarser than the district's setting.
+    """
+    base = int(runtime.get("PRR_RECORD_PREVIEW_DPI"))
+    try:
+        percent = int(str(zoom))
+    except (TypeError, ValueError):
+        percent = 100
+    percent = min(max(percent, 100), 400)
+    return min(max(base, base * percent // 100), max(base, PREVIEW_MAX_DPI))
+
+
 def render_pdf_preview_page(
     record_item_id,
     *,
     page_number,
     actor=None,
     _client=None,
+    zoom=100,
 ):
     item = RecordItem.objects.select_related("request").get(pk=record_item_id)
     document = _open_verified_pdf(item, _client=_client)
@@ -142,10 +165,12 @@ def render_pdf_preview_page(
         if page_number < 1 or page_number > document.page_count:
             raise ValidationError("The requested PDF page does not exist.")
         page = document[page_number - 1]
-        pixmap = page.get_pixmap(
-            dpi=runtime.get("PRR_RECORD_PREVIEW_DPI"),
-            alpha=False,
-        )
+        dpi = preview_dpi(zoom)
+        longest_inches = max(page.rect.width, page.rect.height) / 72 or 1
+        # A poster-sized page must not become a 100-megapixel image.
+        base = int(runtime.get("PRR_RECORD_PREVIEW_DPI"))
+        dpi = min(dpi, max(base, int(PREVIEW_MAX_PIXELS / longest_inches)))
+        pixmap = page.get_pixmap(dpi=dpi, alpha=False)
         result = PdfPreviewPage(
             content=pixmap.tobytes("png"),
             page_number=page_number,

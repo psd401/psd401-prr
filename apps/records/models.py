@@ -3605,6 +3605,11 @@ class ScopeIteration(models.Model):
     custodians = models.JSONField(default=list)
     sender_domains = models.JSONField(default=list)
     exclude_senders = models.JSONField(default=list)
+    #: How each person the proposal named was matched to a district account
+    #: (``apps.records.directory.resolve_names``): name, the account found,
+    #: or the candidates when more than one fit. Unmatched names are shown to
+    #: the officer, never silently dropped.
+    name_resolutions = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -3765,3 +3770,147 @@ class IntakeAutoApplication(AppendOnlyModelMixin, models.Model):
 
     def __str__(self):
         return f"{self.label} auto-applied {self.pk}"
+
+
+class DistrictPerson(models.Model):
+    """One district Workspace account, so staff can find a mailbox by name.
+
+    Filled from Google's directory by a read-only identity
+    (:mod:`apps.records.directory`), and from accounts the system already
+    knows (staff users, record-system custodians, knowledge-pack role
+    accounts) so lookup works before Google is connected. It is a lookup
+    aid only: nothing here grants access or changes a search by itself.
+    """
+
+    class Source(models.TextChoices):
+        GOOGLE = "google", "Google directory"
+        KNOWN = "known", "Known to this system"
+
+    email = models.EmailField(unique=True)
+    name = models.CharField(max_length=200, blank=True)
+    title = models.CharField(max_length=200, blank=True)
+    department = models.CharField(max_length=200, blank=True)
+    source = models.CharField(max_length=20, choices=Source.choices, default=Source.KNOWN)
+    active = models.BooleanField(default=True)
+    #: Lower-cased name, email, title, and department, for one ``icontains``.
+    search_text = models.CharField(max_length=800, blank=True, db_index=True)
+    synced_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["name", "email"]
+
+    def save(self, *args, **kwargs):
+        self.email = self.email.strip().lower()
+        self.search_text = " ".join(
+            part.lower() for part in (self.name, self.email, self.title, self.department) if part
+        )[:800]
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.name} <{self.email}>" if self.name else self.email
+
+
+class CollectionSuggestion(models.Model):
+    """A system the case probably needs searched, waiting for a person.
+
+    Triage and the request-intent proposal no longer open collection tasks
+    on their own (urgent-hold systems excepted, rule 8): they suggest one,
+    and a Records Officer approves it into a ``CollectionTask`` or dismisses
+    it with a reason. ``reason`` says in plain words where the suggestion
+    came from, so the officer can see how it was decided.
+    """
+
+    class Source(models.TextChoices):
+        KEYWORDS = "keywords", "Registry keywords"
+        INTENT = "intent", "AI request reading"
+
+    class State(models.TextChoices):
+        SUGGESTED = "suggested", "Suggested"
+        APPROVED = "approved", "Approved"
+        DISMISSED = "dismissed", "Dismissed"
+
+    request = models.ForeignKey(
+        PublicRecordsRequest, on_delete=models.CASCADE, related_name="collection_suggestions",
+    )
+    system = models.ForeignKey(
+        "RecordSystem", on_delete=models.PROTECT, related_name="collection_suggestions",
+    )
+    source = models.CharField(max_length=20, choices=Source.choices)
+    reason = models.TextField(blank=True)
+    matched_keywords = models.JSONField(default=list, blank=True)
+    state = models.CharField(max_length=20, choices=State.choices, default=State.SUGGESTED)
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    dismiss_reason = models.TextField(blank=True)
+    task = models.OneToOneField(
+        CollectionTask, null=True, blank=True, on_delete=models.SET_NULL, related_name="suggestion",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["request", "system"], name="records_one_suggestion_per_system",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.system} for {self.request_id} ({self.state})"
+
+
+class RecordUploadInvite(models.Model):
+    """A request to one district staff member to upload records.
+
+    The officer names a district address; the person gets a branded email
+    with a personal link (:mod:`apps.records.upload_invites`). The link can
+    only add files to this one case, through the same quarantine and malware
+    scan as any record, and it shows the person only the officer's own
+    instructions -- never the request, the requester, or any record. Only
+    the SHA-256 of the link's secret is stored.
+    """
+
+    class State(models.TextChoices):
+        OPEN = "open", "Waiting"
+        DONE = "done", "Uploaded"
+        NOTHING_FOUND = "nothing_found", "Has nothing"
+        CANCELLED = "cancelled", "Cancelled"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    request = models.ForeignKey(
+        PublicRecordsRequest, on_delete=models.CASCADE, related_name="upload_invites",
+    )
+    collection_task = models.ForeignKey(
+        CollectionTask, null=True, blank=True, on_delete=models.SET_NULL, related_name="upload_invites",
+    )
+    email = models.EmailField()
+    name = models.CharField(max_length=200, blank=True)
+    instructions = models.TextField()
+    token_digest = models.CharField(max_length=64, unique=True)
+    state = models.CharField(max_length=20, choices=State.choices, default=State.OPEN)
+    due_date = models.DateField()
+    expires_at = models.DateTimeField()
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_sent_at = models.DateTimeField(null=True, blank=True)
+    send_count = models.PositiveIntegerField(default=0)
+    upload_count = models.PositiveIntegerField(default=0)
+    last_upload_at = models.DateTimeField(null=True, blank=True)
+    responded_at = models.DateTimeField(null=True, blank=True)
+    response_note = models.TextField(blank=True)
+    #: The person's signed statement that their search is complete: the
+    #: exact words they certified, the name they signed, and the Google
+    #: account that signed in. Written once, when the invitation closes.
+    certification_text = models.TextField(blank=True)
+    certified_name = models.CharField(max_length=200, blank=True)
+    certified_email = models.EmailField(blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Upload invite to {self.email} ({self.state})"

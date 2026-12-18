@@ -357,21 +357,31 @@ def request_vault_count(
     return run
 
 
-def request_automatic_vault_count_from_intent(request_id, proposal):
+def proposal_names_custodians(proposal) -> bool:
+    """The proposal names people or mailboxes whose records are asked for."""
+    return isinstance(proposal, dict) and bool(
+        proposal.get("custodians") or proposal.get("custodian_names")
+    )
+
+
+def request_automatic_vault_count_from_intent(request_id, proposal, *, actor=None):
     """Count the proposed search universe as soon as intent is proposed.
 
     A count estimates a search universe. It is not a search, a hold, an
     export, or anything the requester ever sees -- so producing it before the
     officer opens the case costs nothing, and it is the difference between a
     case that answers "how big is this?" on arrival and one that answers it a
-    day later. It runs only when the proposal actually maps the request to a
-    Vault-backed system and says the message asks for records
-    (``asks_for_records``); the officer re-runs it with their own edits from
-    the Collection tab whenever the proposal was wrong.
+    day later. It runs only when the proposal says the message asks for
+    records (``asks_for_records``) and either maps the request to a
+    Vault-backed system or names the people whose mail is asked for.
 
-    Returns the queued run, or ``None`` when no automatic count applies.
+    ``actor`` is the officer who ran the intent proposal by hand: their run
+    starts the scope too (recorded as theirs), and replaces any scoping still
+    running, so a fresh reading never needs a second "re-run scope" click.
+
+    Returns the queued run, or ``None`` when no count applies.
     """
-    if not runtime.get("PRR_AI_AUTOMATIC_REQUEST_INTENT_ENABLED"):
+    if actor is None and not runtime.get("PRR_AI_AUTOMATIC_REQUEST_INTENT_ENABLED"):
         return None
     if proposal.get("asks_for_records") is not True:
         # Fails closed. A status follow-up names no records; any terms the
@@ -380,7 +390,7 @@ def request_automatic_vault_count_from_intent(request_id, proposal):
         return None
     if not vault_count_enabled():
         return None
-    if not intent_vault_system_slugs(proposal):
+    if not (intent_vault_system_slugs(proposal) or proposal_names_custodians(proposal)):
         return None
     if not vault_query_from_intent(
         proposal.get("required_search_terms"),
@@ -388,10 +398,17 @@ def request_automatic_vault_count_from_intent(request_id, proposal):
     ):
         return None
     from .models import ScopeIteration, ScopingSession
-    from .scoping import start_scoping
+    from .scoping import replace_running_scoping, start_scoping
 
     prr = PublicRecordsRequest.objects.get(pk=request_id)
-    session = start_scoping(prr, proposal, trigger=ScopingSession.Trigger.AUTOMATIC)
+    if actor is not None:
+        replace_running_scoping(prr, actor=actor)
+        session = start_scoping(
+            prr, proposal, trigger=ScopingSession.Trigger.MANUAL, actor=actor,
+            reason="The officer ran the request reading again.",
+        )
+    else:
+        session = start_scoping(prr, proposal, trigger=ScopingSession.Trigger.AUTOMATIC)
     return ScopeIteration.objects.get(session=session, number=1).count_run
 
 
@@ -411,14 +428,14 @@ def proposal_date_range(prr, proposal) -> tuple[dt.date | None, dt.date]:
     return start, end
 
 
-def defer_automatic_vault_count_from_intent(request_id, proposal) -> bool:
-    """Queue the automatic count once the advisory result is durable."""
-    if not runtime.get("PRR_AI_AUTOMATIC_REQUEST_INTENT_ENABLED"):
+def defer_automatic_vault_count_from_intent(request_id, proposal, *, actor=None) -> bool:
+    """Queue the count once the advisory result is durable."""
+    if actor is None and not runtime.get("PRR_AI_AUTOMATIC_REQUEST_INTENT_ENABLED"):
         return False
 
     def count_after_commit():
         try:
-            request_automatic_vault_count_from_intent(request_id, proposal)
+            request_automatic_vault_count_from_intent(request_id, proposal, actor=actor)
         except Exception:
             # The proposal is already durable and the officer's own Count
             # button remains. This includes VaultCountAlreadyRunning: an

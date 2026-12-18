@@ -17,6 +17,7 @@ from apps.records.advisory_ai import AdvisoryOutputInvalid
 from apps.records.models import (
     AdvisoryRun,
     CollectionTask,
+    DistrictPerson,
     KnowledgeNoiseSender,
     PublicRecordsRequest,
     RecordSystem,
@@ -295,6 +296,88 @@ class ScopingTests(_ScopingFixture):
 
 @override_settings(**VAULT)
 @patch("apps.records.tasks.execute_vault_count.delay")
+class NamedPeopleScopingTests(_ScopingFixture):
+    """Ticket 0178: a request naming three people must count their mail."""
+
+    def setUp(self):
+        super().setUp()
+        for email, name in (
+            ("avery.lindqvist@psd401.net", "Avery Lindqvist"),
+            ("jordan.okafor@psd401.net", "Jordan Okafor"),
+            ("casey.brandt@psd401.net", "Casey Brandt"),
+            ("casey.brandtjr@psd401.net", "Casey Brandt Jr"),
+        ):
+            DistrictPerson.objects.create(email=email, name=name)
+
+    def test_named_people_become_the_accounts_counted(self, _delay):
+        proposal = {
+            **PROPOSAL,
+            "custodians": [],
+            "custodian_names": ["Avery Lindqvist", "Mr. Jordan Okafor", "Casey Brandt", "Nobody Known"],
+        }
+
+        session = start_scoping(self.request, proposal, trigger=ScopingSession.Trigger.AUTOMATIC)
+
+        iteration = ScopeIteration.objects.get(session=session)
+        run = iteration.count_run
+        self.assertEqual(run.search_scope, VaultCountRun.SearchScope.ACCOUNTS)
+        self.assertEqual(
+            sorted(run.custodian_emails),
+            ["avery.lindqvist@psd401.net", "jordan.okafor@psd401.net"],
+        )
+        by_name = {row["name"]: row for row in iteration.name_resolutions}
+        # Two accounts match "Casey Brandt": a person chooses, never a guess.
+        self.assertEqual(by_name["Casey Brandt"]["email"], "")
+        self.assertEqual(len(by_name["Casey Brandt"]["candidates"]), 2)
+        self.assertEqual(by_name["Nobody Known"]["candidates"], [])
+
+    def test_an_officer_reading_starts_the_scope_without_a_second_click(self, _delay):
+        from apps.records.vault_counts import request_automatic_vault_count_from_intent
+
+        proposal = {
+            **PROPOSAL,
+            "asks_for_records": True,
+            "record_system_slugs": [],
+            "custodians": [],
+            "custodian_names": ["Avery Lindqvist"],
+        }
+        with override_settings(PRR_AI_AUTOMATIC_REQUEST_INTENT_ENABLED=False):
+            run = request_automatic_vault_count_from_intent(self.request.pk, proposal, actor=self.officer)
+            self.assertIsNone(request_automatic_vault_count_from_intent(self.request.pk, proposal))
+
+        session = ScopingSession.objects.get(request=self.request)
+        self.assertEqual(session.trigger, ScopingSession.Trigger.MANUAL)
+        self.assertEqual(run.custodian_emails, ["avery.lindqvist@psd401.net"])
+
+        # Reading again replaces the running scope instead of stacking one.
+        request_automatic_vault_count_from_intent(self.request.pk, proposal, actor=self.officer)
+        self.assertEqual(
+            ScopingSession.objects.filter(request=self.request, state=ScopingSession.State.RUNNING).count(),
+            1,
+        )
+
+    def test_the_reason_for_a_missing_scope_is_plain(self, _delay):
+        from apps.records.scoping import missing_scope_reason
+
+        self.assertIn("has not read", missing_scope_reason(self.request))
+        run = AdvisoryRun.objects.create(
+            kind=AdvisoryRun.Kind.REQUEST_INTENT, request=self.request,
+            model_identifier="us.amazon.nova-2-lite-v1:0", input_sha256="x",
+            state=AdvisoryRun.State.FAILED, failure_code="invalid_model_output",
+            requested_by=self.officer,
+        )
+        self.assertIn("failed (invalid_model_output)", missing_scope_reason(self.request))
+        run.state = AdvisoryRun.State.COMPLETE
+        run.proposal = {"asks_for_records": False}
+        run.save()
+        self.assertIn("no request for records", missing_scope_reason(self.request))
+        run.proposal = {"asks_for_records": True, "record_system_slugs": []}
+        run.save()
+        self.assertIn("Count below", missing_scope_reason(self.request))
+
+
+@override_settings(**VAULT)
+@patch("apps.records.tasks.execute_vault_count.delay")
 class ScopingApiTests(_ScopingFixture):
     def test_an_officer_reads_the_trail_and_reruns_with_a_reason(self, _delay):
         from rest_framework.test import APIClient
@@ -307,7 +390,11 @@ class ScopingApiTests(_ScopingFixture):
         api = APIClient()
         api.force_authenticate(self.officer)
         url = f"/api/staff/requests/{self.request.number}/scoping/"
-        self.assertEqual(api.get(url).json(), {"session": None, "current_collection": None})
+        empty = api.get(url).json()
+        self.assertIsNone(empty["session"])
+        self.assertIsNone(empty["current_collection"])
+        # With no scope, the officer is told why in plain words.
+        self.assertTrue(empty["missing_reason"])
 
         self.assertEqual(api.post(url, {"reason": "short"}, format="json").status_code, 400)
         started = api.post(url, {"reason": "The custodian list changed."}, format="json")

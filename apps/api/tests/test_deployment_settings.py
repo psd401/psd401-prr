@@ -431,7 +431,20 @@ class DeploymentReadinessTests(SimpleTestCase):
         )
         self.assertIn('output "vault_service_account"', outputs)
         self.assertIn('output "vault_service_account_unique_id"', outputs)
-        self.assertEqual(main.count("roles/iam.serviceAccountTokenCreator"), 2)
+        # Token Creator on Gmail, Vault, and the staff directory reader (which
+        # mints its own token for the Admin SDK), never on the group reader.
+        self.assertIn('resource "google_service_account" "directory_reader"', main)
+        self.assertIn(
+            'resource "google_service_account_iam_member" '
+            '"aws_runtime_directory_reader_token_creator"',
+            main,
+        )
+        self.assertEqual(main.count("roles/iam.serviceAccountTokenCreator"), 3)
+        self.assertNotIn(
+            "service_account_id = google_service_account.group_reader.name\n"
+            '  role               = "roles/iam.serviceAccountTokenCreator"',
+            main,
+        )
         self.assertNotIn("google_service_account_key", combined)
 
     def test_gmail_operator_docs_pin_scopes_and_independent_kill_switches(self):

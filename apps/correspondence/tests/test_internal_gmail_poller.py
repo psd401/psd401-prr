@@ -29,6 +29,7 @@ from apps.records.email_intake import reconcile_stored_unmatched_email_intake
 from apps.records.models import (
     AdvisoryRun,
     Channel,
+    CollectionSuggestion,
     CollectionTask,
     IntakeAttachment,
     PublicRecordsRequest,
@@ -455,10 +456,12 @@ class InternalGmailPollerTests(TestCase):
         self.assertEqual(request.description, body)
         self.assertEqual(request.received_at, fetched.received_at)
         self.assertEqual(request.statutory_response_due.isoformat(), "2026-07-30")
+        # Intake triage suggests the matching system; the officer approves.
         self.assertEqual(
-            CollectionTask.objects.get(request=request).system,
+            CollectionSuggestion.objects.get(request=request).system,
             system,
         )
+        self.assertFalse(CollectionTask.objects.filter(request=request).exists())
         receipt = InboundCorrespondenceReceipt.objects.get()
         self.assertEqual(receipt.matched_request, request)
         self.assertEqual(

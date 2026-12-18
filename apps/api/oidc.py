@@ -79,10 +79,37 @@ class StaffOIDCBackend(OIDCAuthenticationBackend):
             identity = validate_google_claims(
                 payload, runtime.get("PRR_GOOGLE_HOSTED_DOMAIN")
             )
+        except PermissionDenied as exc:
+            raise SuspiciousOperation(str(exc)) from exc
+        # A staff member opening an upload invitation signs in here too. The
+        # sign-in only proves who they are: it verifies that one invitation
+        # in this browser session and grants nothing else.
+        # A sign-in begun on an invitation page goes back there either way,
+        # so a person without a staff role (or with the wrong account) gets
+        # the upload page's own explanation instead of a sign-in error.
+        from_invite = self._verify_upload_invite(identity.email)
+        try:
             roles = resolved_roles_for_email(identity.email)
+            if from_invite and not roles:
+                return None
             return provision_google_user(payload, roles)
         except (PermissionDenied, GoogleDirectoryUnavailable) as exc:
+            if from_invite:
+                return None
             raise SuspiciousOperation(str(exc)) from exc
+
+    def _verify_upload_invite(self, email) -> bool:
+        """Whether this sign-in began on an upload invitation page.
+
+        Marks the invitation verified only when ``email`` is its invitee.
+        """
+        from apps.records import upload_invites
+
+        session = getattr(getattr(self, "request", None), "session", None)
+        if session is None or not upload_invites.has_pending_sign_in(session):
+            return False
+        upload_invites.mark_verified(session, email)
+        return True
 
 
 class _GoogleModeOnly:
@@ -109,6 +136,22 @@ class StaffOIDCAuthenticationRequestView(
 class StaffOIDCAuthenticationCallbackView(
     _GoogleModeOnly, OIDCAuthenticationCallbackView
 ):
-    """The sign-in callback, reading the client the district configured."""
+    """The sign-in callback, reading the client the district configured.
+
+    A sign-in that began on an upload invitation page goes back to that page
+    whether or not the person holds a staff role.
+    """
 
     get_settings = staticmethod(runtime_oidc_setting)
+
+    def get(self, request):
+        from apps.records import upload_invites
+
+        returning = request.session.get(upload_invites.SESSION_RETURN)
+        response = super().get(request)
+        if returning:
+            from django.http import HttpResponseRedirect
+
+            upload_invites.finish_sign_in(request.session)
+            return HttpResponseRedirect(returning)
+        return response

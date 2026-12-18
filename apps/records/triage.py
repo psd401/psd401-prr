@@ -960,17 +960,26 @@ def release_preservation(preservation: FootagePreservation) -> FootagePreservati
 
 
 def route_to_systems(prr: PublicRecordsRequest) -> list:
-    """Match the request against the RecordSystem registry and create a
-    manual CollectionTask per matching system, pre-loaded with that system's
-    adequate-search checklist and custodian. urgent_hold systems (retention
-    races, e.g. bus DVRs) additionally fire an immediate preservation email —
-    same principle as the Avigilon hold: preserve first, scope later."""
+    """Match the request against the RecordSystem registry.
+
+    An urgent_hold system (retention races, e.g. bus DVRs) gets its manual
+    CollectionTask at once, pre-loaded with the adequate-search checklist and
+    custodian, and fires an immediate preservation email -- same principle
+    as the Avigilon hold: preserve first, scope later. Every other matching
+    system becomes a ``CollectionSuggestion`` that a Records Officer approves
+    or dismisses. Returns the tasks opened."""
+    from .collection_suggestions import suggest_from_keywords
     from .deadlines import add_business_days
     from .models import CollectionTask, RecordSystem
 
     created = []
     for system in RecordSystem.objects.filter(active=True):
         if not system.triage_keywords or not system.matches(prr.description):
+            continue
+        if not system.urgent_hold:
+            # Everything but a retention race is a suggestion a Records
+            # Officer approves (apps/records/collection_suggestions.py).
+            suggest_from_keywords(prr, system)
             continue
 
         task, task_created = CollectionTask.objects.get_or_create(

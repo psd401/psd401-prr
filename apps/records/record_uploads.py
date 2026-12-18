@@ -57,6 +57,7 @@ from dataclasses import asdict, dataclass
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.utils import timezone
 
 from apps import secure_files
 from apps.audit.models import audit
@@ -72,6 +73,8 @@ from .services import CLOSED_STATUSES, _require_current_records_officer
 from .storage import READ_CHUNK_SIZE
 
 SOURCE_SYSTEM = "upload"
+#: A file a staff member uploaded through an upload invitation.
+INVITE_SOURCE_SYSTEM = "staff_upload"
 QUARANTINE_PREFIX = "quarantine/record-uploads/"
 
 OUTCOME_ADDED = "added"
@@ -152,9 +155,25 @@ def _digest(upload) -> tuple[int, str]:
     return size, digest.hexdigest()
 
 
-def _authorize(actor, prr_id):
-    """Check authority and that the case is open, under the case's row lock."""
-    _require_current_records_officer(actor=actor, message=_AUTHORITY_MESSAGE)
+def _authorize(actor, prr_id, invite=None):
+    """Check authority and that the case is open, under the case's row lock.
+
+    An ``invite`` is the authority of a staff member a Records Officer asked
+    for records (``apps.records.upload_invites``): it must still be open and
+    unexpired, and it reaches only its own case.
+    """
+    if invite is None:
+        _require_current_records_officer(actor=actor, message=_AUTHORITY_MESSAGE)
+    else:
+        from .models import RecordUploadInvite
+
+        current = RecordUploadInvite.objects.select_for_update().get(pk=invite.pk)
+        if (
+            current.state != RecordUploadInvite.State.OPEN
+            or current.expires_at <= timezone.now()
+            or current.request_id != prr_id
+        ):
+            raise PermissionDenied("This upload link is no longer open.")
     prr = PublicRecordsRequest.objects.select_for_update().get(pk=prr_id)
     if prr.status in CLOSED_STATUSES:
         raise RecordUploadClosedCase(
@@ -186,7 +205,7 @@ def _check_limits(uploads):
     return max_bytes
 
 
-def upload_records(prr, uploads, *, actor, _client=None) -> list[UploadResult]:
+def upload_records(prr, uploads, *, actor, _client=None, invite=None) -> list[UploadResult]:
     """Add each uploaded file to ``prr`` as a candidate record.
 
     Refuses the whole upload (raising) when the actor is not a current
@@ -196,7 +215,7 @@ def upload_records(prr, uploads, *, actor, _client=None) -> list[UploadResult]:
     """
     uploads = list(uploads)
     with transaction.atomic():
-        prr = _authorize(actor, prr.pk)
+        prr = _authorize(actor, prr.pk, invite)
     max_bytes = _check_limits(uploads)
     client = secure_files._object_store_client() if _client is None else _client
 
@@ -211,6 +230,7 @@ def upload_records(prr, uploads, *, actor, _client=None) -> list[UploadResult]:
                 max_bytes=max_bytes,
                 seen=seen,
                 client=client,
+                invite=invite,
             )
         )
     return results
@@ -266,7 +286,7 @@ def _duplicate_result(filename, existing, sha256, size) -> UploadResult:
     )
 
 
-def _upload_one(prr, upload, *, actor, max_bytes, seen, client) -> UploadResult:
+def _upload_one(prr, upload, *, actor, max_bytes, seen, client, invite=None) -> UploadResult:
     filename = _display_name(upload)
     size, sha256 = _digest(upload)
     if size == 0:
@@ -281,7 +301,7 @@ def _upload_one(prr, upload, *, actor, max_bytes, seen, client) -> UploadResult:
     # file refuses this one without retaining anything.
     try:
         with transaction.atomic():
-            _authorize(actor, prr.pk)
+            _authorize(actor, prr.pk, invite)
     except (PermissionDenied, RecordUploadClosedCase) as exc:
         outcome, detail = _refusal_outcome(exc)
         return _reject(
@@ -340,7 +360,7 @@ def _upload_one(prr, upload, *, actor, max_bytes, seen, client) -> UploadResult:
         # upload to this case takes this lock, so the duplicate check and
         # the insert below cannot interleave with another upload's.
         try:
-            locked = _authorize(actor, prr.pk)
+            locked = _authorize(actor, prr.pk, invite)
         except (PermissionDenied, RecordUploadClosedCase) as exc:
             refusal = _refusal_outcome(exc)
         if refusal is None:
@@ -348,12 +368,14 @@ def _upload_one(prr, upload, *, actor, max_bytes, seen, client) -> UploadResult:
         if refusal is None and duplicate_of is None:
             record = create_scanned_record_item(
                 locked,
-                source_system=SOURCE_SYSTEM,
+                source_system=SOURCE_SYSTEM if invite is None else INVITE_SOURCE_SYSTEM,
                 original_filename=filename,
                 storage_key=storage_key,
                 sha256=sha256,
                 size=size,
                 content_type=content_type,
+                collection_task=getattr(invite, "collection_task", None),
+                custodian=getattr(invite, "email", ""),
             )
             audit(
                 "records.record_uploaded",
@@ -364,7 +386,9 @@ def _upload_one(prr, upload, *, actor, max_bytes, seen, client) -> UploadResult:
                 sha256=sha256,
                 size=size,
                 content_type=record.content_type,
-                source_system=SOURCE_SYSTEM,
+                source_system=record.source_system,
+                upload_invite_id=str(invite.pk) if invite is not None else None,
+                uploaded_by=getattr(invite, "email", None),
             )
 
     if record is None:

@@ -252,6 +252,36 @@ SETTINGS: tuple[SettingSpec, ...] = (
         prerequisite_rule="staff_notification_recipients_configured",
     ),
     SettingSpec(
+        key="PRR_STAFF_DAILY_DIGEST_ENABLED",
+        type=values.BOOLEAN,
+        default=True,
+        category=CATEGORY_STAFF,
+        label="One morning summary instead of routine alerts",
+        consequence=(
+            "On, routine deadline, estimate, stalled-case, and waiting-email "
+            "alerts are gathered into one summary each weekday morning instead "
+            "of one email per case. The summary goes out Monday to Friday, so a "
+            "response due Monday that turns critical on Friday evening is next "
+            "reported Monday morning. Urgent footage and delivery-failure alerts "
+            "still go out at once. Off, every alert is its own email again."
+        ),
+    ),
+    SettingSpec(
+        key="PRR_UPLOAD_INVITE_DAYS",
+        type=values.INTEGER,
+        default=14,
+        minimum=1,
+        maximum=60,
+        unit="days",
+        category=CATEGORY_STAFF,
+        label="Upload link lifetime",
+        consequence=(
+            "How long the link in an upload invitation works. Shorter is "
+            "safer if an invitation is forwarded; longer gives a busy staff "
+            "member more time. A records officer can send a fresh link at any time."
+        ),
+    ),
+    SettingSpec(
         key="PRR_AI_ADVISORY_ENABLED",
         type=values.BOOLEAN,
         default=False,
@@ -2004,6 +2034,20 @@ SETTINGS: tuple[SettingSpec, ...] = (
             "Vault matters, holds, counts, and exports. Blank means no "
             "search of district mail can run: collection stops, and a "
             "records officer has to search by hand."
+        ),
+    ),
+    SettingSpec(
+        key="PRR_DIRECTORY_IMPERSONATION_TARGET",
+        type=values.EMAIL,
+        default="",
+        allow_blank=True,
+        category=CATEGORY_GOOGLE_IDENTITY,
+        label="Directory reader identity",
+        consequence=(
+            "The service account the application impersonates to read the "
+            "district's staff directory (names and addresses only, read-only), "
+            "so staff can look people up by name. Blank means name lookup only "
+            "knows people this system has already seen."
         ),
     ),
     SettingSpec(

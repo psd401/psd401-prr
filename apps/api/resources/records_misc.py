@@ -872,6 +872,7 @@ class RecordItemViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
                 item.pk,
                 page_number=request.query_params.get("page", "1"),
                 actor=request.user,
+                zoom=request.query_params.get("zoom", "100"),
             )
         except DjangoValidationError as exc:
             _raise_api_validation(exc)

@@ -158,6 +158,29 @@ same count method for Drive. Each count requires an explicit scope: one or more
 named district accounts, or all accounts in the district Workspace. An empty
 custodian list never silently widens a search.
 
+## Staff directory reader
+
+The staff screens look up district people by name: the Vault scope's
+"Add a person by name", "Ask for records", and the matching of names an AI
+reading finds in a request (ticket 0178 named three people whose mail went
+uncounted). A fourth dedicated service account reads the directory. Never reuse
+the group-reader, Gmail, or Vault identity for it.
+
+1. Apply `infra/terraform/google-identity`. It enables the Admin SDK API,
+   creates `prr-directory-reader`, and lets only the production AWS runtime
+   role mint that account's own token. Copy
+   `terraform output -raw directory_reader_service_account`.
+2. In **Google Admin → Account → Admin roles → Create new role**, make a
+   custom role named "PRR directory reader" with only **Admin API privileges →
+   Users → Read**. Then choose **Assign admin → Assign service accounts** and
+   assign it to the account from step 1. Do not grant domain-wide delegation,
+   any write privilege, or any other admin role.
+3. On **Configuration > District settings**, set **Directory reader identity**
+   (`PRR_DIRECTORY_IMPERSONATION_TARGET`) to that address, with a reason.
+4. On a request's Scope or Collect page, use **Refresh the directory**, or
+   wait for the 5:10 AM daily refresh. Until then, lookups search only people
+   this system already knows (staff users, system custodians, knowledge roles).
+
 ## First application configuration
 
 Production has its own application database and needs one initial Application

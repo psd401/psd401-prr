@@ -75,8 +75,20 @@ def _district_custodians(custodians) -> list[str]:
     ][:100]
 
 
+def _named_custodians(scope) -> tuple[list[str], list[dict]]:
+    """District accounts for the people the proposal named, and how each matched."""
+    from .directory import resolve_names
+
+    resolutions = resolve_names(scope.get("custodian_names") or ())
+    return (
+        [r.email for r in resolutions if r.resolved],
+        [r.as_dict() for r in resolutions],
+    )
+
+
 def _queue_iteration(session, *, number, scope, reason, dates, actor, trigger) -> ScopeIteration:
-    custodians = _district_custodians(scope.get("custodians"))
+    named, resolutions = _named_custodians(scope)
+    custodians = _district_custodians([*(scope.get("custodians") or ()), *named])
     terms = vault_query_from_intent(
         scope.get("required_search_terms"),
         scope.get("search_terms"),
@@ -108,6 +120,7 @@ def _queue_iteration(session, *, number, scope, reason, dates, actor, trigger) -
         custodians=custodians,
         sender_domains=list(scope.get("sender_domains") or []),
         exclude_senders=list(scope.get("exclude_senders") or []),
+        name_resolutions=resolutions,
     )
     # A fast worker can finish the count before this row exists, when the
     # count's own hand-off found no session; hand it on now instead.
@@ -167,6 +180,23 @@ def start_scoping(request: PublicRecordsRequest, proposal: dict, *, trigger, act
     return session
 
 
+def replace_running_scoping(request: PublicRecordsRequest, *, actor) -> None:
+    """Stop the search and scoping still running, so a new one can start."""
+    if VaultCountRun.objects.filter(
+        request=request,
+        state__in={VaultCountRun.State.PENDING, VaultCountRun.State.RUNNING},
+    ).exists():
+        # One search runs at a time; the new run replaces the running one.
+        stop_vault_count(request.pk, actor=actor)
+    ScopingSession.objects.filter(
+        request=request, state=ScopingSession.State.RUNNING,
+    ).update(
+        state=ScopingSession.State.COMPLETE,
+        stop_reason="Replaced by a re-run.",
+        completed_at=timezone.now(),
+    )
+
+
 def rerun_scoping(request: PublicRecordsRequest, *, actor, reason: str):
     """An officer's fresh scoping run from the latest intent proposal, even
     when nothing about the request or proposal changed."""
@@ -184,19 +214,7 @@ def rerun_scoping(request: PublicRecordsRequest, *, actor, reason: str):
     )
     if intent is None:
         raise ValidationError("Scoping starts from a completed intent proposal; run one first.")
-    if VaultCountRun.objects.filter(
-        request=request,
-        state__in={VaultCountRun.State.PENDING, VaultCountRun.State.RUNNING},
-    ).exists():
-        # One search runs at a time; the re-run replaces the running one.
-        stop_vault_count(request.pk, actor=actor)
-    ScopingSession.objects.filter(
-        request=request, state=ScopingSession.State.RUNNING,
-    ).update(
-        state=ScopingSession.State.COMPLETE,
-        stop_reason="Replaced by a re-run.",
-        completed_at=timezone.now(),
-    )
+    replace_running_scoping(request, actor=actor)
     return start_scoping(
         request, intent.proposal, trigger=ScopingSession.Trigger.MANUAL,
         actor=actor, reason=reason,
@@ -435,6 +453,10 @@ def continue_scoping(session_id) -> None:
     if refinement["decision"] == "stop":
         _finish(session, ScopingSession.State.COMPLETE, refinement["reason"])
         return
+    if "custodians" not in refinement and last.custodians:
+        # A refinement narrows. One that says nothing about mailboxes keeps
+        # the named people's; it never widens to the whole district.
+        refinement["custodians"] = list(last.custodians)
     tried = {
         _scope_key({key: getattr(i, key) for key in _SCOPE_KEYS}) for i in iterations
     }
@@ -456,3 +478,44 @@ def continue_scoping(session_id) -> None:
         )
     except (ValidationError, VaultCountAlreadyRunning) as exc:
         _finish(session, ScopingSession.State.COMPLETE, f"No further count: {exc}")
+
+
+def missing_scope_reason(request) -> str:
+    """Why a request has no scope yet, in words an officer can act on."""
+    from .advisory_ai import model_for_kind
+    from .vault_counts import intent_vault_system_slugs, proposal_names_custodians
+
+    if not vault_count_enabled():
+        return "Google Vault counting is not configured, so no scope can be counted."
+    intent = (
+        AdvisoryRun.objects.filter(
+            request=request, kind=AdvisoryRun.Kind.REQUEST_INTENT, record_item__isnull=True,
+        )
+        .order_by("-created_at")
+        .first()
+    )
+    if intent is None:
+        return (
+            "The AI has not read this request yet. It will be read automatically "
+            "within the hour, or press Run on the AI reading to do it now."
+        )
+    if intent.state in (AdvisoryRun.State.PENDING, AdvisoryRun.State.RUNNING):
+        return "The AI is reading the request now; the scope starts as soon as it finishes."
+    if intent.state == AdvisoryRun.State.FAILED:
+        current = model_for_kind(AdvisoryRun.Kind.REQUEST_INTENT)
+        model = intent.model_identifier.rsplit(".", 1)[-1]
+        again = (
+            f" It will be tried again automatically on {current.rsplit('.', 1)[-1]}."
+            if intent.model_identifier != current
+            else " It will be tried again automatically, or press Run to retry now."
+        )
+        return f"The last AI reading (on {model}) failed ({intent.failure_code}).{again}"
+    proposal = intent.proposal or {}
+    if proposal.get("asks_for_records") is False:
+        return "The AI reading found no request for records in this message, so nothing was counted."
+    if not (intent_vault_system_slugs(proposal) or proposal_names_custodians(proposal)):
+        return (
+            "The AI reading did not point to email, Drive, or Chat, or name anyone "
+            "whose mail is wanted, so nothing was counted. Use Count below to search Google anyway."
+        )
+    return "No scope has been counted yet. Use Count below, or press Run on the AI reading."

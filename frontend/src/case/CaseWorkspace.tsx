@@ -25,6 +25,7 @@ import { EstimateLetterCard } from './EstimateLetterCard'
 import { RecordUploadPanel } from './RecordUploadPanel'
 import { RedactionProposals } from './RedactionProposals'
 import { RedactWorkspace } from './RedactWorkspace'
+import { AskForRecords, HowCollectionWorks, SuggestedTasks } from './CollectionHelp'
 import { AiFirstPass, type FirstPassProgress } from './AiFirstPass'
 import { ReviewFlight } from './ReviewFlight'
 import { ScopingTrail } from './ScopingTrail'
@@ -489,6 +490,13 @@ function TabContent({
     return (
       <div className="space-y-6">
         <CollectionCards number={number} roles={roles} />
+        <SuggestedTasks number={number} canDecide={roles.includes('records_officer')} />
+        <AskForRecords
+          number={number}
+          canManage={roles.includes('records_officer')}
+          closed={TERMINAL_STATUSES.has(summary.legal_status)}
+        />
+        <HowCollectionWorks />
         {/* Keyed on the case so per-case form state (attestations) starts
             fresh when the officer hops to another case without a page load;
             the route element itself is reused across :number changes. */}
@@ -552,7 +560,10 @@ export function CaseWorkspace({ roles }: { roles: StaffRole[] }) {
       { fetchAllPages: false },
     ),
     enabled: number !== '' && tab !== undefined,
-    staleTime: 5 * 60 * 1000,
+    // Work finishes in the background too (an AI reading, a count, an
+    // export). Look again every 15 seconds while the case is on screen;
+    // TanStack pauses this while the tab is hidden.
+    refetchInterval: 15_000,
   })
 
   useEffect(() => {

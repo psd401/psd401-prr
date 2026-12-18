@@ -18,6 +18,7 @@ from apps.records.service_identities import (
 )
 
 from . import services
+from .branded_email import add_branded_alternative
 from .models import CorrespondenceDeliveryAttempt
 
 
@@ -103,6 +104,16 @@ def build_delivery_message(
         raise ValidationError("The delivery claim payload is invalid.")
 
     message = EmailMessage(policy=policy.SMTP)
+    # Body first: turning the message multipart must happen before the
+    # headers are set, or the parser reads a folded Message-ID back.
+    message.set_content(str(payload.get("body", "")))
+    # The text above is the message of record; the district-branded HTML
+    # beside it is derived from that text and says nothing more.
+    add_branded_alternative(
+        message,
+        subject=str(payload.get("subject", "")),
+        text=str(payload.get("body", "")),
+    )
     message["From"] = runtime.get("PRR_GMAIL_MAILBOX")
     message["Subject"] = str(payload.get("subject", ""))
     for recipient_type, header_name in (
@@ -115,7 +126,6 @@ def build_delivery_message(
             message[header_name] = values
     message["Message-ID"] = str(headers.get("Message-ID", ""))
     message["Reply-To"] = str(headers.get("Reply-To", ""))
-    message.set_content(str(payload.get("body", "")))
 
     for attachment_payload in attachments:
         if not isinstance(attachment_payload, dict):

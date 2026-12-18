@@ -30,6 +30,7 @@ import { WorkItemDetail } from './pages/WorkItem'
 import { PublicRequestForm } from './pages/PublicRequestForm'
 import { PublicRequestReceipt } from './pages/PublicRequestReceipt'
 import { Registry } from './pages/Registry'
+import { PublicUpload } from './pages/PublicUpload'
 import { Reporting } from './pages/Reporting'
 import { Review } from './pages/Review'
 import { ConfigurationIndex, OversightIndex } from './pages/SectionIndex'
@@ -151,6 +152,7 @@ export default function App() {
       <Routes>
         <Route path="/request" element={<PublicRequestForm />} />
         <Route path="/request/submitted" element={<PublicRequestReceipt />} />
+        <Route path="/upload/:token" element={<PublicUpload />} />
         <Route path="/*" element={<StaffApp />} />
       </Routes>
     </BrowserRouter>

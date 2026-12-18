@@ -126,6 +126,8 @@ def make_request(**kwargs):
 @override_settings(
     CELERY_TASK_ALWAYS_EAGER=True,
     PRR_STAFF_NOTIFICATIONS_ENABLED=True,
+    # These tests cover per-event mail; the morning summary has its own.
+    PRR_STAFF_DAILY_DIGEST_ENABLED=False,
     PRR_STAFF_NOTIFICATION_SUPPRESSION_SECONDS=86400,
     PRR_GMAIL_ENABLED=True,
     PRR_DEPLOYMENT_MODE="production",
@@ -237,8 +239,10 @@ class StaffNotificationServiceTests(TestCase):
             {str(address) for address in message["To"].addresses},
             {"facilities@psd401.net", "records.supervisor@psd401.net"},
         )
-        body = message.get_body().get_content()
+        body = message.get_body(preferencelist=("plain",)).get_content()
         self.assertIn('"Manually deleted"', body)
+        html = message.get_body(preferencelist=("html",)).get_content()
+        self.assertIn("ALL cameras district-wide", html)
         self.assertIn("ALL cameras district-wide", body)
         self.assertNotIn("saved clips", body)
         self.assertFalse(Correspondence.objects.exists())
@@ -558,6 +562,8 @@ class StaffNotificationServiceTests(TestCase):
 @override_settings(
     CELERY_TASK_ALWAYS_EAGER=True,
     PRR_STAFF_NOTIFICATIONS_ENABLED=True,
+    # These tests cover per-event mail; the morning summary has its own.
+    PRR_STAFF_DAILY_DIGEST_ENABLED=False,
     PRR_GMAIL_ENABLED=True,
     PRR_DEPLOYMENT_MODE="production",
     PRR_STAFF_NOTIFICATION_RECORDS_OFFICERS=("records.officer@psd401.net",),
@@ -668,6 +674,8 @@ class StaffNotificationSignalTests(TestCase):
             custodian_email="custodian@psd401.net",
             triage_keywords=["routing-sentinel"],
             search_checklist="Search the system.",
+            # Only a retention race opens a task (and mails) at intake.
+            urgent_hold=True,
         )
         request = make_request(description="routing-sentinel")
 
@@ -680,7 +688,8 @@ class StaffNotificationSignalTests(TestCase):
         )
         self.assertEqual(
             enqueue.call_args.kwargs["recipients"],
-            [system.custodian_email],
+            # An urgent hold also copies the PRA supervisor.
+            [system.custodian_email, "records.supervisor@psd401.net"],
         )
 
 

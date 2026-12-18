@@ -237,8 +237,14 @@ from, so it never overwrites what the sweeper set; a lost save is audited.
 The system registry (`RecordSystem`, seeded by `manage.py seed_systems`) maps
 every district system to a custodian title, retention profile, triage keywords,
 and an adequate-search checklist. Intake routing (`triage.route_to_systems`)
-creates a manual CollectionTask per matching system; urgent_hold systems (bus
-video!) also fire an immediate preservation email. Re-seeding preserves
+opens a manual CollectionTask at once only for urgent_hold systems (bus
+video!), which also fire an immediate preservation email: retention races are
+preserved first. Every other matching system, and every non-Google system the
+AI reading of the request names, becomes a `CollectionSuggestion` that a
+Records Officer approves (choosing the assignee and due date) or dismisses with
+a reason (`apps/records/collection_suggestions.py`; CIO request, 2026-12-17).
+Nothing is assigned and no custodian is emailed until a person approves.
+Re-seeding preserves
 district-entered custodian and retention edits — only checklists/keywords
 refresh.
 
@@ -278,6 +284,19 @@ The sole anonymous application operation is `POST /api/public/requests/`:
 write-only, CSRF-protected, signed-form and fill-time gated, per-IP and globally
 rate-limited, idempotent, and limited to a request-number response with no PII
 echo. Every other business/data API requires an explicit identity.
+
+Staff upload invitations (`apps/records/upload_invites.py`) live under
+`/api/public/upload-invites/<token>/` but are not anonymous in effect: a caller
+must hold a live invitation link (only its SHA-256 is stored), and everything
+past the sign-in button also requires that the Google sign-in in this browser
+session verified the exact invited district account. Before that, the page
+learns only that the link is valid and a masked address. The sign-in proves
+identity only: it grants no staff role and no session for anyone without one.
+The invitee sees the officer's own instructions, never the request text,
+requester, or records; uploads go through the same quarantine and malware scan
+as every record; and the invitation ends with a signed certification (all
+records uploaded, or none held). Writes are CSRF-protected and every route is
+rate-limited per IP.
 
 Shared stdio MCP uses a separate nonstaff token with only
 `records.read_staff_api`; hosted MCP uses attributed personal staff tokens and
@@ -367,6 +386,12 @@ per-group Google Admin work. Application code still performs only named-user
 direct membership lookups against configured groups. Never add the reader to
 every role group, reuse the Vault identity, or grant Groups Editor, Groups
 Administrator, another admin privilege, a private key, or domain-wide delegation.
+
+The staff directory (`apps/records/directory.py`) uses its own fourth keyless
+account, `prr-directory-reader`, holding only a custom "Users > Read" admin role
+and no domain-wide delegation. It reads names, addresses, titles, and
+departments for lookup by name; it never writes, and its results never grant a
+role.
 
 Groups are not the only way in: an Application Admin may record a reasoned
 `DirectStaffRoleGrant` for a named address that belongs to no syncable group.

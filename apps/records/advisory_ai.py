@@ -139,7 +139,7 @@ _BEDROCK_MAX_DOCUMENTS = 5
 _BEDROCK_MAX_DOCUMENT_BYTES = int(4.5 * 1024 * 1024)
 _BEDROCK_MAX_IMAGES = 20
 _BEDROCK_MAX_IMAGE_BYTES = int(3.75 * 1024 * 1024)
-_REQUEST_INTENT_SCHEMA_VERSION = 9
+_REQUEST_INTENT_SCHEMA_VERSION = 10
 # One message longer than this is cut before it is offered: a long quoted
 # reply chain must not crowd out the rest of the conversation.
 _CASE_MESSAGE_TEXT_LIMIT = 8_000
@@ -157,7 +157,7 @@ SHORT_TITLE_MAX_LENGTH = 80
 _REQUEST_INTENT_OPTIONAL = frozenset(
     {
         "short_title", "custodians", "sender_domains", "exclude_senders",
-        "scope_rationale", "asks_for_records",
+        "scope_rationale", "asks_for_records", "custodian_names",
     }
 )
 
@@ -177,6 +177,11 @@ _NARROWING_RATIONALE_MAX = 500
 _SCOPE_SENDER_LIMITS = {"custodians": 20, "sender_domains": 10, "exclude_senders": 30}
 _ADDRESS_MAX_LENGTH = 254
 _SCOPE_RATIONALE_MAX = 1000
+#: People the request names as holding the records, by name. The district
+#: directory turns each into an account (``apps.records.directory``); the
+#: model is never asked to guess an address it was not given.
+_CUSTODIAN_NAMES_MAX = 20
+_CUSTODIAN_NAME_MAX_LENGTH = 120
 
 #: Not an AdvisoryRun kind: the scope-refinement step of iterative scoping
 #: (#36) calls the model with its own output contract and records its answer
@@ -1970,6 +1975,14 @@ def _validate_proposal(
         if not isinstance(proposal["asks_for_records"], bool):
             raise AdvisoryOutputInvalid("asks_for_records must be true or false.")
         validated["asks_for_records"] = proposal["asks_for_records"]
+    if "custodian_names" in keys:
+        validated["custodian_names"] = list(dict.fromkeys(
+            _bounded_string_list(
+                proposal["custodian_names"], field="custodian_names",
+                maximum_items=_CUSTODIAN_NAMES_MAX,
+                maximum_length=_CUSTODIAN_NAME_MAX_LENGTH,
+            )
+        ))
     validated.update(_validated_scope_fields(proposal))
     return validated
 
@@ -2035,9 +2048,14 @@ def _advisory_system_message(kind: str) -> str:
             "(object with exactly start and end, each an ISO date or null), "
             f"and narrowing_options (at most {MAX_NARROWING_OPTIONS} objects, "
             "each with exactly terms (string array) and rationale (string)). "
-            "Optionally also return custodians (district email addresses whose "
-            "mailboxes hold the records, when the request names people or "
-            "roles), sender_domains (domains the responsive mail comes from, "
+            "Optionally also return custodian_names (at most "
+            f"{_CUSTODIAN_NAMES_MAX} names, each at most "
+            f"{_CUSTODIAN_NAME_MAX_LENGTH} characters: the district staff "
+            "whose own email, files, or messages the request asks for, written "
+            "as the request names them), custodians (district email addresses "
+            "whose mailboxes hold the records, only addresses written in the "
+            "request, its messages, or district_knowledge; never guess an "
+            "address), sender_domains (domains the responsive mail comes from, "
             "only when the request is about correspondence with them), "
             "exclude_senders (noise_senders addresses or domains to leave out "
             "of the search), and scope_rationale (one or two sentences on why "
@@ -2046,7 +2064,13 @@ def _advisory_system_message(kind: str) -> str:
             "neutral noun phrase naming what was asked for, for a staff list "
             "column. It never names, describes, or characterises the "
             "requester, never states a purpose, and never proposes an outcome. "
-            "Put distinctive "
+            "When the request asks for the email, files, or communications of "
+            "named district staff, those people are custodians: put their names "
+            "in custodian_names so only their mailboxes are searched, and do "
+            "not make their names required_search_terms (a mailbox's own "
+            "messages rarely contain its owner's full name). A person the "
+            "records are about, such as a student or a member of the public, "
+            "is not a custodian. Put distinctive "
             "subject identifiers that every responsive result must contain, such as "
             "a named person or case identifier, in required_search_terms as mandatory "
             "AND anchors. Put topical categories and synonyms in search_terms as "
@@ -2495,15 +2519,94 @@ def execute_advisory_run(run_id) -> None:
             run.record_item_id,
             kind=AdvisoryRun.Kind.RECORD_REDACTIONS,
         )
-    if (
-        run.kind == AdvisoryRun.Kind.REQUEST_INTENT
-        and run.trigger == AdvisoryRun.Trigger.AUTOMATIC
-    ):
+    if run.kind == AdvisoryRun.Kind.REQUEST_INTENT:
+        # An officer's own Run starts the scope as theirs; an automatic run
+        # starts the automatic count (rule 11's first unattended action).
         from .vault_counts import defer_automatic_vault_count_from_intent
 
-        defer_automatic_vault_count_from_intent(run.request_id, proposal)
+        defer_automatic_vault_count_from_intent(
+            run.request_id,
+            proposal,
+            actor=run.requested_by if run.trigger == AdvisoryRun.Trigger.MANUAL else None,
+        )
+        from .collection_suggestions import defer_suggestions_from_intent
+
+        defer_suggestions_from_intent(run.request_id, proposal)
     if run.kind == AdvisoryRun.Kind.INTAKE_CLASSIFICATION:
         # The trust ladder (#34): only spam and non-request, only in auto mode.
         from . import intake_trust
 
         intake_trust.auto_apply_intake_label(run.pk)
+
+
+#: How many failed automatic readings of one request are retried before the
+#: officer's Run button is the only way in. A failure on the model the
+#: district has since moved away from always gets one more try.
+INTENT_RETRY_LIMIT = 3
+INTENT_RETRY_AFTER = dt.timedelta(hours=6)
+
+
+def requests_needing_intent(*, limit: int):
+    """Open public-records requests with no usable request reading.
+
+    Two kinds: a request that never had one (it arrived before automatic
+    reading was switched on, or came over from NextRequest), and one whose
+    latest reading failed -- on a model the district no longer uses, or long
+    enough ago to try again, at most ``INTENT_RETRY_LIMIT`` times.
+    """
+    from .services import CLOSED_STATUSES
+
+    current_model = model_for_kind(AdvisoryRun.Kind.REQUEST_INTENT)
+    now = timezone.now()
+    found = []
+    candidates = (
+        PublicRecordsRequest.objects.public_records()
+        .exclude(status__in=CLOSED_STATUSES)
+        .filter(merged_into__isnull=True)
+        .order_by("-received_at")
+    )
+    for request in candidates.iterator():
+        if not _intake_attachments_settled(request.pk):
+            # Waiting on its attachments' scan; never let it hold a slot,
+            # or a few stuck requests would starve every other one.
+            continue
+        runs = list(
+            AdvisoryRun.objects.filter(
+                request=request, kind=AdvisoryRun.Kind.REQUEST_INTENT, record_item__isnull=True,
+            ).order_by("-created_at")[: INTENT_RETRY_LIMIT + 1]
+        )
+        latest = runs[0] if runs else None
+        if latest is None:
+            found.append(request)
+        elif latest.state == AdvisoryRun.State.FAILED:
+            failures = sum(1 for run in runs if run.state == AdvisoryRun.State.FAILED)
+            if latest.model_identifier != current_model or (
+                failures < INTENT_RETRY_LIMIT
+                and now - latest.created_at >= INTENT_RETRY_AFTER
+            ):
+                found.append(request)
+        if len(found) >= limit:
+            break
+    return found
+
+
+def prepare_missing_request_intents(*, limit: int = 10) -> int:
+    """Start the automatic reading for requests that have none (or a failed one)."""
+    if not (
+        runtime.get("PRR_AI_ADVISORY_ENABLED")
+        and runtime.get("PRR_AI_AUTOMATIC_REQUEST_INTENT_ENABLED")
+    ):
+        return 0
+    started = 0
+    for request in requests_needing_intent(limit=limit):
+        try:
+            request_automatic_request_intent_advisory(request.pk)
+        except Exception:
+            # Never log request or model content.
+            logger.exception(
+                "Missing request reading could not be started",
+                extra={"request": str(request.pk)},
+            )
+            continue
+        started += 1
+    return started
