@@ -14,6 +14,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # No PRR_RUNTIME_SECRET_ID: the environment is used as-is (local, CI, tests).
 # Lower-case on purpose: Django copies every upper-case name here into
 # django.conf.settings, and this dict must not become a setting.
+from config.bedrock_profiles import parse_bedrock_profile_arns  # noqa: E402
 from config.runtime_secrets import read_runtime_secret  # noqa: E402
 
 _runtime_secret = read_runtime_secret(os.environ)
@@ -556,6 +557,13 @@ PRR_AI_AUTOMATIC_REQUEST_INTENT_ENABLED = _parse_strict_boolean(
 # address, so it stays here rather than in the settings store. Blank runs
 # the converters in-process, which only development may do (api.E020).
 PRR_CONVERTER_SANDBOX_URL = os.environ.get("PRR_CONVERTER_SANDBOX_URL", "").strip()
+
+# The app's own Bedrock application inference profiles, by the model ID each
+# stands for (config/bedrock_profiles.py; ADR 0005). Blank calls models by
+# their IDs, as development and the CDK-era host do.
+PRR_BEDROCK_PROFILE_ARNS = parse_bedrock_profile_arns(
+    os.environ.get("PRR_BEDROCK_PROFILE_ARNS", "")
+)
 
 # Object storage (S3 or MinIO — identical API)
 OBJECT_STORE = {

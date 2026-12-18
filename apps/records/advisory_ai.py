@@ -21,6 +21,7 @@ from botocore.exceptions import (
     ConnectTimeoutError,
     ReadTimeoutError,
 )
+from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Q
@@ -2191,6 +2192,15 @@ def _advisory_system_message(kind: str) -> str:
     )
 
 
+def bedrock_model_id(model_identifier: str) -> str:
+    """The ID Bedrock is called with: the app's own profile where one exists.
+
+    Runs record the model ID the district picked; this only changes which
+    ARN carries the call (PRR_BEDROCK_PROFILE_ARNS, ADR 0005).
+    """
+    return settings.PRR_BEDROCK_PROFILE_ARNS.get(model_identifier, model_identifier)
+
+
 def invoke_advisory_model(
     kind: str,
     payload: dict[str, Any],
@@ -2224,7 +2234,7 @@ def invoke_advisory_model(
             ),
         )
         response = client.converse(
-            modelId=model_identifier,
+            modelId=bedrock_model_id(model_identifier),
             system=[{"text": system_message}],
             messages=[
                 {
