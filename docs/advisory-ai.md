@@ -785,7 +785,9 @@ above, copied from that system profile. The deploy sets
 `PRR_BEDROCK_PROFILE_ARNS`, a JSON map from each model ID to its profile's
 ARN, and every call goes through the mapped ARN (`bedrock_model_id()` in
 `apps/records/advisory_ai.py`). Runs still record the model ID, and the
-setting still names it. A blank map calls models by ID.
+setting still names it. A blank map calls models by ID. With a map set, a
+model it lacks fails the run as `model_not_provisioned` before any text is
+sent, instead of coming back from AWS as a refusal.
 
 **Zero data retention (district decision, 2026-11-05).** The district AWS
 account's Bedrock data retention mode is `none` in `us-west-2`, `us-east-1`,

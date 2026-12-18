@@ -96,6 +96,7 @@ _SAFE_LOCAL_FAILURE_CODES = frozenset(
         "worker_error",
         "automatic_disabled",
         "advisory_disabled",
+        "model_not_provisioned",
     }
 )
 _JSON_FENCE_PREFIX = "```json\n"
@@ -2196,9 +2197,17 @@ def bedrock_model_id(model_identifier: str) -> str:
     """The ID Bedrock is called with: the app's own profile where one exists.
 
     Runs record the model ID the district picked; this only changes which
-    ARN carries the call (PRR_BEDROCK_PROFILE_ARNS, ADR 0005).
+    ARN carries the call (PRR_BEDROCK_PROFILE_ARNS, ADR 0005). Once a map is
+    set, the host may call Bedrock only through the app's own profiles, so a
+    model the map lacks is refused here, before any text is sent, rather
+    than coming back from AWS as a refusal that reads like the model's.
     """
-    return settings.PRR_BEDROCK_PROFILE_ARNS.get(model_identifier, model_identifier)
+    profiles = settings.PRR_BEDROCK_PROFILE_ARNS
+    if not profiles:
+        return model_identifier
+    if model_identifier not in profiles:
+        raise AdvisoryProviderError("model_not_provisioned")
+    return profiles[model_identifier]
 
 
 def invoke_advisory_model(
@@ -2222,6 +2231,7 @@ def invoke_advisory_model(
     # sent (district decision, 2026-11-05).
     if account_data_retention_mode() != "none":
         raise AdvisoryProviderError("provider_rejected")
+    model_id = bedrock_model_id(model_identifier)
     system_message = _advisory_system_message(kind)
     try:
         client = boto3.client(
@@ -2234,7 +2244,7 @@ def invoke_advisory_model(
             ),
         )
         response = client.converse(
-            modelId=bedrock_model_id(model_identifier),
+            modelId=model_id,
             system=[{"text": system_message}],
             messages=[
                 {
