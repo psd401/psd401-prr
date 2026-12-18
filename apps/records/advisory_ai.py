@@ -21,6 +21,7 @@ from botocore.exceptions import (
     ConnectTimeoutError,
     ReadTimeoutError,
 )
+from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Q
@@ -95,6 +96,7 @@ _SAFE_LOCAL_FAILURE_CODES = frozenset(
         "worker_error",
         "automatic_disabled",
         "advisory_disabled",
+        "model_not_provisioned",
     }
 )
 _JSON_FENCE_PREFIX = "```json\n"
@@ -2191,6 +2193,23 @@ def _advisory_system_message(kind: str) -> str:
     )
 
 
+def bedrock_model_id(model_identifier: str) -> str:
+    """The ID Bedrock is called with: the app's own profile where one exists.
+
+    Runs record the model ID the district picked; this only changes which
+    ARN carries the call (PRR_BEDROCK_PROFILE_ARNS, ADR 0005). Once a map is
+    set, the host may call Bedrock only through the app's own profiles, so a
+    model the map lacks is refused here, before any text is sent, rather
+    than coming back from AWS as a refusal that reads like the model's.
+    """
+    profiles = settings.PRR_BEDROCK_PROFILE_ARNS
+    if not profiles:
+        return model_identifier
+    if model_identifier not in profiles:
+        raise AdvisoryProviderError("model_not_provisioned")
+    return profiles[model_identifier]
+
+
 def invoke_advisory_model(
     kind: str,
     payload: dict[str, Any],
@@ -2212,6 +2231,7 @@ def invoke_advisory_model(
     # sent (district decision, 2026-11-05).
     if account_data_retention_mode() != "none":
         raise AdvisoryProviderError("provider_rejected")
+    model_id = bedrock_model_id(model_identifier)
     system_message = _advisory_system_message(kind)
     try:
         client = boto3.client(
@@ -2224,7 +2244,7 @@ def invoke_advisory_model(
             ),
         )
         response = client.converse(
-            modelId=model_identifier,
+            modelId=model_id,
             system=[{"text": system_message}],
             messages=[
                 {
@@ -2294,25 +2314,26 @@ def invoke_advisory_model(
     return result
 
 
+def failure_detail(safe_code: str) -> str:
+    """The run's stored explanation for a safe failure code. Fixed text only."""
+    if safe_code in _SAFE_PROVIDER_FAILURE_CODES:
+        return "The advisory provider did not return a usable result."
+    return {
+        "worker_error": "The advisory worker could not complete the analysis.",
+        "unsearchable_record": "No coordinate-bearing searchable text was found in this PDF.",
+        # PRR_BEDROCK_PROFILE_ARNS has no profile for the run's model: a
+        # deployment gap, not anything the model returned.
+        "model_not_provisioned": "This model is not set up for this deployment.",
+    }.get(safe_code, "The advisory result failed local validation.")
+
+
 def _fail_run(run_id, *, code: str, reason: str = "") -> None:
     safe_code = (
         code
         if code in _SAFE_PROVIDER_FAILURE_CODES | _SAFE_LOCAL_FAILURE_CODES
         else "provider_unavailable"
     )
-    detail = (
-        "The advisory provider did not return a usable result."
-        if safe_code in _SAFE_PROVIDER_FAILURE_CODES
-        else (
-            "The advisory worker could not complete the analysis."
-            if safe_code == "worker_error"
-            else (
-                "No coordinate-bearing searchable text was found in this PDF."
-                if safe_code == "unsearchable_record"
-                else "The advisory result failed local validation."
-            )
-        )
-    )
+    detail = failure_detail(safe_code)
     if reason:
         detail = f"{detail[:-1]}: {reason}"
     AdvisoryRun.objects.filter(
