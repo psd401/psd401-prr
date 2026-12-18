@@ -22,9 +22,9 @@ advisory_models = [
 host_ami    = "ami-0ac74609c6396bed3"
 instance_id = "i-016ee26e06547aa82"
 
-# From the stack's resource list (aws cloudformation describe-stack-resources),
-# read before the stack was deleted.
-instance_profile_name      = "PENDING-stack-resource-list"
-legacy_runtime_secret_arn  = "PENDING-stack-resource-list"
-application_association_id = "PENDING-stack-resource-list"
-alarm_subscription_arn     = "PENDING-stack-resource-list"
+# From the stack's resource list (aws cloudformation describe-stack-resources,
+# read 2026-12-18).
+instance_profile_name      = "psd401-prr-prod-InstanceInstanceProfileAB5AEF02-oLfetilXkFEO"
+legacy_runtime_secret_arn  = "arn:aws:secretsmanager:us-west-2:338414773271:secret:psd401-prr/prod/runtime-CsUM5e"
+application_association_id = "ef9cc168-2881-45f3-ab19-e955fc6d8037"
+alarm_subscription_arn     = "arn:aws:sns:us-west-2:338414773271:psd401-prr-prod-alarms:3add0e50-1dc0-43d2-9b94-df6c0619a1b6"

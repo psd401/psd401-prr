@@ -394,9 +394,9 @@ laptop except the AWS account admin's console or CLI steps.
    pair and instance profile get all six `psd:*` tags; the key pair's old
    `Application`, `Environment` and `ManagedBy` tags go. The deploy role
    can't change `psd:repo` itself.
-4. **AWS account admin:** list the stack's resources
+4. **Done 2026-12-18:** the stack's resource list
    (`aws cloudformation describe-stack-resources --stack-name psd401-prr-prod`)
-   and give the four `PENDING` values in `psd.auto.tfvars` to the import PR.
+   gave the import IDs in `psd.auto.tfvars` that no lookup can find.
 5. **The CIO:** set `AWS_PLAN_ROLE_ARN` (repository variable) and
    `AWS_APPLY_ROLE_ARN_PROD` (on the `prod` environment, required reviewer,
    `main` only).

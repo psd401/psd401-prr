@@ -112,7 +112,7 @@ import {
 
 import {
   to = module.prr.aws_iam_role_policy.runtime
-  id = "${var.repo}-${var.environment}-runtime:RuntimeRoleDefaultPolicy31263C89"
+  id = "${var.repo}-${var.environment}-runtime:psd40-Runti-qT05WxQnOooK"
 }
 
 import {
