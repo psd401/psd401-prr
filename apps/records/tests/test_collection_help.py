@@ -148,6 +148,44 @@ class DirectoryTests(TestCase):
         self.assertTrue(result["error"])
         self.assertIsNone(result["google"])
 
+    def _failing_sync(self, exc):
+        service = MagicMock()
+        service.users.return_value.list.return_value.execute.side_effect = exc
+        return directory.sync_directory(_service=service)
+
+    def test_a_refused_list_names_the_status_and_the_admin_role(self):
+        from googleapiclient.errors import HttpError
+
+        refused = HttpError(MagicMock(status=403, reason="Forbidden"), b'{"error": "secret detail"}')
+        error = self._failing_sync(refused)["error"]
+        self.assertIn("HTTP 403", error)
+        self.assertIn("admin role", error)
+        self.assertNotIn("secret detail", error)
+
+    def test_a_refused_sign_in_names_the_token_creator_grant(self):
+        from google.auth.exceptions import RefreshError
+
+        error = self._failing_sync(RefreshError("Unable to acquire impersonated credentials secret"))["error"]
+        self.assertIn("sign-in", error)
+        self.assertNotIn("secret", error)
+
+    def test_the_list_uses_the_admin_view_a_service_account_is_allowed(self):
+        # A service account is not a domain member: viewType=domain_public is
+        # refused with 403 before Google looks at its admin role.
+        service = MagicMock()
+        service.users.return_value.list.return_value.execute.return_value = {"users": []}
+        directory.sync_directory(_service=service)
+        kwargs = service.users.return_value.list.call_args.kwargs
+        self.assertNotIn("viewType", kwargs)
+        self.assertEqual(kwargs["domain"], "psd401.net")
+
+    def test_an_empty_district_domain_is_named_and_google_is_not_called(self):
+        service = MagicMock()
+        with patch.object(directory, "_district_domain", return_value=""):
+            error = directory.sync_directory(_service=service)["error"]
+        self.assertIn("district domain", error)
+        service.users.assert_not_called()
+
     def test_known_facts_fill_only_gaps_in_a_google_row(self):
         person("records.lead@psd401.net", "Google Name", source=DistrictPerson.Source.GOOGLE)
         make_officer("records.lead")
