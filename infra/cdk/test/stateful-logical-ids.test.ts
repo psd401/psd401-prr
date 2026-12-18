@@ -82,7 +82,7 @@ const HOSTING_STATEFUL: readonly StatefulResource[] = [
   {
     logicalId: "RuntimeRoleFD8790A4",
     type: "AWS::IAM::Role",
-    retained: false,
+    retained: true,
     why:
       "infra/terraform/google-identity pins this role by name; a replacement " +
       "breaks Google Workload Identity Federation for Gmail and Vault.",
@@ -167,6 +167,30 @@ describe("stateful logical IDs are pinned", () => {
     });
     expect(hosting.terminationProtection).toBe(true);
     expect(state.terminationProtection).toBe(true);
+  });
+
+  // The move off CDK (docs/aws-deploy.md, "Moving production to
+  // Terraform"): before the stack is deleted and every resource imported into
+  // infra/terraform/, each one must survive leaving the stack. Retain on both
+  // paths means deleting the stack, or dropping a resource from it, only
+  // stops CloudFormation managing it. CDKMetadata is the one exception: it is
+  // CDK's own bookkeeping, not an AWS resource.
+  test("every hosting stack resource survives leaving the stack", () => {
+    const resources = hostingTemplate().toJSON().Resources as Record<
+      string,
+      { Type: string; DeletionPolicy?: string; UpdateReplacePolicy?: string }
+    >;
+    const unretained = Object.entries(resources)
+      .filter(([, res]) => res.Type !== "AWS::CDK::Metadata")
+      .filter(
+        ([, res]) =>
+          res.DeletionPolicy !== "Retain" ||
+          res.UpdateReplacePolicy !== "Retain",
+      )
+      .map(([id, res]) => `${id} (${res.Type})`);
+    expect(unretained, "Every resource needs Retain on both paths.").toEqual(
+      [],
+    );
   });
 
   // A new stateful resource that nobody pinned is the failure this guard
