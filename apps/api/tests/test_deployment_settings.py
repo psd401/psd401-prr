@@ -677,6 +677,8 @@ class DeploymentReadinessTests(SimpleTestCase):
         agents = (root / "AGENTS.md").read_text()
         self.assertIn(".github/workflows/terraform-prod.yml", agents)
         self.assertNotIn("cdk deploy psd401-prr-prod", agents)
+        for obsolete in obsolete_names:
+            self.assertNotIn(obsolete, agents)
 
         for relative_path in (
             "README.md",
