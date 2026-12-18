@@ -170,7 +170,7 @@ it('turns pages with the arrow keys and zooms the page', async () => {
   expect(page()).not.toContain('zoom=')
   await user.click(screen.getByRole('button', { name: 'Zoom in' }))
   expect(screen.getByText('150%')).toBeInTheDocument()
-  // Zoomed pages are rendered sharper, up to 400% (request 0038).
+  // Zoomed pages are rendered sharper, up to 400%.
   await user.click(screen.getByRole('button', { name: 'Zoom in' }))
   await user.click(screen.getByRole('button', { name: 'Zoom in' }))
   await user.click(screen.getByRole('button', { name: 'Zoom in' }))

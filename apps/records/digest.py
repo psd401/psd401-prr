@@ -58,8 +58,8 @@ def _titles(requests: Sequence[PublicRecordsRequest]) -> dict:
         state=AdvisoryRun.State.COMPLETE,
         record_item__isnull=True,
     ).order_by("request_id", "-created_at")
-    for run in runs:
-        titles.setdefault(run.request_id, str((run.proposal or {}).get("title") or ""))
+    for request_id, proposal in runs.values_list("request_id", "proposal"):
+        titles.setdefault(request_id, str((proposal or {}).get("title") or ""))
     return titles
 
 

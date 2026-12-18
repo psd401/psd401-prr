@@ -162,8 +162,8 @@ custodian list never silently widens a search.
 
 The staff screens look up district people by name: the Vault scope's
 "Add a person by name", "Ask for records", and the matching of names an AI
-reading finds in a request (ticket 0178 named three people whose mail went
-uncounted). A fourth dedicated service account reads the directory. Never reuse
+reading finds in a request, so that people a request names have their mail
+counted. A fourth dedicated service account reads the directory. Never reuse
 the group-reader, Gmail, or Vault identity for it.
 
 1. Apply `infra/terraform/google-identity`. It enables the Admin SDK API,

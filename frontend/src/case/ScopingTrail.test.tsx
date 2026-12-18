@@ -144,22 +144,22 @@ it('shows the re-scope diff and needs a reason to approve it', async () => {
   }]))
 })
 
-it('names the mailboxes counted and the names it could not match (ticket 0178)', async () => {
+it('names the mailboxes counted and the names it could not match', async () => {
   const first = {
     ...iteration(1, 40, 'The request names three staff members.', 'accounts'),
-    custodians: ['avery.lindqvist@psd401.net', 'jordan.okafor@psd401.net'],
+    custodians: ['custodian.alpha@psd401.net', 'custodian.bravo@psd401.net'],
     name_resolutions: [
-      { name: 'Avery Lindqvist', email: 'avery.lindqvist@psd401.net', candidates: [] },
-      { name: 'Casey Brandt', email: '', candidates: ['casey.brandt@psd401.net', 'casey.brandtjr@psd401.net'] },
+      { name: 'Custodian Alpha', email: 'custodian.alpha@psd401.net', candidates: [] },
+      { name: 'Custodian Charlie', email: '', candidates: ['custodian.charlie@psd401.net', 'custodian.charliejr@psd401.net'] },
     ],
   }
   setup({
     id: 1, trigger: 'automatic', actor: null, reason: '', state: 'complete',
     stop_reason: 'Fine.', max_iterations: 4, iterations: [first], final: first,
   })
-  expect(await screen.findByText('Mailboxes: avery.lindqvist@psd401.net, jordan.okafor@psd401.net')).toBeInTheDocument()
+  expect(await screen.findByText('Mailboxes: custodian.alpha@psd401.net, custodian.bravo@psd401.net')).toBeInTheDocument()
   expect(screen.getByRole('note')).toHaveTextContent(
-    'Could not match “Casey Brandt” to one district account (possible: casey.brandt@psd401.net, casey.brandtjr@psd401.net)',
+    'Could not match “Custodian Charlie” to one district account (possible: custodian.charlie@psd401.net, custodian.charliejr@psd401.net)',
   )
 })
 
@@ -168,6 +168,6 @@ it('says why a request has no scope yet', async () => {
     ok: true, status: 200,
     text: async () => JSON.stringify({ session: null, missing_reason: 'The last AI reading (on nova) failed.' }),
   }) as Response))
-  render(<QueryClientProvider client={new QueryClient()}><ScopingTrail number="PRR-2026-0206" /></QueryClientProvider>)
+  render(<QueryClientProvider client={new QueryClient()}><ScopingTrail number="PRR-2026-9002" /></QueryClientProvider>)
   expect(await screen.findByRole('status')).toHaveTextContent('The last AI reading (on nova) failed.')
 })

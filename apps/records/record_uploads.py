@@ -353,6 +353,7 @@ def _upload_one(prr, upload, *, actor, max_bytes, seen, client, invite=None) -> 
     refusal = None
     duplicate_of = None
     record = None
+    locked = prr
     with transaction.atomic():
         # Re-checked under the case row lock: the case may have closed, the
         # officer may have lost the role, or a concurrent upload of the same

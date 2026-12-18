@@ -127,8 +127,9 @@ def _google_people(service=None):
 
 def _known_people():
     """People this system already has a name or role for."""
-    for user in get_user_model().objects.filter(is_active=True).exclude(email=""):
-        yield user.email, user.get_full_name(), "", ""
+    users = get_user_model().objects.filter(is_active=True).exclude(email="")
+    for email, first, last in users.values_list("email", "first_name", "last_name"):
+        yield email, f"{first} {last}".strip(), "", ""
     for system in RecordSystem.objects.filter(active=True).exclude(custodian_email=""):
         yield system.custodian_email, "", system.custodian_title, system.name
     for account in KnowledgeRoleAccount.objects.all():
@@ -242,7 +243,7 @@ def resolve_name(name: str) -> NameResolution:
         query &= Q(search_text__icontains=word)
     matches = list(DistrictPerson.objects.filter(query).order_by("name", "email")[:6])
     # A match must carry every word in the person's name, not just the
-    # address or title: "Okafor" may match a name, "Avery Lindqvist" must.
+    # address or title: a surname alone may match many people, a full name must match one.
     named = [p for p in matches if all(w in _fold(p.name) for w in words)] or matches
     if len(named) == 1:
         return NameResolution(name=cleaned, email=named[0].email)
