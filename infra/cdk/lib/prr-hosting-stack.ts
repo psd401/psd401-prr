@@ -1892,5 +1892,15 @@ export class PrrHostingStack extends cdk.Stack {
     new cdk.CfnOutput(this, "ApplicationAssetHash", {
       value: applicationSource.assetHash,
     });
+
+    // Production is moving off CDK to Terraform (psd-dev-standards standard
+    // 08; docs/aws-deploy.md, "Moving production to Terraform"). The stack is
+    // deleted and every resource imported into infra/terraform/, so each one
+    // must outlive the stack: with Retain on both paths, deleting the stack
+    // or dropping a resource from it only ends CloudFormation's management.
+    // CDKMetadata is CDK's own bookkeeping, not an AWS resource.
+    cdk.RemovalPolicies.of(this).retain({
+      excludeResourceTypes: ["AWS::CDK::Metadata"],
+    });
   }
 }

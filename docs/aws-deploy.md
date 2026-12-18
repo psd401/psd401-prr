@@ -354,6 +354,19 @@ every stored setting decrypts under the copied key. After that deploy, a further
 `psd401-prr/prod/runtime` from the stack. The stack keeps the secret (retained), and an AWS account admin
 deletes it by hand once production has run on the new name.
 
+## Moving production to Terraform
+
+psd-dev-standards standard 08 moves every CDK repository to Terraform by
+2027-04-13. For PRR that means deleting the `psd401-prr-prod` stack and
+importing each resource into `infra/terraform/`, so nothing is recreated.
+
+Every resource in the stack except `CDKMetadata` carries `DeletionPolicy` and
+`UpdateReplacePolicy` `Retain` (`RemovalPolicies.of(this).retain()` at the end
+of `PrrHostingStack`, pinned by `stateful-logical-ids.test.ts`). Deleting the
+stack, or dropping a resource from it, then ends only CloudFormation's
+management of it. The change set for that deploy must show policy changes
+only; any other change means the deploy is not the retain step.
+
 ## Post-deploy housekeeping
 
 The 48 GB root volume has filled before, so the deployment ends by reclaiming
