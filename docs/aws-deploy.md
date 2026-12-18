@@ -181,7 +181,8 @@ role's only Secrets Manager permission is reading the runtime secret below.
 ## Runtime secret
 
 `DJANGO_SECRET_KEY` and `PRR_SETTINGS_ENCRYPTION_KEY` move out of `.env.app`
-into the AWS Secrets Manager secret `psd401-prr/prod/runtime`
+into the AWS Secrets Manager secret `psd401-prr-prod-runtime` (first
+`psd401-prr/prod/runtime`; step 5 below)
 (psd-dev-standards standards/04 rule 15a). Every Django process reads it at
 start through the instance role (`config/runtime_secrets.py`) once
 `PRR_RUNTIME_SECRET_ID` is set; without that variable nothing changes. A
@@ -347,12 +348,15 @@ aws secretsmanager get-secret-value --profile psd401-prr-prod --region us-west-2
       --query VersionId --output text
 ```
 
-**Then, in a change:** set `PRR_RUNTIME_SECRET_ID` to `psd401-prr-prod-runtime`
-in `docker-compose.aws.yml` and deploy it. That deploy is the check that the
-copy is exact: `verify_settings_secrets` fails it, and it rolls back, unless
-every stored setting decrypts under the copied key. After that deploy, a further change removes
-`psd401-prr/prod/runtime` from the stack. The stack keeps the secret (retained), and an AWS account admin
-deletes it by hand once production has run on the new name.
+**Then deploy the switch.** `docker-compose.aws.yml` now sets
+`PRR_RUNTIME_SECRET_ID` to `psd401-prr-prod-runtime`, so deploy it only after
+the copy above. That deploy is the check that the copy is exact:
+`verify_settings_secrets` fails it, and it rolls back, unless every stored
+setting decrypts under the copied key. The runtime role keeps reading the old
+name until production has run on the new one, so a rollback to the previous
+release still starts. The old secret's grant and the secret itself go after
+the move to Terraform: a Terraform change drops the grant, and an AWS account
+admin deletes `psd401-prr/prod/runtime` by hand.
 
 ## Moving production to Terraform
 

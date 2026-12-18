@@ -22,7 +22,7 @@ x-app-runtime: &app-runtime
   # Secrets Manager secret, read by each Django process through the instance
   # role (config/runtime_secrets.py; docs/aws-deploy.md "Runtime secret").
   # Either key also set in .env.app stops the process.
-  PRR_RUNTIME_SECRET_ID: psd401-prr/prod/runtime
+  PRR_RUNTIME_SECRET_ID: psd401-prr-prod-runtime
   # PII-free operational metrics let AWS report a stopped/failing Gmail poller
   # without host access. The runtime role is namespace-scoped in CDK.
   #
