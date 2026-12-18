@@ -172,9 +172,10 @@ data "aws_iam_policy_document" "runtime" {
   }
 }
 
-# The name is the one CDK gave it; renaming an inline policy replaces it.
+# The name is the one CloudFormation gave it; renaming an inline policy
+# replaces it.
 resource "aws_iam_role_policy" "runtime" {
-  name   = "RuntimeRoleDefaultPolicy31263C89"
+  name   = "psd40-Runti-qT05WxQnOooK"
   role   = aws_iam_role.runtime.id
   policy = data.aws_iam_policy_document.runtime.json
 }
