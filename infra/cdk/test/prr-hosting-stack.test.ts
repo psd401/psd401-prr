@@ -1600,14 +1600,14 @@ describe.each(environments)("psd401-prr-%s identity", (envName, config) => {
     // Two while the value moves to the psd401-prr-* name (docs/aws-deploy.md,
     // "Move the secret to its psd401-prr-* name"); both stay empty here.
     template.resourceCountIs("AWS::SecretsManager::Secret", 2);
-    const secrets = Object.values(
-      template.findResources("AWS::SecretsManager::Secret"),
-    );
-    expect(secrets.map((secret) => secret.Properties.Name)).toEqual([
+    const secrets = template.findResources("AWS::SecretsManager::Secret");
+    expect(secrets.RuntimeSecret.Properties.Name).toBe(
       `psd401-prr/${envName}/runtime`,
+    );
+    expect(secrets.RuntimeSecretRepoNamed.Properties.Name).toBe(
       `psd401-prr-${envName}-runtime`,
-    ]);
-    for (const secret of secrets) {
+    );
+    for (const secret of Object.values(secrets)) {
       expect(secret.DeletionPolicy).toBe("Retain");
       expect(secret.UpdateReplacePolicy).toBe("Retain");
       expect(secret.Properties.SecretString).toBeUndefined();

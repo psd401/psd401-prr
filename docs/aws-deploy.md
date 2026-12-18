@@ -333,10 +333,12 @@ points `PRR_RUNTIME_SECRET_ID` at it.
 
 **Copy the value (an AWS account admin, once, after the deploy that creates
 the container).** The value goes from one secret to the other through a pipe
-and is never shown. Only the new version id is printed; anything else means
-stop:
+and is never shown. Only the new version id is printed. Anything else, any
+error on stderr included, means stop: `pipefail` makes a failed read fail the
+whole command, so it never counts as a write:
 
 ```bash
+set -o pipefail
 aws sso login --profile psd401-prr-prod
 aws secretsmanager get-secret-value --profile psd401-prr-prod --region us-west-2 \
   --secret-id psd401-prr/prod/runtime --query SecretString --output text \
@@ -348,8 +350,8 @@ aws secretsmanager get-secret-value --profile psd401-prr-prod --region us-west-2
 **Then, in a change:** set `PRR_RUNTIME_SECRET_ID` to `psd401-prr-prod-runtime`
 in `docker-compose.aws.yml` and deploy it. That deploy is the check that the
 copy is exact: `verify_settings_secrets` fails it, and it rolls back, unless
-every stored setting decrypts under the copied key. After that deploy, a further change removes `psd401-prr/prod/runtime`
-from the stack. The stack keeps the secret (retained), and an AWS account admin
+every stored setting decrypts under the copied key. After that deploy, a further change removes
+`psd401-prr/prod/runtime` from the stack. The stack keeps the secret (retained), and an AWS account admin
 deletes it by hand once production has run on the new name.
 
 ## Post-deploy housekeeping
