@@ -161,6 +161,10 @@ def prepare_record_review_advisories(*, limit: int = 25) -> int:
                 review_state=RecordItem.ReviewState.UNREVIEWED,
                 has_responsiveness=False,
                 failed_responsiveness__lt=3,
+                # A record with no searchable text is refused before any run
+                # row exists, so the failure budget never counts it; without
+                # this it would be retried (and fill the batch) forever.
+                ocr_text__regex=r"\S",
             )
             | Q(
                 review_state=RecordItem.ReviewState.UNREVIEWED,

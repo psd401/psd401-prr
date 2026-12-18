@@ -356,6 +356,50 @@ class AutomaticRecordAdvisoryTests(TestCase):
         self.assertEqual(delay.call_count, 2)
 
     @patch("apps.records.tasks.execute_advisory_analysis.delay")
+    def test_supervisor_skips_records_with_no_searchable_text(self, delay):
+        # A record with no OCR text can never get a responsiveness advisory:
+        # building the input refuses it before any run row is saved, so the
+        # failure budget never counts it. Selected oldest-first, enough of
+        # them filled every batch and starved newer records forever.
+        for index in range(26):
+            RecordItem.objects.create(
+                request=self.request,
+                source_system="google_vault_gmail",
+                original_filename=f"scan-{index}.pdf",
+                storage_key=f"records/scan-{index}.pdf",
+                content_length=100,
+                content_type="application/pdf",
+                sha256=f"{index:064x}",
+                ocr_text="" if index % 2 else "  \n\t ",
+            )
+        newest = RecordItem.objects.create(
+            request=self.request,
+            source_system="google_vault_gmail",
+            original_filename="newest.pdf",
+            storage_key="records/newest.pdf",
+            content_length=100,
+            content_type="application/pdf",
+            sha256="e" * 64,
+            ocr_text="A newer searchable record.",
+        )
+        from apps.records import tasks
+
+        with self.assertNoLogs("apps.records.tasks", level="ERROR"):
+            queued = tasks.prepare_record_review_advisories(limit=25)
+
+        self.assertEqual(queued, 2)
+        self.assertEqual(
+            set(
+                AdvisoryRun.objects.filter(
+                    kind=AdvisoryRun.Kind.RECORD_RESPONSIVENESS,
+                    trigger=AdvisoryRun.Trigger.AUTOMATIC,
+                ).values_list("record_item_id", flat=True)
+            ),
+            {self.item.pk, newest.pk},
+        )
+        self.assertEqual(delay.call_count, 2)
+
+    @patch("apps.records.tasks.execute_advisory_analysis.delay")
     def test_planned_pause_does_not_exhaust_supervisor_retry_budget(self, delay):
         for failure_code in (
             "automatic_disabled",
