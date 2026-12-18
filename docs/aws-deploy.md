@@ -373,9 +373,32 @@ Every resource in the stack except `CDKMetadata` carries `DeletionPolicy` and
 of `PrrHostingStack`, pinned by `stateful-logical-ids.test.ts`). Deleting the
 stack, or dropping a resource from it, then ends only CloudFormation's
 management of it. The change set for that deploy must show policy changes,
-plus the two that move with every commit: the `ApplicationAssetHash` output
-and the asset path inside `ApplicationDeployment`. Any other change means the
-deploy is not the retain step; stop.
+plus the two that move with every commit (the `ApplicationAssetHash` output
+and the asset path inside `ApplicationDeployment`) and the release command's
+new lines that install the release pull timer (below). Any other change means
+the deploy is not the retain step; stop.
+
+### The release pull
+
+After the move, no Systems Manager association reaches the host: an
+association targeted by tag could run as root on any managed instance, and
+IAM can't limit its targets (CIO decision, 2026-12-18). The host pulls each
+release instead. `prr-release-pull@prod.timer` runs
+`/usr/local/sbin/prr-run-release-pull` (`infra/aws/run-release-pull.sh`) every
+minute. It reads `current.json` in `psd401-prr-releases-prod`, which names
+the release (commit SHA), its zip and SHA-256, a request id, and the advisory
+profile map. For a request it hasn't handled, it fetches the zip, checks its
+SHA-256, unpacks it under `/srv/prr/cdk-releases/<sha>`, and runs that
+release's own `infra/aws/prr-release.sh`, which backs up, migrates, swaps
+containers and rolls back on failure. It writes `status/<request id>.json`
+with the result, and handles each request once: a failed release is not
+retried until a new merge or a re-run publishes a new request.
+
+`infra/aws/prr-release.sh` is CDK's release command with its inputs read from
+the environment; `infra/cdk/test/host-release-script.test.ts` fails if the two
+differ. Every release installs the timer, so the last CDK deploy puts it on
+the host. Until the bucket and pointer exist, each run finds nothing and
+exits quietly. `journalctl -u prr-release-pull@prod` shows each release.
 
 ## Post-deploy housekeeping
 

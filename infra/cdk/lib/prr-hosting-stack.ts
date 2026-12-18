@@ -1201,6 +1201,16 @@ export class PrrHostingStack extends cdk.Stack {
       'install -o root -g root -m 644 "$release/infra/aws/prr-audit-ship@.timer" /etc/systemd/system/prr-audit-ship@.timer',
       "systemctl daemon-reload",
       `systemctl enable --now prr-audit-ship@${config.envName}.timer`,
+      // The release pull: after the move to Terraform, a merge's apply
+      // publishes the release to the releases bucket and this timer deploys
+      // it, so no Systems Manager association reaches the host
+      // (docs/aws-deploy.md, "Moving production to Terraform"). Until the
+      // bucket's pointer exists, each run finds nothing and exits.
+      'install -o root -g root -m 755 "$release/infra/aws/run-release-pull.sh" /usr/local/sbin/prr-run-release-pull',
+      'install -o root -g root -m 644 "$release/infra/aws/prr-release-pull@.service" /etc/systemd/system/prr-release-pull@.service',
+      'install -o root -g root -m 644 "$release/infra/aws/prr-release-pull@.timer" /etc/systemd/system/prr-release-pull@.timer',
+      "systemctl daemon-reload",
+      `systemctl enable --now prr-release-pull@${config.envName}.timer`,
       "run_application_backup() {",
       '  if ! /usr/bin/timeout --signal=TERM --kill-after=15s 600s systemctl --wait start prr-app-backup@prod.service; then systemctl stop prr-app-backup@prod.service >/dev/null 2>&1 || true; echo "application_backup_unavailable" >&2; return 1; fi',
       "}",
