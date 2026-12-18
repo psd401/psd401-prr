@@ -661,16 +661,22 @@ class DeploymentReadinessTests(SimpleTestCase):
         self.assertNotIn("aws-access-key-id", credentials["with"])
         runs = [step["run"] for step in steps if "run" in step]
         self.assertEqual(
-            runs,
-            [
-                "bun install --frozen-lockfile",
-                "bunx cdk deploy psd401-prr-prod --require-approval never",
-            ],
+            runs, ["bunx cdk deploy psd401-prr-prod --require-approval never"]
         )
         # A job holding production credentials never restores a cache.
-        for step in steps:
-            self.assertNotIn("cache", step.get("with", {}), step.get("name"))
-            self.assertFalse(step.get("uses", "").startswith("./"), step.get("name"))
+        bun = next(
+            step for step in steps
+            if step.get("uses") == "./.github/actions/setup-bun-deps"
+        )
+        self.assertEqual(bun["with"]["cache"], "false")
+        action = yaml.safe_load(
+            (root / ".github/actions/setup-bun-deps/action.yml").read_text()
+        )
+        setup = next(
+            step for step in action["runs"]["steps"]
+            if step.get("uses", "").startswith("oven-sh/setup-bun@")
+        )
+        self.assertEqual(setup["with"]["cache"], "${{ inputs.cache == 'true' }}")
 
         runbook = (root / "docs" / "aws-deploy.md").read_text()
         command = "bunx cdk deploy psd401-prr-prod --require-approval never"
