@@ -5,10 +5,11 @@ that quietly removes it fails here rather than in production.
 """
 
 from pathlib import Path
+from unittest.mock import patch
 
 import yaml
 from django.conf import settings
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 
 ROOT = Path(settings.BASE_DIR)
 APP_SERVICES = ("migrate", "web", "worker", "beat")
@@ -140,3 +141,31 @@ class CaddyEdgeTests(SimpleTestCase):
 
     def test_the_proxy_still_overwrites_the_forwarded_scheme(self):
         self.assertIn("header_up X-Forwarded-Proto https", self.caddyfile)
+
+
+class PostQuantumRuntimeCheckTests(SimpleTestCase):
+    """Outbound TLS from the app (Google, S3, Aware) offers ML-KEM only when
+    the image's OpenSSL is 3.5 or later; a base-image change must not
+    silently drop it."""
+
+    def test_production_warns_when_openssl_cannot_offer_ml_kem(self):
+        from apps.api.checks import post_quantum_tls_checks
+
+        with override_settings(PRR_DEPLOYMENT_MODE="production"), patch(
+            "apps.api.checks.ssl.OPENSSL_VERSION_INFO", (3, 0, 13, 0, 15),
+        ):
+            ids = [message.id for message in post_quantum_tls_checks(None)]
+
+        self.assertEqual(ids, ["api.W021"])
+
+    def test_production_is_quiet_on_openssl_3_5(self):
+        from apps.api.checks import post_quantum_tls_checks
+
+        with override_settings(PRR_DEPLOYMENT_MODE="production"), patch(
+            "apps.api.checks.ssl.OPENSSL_VERSION_INFO", (3, 5, 9, 0, 15),
+        ):
+            self.assertEqual(post_quantum_tls_checks(None), [])
+
+    def test_the_app_image_is_on_a_base_that_ships_openssl_3_5(self):
+        dockerfile = (Path(settings.BASE_DIR) / "Dockerfile").read_text()
+        self.assertIn("FROM python:3.12-slim-trixie", dockerfile)

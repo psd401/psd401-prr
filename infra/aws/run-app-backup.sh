@@ -63,6 +63,24 @@ publish_metric() {
     --no-cli-pager >/dev/null
 }
 
+# S3 accepts hybrid X25519MLKEM768 key exchange; the Linux AWS CLI offers it
+# from 2.34.54, which bundles OpenSSL 3.5. An older CLI still uploads (a
+# missed backup is worse than a classical handshake) but says so every run.
+aws_cli_pq_tls_ready() {
+  local version major minor patch
+  version=$(aws --version 2>&1 | sed -n 's|^aws-cli/\([0-9][0-9]*\)\.\([0-9][0-9]*\)\.\([0-9][0-9]*\).*|\1 \2 \3|p' | head -n 1)
+  read -r major minor patch <<<"$version"
+  if [ -n "${major:-}" ] && {
+    [ "$major" -gt 2 ] ||
+      { [ "$major" -eq 2 ] && [ "$minor" -gt 34 ]; } ||
+      { [ "$major" -eq 2 ] && [ "$minor" -eq 34 ] && [ "$patch" -ge 54 ]; }
+  }; then
+    return 0
+  fi
+  echo "warning: AWS CLI ${major:-unknown}.${minor:-}.${patch:-} cannot offer post-quantum TLS to S3; update it to 2.34.54 or later (snap refresh aws-cli)" >&2
+  return 1
+}
+
 cleanup() {
   local status=$?
   trap - EXIT
@@ -161,6 +179,7 @@ upload() {
     --no-cli-pager >/dev/null
 }
 
+aws_cli_pq_tls_ready || true
 upload "$audit_path" application/gzip
 upload "$database_path" application/vnd.postgresql.custom
 upload "$manifest_path" application/json
