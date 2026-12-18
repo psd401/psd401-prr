@@ -368,8 +368,10 @@ Every resource in the stack except `CDKMetadata` carries `DeletionPolicy` and
 `UpdateReplacePolicy` `Retain` (`RemovalPolicies.of(this).retain()` at the end
 of `PrrHostingStack`, pinned by `stateful-logical-ids.test.ts`). Deleting the
 stack, or dropping a resource from it, then ends only CloudFormation's
-management of it. The change set for that deploy must show policy changes
-only; any other change means the deploy is not the retain step.
+management of it. The change set for that deploy must show policy changes,
+plus the two that move with every commit: the `ApplicationAssetHash` output
+and the asset path inside `ApplicationDeployment`. Any other change means the
+deploy is not the retain step; stop.
 
 ## Post-deploy housekeeping
 
