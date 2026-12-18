@@ -377,18 +377,31 @@ describe.each(environments)("psd401-prr-%s network", (envName, config) => {
     });
   });
 
-  // ADR 0005 step 4: deleting the stack must leave every resource in place
-  // for Terraform to import, so nothing in it may carry Delete or Snapshot.
-  test("retains every resource, so deleting the stack keeps them all", () => {
+  // ADR 0005: deleting the stack must leave every resource Terraform takes
+  // over in place for it to import. Only what retires with the stack (the
+  // DLM policy and role, the stack's alarm topic) is deleted with it.
+  test("retains everything Terraform takes over, and only that", () => {
     const resources = template.toJSON().Resources as Record<
       string,
       { Type: string; DeletionPolicy?: string; UpdateReplacePolicy?: string }
     >;
-    const notRetained = Object.entries(resources)
+    const deletedWithStack = Object.entries(resources)
       .filter(([, r]) => r.Type !== "AWS::CDK::Metadata")
       .filter(([, r]) => r.DeletionPolicy !== "Retain" || r.UpdateReplacePolicy !== "Retain")
-      .map(([id, r]) => `${id} (${r.Type})`);
-    expect(notRetained).toEqual([]);
+      .map(([, r]) => r.Type)
+      .sort();
+    expect(deletedWithStack).toEqual([
+      "AWS::DLM::LifecyclePolicy",
+      "AWS::IAM::Role",
+      "AWS::SNS::Subscription",
+      "AWS::SNS::Topic",
+      "AWS::SNS::TopicPolicy",
+    ]);
+    template.hasResource("AWS::IAM::Role", {
+      Properties: Match.objectLike({ RoleName: `psd401-prr-${config.envName}-runtime` }),
+      DeletionPolicy: "Retain",
+      UpdateReplacePolicy: "Retain",
+    });
   });
 
   // Both left the stack and were imported back during the subnet handover.
@@ -1601,20 +1614,48 @@ describe.each(environments)("psd401-prr-%s identity", (envName, config) => {
 describe.each(environments)("psd401-prr-%s backups", (envName, config) => {
   const template = templateFor(config);
 
+  test("snapshots this instance only, daily for fourteen days and hourly for two", () => {
+    // The hourly schedule bounds database loss to an hour between the daily
+    // app backups; EBS snapshots are crash-consistent and PostgreSQL replays
+    // its WAL on start.
+    template.hasResourceProperties("AWS::DLM::LifecyclePolicy", {
+      State: "ENABLED",
+      PolicyDetails: {
+        ResourceTypes: ["INSTANCE"],
+        TargetTags: [{ Key: "psd401-prr-backup", Value: envName }],
+        Schedules: [
+          Match.objectLike({
+            CopyTags: true,
+            CreateRule: {
+              Interval: 24,
+              IntervalUnit: "HOURS",
+              Times: ["09:00"],
+            },
+            RetainRule: { Count: 14 },
+          }),
+          Match.objectLike({
+            CopyTags: true,
+            CreateRule: { Interval: 1, IntervalUnit: "HOURS" },
+            RetainRule: { Count: 48 },
+          }),
+        ],
+      },
+    });
+  });
+
   // psd-dev-standards 08 "Backups": psd-aws-infra's AWS Backup plan picks
-  // the host up by its psd:backup tag, and an app writes no DLM policy
-  // (ADR 0005). daily-14d keeps the fourteen daily recovery points the DLM
-  // policy kept; its forty-eight hourly snapshots end with it.
-  test("leaves host snapshots to the shared AWS Backup plan", () => {
-    template.resourceCountIs("AWS::DLM::LifecyclePolicy", 0);
-    const roles = Object.values(template.findResources("AWS::IAM::Role"));
-    for (const role of roles) {
-      expect(JSON.stringify(role.Properties.AssumeRolePolicyDocument)).not.toContain(
-        "dlm.amazonaws.com",
-      );
-    }
+  // the host up by its psd:backup tag. It runs alongside the DLM policy
+  // until the stack is deleted (ADR 0005), and the DLM role's name stays
+  // outside the psd401-prr-* pattern the app's deploy role may pass to EC2.
+  test("opts the host into the shared AWS Backup plan alongside DLM", () => {
     template.hasResourceProperties("AWS::EC2::Instance", {
       Tags: Match.arrayWith([{ Key: "psd:backup", Value: "daily-14d" }]),
+    });
+    template.hasResourceProperties("AWS::IAM::Role", {
+      RoleName: `dlm-snapshots-psd401-prr-${envName}`,
+      AssumeRolePolicyDocument: Match.objectLike({
+        Statement: [Match.objectLike({ Principal: { Service: "dlm.amazonaws.com" } })],
+      }),
     });
   });
 
@@ -1707,30 +1748,64 @@ describe.each(environments)("psd401-prr-%s backups", (envName, config) => {
     });
   });
 
-  // psd-dev-standards 08 rule 4 and standard 20 rule 34: alarms go to the
-  // account's shared psd-alerts topic, which emails the team, never to a
-  // topic of the app's own.
-  test("every alarm notifies psd-alerts when it fires and when it clears", () => {
-    template.resourceCountIs("AWS::SNS::Topic", 0);
-    template.resourceCountIs("AWS::SNS::Subscription", 0);
-    const psdAlerts = `arn:aws:sns:us-west-2:${config.account}:psd-alerts`;
+  test("every alarm notifies techalerts@ when it fires and when it clears", () => {
+    template.resourceCountIs("AWS::SNS::Topic", 1);
+    const topicId = Object.keys(template.findResources("AWS::SNS::Topic"))[0];
+    template.hasResourceProperties("AWS::SNS::Topic", {
+      TopicName: `psd401-prr-${envName}-alarms`,
+    });
+
+    template.resourceCountIs("AWS::SNS::Subscription", 1);
+    template.hasResourceProperties("AWS::SNS::Subscription", {
+      Protocol: "email",
+      Endpoint: "techalerts@psd401.net",
+      TopicArn: { Ref: topicId },
+    });
+
+    // Publishing to the topic over plain HTTP is denied.
+    template.hasResourceProperties("AWS::SNS::TopicPolicy", {
+      PolicyDocument: Match.objectLike({
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Effect: "Deny",
+            Condition: { Bool: { "aws:SecureTransport": "false" } },
+          }),
+        ]),
+      }),
+    });
+
     const alarms = Object.values(template.findResources("AWS::CloudWatch::Alarm"));
     expect(alarms).toHaveLength(4);
+    // And the shared psd-alerts topic, which outlives the stack's own
+    // (psd-dev-standards 08 rule 4; ADR 0005).
+    const psdAlerts = `arn:aws:sns:us-west-2:${config.account}:psd-alerts`;
     for (const alarm of alarms) {
-      expect(alarm.Properties.AlarmActions).toEqual([psdAlerts]);
-      expect(alarm.Properties.OKActions).toEqual([psdAlerts]);
+      expect(alarm.Properties.AlarmActions).toEqual([{ Ref: topicId }, psdAlerts]);
+      expect(alarm.Properties.OKActions).toEqual([{ Ref: topicId }, psdAlerts]);
     }
   });
 
-  test("tags the instance with no DLM target tag", () => {
+  test("uses a DLM-compatible lifecycle description", () => {
+    const policies = template.findResources("AWS::DLM::LifecyclePolicy");
+    const descriptions = Object.values(policies).map(
+      (policy) => policy.Properties.Description,
+    );
+
+    expect(descriptions).toHaveLength(1);
+    expect(descriptions[0]).toMatch(/^[0-9A-Za-z _-]+$/);
+  });
+
+  test("tags the instance for that policy and nothing else's", () => {
     template.hasResourceProperties("AWS::EC2::Instance", {
       // The district tag set comes from the app (lib/app.ts, covered in
-      // test/app.test.ts); this stack adds the classification and the
-      // backup plan.
+      // test/app.test.ts); this stack adds only the classification. What
+      // matters here is that exactly one DLM target tag exists, so the
+      // snapshot policy cannot pick up another team's instances.
       Tags: [
         { Key: "Name", Value: `psd401-prr-${envName}` },
         { Key: "psd:backup", Value: "daily-14d" },
         { Key: "psd:data-classification", Value: "student-pii" },
+        { Key: "psd401-prr-backup", Value: envName },
       ],
     });
   });

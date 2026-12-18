@@ -2,11 +2,13 @@
 
 Production has two independent recovery layers:
 
-- The district's shared AWS Backup plan (psd-aws-infra, selected by the
-  instance's `psd:backup = daily-14d` tag) takes a daily backup of the host and
-  keeps 14. This is whole-host disaster recovery, not records retention. It
-  replaced the stack's own Data Lifecycle Manager policy and its hourly
-  snapshots (ADR 0005); snapshots that policy already took stay until someone
+- AWS Data Lifecycle Manager takes a daily encrypted EBS snapshot and retains
+  14 snapshots. This is whole-host disaster recovery, not records retention.
+  The instance also carries `psd:backup = daily-14d`, so the district's shared
+  AWS Backup plan (psd-aws-infra) backs it up daily and keeps 14. When the CDK
+  stack is deleted for the move to Terraform, the DLM policy, and its hourly
+  snapshots, go with it; a person first checks that AWS Backup has a recovery
+  point for the host (ADR 0005). Snapshots DLM already took stay until someone
   deletes them.
 - `prr-app-backup@prod.timer` creates a daily PostgreSQL custom-format dump and
   a canonical, independently readable audit-ledger export in
@@ -123,8 +125,10 @@ For an alarm:
 5. Perform the restore drill below if the failure involved PostgreSQL tooling,
    the manifest, checksums, or S3.
 
-The alarm notifies the account's shared `psd-alerts` topic when it fires and
-when it clears; psd-aws-infra decides who that emails. Alarm state and service logs remain the
+The alarm emails `techalerts@psd401.net` through the `psd401-prr-prod-alarms` SNS
+topic, and notifies the account's shared `psd-alerts` topic, when it fires and
+when it clears. The stack's own topic goes when the CDK stack is deleted
+(ADR 0005). Alarm state and service logs remain the
 authoritative checks.
 
 ## Restore drill
@@ -180,7 +184,7 @@ above.
 ## Retention and deletion
 
 There is deliberately no lifecycle deletion rule and no backup-delete
-permission in the runtime role. The 14-day AWS Backup plan is a recovery
+permission in the runtime role. The 14-snapshot DLM setting is a recovery
 window, not authorization to dispose of application backups or public records.
 Once the CIO records the governing retention schedule, encode it as a separate
 tested infrastructure change that preserves legal holds. Until then, backups

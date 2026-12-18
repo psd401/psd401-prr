@@ -4,12 +4,14 @@
 import * as cdk from "aws-cdk-lib";
 import * as cloudwatch from "aws-cdk-lib/aws-cloudwatch";
 import * as cloudwatchActions from "aws-cdk-lib/aws-cloudwatch-actions";
+import * as dlm from "aws-cdk-lib/aws-dlm";
 import * as ec2 from "aws-cdk-lib/aws-ec2";
 import * as iam from "aws-cdk-lib/aws-iam";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import * as s3assets from "aws-cdk-lib/aws-s3-assets";
 import * as secretsmanager from "aws-cdk-lib/aws-secretsmanager";
 import * as sns from "aws-cdk-lib/aws-sns";
+import * as snsSubscriptions from "aws-cdk-lib/aws-sns-subscriptions";
 import * as ssm from "aws-cdk-lib/aws-ssm";
 import type { Construct } from "constructs";
 import * as path from "node:path";
@@ -42,8 +44,9 @@ export class PrrHostingStack extends cdk.Stack {
       env: { account: config.account, region: config.region },
       // The root volume holds FERPA-covered records. A stray `cdk destroy` or
       // console terminate has to fail loudly rather than take the data.
-      // Off for the move to Terraform (ADR 0005): every resource below is
-      // Retain, so deleting the stack keeps them for Terraform to import.
+      // Off for the move to Terraform (ADR 0005): every resource Terraform
+      // takes over is Retain (the aspect at the end of this constructor), so
+      // a person can delete the stack and keep them for Terraform to import.
       terminationProtection: false,
     });
 
@@ -486,8 +489,10 @@ export class PrrHostingStack extends cdk.Stack {
       ],
       userData,
     });
+    cdk.Tags.of(instance).add("psd401-prr-backup", config.envName);
     // psd-aws-infra's AWS Backup plan selects the host by this tag
-    // (psd-dev-standards 08 "Backups"); an app writes no DLM policy.
+    // (psd-dev-standards 08 "Backups"). It runs alongside the DLM policy
+    // below until the stack is deleted (ADR 0005).
     cdk.Tags.of(instance).add("psd:backup", "daily-14d");
     // EC2 detailed (one-minute) monitoring is off. It would buy nothing here:
     // the alarms this stack actually relies on - the daily app backup, root
@@ -1635,6 +1640,67 @@ export class PrrHostingStack extends cdk.Stack {
       resource.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
     }
 
+    // Retiring (ADR 0005): deleted with the stack, once a person has seen
+    // an AWS Backup recovery point for the host. Its name is outside the
+    // psd401-prr-* pattern so psd-aws-infra's deploy role, which may pass
+    // psd401-prr-* roles to EC2, can never pass this one (psd-aws-infra
+    // RUNBOOK.md §5 step 5).
+    const snapshotRole = new iam.Role(this, "SnapshotPolicyRole", {
+      roleName: `dlm-snapshots-psd401-prr-${config.envName}`,
+      assumedBy: new iam.ServicePrincipal("dlm.amazonaws.com"),
+      description: `EBS snapshot lifecycle, psd401-prr ${config.envName}`,
+      managedPolicies: [
+        iam.ManagedPolicy.fromAwsManagedPolicyName(
+          "service-role/AWSDataLifecycleManagerServiceRole",
+        ),
+      ],
+    });
+    // The one AWS managed policy in either stack. Data Lifecycle Manager
+    // defines this service-role policy and changes it when the service
+    // changes; a hand-written copy would drift silently and break snapshots.
+    cdk.Validations.of(snapshotRole).acknowledge({
+      id:
+        "AwsSolutions::AwsSolutions-IAM4[Policy::arn:<AWS::Partition>:iam::" +
+        "aws:policy/service-role/AWSDataLifecycleManagerServiceRole]",
+      reason:
+        "AWS's own service-role policy for Data Lifecycle Manager, assumed " +
+        "only by dlm.amazonaws.com and used only by this stack's snapshot " +
+        "policy. Copying it by hand would drift from the service.",
+    });
+
+    // Disaster recovery only. The compound target tag is unique to this
+    // stack so the policy cannot pick up another team's instances.
+    const snapshotPolicy = new dlm.CfnLifecyclePolicy(this, "SnapshotPolicy", {
+      description: `psd401-prr ${config.envName} EBS snapshots - daily 14 and hourly 48 - disaster recovery only not records retention`,
+      state: "ENABLED",
+      executionRoleArn: snapshotRole.roleArn,
+      policyDetails: {
+        policyType: "EBS_SNAPSHOT_MANAGEMENT",
+        resourceTypes: ["INSTANCE"],
+        targetTags: [{ key: "psd401-prr-backup", value: config.envName }],
+        parameters: { excludeBootVolume: false },
+        schedules: [
+          {
+            name: `psd401-prr-${config.envName}-daily`,
+            copyTags: true,
+            createRule: {
+              interval: 24,
+              intervalUnit: "HOURS",
+              times: ["09:00"],
+            },
+            retainRule: { count: 14 },
+          },
+          {
+            // Bounds database loss to an hour between daily app backups.
+            name: `psd401-prr-${config.envName}-hourly`,
+            copyTags: true,
+            createRule: { interval: 1, intervalUnit: "HOURS" },
+            retainRule: { count: 48 },
+          },
+        ],
+      },
+    });
+
     const appBackupMetric = new cloudwatch.Metric({
       namespace: "PSD401/PRR",
       metricName: "AppBackupSuccess",
@@ -1711,6 +1777,32 @@ export class PrrHostingStack extends cdk.Stack {
       },
     );
 
+    // The alarms above used to change state with no one told. One topic emails
+    // the configured recipients on every transition into ALARM and back to OK,
+    // so a recovery is as visible as the fault. No KMS key: CloudWatch cannot
+    // publish to a topic encrypted with the AWS-managed SNS key, and the
+    // messages carry only alarm names and metric values.
+    const alarmTopic = new sns.Topic(this, "AlarmTopic", {
+      topicName: `psd401-prr-${config.envName}-alarms`,
+      displayName: `psd401-prr ${config.envName} alarms`,
+      enforceSSL: true,
+    });
+    for (const email of config.alarmEmails) {
+      alarmTopic.addSubscription(new snsSubscriptions.EmailSubscription(email));
+    }
+    skipCheckov(alarmTopic, [
+      {
+        id: "CKV_AWS_26",
+        comment:
+          "Alarm notifications carry a metric name, threshold and state - " +
+          "no record, requester or student data. Encrypting with the " +
+          "AWS-managed SNS key would stop CloudWatch publishing to the " +
+          "topic, because that key's policy cannot be edited to grant the " +
+          "alarm service a data key, and a silent alarm is the one failure " +
+          "an alarm topic must not have. A customer-managed key would work, " +
+          "at a monthly charge and another key policy to maintain.",
+      },
+    ]);
     // The audit stream holds back rows while a write transaction is open, so
     // it reports how far behind it is; an hour behind, or silence for an
     // hour, means the off-host copy is no longer minutes old.
@@ -1731,24 +1823,27 @@ export class PrrHostingStack extends cdk.Stack {
       treatMissingData: cloudwatch.TreatMissingData.BREACHING,
     });
 
-    // Every alarm goes to the account's shared psd-alerts topic, which emails
-    // the team on each move into ALARM and back to OK (psd-dev-standards 08
-    // rule 4, standard 20 rule 34; psd-aws-infra accounts/psd401/alerts-topic.tf).
-    const alarmAction = new cloudwatchActions.SnsAction(
+    // The account's shared psd-alerts topic, which emails the team
+    // (psd-dev-standards 08 rule 4, standard 20 rule 34; psd-aws-infra
+    // accounts/psd401/alerts-topic.tf). Every alarm notifies it and the
+    // stack's own topic until the stack is deleted, so no alarm goes
+    // unheard during the move (ADR 0005).
+    const psdAlerts = new cloudwatchActions.SnsAction(
       sns.Topic.fromTopicArn(
         this,
         "PsdAlerts",
         `arn:aws:sns:${config.region}:${config.account}:psd-alerts`,
       ),
     );
+    const alarmAction = new cloudwatchActions.SnsAction(alarmTopic);
     for (const alarm of [
       appBackupAlarm,
       rootDiskAlarm,
       gmailInboundPollAlarm,
       auditStreamAlarm,
     ]) {
-      alarm.addAlarmAction(alarmAction);
-      alarm.addOkAction(alarmAction);
+      alarm.addAlarmAction(alarmAction, psdAlerts);
+      alarm.addOkAction(alarmAction, psdAlerts);
     }
 
     new cdk.CfnOutput(this, "InstanceId", { value: instance.instanceId });
@@ -1788,14 +1883,21 @@ export class PrrHostingStack extends cdk.Stack {
     new cdk.CfnOutput(this, "EmailDiagnosticsDocumentName", {
       value: emailDiagnostics.name ?? "",
     });
-    // ADR 0005 step 4: every resource is Retain, so deleting this stack
-    // leaves them all for Terraform to import (psd-dev-standards 08
-    // "Migrating from CDK to Terraform").
+    // ADR 0005: deleting this stack must leave every resource Terraform
+    // takes over in place for it to import, so each of those is Retain. The
+    // retiring ones (the DLM policy and role, the stack's alarm topic and
+    // its subscription and policy) are deleted with the stack instead.
+    const retiring: readonly Construct[] = [snapshotRole, snapshotPolicy, alarmTopic];
     cdk.Aspects.of(this).add({
       visit(node) {
-        if (node instanceof cdk.CfnResource && node.cfnResourceType !== "AWS::CDK::Metadata") {
-          node.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
+        if (!(node instanceof cdk.CfnResource) || node.cfnResourceType === "AWS::CDK::Metadata") {
+          return;
         }
+        const path = node.node.path;
+        if (retiring.some((r) => path === r.node.path || path.startsWith(`${r.node.path}/`))) {
+          return;
+        }
+        node.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
       },
     });
 
