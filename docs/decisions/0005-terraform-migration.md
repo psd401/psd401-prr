@@ -37,7 +37,7 @@ they do now (ADR 0002, `docs/aws-deploy.md`).
 | CDK resource (stack `psd401-prr-prod`) | In Terraform | Notes |
 |---|---|---|
 | EC2 instance `psd401-prr-prod` | `aws_instance`, imported, `prevent_destroy` | `ami`, `user_data`, `key_name` in `ignore_changes`: the root volume holds PostgreSQL and the audit trail, and none of the three may force a replacement. |
-| Instance profile, runtime role `psd401-prr-prod-runtime` | imported last, with `psd-boundary-instance-psd401-prr` | Its policy fits that boundary only after the secret and Bedrock rows below. Until then psd-aws-infra lists it in `hand_built_resources` (RUNBOOK.md §5 step 5, option a), so the pipeline can't pass or change it. |
+| Instance profile, runtime role `psd401-prr-prod-runtime` | replaced by a new role and instance profile `psd401-prr-prod-host`, with `psd-boundary-instance-psd401-prr` | The old role reads a secret and system Bedrock profiles the instance boundary does not allow, so the instance moves to the new profile in the first apply (an in-place change). psd-aws-infra lists the old role in `hand_built_resources` (RUNBOOK.md §5 step 5, option a) until a person deletes it with its profile. |
 | Security group `psd401-prr-prod` and its 80/443 ingress, all-outbound egress | group imported; each rule its own `aws_vpc_security_group_*_rule`, imported | Standard 08 allows 80/443 from anywhere on a public web front end. |
 | Elastic IP association | `aws_eip_association`, imported | psd-aws-infra imports the allocation and lists it in `elastic_ips`. |
 | Key pair `psd401-prr-prod` | not managed | Standard 08 launches use no key pair (Session Manager only). The running host keeps its key until it is next rebuilt; the pair is deleted then. |
@@ -47,7 +47,7 @@ they do now (ADR 0002, `docs/aws-deploy.md`).
 | SNS topic `psd401-prr-prod-alarms` and its email subscription | deleted with the stack | Every alarm notifies both it and `psd-alerts` until then. |
 | DLM policy and its role | deleted with the stack | Standard 08 "Backups": app repos write no DLM. The instance carries `psd:backup = daily-14d` (psd-aws-infra's AWS Backup plan, live today) from the next CDK deploy, so both run until the stack is deleted, and a person checks for an AWS Backup recovery point first. The role is renamed `dlm-snapshots-psd401-prr-prod`, outside the `psd401-prr-*` pattern the deploy role may pass to EC2. |
 | SSM document `psd401-prr-prod-email-diagnostics` | imported | Needs `ssm` support in the module. |
-| SSM association `psd401-prr-prod-application` (the deploy script) | `aws_ssm_association` with the same script | The source archive comes from `git archive` of the merged commit, uploaded to a new `psd401-prr-releases-prod` bucket, instead of a CDK asset. Needs `ssm` support in the module. |
+| SSM association `psd401-prr-prod-application` (the deploy script) | replaced by the Run Command document `psd401-prr-prod-release` and `deploy/release.sh` | The deploy workflow uploads `git archive` of the merged commit to a new `psd401-prr-releases-prod` bucket and sends the document, which checks the archive's SHA-256, unpacks it and runs that commit's `deploy/release.sh`: CDK's script, unchanged but for where the release comes from. The association is Retain, so a person deletes it after the stack. Needs `ssm` support in the module. |
 | Bedrock grants on system inference profiles | application inference profiles tagged `psd:repo = psd401-prr` | The module's instance boundary allows Bedrock only through the app's own application inference profiles; the advisory model list moves to their ARNs. |
 | `CDKMetadata`, outputs, CDK bootstrap asset | dropped | Not imported (standard 08). |
 | Stack `psd401-prr-terraform-state` (bucket `psd401-prr-terraform-state-338414773271`) | `infra/terraform/google-identity` state moves to `psd-tfstate-psd401-us-west-2`; the bucket is retired after | Separate, later step. |
@@ -78,27 +78,54 @@ are done by a person; agents never apply, import or deploy against the account.
    - the DLM role renamed out of the `psd401-prr-*` pattern;
    - every alarm notifies `psd-alerts` as well as the stack's own topic.
 3. psd-aws-infra: `ssm` in `modules/app-bootstrap` (command documents named
-   `<repo>-*`, sent only to the app's own tagged instances).
+   `<repo>-*`, sent only to the app's own tagged instances), and the opt-in
+   read of Bedrock's data retention mode.
 4. psd-aws-infra: the entry's services (`ec2`, `s3`, `secretsmanager`,
-   `cloudwatch`, `bedrock`, `ssm`), `metric_namespaces`, `elastic_ips`, and
-   the runtime role in `hand_built_resources`. The Elastic IP allocation is
-   imported there too.
-5. This repo: `infra/terraform/prod/` with the `import` blocks (all but the
-   runtime role and its instance profile), the release path (releases bucket,
-   deploy command document, deploy workflow), the new secret, the Bedrock
-   application inference profiles, and a plan workflow on pull requests. The
-   runtime role (still CDK's) gains read of the new secret and the profiles;
-   **a person copies the secret value** and deploys that with CDK.
-6. **Person:** check that AWS Backup has a recovery point for the host, then
-   delete the CloudFormation stack `psd401-prr-prod`. DLM and the stack's
-   alarm topic go with it; everything else stays.
-7. Merge step 5 and approve its apply. The first plan after import shows no
-   changes beyond the imports. From here a merge deploys from GitHub.
-8. psd-aws-infra: take the runtime role out of `hand_built_resources`; this
-   repo imports it and its instance profile with the instance boundary, and
-   drops the old secret and the system inference profile grants.
-9. This repo: delete `infra/cdk/`, amend ADR 0002 and `docs/aws-deploy.md`,
-   and update `AGENTS.md`.
+   `cloudwatch`, `bedrock`, `ssm`), `metric_namespaces`, `elastic_ips`, the
+   old runtime role in `hand_built_resources`, and the two opt-ins. The
+   Elastic IP allocation is imported there too.
+5. This repo: `infra/terraform/prod/` with the `import` blocks, the new
+   runtime role and instance profile, the release path (releases bucket,
+   release document, `deploy/release.sh`, `.github/workflows/deploy.yml`),
+   the new secret, the Bedrock application inference profiles, and
+   `exceptions.yml`. The pull request shows the plan; it is not merged until
+   step 7.
+6. **Person**, in this order:
+   - GitHub: the `prod` environment with a required reviewer; repository
+     variables `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN_PROD` and
+     `PSD_PLAN_RECIPIENT_PROD`; the environment secret `PSD_PLAN_KEY`; and
+     this repository on the org secret `PSD_ENV_FILE_CONTENTS`.
+   - Tag the security group's three rules `psd:repo = psd401-prr` (CDK
+     never tagged them, and the deploy role can't add the tag).
+   - Check that AWS Backup has a recovery point for the host, then delete
+     the CloudFormation stack `psd401-prr-prod`. DLM, its role and the
+     stack's alarm topic go with it; everything else stays.
+   - Delete the association `psd401-prr-prod-application`, which the stack
+     left behind.
+   - Copy the runtime secret's value from `psd401-prr/prod/runtime` into
+     `psd401-prr-prod-runtime` once step 7's apply has made it, before
+     approving the release.
+7. Merge step 5. The workflow plans, a reviewer approves the apply (the
+   imports plus the changes in "First plan" below), then the release.
+   From here a merge deploys from GitHub.
+8. psd-aws-infra: take the old runtime role out of `hand_built_resources`
+   once a person has deleted it, its instance profile and the old secret.
+9. This repo: delete `infra/cdk/` and `imports.tf`, and finish the docs.
 
-Until step 7 a deploy is still the CDK command, run by a person. Between steps
-6 and 7 no deploy runs.
+## First plan
+
+The imports, plus only these changes:
+
+- tags: `psd:managed-by` moves from `cdk` to `terraform` on every adopted
+  resource, the security group rules gain the default tags, and the
+  instance drops the DLM tag `psd401-prr-backup`;
+- the instance moves to the `psd401-prr-prod-host` instance profile;
+- each alarm notifies only `psd-alerts`;
+- the bucket policies gain statement ids, and the access-logs policy admits
+  the releases bucket's logs;
+- new: the releases bucket and its settings, the release document, the
+  runtime secret (no value), the seven Bedrock profiles, and the host role,
+  its policy and instance profile.
+
+Until step 7 a deploy is still the CDK command, run by a person. From the
+stack's deletion in step 6 until step 7's release, no deploy runs.

@@ -4,7 +4,9 @@
 > (standards/22 Part E). This repo is not private, so it keeps no `docs/restricted/`;
 > the values are with each system's owner.
 
-- **Status:** Accepted
+- **Status:** Accepted; the deploy mechanism is amended by
+  [ADR 0005](0005-terraform-migration.md): a merge to `main` deploys through
+  GitHub, and the CDK command below is retired.
 - **Date:** 2026-08-25
 
 ## Decision

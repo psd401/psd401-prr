@@ -246,18 +246,14 @@ cloud, production identity groups, or production secrets.
 
 ## Production deployment
 
-Production is `prr.psd401.net`. After changes merge to `main`, run:
-
-```bash
-cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod
-```
-
-Nothing runs between merge and that command. CDK packages the repository,
-builds the application image on the existing host, creates an application
-backup, applies Django migrations, replaces the application containers, and
-automatically restores the previous image if replacement fails. The host's
-private `.env` and `.env.app` files remain in place and are not included in
-the source asset.
+Production is `prr.psd401.net`. Merging to `main` deploys it: the `Deploy`
+workflow plans and applies `infra/terraform/prod` when it changed, then sends
+the host the merged commit's source archive, and the host's release script
+builds the application image, creates an application backup, applies Django
+migrations, replaces the application containers, and automatically restores
+the previous image if replacement fails. A reviewer approves the `prod`
+environment for each step. The host's private `.env` and `.env.app` files
+remain in place; the archive holds tracked files only.
 
 Production is the only environment; the retired `<dev-host>` box was
 decommissioned on 2026-10-13.
