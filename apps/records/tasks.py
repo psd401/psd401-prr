@@ -1931,3 +1931,15 @@ def remind_upload_invites() -> int:
     from .upload_invites import due_reminders
 
     return due_reminders()
+
+
+@shared_task
+def clear_expired_sessions() -> None:
+    """Delete expired staff sessions so stale session rows do not pile up.
+
+    Django never removes expired database sessions on its own; this is the
+    scheduled equivalent of ``manage.py clearsessions``.
+    """
+    from django.contrib.sessions.models import Session
+
+    Session.objects.filter(expire_date__lt=timezone.now()).delete()

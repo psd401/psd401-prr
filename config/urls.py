@@ -1,6 +1,10 @@
 # ABOUTME: Root URL config — admin, public intake, staff API + schema,
 # ABOUTME: and a catch-all that serves the React staff app shell.
+from functools import wraps
+
+from django.conf import settings
 from django.contrib import admin
+from django.http import Http404
 from django.urls import include, path, re_path
 from drf_spectacular.views import (
     SpectacularAPIView,
@@ -27,11 +31,24 @@ def _break_glass_admin_permission(request):
 # staff API. Django admin is a separate break-glass surface for superusers only.
 admin.site.has_permission = _break_glass_admin_permission
 
+def _not_in_production(view):
+    """The browsable docs load their script from a public CDN; production
+    serves only the schema, which agents read directly."""
+
+    @wraps(view)
+    def wrapped(request, *args, **kwargs):
+        if settings.PRR_DEPLOYMENT_MODE == "production":
+            raise Http404
+        return view(request, *args, **kwargs)
+
+    return wrapped
+
+
 urlpatterns = [
     path("api/staff/", include("apps.api.urls")),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
-    path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
-    path("api/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
+    path("api/docs/", _not_in_production(SpectacularSwaggerView.as_view(url_name="schema")), name="swagger-ui"),
+    path("api/redoc/", _not_in_production(SpectacularRedocView.as_view(url_name="schema")), name="redoc"),
     path("api/public/", include("apps.records.public_urls")),
     # The token URL is the page the requester reads; the bytes are one path
     # deeper so an optional access code has something to guard. Links already
