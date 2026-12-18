@@ -410,6 +410,56 @@ differ. Every release installs the timer, so the last CDK deploy puts it on
 the host. Until the bucket and pointer exist, each run finds nothing and
 exits quietly. `journalctl -u prr-release-pull@prod` shows each release.
 
+`infra/terraform/envs/prod` adopts every resource with `import` blocks
+(`imports.tf`); the resources themselves are in `infra/terraform/modules/prr-host`.
+`.github/workflows/terraform-prod.yml` plans each PR as psd-aws-infra's
+read-only plan role and, on the merge, applies the saved plan as the deploy
+role in the `prod` environment. Four things are left out of the import:
+
+- the secret's first name `psd401-prr/prod/runtime`, deleted by hand;
+- the DLM snapshot policy with its role (an app repo writes no DLM;
+  `psd:backup` replaces it), deleted by hand;
+- the release association `psd401-prr-prod-application`. The host pulls each
+  release itself (CIO, 2026-12-18), so the deploy role has no Systems Manager
+  rights: an association targeted by tag could run as root on any managed
+  instance. An AWS account admin deletes it once the stack is gone;
+- the email diagnostics document `psd401-prr-prod-email-diagnostics`, for the
+  same reason. It stays as CDK built it until the host carries the
+  diagnostic itself, then an AWS account admin deletes it.
+
+The cutover, in order. Each step is a person's; nothing here runs from a
+laptop except the AWS account admin's console or CLI steps.
+
+1. **Break-glass window (the CIO):** deploy the merged retain, profile and
+   secret changes with CDK, run the secret copy (Runtime secret, step 5), then
+   deploy the switch to `psd401-prr-prod-runtime`.
+2. **psd-aws-infra:** merge and apply the `psd401-prr` app-bootstrap entry.
+3. **AWS account admin:** attach `psd-boundary-instance-psd401-prr` to
+   `psd401-prr-prod-runtime` (psd-aws-infra `RUNBOOK.md` §5 step 5), and set
+   `psd:repo = psd401-prr` and `psd:managed-by = terraform` on every resource
+   the stack built, the root volume and network interface included. The key
+   pair and instance profile get all six `psd:*` tags; the key pair's old
+   `Application`, `Environment` and `ManagedBy` tags go. The deploy role
+   can't change `psd:repo` itself.
+4. **Done 2026-12-18:** the stack's resource list
+   (`aws cloudformation describe-stack-resources --stack-name psd401-prr-prod`)
+   gave the import IDs in `psd.auto.tfvars` that no lookup can find.
+5. **The CIO:** set `AWS_PLAN_ROLE_ARN` (repository variable) and
+   `AWS_APPLY_ROLE_ARN_PROD` (on the `prod` environment, required reviewer,
+   `main` only). Make the `prod` environment's age key pair (PSD401/.github
+   `templates/terraform-app/README.md`, "Plan encryption keys"): the public
+   key goes in the repository variable `PSD_PLAN_RECIPIENT_PROD`, the secret
+   key in the `prod` environment secret `PSD_PLAN_KEY`. Without them the
+   merge's plan can't be sealed and nothing applies.
+6. **AWS account admin:** turn off the stack's termination protection and
+   delete it. Every resource stays. Then delete the release association
+   `psd401-prr-prod-application`, so nothing the deploy role can't see can
+   change the host.
+7. **The import PR:** its plan must show the imports and no other change.
+   Merge it. The merge's plan run shows its plan in the run summary before
+   the `prod` approval is asked for; approve only if that plan, too, is the
+   imports and nothing else. The apply applies exactly that plan.
+
 ## Post-deploy housekeeping
 
 The 48 GB root volume has filled before, so the deployment ends by reclaiming

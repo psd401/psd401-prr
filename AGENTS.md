@@ -159,8 +159,10 @@ Full annotated map: [`docs/architecture.md`](docs/architecture.md) §10. What it
   format (`apps/records/handling.py`).
 - `templates/correspondence/` holds versioned requester templates with COUNSEL
   REVIEW REQUIRED markers.
-- `infra/cdk/` (TypeScript, bun) is the only AWS provisioning path — no console,
-  CLI, or Terraform. Stack `psd401-prr-prod` hosts production.
+- `infra/terraform/envs/prod` (Terraform, module `infra/terraform/modules/prr-host`)
+  is the only AWS provisioning path — no console or CLI. It adopted the retired
+  CDK stack `psd401-prr-prod`; `infra/cdk/` is that stack's code, kept until the
+  cleanup after the move. Never run `cdk deploy`: the stack is gone.
 - `openwiki/` is generated, except `openwiki/INSTRUCTIONS.md` (the wiki brief) and
   `.openwikiignore`, which are hand-written.
 
@@ -173,17 +175,19 @@ uv run python manage.py makemigrations --settings=config.test_settings
 uv run python manage.py seed_exemptions                       # exemption taxonomy
 uv sync --locked && docker compose up -d db redis minio      # deps from uv.lock; dev services
 uv run celery -A config worker -l info && uv run celery -A config beat -l info
-cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod
+cd infra/terraform/modules/prr-host && terraform init -backend=false && terraform test  # offline
 ```
 
 Tests use SQLite via `config/test_settings.py`; runtime is Postgres 16. Timezone is
 America/Los_Angeles and deadline math depends on it.
 
-Production is the sole deployed target (`prr.psd401.net`). After merging to
-`main`, the single CDK deploy command above — documented in
-[`docs/aws-deploy.md`](docs/aws-deploy.md) — is the whole deployment path; do not
-add a step between merge and that command, and do not treat local or CI tests as
-prerequisites. No dev environment (`<dev-host>`, decommissioned 2026-10-13).
+Production is the sole deployed target (`prr.psd401.net`). Its AWS changes
+only through `.github/workflows/terraform-prod.yml`: a merge to `main` plans,
+the `prod` environment's reviewer approves, and the saved plan is applied
+([ADR 0005](docs/decisions/0005-terraform-ci-apply.md),
+[`docs/aws-deploy.md`](docs/aws-deploy.md)). Do not add a step between merge
+and that apply, and never deploy, apply or import from a laptop. No dev
+environment (`<dev-host>`, decommissioned 2026-10-13).
 
 ## Staff UI rules
 

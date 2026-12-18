@@ -555,14 +555,24 @@ jobs:
           --quiet
 
   terraform:
-    name: Terraform fmt, validate, lint, and Checkov
+    name: Terraform fmt, validate, lint, and Checkov (${{ matrix.root }})
     permissions:
       contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # google-identity is the Google foundation; envs/prod is production's AWS
+    # (adopted from CDK) and modules/prr-host the module it calls, whose
+    # offline tests run here with a mock provider.
+    strategy:
+      fail-fast: false
+      matrix:
+        root:
+          - google-identity
+          - envs/prod
+          - modules/prr-host
     defaults:
       run:
-        working-directory: infra/terraform/google-identity
+        working-directory: infra/terraform/${{ matrix.root }}
 
     steps:
       - name: Check out repository
@@ -605,11 +615,17 @@ jobs:
       # No backend: `terraform init` would otherwise try to reach the S3 state
       # bucket, which this job has no credentials for and does not need in
       # order to validate the configuration.
+      # -lockfile=readonly: a provider the committed lockfile doesn't hold
+      # fails here rather than being fetched unpinned.
       - name: Initialize providers without the state backend
-        run: terraform init -backend=false -input=false
+        run: terraform init -backend=false -input=false -lockfile=readonly
 
       - name: Validate the configuration
         run: terraform validate
+
+      - name: Run the module's offline tests
+        if: matrix.root == 'modules/prr-host'
+        run: terraform test
 
       # TFLint downloads the google ruleset .tflint.hcl pins; the token is for
       # the GitHub API rate limit on that download, nothing else.

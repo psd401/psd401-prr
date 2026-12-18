@@ -122,7 +122,11 @@ class IacGateWiringTests(SimpleTestCase):
         job = self.ci["jobs"]["terraform"]
         self.assertEqual(
             job["defaults"]["run"]["working-directory"],
-            "infra/terraform/google-identity",
+            "infra/terraform/${{ matrix.root }}",
+        )
+        self.assertEqual(
+            job["strategy"]["matrix"]["root"],
+            ["google-identity", "envs/prod", "modules/prr-host"],
         )
         ordered = [
             "Check formatting",
@@ -140,14 +144,66 @@ class IacGateWiringTests(SimpleTestCase):
         init = _step(job, "Initialize providers without the state backend")
         self.assertIn("-backend=false", init["run"])
 
-    def test_no_workflow_applies_or_imports_terraform(self):
-        """standards/08 PR flow: applies happen through an OIDC role, elsewhere."""
-        forbidden = re.compile(r"terraform\s+(apply|import|destroy)")
+    def test_only_the_prod_workflow_applies_and_only_a_saved_plan(self):
+        """standards/08 PR flow and ADR 0005: a merge applies the saved plan
+        through an OIDC role in the prod environment. No other workflow applies, and nothing
+        imports or destroys from the command line (imports are import blocks
+        in the reviewed plan)."""
+        state_changing = re.compile(r"terraform\s+(apply|import|destroy)\b[^\n]*")
         for workflow in sorted((self.root / ".github/workflows").glob("*.yml")):
-            self.assertIsNone(
-                forbidden.search(workflow.read_text(encoding="utf-8")),
-                f"{workflow.name} runs a state-changing Terraform command.",
+            text = workflow.read_text(encoding="utf-8")
+            found = [m.group(0) for m in state_changing.finditer(text)]
+            if workflow.name == "terraform-prod.yml":
+                self.assertEqual(found, ['terraform apply -no-color "$RUNNER_TEMP/tfplan"'])
+            else:
+                self.assertEqual(found, [], f"{workflow.name} changes Terraform state.")
+
+        prod = yaml.safe_load(
+            (self.root / ".github/workflows/terraform-prod.yml").read_text(
+                encoding="utf-8"
             )
+        )
+        apply = prod["jobs"]["apply"]
+        self.assertEqual(apply["environment"], "prod")
+        self.assertIn("refs/heads/main", apply["if"])
+        self.assertEqual(apply["concurrency"]["cancel-in-progress"], False)
+        # The plan exists before the environment's reviewer approves: the
+        # apply job applies the plan job's sealed plan and never plans itself.
+        self.assertEqual(apply["needs"], "plan")
+        self.assertNotIn("terraform plan", str(apply["steps"]))
+        names = _step_names(apply)
+        self.assertLess(names.index("Open the sealed plan (age)"), names.index("Assume the deploy role"))
+        self.assertLess(names.index("Assume the deploy role"), names.index("Apply the saved plan"))
+        self.assertEqual(
+            _step(apply, "Open the sealed plan (age)")["env"]["PSD_PLAN_KEY"],
+            "${{ secrets.PSD_PLAN_KEY }}",
+        )
+        # The plan job holds the read-only role only, and the binary plan
+        # leaves it sealed (standards/08, "Plan encryption").
+        plan = prod["jobs"]["plan"]
+        role = _step(plan, "Assume the plan role")["with"]["role-to-assume"]
+        self.assertEqual(role, "${{ vars.AWS_PLAN_ROLE_ARN }}")
+        self.assertNotIn("environment", plan)
+        self.assertIn("push", plan["if"])
+        plan_names = _step_names(plan)
+        self.assertLess(plan_names.index("Seal the saved plan for apply (age)"), plan_names.index("Keep the sealed plan for apply"))
+        uploads = [s for s in plan["steps"] if "upload-artifact" in str(s.get("uses", ""))]
+        for upload in uploads:
+            self.assertNotRegex(upload["with"]["path"], r"tfplan(?!\.age)")
+        self.assertTrue(any(u["with"]["path"].endswith("tfplan.age") for u in uploads))
+        # The reviewer sees every change by address, whatever the length of
+        # the full plan, and is told when the full text is cut.
+        listing = _step(plan, "List every change in the plan")["run"]
+        self.assertIn("terraform show -json", listing)
+        self.assertIn("resource_changes", listing)
+        for name in ("Show the plan in the job summary", "Post the plan on the pull request"):
+            run = _step(plan, name)["run"]
+            self.assertIn("changes.md", run)
+            self.assertIn("truncated", run)
+        # GitHub refuses a comment over 65,536 characters: the whole body is
+        # held under it, not only the plan text.
+        post = _step(plan, "Post the plan on the pull request")["run"]
+        self.assertIn("budget=$((64000 -", post)
 
     def test_the_python_setup_action_can_skip_the_project_environment(self):
         """The two Checkov lanes need uv, not the application's dependencies."""
@@ -199,6 +255,13 @@ class IacToolVersionTests(SimpleTestCase):
         config = (self.terraform_root / ".tflint.hcl").read_text(encoding="utf-8")
         self.assertIn('plugin "google"', config)
         self.assertRegex(config, r'version\s*=\s*"\d+\.\d+\.\d+"')
+        for root in ("envs/prod", "modules/prr-host"):
+            config = (self.root / "infra/terraform" / root / ".tflint.hcl").read_text(
+                encoding="utf-8"
+            )
+            with self.subTest(root=root):
+                self.assertIn('plugin "aws"', config)
+                self.assertRegex(config, r'version\s*=\s*"\d+\.\d+\.\d+"')
 
     def test_tflint_is_installed_at_a_pinned_verified_version(self):
         """setup-tflint downloads a release archive, so pin what it downloads.
@@ -215,7 +278,17 @@ class IacToolVersionTests(SimpleTestCase):
 
     def test_the_provider_lockfile_is_committed(self):
         """standards/08 Terraform rules: `.terraform.lock.hcl` is committed."""
-        self.assertTrue((self.terraform_root / ".terraform.lock.hcl").is_file())
+        for root in ("google-identity", "envs/prod", "modules/prr-host"):
+            with self.subTest(root=root):
+                self.assertTrue(
+                    (self.root / "infra/terraform" / root / ".terraform.lock.hcl").is_file()
+                )
+        for root in ("envs/prod", "modules/prr-host"):
+            versions = (self.root / "infra/terraform" / root / "versions.tf").read_text(
+                encoding="utf-8"
+            )
+            with self.subTest(root=root):
+                self.assertIn('required_version = "~> 1.16.0"', versions)
 
 
 class CdkNagWiringTests(SimpleTestCase):
