@@ -578,13 +578,13 @@ class DeploymentReadinessTests(SimpleTestCase):
 
         self.assertEqual(
             overlay["x-app-runtime"]["PRR_RUNTIME_SECRET_ID"],
-            "psd401-prr/prod/runtime",
+            "psd401-prr-prod-runtime",
         )
         for service_name in ("migrate", "web", "worker", "beat"):
             environment = overlay["services"][service_name]["environment"]
             with self.subTest(service=service_name):
                 self.assertEqual(
-                    environment["PRR_RUNTIME_SECRET_ID"], "psd401-prr/prod/runtime"
+                    environment["PRR_RUNTIME_SECRET_ID"], "psd401-prr-prod-runtime"
                 )
         # Only the AWS host reads it; local and MinIO stacks keep their env.
         self.assertNotIn(
@@ -613,7 +613,7 @@ class DeploymentReadinessTests(SimpleTestCase):
 
         self.assertNotIn("DJANGO_SECRET_KEY", active)
         self.assertNotIn("PRR_SETTINGS_ENCRYPTION_KEY", active)
-        self.assertIn("psd401-prr/prod/runtime", example)
+        self.assertIn("psd401-prr-prod-runtime", example)
 
     def test_runtime_secret_runbook_never_reads_the_secret_into_a_terminal(self):
         """The seed writes the runtime secret; nothing in the runbook reads it

@@ -181,7 +181,8 @@ role's only Secrets Manager permission is reading the runtime secret below.
 ## Runtime secret
 
 `DJANGO_SECRET_KEY` and `PRR_SETTINGS_ENCRYPTION_KEY` move out of `.env.app`
-into the AWS Secrets Manager secret `psd401-prr/prod/runtime`
+into the AWS Secrets Manager secret `psd401-prr-prod-runtime`. Until step 5
+below, the secret was `psd401-prr/prod/runtime`
 (psd-dev-standards standards/04 rule 15a). Every Django process reads it at
 start through the instance role (`config/runtime_secrets.py`) once
 `PRR_RUNTIME_SECRET_ID` is set; without that variable nothing changes. A
@@ -279,7 +280,9 @@ terminal, ticket, or chat.
 
 ### 2. Turn it on (code change, then deploy)
 
-`PRR_RUNTIME_SECRET_ID: psd401-prr/prod/runtime` is set in the `x-app-runtime`
+This step ran in October 2026 against the first secret,
+`psd401-prr/prod/runtime`; step 5 moved it to `psd401-prr-prod-runtime`.
+`PRR_RUNTIME_SECRET_ID` is set in the `x-app-runtime`
 block of `docker-compose.aws.yml`; the deploy that carries it switches every
 Django process over. Before that deploy, this dry run in the live web
 container printed `match` on 2026-10-14. It read the secret through the
@@ -290,7 +293,7 @@ prints `match` only then.
 
 ```bash
 web_id="$(docker ps -q --filter label=com.docker.compose.project=app --filter label=com.docker.compose.service=web)"
-docker exec -e PRR_RUNTIME_SECRET_ID=psd401-prr/prod/runtime "$web_id" python -c 'import os; from config.runtime_secrets import read_runtime_secret; read_runtime_secret(os.environ); print("match")'
+docker exec -e PRR_RUNTIME_SECRET_ID=psd401-prr-prod-runtime "$web_id" python -c 'import os; from config.runtime_secrets import read_runtime_secret; read_runtime_secret(os.environ); print("match")'
 ```
 
 During that deploy `.env.app` still held the keys, and a process refused to
@@ -347,12 +350,17 @@ aws secretsmanager get-secret-value --profile psd401-prr-prod --region us-west-2
       --query VersionId --output text
 ```
 
-**Then, in a change:** set `PRR_RUNTIME_SECRET_ID` to `psd401-prr-prod-runtime`
-in `docker-compose.aws.yml` and deploy it. That deploy is the check that the
-copy is exact: `verify_settings_secrets` fails it, and it rolls back, unless
-every stored setting decrypts under the copied key. After that deploy, a further change removes
-`psd401-prr/prod/runtime` from the stack. The stack keeps the secret (retained), and an AWS account admin
-deletes it by hand once production has run on the new name.
+**Then merge the switch, and deploy it as usual.** The change that sets
+`PRR_RUNTIME_SECRET_ID` in `docker-compose.aws.yml` to
+`psd401-prr-prod-runtime` merges only after the copy above has printed its
+version id, so the order is held by the merge, not by a step between merge
+and deploy. That deploy is the check that the copy is exact:
+`verify_settings_secrets` fails it, and it rolls back, unless every stored
+setting decrypts under the copied key. The runtime role keeps reading the old
+name until production has run on the new one, so a rollback to the previous
+release still starts. The old secret's grant and the secret itself go after
+the move to Terraform: a Terraform change drops the grant, and an AWS account
+admin deletes `psd401-prr/prod/runtime` by hand.
 
 ## Moving production to Terraform
 
