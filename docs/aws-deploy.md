@@ -10,9 +10,10 @@ production to Terraform" below), and every release goes through one workflow.
 
 ## Deploy
 
-Merge to `main`. `.github/workflows/terraform-prod.yml` then waits for the
-`prod` environment's required reviewer, plans, and applies that saved plan as
-psd-aws-infra's deploy role. Nothing runs between the merge and that apply,
+Merge to `main`. `.github/workflows/terraform-prod.yml` then plans the merge
+commit, shows the plan in the run summary, and waits for the `prod`
+environment's required reviewer. Once approved, it applies exactly that saved
+plan as psd-aws-infra's deploy role. Nothing runs between the merge and that apply,
 and nobody deploys from a laptop (psd-dev-standards standard 08).
 
 The apply is the release. CI zips the merged commit (`git archive`, without
