@@ -53,6 +53,7 @@ SIGNAL_TYPES: Final = frozenset(
         "inbound.message_failed",
         "inbound.messages_recovered",
         "inbound.triage_waiting",
+        "intake.surge",
     }
 )
 #: Routine, per-case alerts that the weekday morning summary carries instead

@@ -1,0 +1,5 @@
+The public request form has received more submissions than its surge threshold ({{ rate }}) in the current period.
+
+The form is still open: genuine requesters are not turned away. Each address and each network is still held to its own limit.
+
+Look at the newest requests for repeated or nonsense submissions. If this is an attack, close duplicate or non-request submissions with the usual reasons, and tell technology services so they can block the source at the edge.
