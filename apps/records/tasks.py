@@ -35,6 +35,19 @@ notifications = SimpleLazyObject(
 _VAULT_INGEST_ENQUEUED_ACTION = "vault.ingest.enqueued"
 _ADVISORY_PAUSE_FAILURE_CODES = ("advisory_disabled", "automatic_disabled")
 
+#: Every character Python's ``str.isspace()`` (and so ``str.strip()``) treats
+#: as whitespace. The responsiveness input refuses text that ``strip()``
+#: empties, so the database filter must use the same set: Postgres's ``\S``
+#: does not treat U+00A0 or U+3000 as whitespace.
+PYTHON_WHITESPACE = (
+    "\t\n\x0b\x0c\r\x1c\x1d\x1e\x1f \x85\xa0\u1680"
+    + "".join(chr(c) for c in range(0x2000, 0x200B))
+    + "\u2028\u2029\u202f\u205f\u3000"
+)
+#: Matches text with at least one character ``strip()`` would keep. Literal
+#: characters in a bracket class read the same in Postgres and Python ``re``.
+SEARCHABLE_TEXT_PATTERN = "[^" + PYTHON_WHITESPACE + "]"
+
 
 @shared_task
 def execute_advisory_analysis(run_id: str):
@@ -161,6 +174,10 @@ def prepare_record_review_advisories(*, limit: int = 25) -> int:
                 review_state=RecordItem.ReviewState.UNREVIEWED,
                 has_responsiveness=False,
                 failed_responsiveness__lt=3,
+                # A record with no searchable text is refused before any run
+                # row exists, so the failure budget never counts it; without
+                # this it would be retried (and fill the batch) forever.
+                ocr_text__regex=SEARCHABLE_TEXT_PATTERN,
             )
             | Q(
                 review_state=RecordItem.ReviewState.UNREVIEWED,
