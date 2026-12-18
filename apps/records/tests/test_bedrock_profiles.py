@@ -79,7 +79,7 @@ class BedrockModelTargetTests(SimpleTestCase):
     PRR_BEDROCK_PROFILE_ARNS={NOVA: NOVA_ARN},
 )
 class ConverseThroughProfileTests(TestCase):
-    def test_converse_names_the_profile_but_settings_follow_the_model(self):
+    def test_converse_names_the_profile_while_nova_rules_follow_the_model(self):
         with patch("apps.records.advisory_ai.boto3.client") as client_factory:
             client_factory.return_value.get_account_data_retention.return_value = {"mode": "none"}
             client_factory.return_value.converse.return_value = {
@@ -107,3 +107,32 @@ class ConverseThroughProfileTests(TestCase):
                     model_identifier=OPUS,
                 )
         client_factory.return_value.converse.assert_not_called()
+
+
+class BedrockProfileDeployCheckTests(SimpleTestCase):
+    """A production process with no profile map warns at start (api.W022).
+
+    A warning, not an error: advisory AI is optional, and the records system
+    must not refuse to start over it. Calls still fail closed at IAM; the
+    warning names the cause.
+    """
+
+    @override_settings(PRR_DEPLOYMENT_MODE="production", PRR_BEDROCK_PROFILE_ARNS={})
+    def test_production_without_a_map_warns(self):
+        from apps.api.checks import bedrock_profile_checks
+
+        messages = bedrock_profile_checks(None)
+        self.assertEqual([message.id for message in messages], ["api.W022"])
+        self.assertIn("PRR_BEDROCK_PROFILE_ARNS", messages[0].msg)
+
+    @override_settings(PRR_DEPLOYMENT_MODE="production", PRR_BEDROCK_PROFILE_ARNS={OPUS: OPUS_ARN})
+    def test_production_with_a_map_is_quiet(self):
+        from apps.api.checks import bedrock_profile_checks
+
+        self.assertEqual(bedrock_profile_checks(None), [])
+
+    @override_settings(PRR_DEPLOYMENT_MODE="development", PRR_BEDROCK_PROFILE_ARNS={})
+    def test_outside_production_no_map_is_expected(self):
+        from apps.api.checks import bedrock_profile_checks
+
+        self.assertEqual(bedrock_profile_checks(None), [])

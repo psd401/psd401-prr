@@ -786,7 +786,13 @@ model-to-profile map to `PRR_BEDROCK_PROFILE_ARNS` in `.env.app`
 (`config/bedrock_profiles.py`), and the Converse call names the mapped ARN
 (`bedrock_model_target` in `apps/records/advisory_ai.py`). Settings, runs and
 this list keep the system profile's name. Where the map is present, a model it
-lacks fails closed as `provider_rejected` before anything is sent. This is the
+lacks fails closed as `provider_rejected` before anything is sent, and a
+production process that starts with no map logs `api.W022`. The grant is two
+statements rather than two per model, for the inline policy's size: one
+`StringEquals` on `bedrock:InferenceProfileArn` lists all of PRR's profiles. So
+in IAM terms any of PRR's profiles reaches any listed model. What keeps each
+call on its own model is Bedrock binding every application profile to the one
+system profile it was copied from (`CopyFrom`). This is the
 only call path psd-aws-infra's runtime-role boundary allows
 (`modules/app-bootstrap`, `BedrockInvokeOwnProfiles` and
 `BedrockInvokeThroughProfiles`), which PRR's roles take on when its deploys
