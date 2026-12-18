@@ -145,8 +145,8 @@ class IacGateWiringTests(SimpleTestCase):
         self.assertIn("-backend=false", init["run"])
 
     def test_only_the_prod_workflow_applies_and_only_a_saved_plan(self):
-        """standards/08 PR flow: a merge applies the saved plan through an OIDC
-        role in the prod environment. No other workflow applies, and nothing
+        """standards/08 PR flow and ADR 0005: a merge applies the saved plan
+        through an OIDC role in the prod environment. No other workflow applies, and nothing
         imports or destroys from the command line (imports are import blocks
         in the reviewed plan)."""
         state_changing = re.compile(r"terraform\s+(apply|import|destroy)\b[^\n]*")
@@ -191,6 +191,15 @@ class IacGateWiringTests(SimpleTestCase):
         for upload in uploads:
             self.assertNotRegex(upload["with"]["path"], r"tfplan(?!\.age)")
         self.assertTrue(any(u["with"]["path"].endswith("tfplan.age") for u in uploads))
+        # The reviewer sees every change by address, whatever the length of
+        # the full plan, and is told when the full text is cut.
+        listing = _step(plan, "List every change in the plan")["run"]
+        self.assertIn("terraform show -json", listing)
+        self.assertIn("resource_changes", listing)
+        for name in ("Show the plan in the job summary", "Post the plan on the pull request"):
+            run = _step(plan, name)["run"]
+            self.assertIn("changes.md", run)
+            self.assertIn("truncated", run)
 
     def test_the_python_setup_action_can_skip_the_project_environment(self):
         """The two Checkov lanes need uv, not the application's dependencies."""
