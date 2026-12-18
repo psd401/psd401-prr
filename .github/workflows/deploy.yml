@@ -9,9 +9,10 @@
 #   repository's (standard 08, "Deploy roles and OIDC"). Its ARN is the
 #   repository variable AWS_APPLY_ROLE_ARN_PROD. Until that exists the job
 #   fails at credentials and nothing deploys.
-# - The `prod` GitHub Environment carries the required reviewer from
-#   CODEOWNERS, so each deploy waits for an approval that this is the right
-#   change going out (self-approval allowed, standard 08).
+# - The `prod` GitHub Environment (repository settings) names the repo owner
+#   as required reviewer and allows deployments from `main` only, so each
+#   deploy waits for an approval that this is the right change going out
+#   (self-approval allowed, standard 08).
 # - CI does not run again on the push to main (ci.yml), so this deploys the
 #   exact merge of a PR that passed the gate.
 # - The deploy itself is unchanged: CDK ships the repository as an asset, the
@@ -24,8 +25,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# One deploy at a time against the one stack; a newer merge waits rather than
-# cancelling a deploy halfway through its host transaction.
+# One deploy at a time against the one stack, never cancelling one halfway
+# through its host transaction. GitHub keeps one pending run per group: a
+# newer merge replaces an older run still waiting (for approval, too), which
+# is fine because each run deploys its own commit and the newest includes the
+# older ones.
 concurrency:
   group: deploy-psd401-prr-prod
   cancel-in-progress: false
@@ -37,6 +41,9 @@ jobs:
   deploy:
     name: Deploy psd401-prr-prod
     runs-on: ubuntu-latest
+    # Run workflow can pick any branch, and the environment's OIDC subject
+    # names no branch: only main's commits, which passed PR review, deploy.
+    if: github.ref == 'refs/heads/main'
     environment: prod
     timeout-minutes: 60
     permissions:

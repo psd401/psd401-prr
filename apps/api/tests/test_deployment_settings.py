@@ -647,13 +647,18 @@ class DeploymentReadinessTests(SimpleTestCase):
         self.assertEqual(workflow["permissions"], {"contents": "read"})
         (job,) = workflow["jobs"].values()
         self.assertEqual(job["environment"], "prod")
+        # Run workflow can pick any branch; only main deploys.
+        self.assertEqual(job["if"], "github.ref == 'refs/heads/main'")
         self.assertEqual(job["permissions"]["id-token"], "write")
         steps = job["steps"]
         credentials = next(
             step for step in steps
             if step.get("uses", "").startswith("aws-actions/configure-aws-credentials@")
         )
-        self.assertRegex(credentials["uses"], r"@[0-9a-f]{40}$")
+        for step in steps:
+            uses = step.get("uses", "")
+            if uses and not uses.startswith("./"):
+                self.assertRegex(uses, r"@[0-9a-f]{40}$", step.get("name"))
         self.assertEqual(
             credentials["with"]["role-to-assume"],
             "${{ vars.AWS_APPLY_ROLE_ARN_PROD }}",
