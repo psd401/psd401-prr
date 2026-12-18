@@ -121,7 +121,7 @@ export function PersonLookup({
               </button>
               {refresh.data &&
                 (refresh.data.error
-                  ? ` Google could not be read, so only the ${refresh.data.known} people this system knows were refreshed.`
+                  ? ` ${refresh.data.error} Only the ${refresh.data.known} people this system knows were refreshed.`
                   : ` Refreshed ${refresh.data.google ?? 0} Google accounts and ${refresh.data.known} known people.`)}
               {refresh.isError && ' The directory could not be refreshed.'}
             </>

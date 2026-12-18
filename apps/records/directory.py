@@ -52,7 +52,49 @@ _HONORIFICS = {"mr", "mrs", "ms", "miss", "dr", "mx", "coach", "principal", "sup
 
 
 class DirectoryUnavailable(RuntimeError):
-    """Google's directory could not be read with the configured identity."""
+    """Google's directory could not be read with the configured identity.
+
+    ``reason`` is one of the fixed sentences below, safe to show staff: it
+    never carries Google's own error text.
+    """
+
+    def __init__(self, reason: str):
+        super().__init__(reason)
+        self.reason = reason
+
+
+NOT_CONFIGURED = "The directory reader identity is not configured."
+NO_CREDENTIALS = "Google directory credentials could not be resolved."
+NO_DOMAIN = "The district domain setting is empty, so Google was not asked."
+SIGN_IN_REFUSED = (
+    "Google would not issue the directory reader's sign-in. Check that the app's "
+    "runtime may act as the directory reader account."
+)
+UNREACHABLE = "Google could not be reached."
+
+
+def _refused(status: int) -> str:
+    if status == 403:
+        return (
+            f"Google refused the staff list (HTTP {status}). The directory reader's "
+            "admin role is missing or not yet in effect."
+        )
+    return f"Google refused the staff list (HTTP {int(status)})."
+
+
+def _reason_for(exc: Exception) -> str:
+    from google.auth.exceptions import RefreshError
+    from googleapiclient.errors import HttpError
+
+    if isinstance(exc, HttpError):
+        try:
+            status = int(getattr(exc.resp, "status", 0) or 0)
+        except (TypeError, ValueError):
+            status = 0
+        return _refused(status) if status else UNREACHABLE
+    if isinstance(exc, RefreshError):
+        return SIGN_IN_REFUSED
+    return UNREACHABLE
 
 
 def _district_domain() -> str:
@@ -76,7 +118,7 @@ def _directory_service():
 
     target = runtime.get("PRR_DIRECTORY_IMPERSONATION_TARGET")
     if not target:
-        raise DirectoryUnavailable("The directory reader identity is not configured.")
+        raise DirectoryUnavailable(NOT_CONFIGURED)
     try:
         source, _ = google.auth.default(scopes=[IAM_SCOPE])
         credentials = impersonated_credentials.Credentials(
@@ -87,11 +129,14 @@ def _directory_service():
         )
         return build("admin", "directory_v1", credentials=credentials, cache_discovery=False)
     except (GoogleAuthError, OSError, ValueError) as exc:
-        raise DirectoryUnavailable("Google directory credentials could not be resolved.") from exc
+        raise DirectoryUnavailable(NO_CREDENTIALS) from exc
 
 
 def _google_people(service=None):
     """Yield (email, name, title, department) for every active district user."""
+    domain = _district_domain()
+    if not domain:
+        raise DirectoryUnavailable(NO_DOMAIN)
     service = service or _directory_service()
     token = None
     while True:
@@ -100,9 +145,13 @@ def _google_people(service=None):
                 service.users()
                 .list(
                     # The staff domain only: never another domain in the
-                    # Workspace account (a student domain, for one).
-                    domain=_district_domain(),
-                    viewType="domain_public",
+                    # Workspace account (a student domain, for one). Google
+                    # matches each account's primary address. No viewType: a
+                    # service account is not a domain member, so
+                    # "domain_public" is refused (403) before its admin role
+                    # is checked; the default admin view is what that role
+                    # grants.
+                    domain=domain,
                     maxResults=500,
                     pageToken=token,
                     orderBy="email",
@@ -111,7 +160,7 @@ def _google_people(service=None):
                 .execute()
             )
         except Exception as exc:  # googleapiclient raises HttpError and transport errors
-            raise DirectoryUnavailable("Google's directory refused the read.") from exc
+            raise DirectoryUnavailable(_reason_for(exc)) from exc
         for user in page.get("users", []):
             if user.get("suspended") or user.get("archived"):
                 continue
@@ -171,9 +220,9 @@ def sync_directory(*, actor=None, _service=None) -> dict:
     if google_directory_configured() or _service is not None:
         try:
             people = list(_google_people(_service))
-        except DirectoryUnavailable:
+        except DirectoryUnavailable as exc:
             logger.warning("District directory sync could not read Google", exc_info=True)
-            result["error"] = "Google's staff directory could not be read."
+            result["error"] = exc.reason
         else:
             with transaction.atomic():
                 result["google"] = _upsert(people, source=DistrictPerson.Source.GOOGLE, now=now)
