@@ -10,20 +10,20 @@ from apps.api.client_address import (
 
 class ClientAddressTests(SimpleTestCase):
     def test_the_proxy_supplied_address_wins_behind_a_private_peer(self):
-        self.assertEqual(client_address("172.18.0.5", "198.51.100.7"), "198.51.100.7")
+        self.assertEqual(client_address("192.0.2.10", "198.51.100.7"), "198.51.100.7")
 
     def test_only_the_hop_the_proxy_added_is_trusted(self):
         self.assertEqual(
-            client_address("172.18.0.5", "203.0.113.66, 198.51.100.7"),
+            client_address("192.0.2.10", "203.0.113.66, 198.51.100.7"),
             "198.51.100.7",
         )
 
     def test_a_public_peer_cannot_claim_another_address(self):
-        self.assertEqual(client_address("9.9.9.9", "10.0.0.1"), "9.9.9.9")
+        self.assertEqual(client_address("9.9.9.9", "192.0.2.99"), "9.9.9.9")
 
     def test_garbage_in_the_header_is_ignored(self):
-        self.assertEqual(client_address("172.18.0.5", "not-an-ip"), "172.18.0.5")
-        self.assertEqual(client_address("172.18.0.5", ""), "172.18.0.5")
+        self.assertEqual(client_address("192.0.2.10", "not-an-ip"), "192.0.2.10")
+        self.assertEqual(client_address("192.0.2.10", ""), "192.0.2.10")
         self.assertEqual(client_address(None, "198.51.100.7"), None)
 
     def test_the_middleware_rewrites_remote_addr_for_the_audit_log(self):
@@ -33,7 +33,7 @@ class ClientAddressTests(SimpleTestCase):
             seen["addr"] = request.META["REMOTE_ADDR"]
 
         request = RequestFactory().get(
-            "/", REMOTE_ADDR="172.18.0.5", HTTP_X_FORWARDED_FOR="198.51.100.7",
+            "/", REMOTE_ADDR="192.0.2.10", HTTP_X_FORWARDED_FOR="198.51.100.7",
         )
         TrustedProxyClientAddressMiddleware(view)(request)
 
@@ -47,7 +47,7 @@ class HostedMcpForwardsTheClientTests(SimpleTestCase):
         scope = {
             "type": "http",
             "scheme": "https",
-            "client": ("172.18.0.5", 51000),
+            "client": ("192.0.2.10", 51000),
             "headers": [
                 (b"authorization", b"Token prr_pat_x"),
                 (b"host", b"prr.example.test"),
