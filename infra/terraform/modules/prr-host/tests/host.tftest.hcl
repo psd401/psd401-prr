@@ -145,6 +145,21 @@ run "release_pointer" {
   }
 }
 
+# Whoever can write a release or the pointer gets root on the host, so only
+# the merge's deploy role may, and only the host reports a result.
+run "release_bucket_writers" {
+  command = plan
+
+  assert {
+    condition     = local.release_writer_arns == ["arn:aws:iam::338414773271:role/psd-deploy-psd401-prr-prod"]
+    error_message = "Only the deploy role writes releases/ and current.json."
+  }
+  assert {
+    condition     = local.status_writer_arns == ["arn:aws:iam::338414773271:role/psd401-prr-prod-runtime"]
+    error_message = "Only the host's runtime role writes status/."
+  }
+}
+
 run "release_request_is_a_run_id" {
   command = plan
 

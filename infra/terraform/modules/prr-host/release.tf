@@ -99,8 +99,49 @@ resource "aws_s3_bucket_lifecycle_configuration" "releases" {
   }
 }
 
+# Whoever can write a release or the pointer gets root on the host (the
+# release pull runs the release's own script), so only the merge's deploy
+# role may write them; and only the host's runtime role reports a result,
+# so CI can't be told a release passed by anyone else. Versioning keeps
+# every earlier object.
+locals {
+  release_writer_arns = ["arn:aws:iam::${var.account_id}:role/psd-deploy-${var.repo}-${var.environment}"]
+  status_writer_arns  = ["arn:aws:iam::${var.account_id}:role/${var.repo}-${var.environment}-runtime"]
+}
+
 data "aws_iam_policy_document" "releases_tls_only" {
   statement {
+    sid       = "OnlyTheDeployRoleWritesReleases"
+    effect    = "Deny"
+    actions   = ["s3:PutObject", "s3:DeleteObject", "s3:DeleteObjectVersion", "s3:PutObjectAcl", "s3:PutObjectTagging", "s3:RestoreObject"]
+    resources = ["${aws_s3_bucket.releases.arn}/releases/*", "${aws_s3_bucket.releases.arn}/current.json"]
+    principals {
+      type        = "AWS"
+      identifiers = ["*"]
+    }
+    condition {
+      test     = "ArnNotEquals"
+      variable = "aws:PrincipalArn"
+      values   = local.release_writer_arns
+    }
+  }
+  statement {
+    sid       = "OnlyTheHostWritesStatus"
+    effect    = "Deny"
+    actions   = ["s3:PutObject", "s3:DeleteObject", "s3:DeleteObjectVersion", "s3:PutObjectAcl", "s3:PutObjectTagging"]
+    resources = ["${aws_s3_bucket.releases.arn}/status/*"]
+    principals {
+      type        = "AWS"
+      identifiers = ["*"]
+    }
+    condition {
+      test     = "ArnNotEquals"
+      variable = "aws:PrincipalArn"
+      values   = local.status_writer_arns
+    }
+  }
+  statement {
+    sid       = "TlsOnly"
     effect    = "Deny"
     actions   = ["s3:*"]
     resources = [aws_s3_bucket.releases.arn, "${aws_s3_bucket.releases.arn}/*"]
