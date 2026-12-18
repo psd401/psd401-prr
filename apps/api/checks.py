@@ -81,8 +81,8 @@ def production_security_checks(app_configs, **kwargs):
     # They are enforced where the change happens instead: the sign-in mode
     # and the OAuth client are checked by the lockout rule on the save path
     # (apps.configuration.signin), which refuses any change that would leave
-    # nobody able to sign in, and the break-glass-needs-the-admin-route rule
-    # (api.E010) is a registry ``requires`` on the switch itself. The Alta
+    # nobody able to sign in, and refuses local password sign-in on
+    # production. The break-glass switches api.E010 judged are gone. The Alta
     # HTTPS rule (api.E016) is the stored setting's own pattern.
     if not getattr(settings, "PRR_CONVERTER_SANDBOX_URL", ""):
         errors.append(

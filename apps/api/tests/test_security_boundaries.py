@@ -86,7 +86,7 @@ class StaffLoginSecurityTests(TestCase):
         self.assertEqual(known_nonstaff.status_code, missing.status_code)
         self.assertEqual(known_nonstaff.json(), missing.json())
 
-    def test_application_staff_cannot_enter_break_glass_django_admin(self):
+    def test_application_staff_cannot_enter_the_development_django_admin(self):
         self.client.force_login(self.staff)
 
         response = self.client.get("/admin/")

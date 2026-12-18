@@ -637,18 +637,18 @@ class NoManagedSettingIsReadFromDjangoSettingsTests(TestCase):
         eleven Phase A switches are the documented exception: they stay as
         the bootstrap seed their own phase defined.
 
-        Phase C adds two more, and they are an exception of a different kind:
-        they are assigned only inside ``if DEBUG:``. A deployed instance runs
+        Phase C adds one more, and it is an exception of a different kind:
+        it is assigned only inside ``if DEBUG:``. A deployed instance runs
         with ``DEBUG`` false and never gains the attribute, so it has exactly
         one source of truth; what the branch preserves is the old
-        DEBUG-derived default (local sign-in, admin route open) for a
+        DEBUG-derived default (local sign-in) for a
         developer's machine, which is the only place it ever applied.
         """
         from apps.configuration.tests.test_settings_store import (
             PHASE_A_SWITCHES,
         )
 
-        development_only = {"PRR_AUTH_MODE", "PRR_ENABLE_ADMIN"}
+        development_only = {"PRR_AUTH_MODE"}
         source = ast.parse((REPOSITORY_ROOT / "config" / "settings.py").read_text())
         assigned = _assigned_names(source)
         leftovers = sorted(

@@ -12,24 +12,28 @@ moving settings into the application was meant to end.
 So the sign-in keys carry one extra check, and it differs from a Phase A
 prerequisite in the way that matters: a prerequisite is asked only when a
 switch is turned **on**, while this is asked on every change to a sign-in
-key, including turning one off. Turning off break-glass while Google sign-in
-is already broken is exactly the change that strands everyone.
+key, including turning one off. Clearing the client secret while it is the
+only thing Google sign-in was missing nothing else for is exactly the change
+that strands everyone.
 
 The check is deliberately generous about what counts as a way back in. It
-asks whether *some* Application Admin could sign in afterwards, by any of the
-three doors:
+asks whether *some* Application Admin could sign in afterwards, by either of
+the two doors:
 
-* local mode, where a district password is the credential;
+* local mode, where a district password is the credential, on a developer's
+  machine only: a production deployment refuses local mode outright
+  (standard 19 rule 1: no service collects passwords);
 * Google mode, which needs a client ID, a client secret, and an admin whose
-  address is in the Workspace domain that will be accepted;
-* the break-glass Django admin route, which needs both of its switches on and
-  an active superuser to use it.
+  address is in the Workspace domain that will be accepted.
 
-It refuses only when all three are shut. What it cannot see — whether Google
-will actually honour the client ID, whether anyone remembers the break-glass
-password — is why the refusal names the door it is counting on.
+There is no third, break-glass door any more. When Google sign-in is already
+broken, the save path lets any change through (it cannot make things worse),
+and ``manage.py recover_sign_in_setting`` makes that change from the host,
+attributed to a named Application Admin. What this cannot see, whether Google
+will actually honour the client ID, is why the refusal names what is missing.
 """
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 
 #: Changing any of these is checked against the lockout rule, in both
@@ -41,8 +45,6 @@ SIGN_IN_KEYS: frozenset[str] = frozenset(
         "PRR_GOOGLE_OIDC_CLIENT_SECRET",
         "PRR_GOOGLE_HOSTED_DOMAIN",
         "PRR_GOOGLE_OIDC_TIMEOUT_SECONDS",
-        "PRR_BREAK_GLASS_PASSWORD_AUTH",
-        "PRR_ENABLE_ADMIN",
     }
 )
 
@@ -147,15 +149,19 @@ def _google_door_open(resolve, resolve_secret) -> list[str]:
     return missing
 
 
-def _break_glass_door_open(resolve) -> bool:
-    if not resolve("PRR_BREAK_GLASS_PASSWORD_AUTH"):
-        return False
-    if not resolve("PRR_ENABLE_ADMIN"):
-        return False
-    User = get_user_model()
-    return any(
-        _password_usable(user)
-        for user in User.objects.filter(is_active=True, is_superuser=True)
+def production_mode_blocker(resolve) -> str | None:
+    """Why this change may not be saved on production, or ``None``.
+
+    Asked before the lockout rule and never waived by it: even while Google
+    sign-in is broken, production does not become a password list.
+    """
+    if settings.PRR_DEPLOYMENT_MODE != "production":
+        return None
+    if str(resolve("PRR_AUTH_MODE") or "").lower() != "local":
+        return None
+    return (
+        "Local password sign-in is for a developer's machine and is not "
+        "available on the production site. Staff sign in with Google."
     )
 
 
@@ -168,8 +174,6 @@ def lockout_blocker(resolve, resolve_secret) -> str | None:
     if str(resolve("PRR_AUTH_MODE") or "").lower() == "local":
         if _local_door_open():
             return None
-        if _break_glass_door_open(resolve):
-            return None
         return (
             "This change would leave nobody able to sign in: local sign-in "
             "would be the only mode, and no Application Admin has a usable "
@@ -180,11 +184,9 @@ def lockout_blocker(resolve, resolve_secret) -> str | None:
     missing = _google_door_open(resolve, resolve_secret)
     if not missing:
         return None
-    if _break_glass_door_open(resolve):
-        return None
     return (
         "This change would leave nobody able to sign in: "
         + ", and ".join(missing)
-        + ". Turn on the break-glass admin route and password sign-in first "
-        "if you need to make this change anyway."
+        + ". Grant the Application Admin role to someone who will be able to "
+        "sign in first."
     )

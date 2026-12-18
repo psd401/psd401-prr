@@ -145,7 +145,7 @@ workspace over a role-scoped DRF API and production (`prr.psd401.net`) with
 direct Google OIDC, plus administrator-configurable Workspace group mappings and
 fail-closed session revalidation, least-privilege staff intake for
 phone/mail/in-person requests, local developer identity mode, OpenAPI docs,
-hosted and standalone MCP transports, superuser-only break-glass admin, and
+hosted and standalone MCP transports, a development-only Django admin, and
 statutory letter templates.
 
 Phase 2 is implemented in-repository: integrity-checked object storage and

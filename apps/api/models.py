@@ -17,7 +17,7 @@ class StaffRole(models.TextChoices):
 
 class StaffIdentity(models.Model):
     class Source(models.TextChoices):
-        LOCAL = "local", "Local development / break glass"
+        LOCAL = "local", "Local development"
         GOOGLE = "google", "Google Workspace OIDC"
 
     user = models.OneToOneField(
@@ -154,28 +154,3 @@ class PersonalAccessToken(models.Model):
     def __str__(self):
         return f"{self.user_id}:{self.name} ({self.prefix})"
 
-
-class BreakGlassTotp(models.Model):
-    """The second factor a superuser needs for break-glass password sign-in.
-
-    The shared secret is sealed with the settings-store key (AES-256-GCM), so
-    a database dump alone cannot mint codes. ``last_step`` refuses a code
-    that was already used.
-    """
-
-    user = models.OneToOneField(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name="break_glass_totp",
-    )
-    secret_sealed = models.TextField()
-    last_step = models.BigIntegerField(default=0)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    def secret(self):
-        from apps.configuration import secrets as sealed_secrets
-
-        return sealed_secrets.decrypt(self.secret_sealed)
-
-    def __str__(self):
-        return f"break-glass factor {self.pk}"

@@ -91,14 +91,14 @@ they must be entered again. Set `PRR_SETTINGS_ENCRYPTION_KEY` (a Fernet key:
 32 random bytes, url-safe base64) if that rotation is foreseeable.
 
 **A sign-in change that would leave no Application Admin able to sign in is
-refused**, naming what is missing. The rule counts three doors: local
-sign-in, Google (a client ID, a client secret, and an administrator whose
-address is in the accepted Workspace domain), and the break-glass Django
-admin route with an active superuser. To make a change the rule refuses -
-pointing the hosted domain at a new district, for instance - open the
-break-glass route and password sign-in first, make the change, then close
-them again. Break-glass sign-in is unaffected by a broken OAuth client, which
-is what it is for.
+refused**, naming what is missing. Production has one door, Google (a client
+ID, a client secret, and an administrator whose address is in the accepted
+Workspace domain); local password sign-in is refused on production outright.
+To make a change the rule refuses (pointing the hosted domain at a new
+district, for instance), grant an Application Admin at the new domain first.
+If Google sign-in is already broken and nobody can reach the Settings page,
+follow **When nobody can sign in** in
+[google-identity-bootstrap.md](google-identity-bootstrap.md).
 
 Nothing about those switches belongs in `.env.app` any more. The first deploy
 after they moved imports each currently deployed value once

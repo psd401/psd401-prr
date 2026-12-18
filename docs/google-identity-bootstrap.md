@@ -183,37 +183,52 @@ the group-reader, Gmail, or Vault identity for it.
 
 ## First application configuration
 
-Production has its own application database and needs one initial Application
-Admin mapping. The steps below describe the first-turn-up security contract;
-they are not an approved standalone restart sequence for the already-running
-service.
+Production has its own application database, and its first Application Admin
+mapping was made at turn-up. Staff sign in with Google only: there is no
+password sign-in, break-glass account, or Django admin on production
+(standard 19 rule 1). A rebuilt production database is restored from backup,
+which carries the mappings; there is no first-turn-up path for an empty
+production database, and one would need its own reviewed command first.
 
-Both break-glass switches are district settings now, checked on the request
-rather than at process start, so this no longer needs a recreate of
-web/worker/beat — which also means the escape hatch can be opened during the
-incident it exists for rather than only at the boot before it:
-
-0. Before any incident, enroll the vaulted superuser's authenticator on the
-   host: `docker compose exec web python manage.py enroll_break_glass_totp
-   <superuser>`. It prints an `otpauth://` URI once; add it to an
-   authenticator app kept with the vaulted password. Break-glass password
-   sign-in (outside local mode) refuses an account with no enrolled factor,
-   needs a fresh code with the password, refuses a reused code, writes an
-   `auth.break_glass_sign_in` audit row, and sends the records team an URGENT
-   notice every time it is used. Re-run the command to replace a lost phone.
-1. At **Configuration > District settings**, turn on the Django admin
-   break-glass route and then break-glass password sign-in, each with a
-   written reason, for a named, vaulted break-glass production superuser.
-   (The route has to be on first: the password switch depends on it.)
-2. Open `/admin/`, add the initial Google group mappings, then test a Google
-   Application Admin login in a separate browser session.
-3. Turn both switches back off, in the reverse order, with a reason. The
-   password sign-in route answers nothing outside local sign-in mode, and the
-   `/admin/` prefix returns 404 while the route is off.
-4. Future mapping changes happen at **Configuration → Staff identity**. Every
+1. Keep at least two named people as Application Admins at
+   **Configuration → Staff identity**, through a mapped group or a direct
+   grant, so one person being away never locks the district out (the same
+   rule standard 14 sets for Google super admins). The Settings page refuses
+   a change that would leave no Application Admin able to sign in.
+2. Mapping changes happen at **Configuration → Staff identity**. Every
    change is audited and expires Google staff sessions so roles are checked
    again. The one-time Groups Reader assignment means adding a mapping does not
    require another Google Admin change.
+
+## When nobody can sign in
+
+If Google sign-in itself is broken (the OAuth client was deleted, its secret
+is wrong, or the Workspace domain was mistyped), nobody can reach the
+Settings page to fix it. The way back in is AWS, not a password in this app:
+
+1. The repo owner or the CIO declares a break-glass under
+   [standard 08](https://github.com/psd401/psd-dev-standards/blob/main/standards/08-iac.md)
+   and opens a GitHub issue in this repo labelled `break-glass` within one
+   business day, naming who, why, and the commands run.
+2. Open a shell on the host as in steps 1 to 3 of **1. Seed the secret**
+   under **Runtime secret** in [aws-deploy.md](aws-deploy.md) (AWS sign-in,
+   `aws ssm start-session`, `sudo -i`).
+3. Change the one broken setting, as yourself (an Application Admin, by your
+   username, the part of your address before the `@`), with a reason:
+
+   ```bash
+   docker exec -i app-web-1 python manage.py recover_sign_in_setting \
+     PRR_GOOGLE_HOSTED_DOMAIN --value psd401.net \
+     --operator <your-username> --reason "<what broke and what this restores>"
+   ```
+
+   For the client secret, give `--secret-from-stdin` instead of `--value`,
+   then paste the secret and press Enter; it never enters the shell history.
+   The change goes through the Settings page's own path: it is refused unless
+   you are an active Application Admin, and it writes the same history and
+   audit rows.
+4. Sign in with Google in a fresh browser to confirm, then record the result
+   in the issue and close it.
 
 The application permits a Workspace group to be explicitly mapped to multiple
 roles in production; it does not enforce group separation. Each role
@@ -274,8 +289,8 @@ database does not hold — see the `.env.app` section of
 rotating `DJANGO_SECRET_KEY` without one costs.
 
 A sign-in change that would leave no Application Admin able to sign in is
-refused. Open the break-glass admin route and password sign-in first if you
-need to make one anyway.
+refused. Grant an Application Admin who will still be able to sign in first;
+if sign-in is already broken, see [When nobody can sign in](#when-nobody-can-sign-in).
 
 Run `python manage.py check --deploy --fail-level ERROR` before serving
 traffic. It no longer judges sign-in: those values live in the settings store,
@@ -297,8 +312,9 @@ direction-specific switches are documented in
   production login flow, and only then removes the old secret. Do not use a
   standalone restart. Handle any not-yet-decommissioned dev credential through
   the separate decommission plan rather than restarting it as a release target.
-- Break-glass use must be incident-scoped, audited, disabled immediately after
-  use, and tested quarterly in production.
+- There is no in-app break-glass. Recovery when Google sign-in is broken is
+  [When nobody can sign in](#when-nobody-can-sign-in), under the AWS
+  break-glass rules of standard 08.
 
 ## Google references
 

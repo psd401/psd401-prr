@@ -131,23 +131,23 @@ class FirstWriteRaceTests(TransactionTestCase):
         )
 
 
-#: A sign-in world in which Google and break-glass both work, before
-#: anything is stored: the environment the deploy-time import would read.
+#: A developer's sign-in world in which both local passwords and Google work,
+#: before anything is stored: the environment the deploy-time import would
+#: read.
 _WORKING_SIGN_IN = {
-    "PRR_AUTH_MODE": "google",
+    "PRR_AUTH_MODE": "local",
     "PRR_GOOGLE_OIDC_CLIENT_ID": "prr-client.apps.googleusercontent.com",
     "PRR_GOOGLE_HOSTED_DOMAIN": "psd401.net",
     "PRR_GOOGLE_OIDC_TIMEOUT_SECONDS": 10,
-    "PRR_BREAK_GLASS_PASSWORD_AUTH": True,
-    "PRR_ENABLE_ADMIN": True,
 }
 
 
 class _SignInLockoutRace:
     """Two admins, two sign-in keys, each save judged alone as safe.
 
-    One breaks the Google door while the other closes break-glass. Judged
-    against each other's pre-commit state, both pass and nobody can sign in.
+    One breaks the Google door while the other closes local sign-in by
+    switching to Google. Judged against each other's pre-commit state, both
+    pass and nobody can sign in.
     Every sign-in save takes the same lock first, so the second is judged
     against the first's committed result.
     """
@@ -188,11 +188,11 @@ class _SignInLockoutRace:
             close_old_connections()
 
     def test_the_second_sign_in_change_sees_the_first(self):
-        # Alone, closing break-glass is safe: Google still works. Only the
+        # Alone, switching to Google is safe: Google still works. Only the
         # other admin's concurrent change can make it unsafe.
         self.assertIsNone(
             signin.lockout_blocker(
-                services._resolver("PRR_ENABLE_ADMIN", False),
+                services._resolver("PRR_AUTH_MODE", "google"),
                 services._secret_resolver(),
             )
         )
@@ -212,29 +212,29 @@ class _SignInLockoutRace:
                 "PRR_GOOGLE_HOSTED_DOMAIN",
                 "someone-elses-district.org",
                 actor=self.breaker,
-                reason="Moving sign-in while break-glass stays open.",
+                reason="Moving sign-in while local passwords still work.",
             )
 
-        def close_break_glass():
+        def close_local_sign_in():
             judged.wait(timeout=10)
             return services.set_value(
-                "PRR_ENABLE_ADMIN",
-                False,
+                "PRR_AUTH_MODE",
+                "google",
                 actor=self.closer,
-                reason="Closing the admin route after the incident.",
+                reason="Moving staff from local passwords to Google.",
             )
 
         with patch.object(
             AppSettingChange.objects, "create", hold_the_domain_change
         ), ThreadPoolExecutor(max_workers=2) as executor:
             broke = executor.submit(self._in_thread, break_google)
-            closed = executor.submit(self._in_thread, close_break_glass)
+            closed = executor.submit(self._in_thread, close_local_sign_in)
             broke, closed = broke.result(), closed.result()
 
         self.assertNotIsInstance(broke, ValidationError)
         self.assertIsInstance(closed, ValidationError)
         self.assertIn("nobody able to sign in", str(closed))
-        self.assertTrue(runtime.get_uncached("PRR_ENABLE_ADMIN"))
+        self.assertEqual(runtime.get_uncached("PRR_AUTH_MODE"), "local")
 
 
 @skipUnless(

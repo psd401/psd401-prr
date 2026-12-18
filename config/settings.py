@@ -294,7 +294,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "apps.api.middleware.ApplicationSecurityHeadersMiddleware",
-    "apps.api.middleware.BreakGlassAdminRouteMiddleware",
+    "apps.api.middleware.DevelopmentAdminRouteMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -389,24 +389,23 @@ if os.environ.get("DJANGO_TRUST_X_FORWARDED_PROTO", "false").lower() == "true":
 # application runtime. The dedicated E2E settings module opts in explicitly.
 PRR_TEST_FIXTURE_SEED_ENABLED = False
 
-# Development seeds for two Phase C keys whose old defaults were derived from
-# DEBUG. They are bootstrap values, not a second source of truth: the store
-# reads them only for a key that has no stored row, and only when the
-# environment has not answered first, so a developer can still override
-# either. A deployed instance has DEBUG false and never reaches them, which
-# is what keeps "google sign-in, no admin route" the safe deployed default.
-if DEBUG:
+# Development seed for the sign-in mode, whose old default was derived from
+# DEBUG. It is a bootstrap value, not a second source of truth: the store
+# reads it only when the key has no stored row, and only when the environment
+# has not answered first, so a developer can still override it. A deployed
+# instance has DEBUG false and never reaches it, which is what keeps Google
+# sign-in the deployed default. The Django admin follows the password rule
+# (local mode on a development deployment), so it needs no switch of its own.
+if DEBUG:  # noqa: SIM102 - the settings test reads seeds under a bare `if DEBUG:`
     if not os.environ.get("PRR_AUTH_MODE"):
         PRR_AUTH_MODE = "local"
-    if not os.environ.get("PRR_ENABLE_ADMIN"):
-        PRR_ENABLE_ADMIN = True
 
 # Staff identity. Developers use local Django identities with no Google or AWS
-# credentials. Deployed instances use Google OIDC; the password backend is
-# absent unless an operator deliberately enables the audited break-glass path.
+# credentials. Deployed instances use Google OIDC only: a production
+# deployment never accepts a password (standard 19 rule 1).
 # Application-managed (apps.configuration), Phase C: the sign-in mode, the
-# break-glass password door, the Workspace domain, the group reader's
-# credential file, the OAuth client ID, its secret, and the request timeout.
+# Workspace domain, the group reader's credential file, the OAuth client ID,
+# its secret, and the request timeout.
 # The one rule they all answer to is new and lives on the save path: a change
 # that would leave no Application Admin able to sign in is refused, because
 # that is the one settings mistake the Settings page cannot undo.
@@ -424,10 +423,9 @@ PRR_LOCAL_IMPLICIT_STAFF_ROLES = tuple(
 # every session on its first recheck -- is now a registry RELATION, checked
 # from either side on the save path.
 
-# The password backend is always installed and always gated: it refuses
-# unless the settings store says local sign-in or break-glass is on. The
-# conditional list this replaces was decided at process start, which is the
-# one moment a break-glass door is no use.
+# The password backend is always installed and always gated: it answers only
+# in local sign-in mode on a development deployment, decided per attempt so a
+# developer can switch modes without a restart.
 AUTHENTICATION_BACKENDS = [
     "apps.api.oidc.StaffOIDCBackend",
     "apps.api.auth_backends.GatedPasswordBackend",
