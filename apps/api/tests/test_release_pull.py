@@ -126,6 +126,16 @@ class ReleasePullTests(SimpleTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout + result.stderr, "")
 
+    def test_a_missing_bucket_fails_loudly_once_a_pointer_was_read(self):
+        self._pointer(sha256=self._release_zip())
+        self._run()
+        for path in sorted(self.bucket.rglob("*"), reverse=True):
+            path.unlink() if path.is_file() else path.rmdir()
+        self.bucket.rmdir()
+        result = self._run()
+        self.assertEqual(result.returncode, 69)
+        self.assertIn("NoSuchBucket", result.stderr)
+
     def test_a_denied_pointer_fails_loudly(self):
         result = self._run(FAKE_AWS_ERROR="AccessDenied")
         self.assertEqual(result.returncode, 69)

@@ -396,6 +396,15 @@ containers and rolls back on failure. It writes `status/<request id>.json`
 with the result, and handles each request once: a failed release is not
 retried until a new merge or a re-run publishes a new request.
 
+Whoever can write a release or the pointer gets root on the host, so the
+releases bucket's policy (`infra/terraform/modules/prr-host/release.tf`)
+denies writes and deletes on `releases/*` and `current.json` to every
+principal but the deploy role `psd-deploy-psd401-prr-prod`, which only the
+`prod` environment's approved apply can assume, and on `status/*` to every
+principal but the host's runtime role. Versioning keeps every earlier object.
+Before the move, a missing bucket or pointer is quiet; once the host has read
+a pointer, a missing one fails the unit.
+
 `infra/aws/prr-release.sh` is CDK's release command with its inputs read from
 the environment; `infra/cdk/test/host-release-script.test.ts` fails if the two
 differ. Every release installs the timer, so the last CDK deploy puts it on
