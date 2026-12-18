@@ -321,6 +321,37 @@ deploy it, after writing `DJANGO_SECRET_KEY` back into the live `.env.app` from
 the secret through a pipe, never through the terminal. Both are needed:
 either one alone still refuses to start.
 
+### 5. Move the secret to its `psd401-prr-*` name
+
+PRR's deploys are moving to psd-aws-infra's CI roles (the CIO, 2026-12-18).
+The boundary psd-aws-infra puts on PRR's runtime role reads only secrets named
+`psd401-prr-*` (`modules/app-bootstrap`, `ServiceSecretsmanager`), and Secrets
+Manager can't rename a secret. So the stack now holds a second, empty,
+retained container, `psd401-prr-prod-runtime`, which the runtime role can
+already read. Nothing uses it until the value is copied and a later change
+points `PRR_RUNTIME_SECRET_ID` at it.
+
+**Copy the value (an AWS account admin, once, after the deploy that creates
+the container).** The value goes from one secret to the other through a pipe
+and is never shown. Only the new version id is printed; anything else means
+stop:
+
+```bash
+aws sso login --profile psd401-prr-prod
+aws secretsmanager get-secret-value --profile psd401-prr-prod --region us-west-2 \
+  --secret-id psd401-prr/prod/runtime --query SecretString --output text \
+  | aws secretsmanager put-secret-value --profile psd401-prr-prod --region us-west-2 \
+      --secret-id psd401-prr-prod-runtime --secret-string file:///dev/stdin \
+      --query VersionId --output text
+```
+
+**Then, in a change:** set `PRR_RUNTIME_SECRET_ID` to `psd401-prr-prod-runtime`
+in `docker-compose.aws.yml` and deploy it. That deploy is the check that the
+copy is exact: `verify_settings_secrets` fails it, and it rolls back, unless
+every stored setting decrypts under the copied key. After that deploy, a further change removes `psd401-prr/prod/runtime`
+from the stack. The stack keeps the secret (retained), and an AWS account admin
+deletes it by hand once production has run on the new name.
+
 ## Post-deploy housekeeping
 
 The 48 GB root volume has filled before, so the deployment ends by reclaiming

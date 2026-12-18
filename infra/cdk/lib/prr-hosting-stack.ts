@@ -231,41 +231,59 @@ export class PrrHostingStack extends cdk.Stack {
     // Retained, so deleting or replacing the stack never loses the key. The
     // Google OIDC client secret is not here: it is a write-only district
     // setting stored encrypted in the application (Phase C, #262).
-    const runtimeSecret = new secretsmanager.CfnSecret(this, "RuntimeSecret", {
-      name: `psd401-prr/${config.envName}/runtime`,
-      description:
-        "Django signing key and settings-store key for the PRR runtime. " +
-        "Copied from the live host, never generated.",
+    //
+    // Two containers while the secret moves to a psd401-prr-* name. The
+    // runtime-role boundary psd-aws-infra puts on PRR's roles reads secrets
+    // named psd401-prr-* only (modules/app-bootstrap, ServiceSecretsmanager),
+    // and Secrets Manager can't rename a secret. An operator copies the value
+    // across (docs/aws-deploy.md, "Move the secret to its psd401-prr-* name");
+    // a later change points PRR_RUNTIME_SECRET_ID at the new name and drops the
+    // old container from the stack, which keeps it (retained) until it is
+    // deleted by hand.
+    const runtimeSecrets = (
+      [
+        ["RuntimeSecret", `psd401-prr/${config.envName}/runtime`],
+        ["RuntimeSecretRepoNamed", `psd401-prr-${config.envName}-runtime`],
+      ] as const
+    ).map(([logicalId, name]) => {
+      const runtimeSecret = new secretsmanager.CfnSecret(this, logicalId, {
+        name,
+        description:
+          "Django signing key and settings-store key for the PRR runtime. " +
+          "Copied from the live host, never generated.",
+      });
+      runtimeSecret.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
+      // Two distinct findings about this one secret: no rotation, and no
+      // customer-managed key. Each reason below is the whole justification -
+      // the structured text is what the tools print to whoever hits the
+      // finding, so it is not restated as a comment here.
+      cdk.Validations.of(runtimeSecret).acknowledge({
+        id: "AwsSolutions::AwsSolutions-SMG4",
+        reason:
+          "This value is the settings-store encryption key as well as the " +
+          "Django signing key (config/runtime_secrets.py). Automatic rotation " +
+          "would strand every encrypted district setting and invalidate every " +
+          "session and signed token at once, so the key is copied from the " +
+          "live host and never rotated; a deliberate rotation is an " +
+          "application-level migration, not a Secrets Manager schedule.",
+      });
+      skipCheckov(runtimeSecret, [
+        {
+          id: "CKV_AWS_149",
+          comment:
+            "AWS-managed aws/secretsmanager encryption. Read access is a " +
+            "single named role; a customer-managed key would add another " +
+            "recovery dependency around the one value the host cannot be " +
+            "rebuilt without, for no additional access control.",
+        },
+      ]);
+      return runtimeSecret;
     });
-    runtimeSecret.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
-    // Two distinct findings about this one secret: no rotation, and no
-    // customer-managed key. Each reason below is the whole justification -
-    // the structured text is what the tools print to whoever hits the
-    // finding, so it is not restated as a comment here.
-    cdk.Validations.of(runtimeSecret).acknowledge({
-      id: "AwsSolutions::AwsSolutions-SMG4",
-      reason:
-        "This value is the settings-store encryption key as well as the " +
-        "Django signing key (config/runtime_secrets.py). Automatic rotation " +
-        "would strand every encrypted district setting and invalidate every " +
-        "session and signed token at once, so the key is copied from the " +
-        "live host and never rotated; a deliberate rotation is an " +
-        "application-level migration, not a Secrets Manager schedule.",
-    });
-    skipCheckov(runtimeSecret, [
-      {
-        id: "CKV_AWS_149",
-        comment:
-          "AWS-managed aws/secretsmanager encryption. Read access is a " +
-          "single named role; a customer-managed key would add another " +
-          "recovery dependency around the one value the host cannot be " +
-          "rebuilt without, for no additional access control.",
-      },
-    ]);
+    const [runtimeSecret, repoNamedRuntimeSecret] = runtimeSecrets;
     runtimeRole.addToPolicy(
       new iam.PolicyStatement({
         actions: ["secretsmanager:GetSecretValue"],
-        resources: [runtimeSecret.ref],
+        resources: runtimeSecrets.map((secret) => secret.ref),
       }),
     );
     const emailDiagnosticsDocumentName =
@@ -1848,6 +1866,10 @@ export class PrrHostingStack extends cdk.Stack {
     new cdk.CfnOutput(this, "RuntimeSecretArn", {
       value: runtimeSecret.ref,
       description: "Seed with the live DJANGO_SECRET_KEY and PRR_SETTINGS_ENCRYPTION_KEY; see docs/aws-deploy.md",
+    });
+    new cdk.CfnOutput(this, "RepoNamedRuntimeSecretArn", {
+      value: repoNamedRuntimeSecret.ref,
+      description: "Copy psd401-prr/prod/runtime into this; see docs/aws-deploy.md",
     });
     new cdk.CfnOutput(this, "RecordsBucketName", {
       value: recordsBucket.bucketName,
