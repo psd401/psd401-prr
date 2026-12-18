@@ -2566,6 +2566,10 @@ def requests_needing_intent(*, limit: int):
         .order_by("-received_at")
     )
     for request in candidates.iterator():
+        if not _intake_attachments_settled(request.pk):
+            # Waiting on its attachments' scan; never let it hold a slot,
+            # or a few stuck requests would starve every other one.
+            continue
         runs = list(
             AdvisoryRun.objects.filter(
                 request=request, kind=AdvisoryRun.Kind.REQUEST_INTENT, record_item__isnull=True,
@@ -2595,8 +2599,6 @@ def prepare_missing_request_intents(*, limit: int = 10) -> int:
         return 0
     started = 0
     for request in requests_needing_intent(limit=limit):
-        if not _intake_attachments_settled(request.pk):
-            continue
         try:
             request_automatic_request_intent_advisory(request.pk)
         except Exception:

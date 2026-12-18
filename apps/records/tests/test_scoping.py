@@ -302,10 +302,10 @@ class NamedPeopleScopingTests(_ScopingFixture):
     def setUp(self):
         super().setUp()
         for email, name in (
-            ("wendy.malich@psd401.net", "Wendy Malich"),
-            ("sean.muilenburg@psd401.net", "Sean Muilenburg"),
-            ("ross.filkins@psd401.net", "Ross Filkins"),
-            ("ross.filkinsjr@psd401.net", "Ross Filkins Jr"),
+            ("avery.lindqvist@psd401.net", "Avery Lindqvist"),
+            ("jordan.okafor@psd401.net", "Jordan Okafor"),
+            ("casey.brandt@psd401.net", "Casey Brandt"),
+            ("casey.brandtjr@psd401.net", "Casey Brandt Jr"),
         ):
             DistrictPerson.objects.create(email=email, name=name)
 
@@ -313,7 +313,7 @@ class NamedPeopleScopingTests(_ScopingFixture):
         proposal = {
             **PROPOSAL,
             "custodians": [],
-            "custodian_names": ["Wendy Malich", "Mr. Sean Muilenburg", "Ross Filkins", "Nobody Known"],
+            "custodian_names": ["Avery Lindqvist", "Mr. Jordan Okafor", "Casey Brandt", "Nobody Known"],
         }
 
         session = start_scoping(self.request, proposal, trigger=ScopingSession.Trigger.AUTOMATIC)
@@ -323,12 +323,12 @@ class NamedPeopleScopingTests(_ScopingFixture):
         self.assertEqual(run.search_scope, VaultCountRun.SearchScope.ACCOUNTS)
         self.assertEqual(
             sorted(run.custodian_emails),
-            ["sean.muilenburg@psd401.net", "wendy.malich@psd401.net"],
+            ["avery.lindqvist@psd401.net", "jordan.okafor@psd401.net"],
         )
         by_name = {row["name"]: row for row in iteration.name_resolutions}
-        # Two accounts match "Ross Filkins": a person chooses, never a guess.
-        self.assertEqual(by_name["Ross Filkins"]["email"], "")
-        self.assertEqual(len(by_name["Ross Filkins"]["candidates"]), 2)
+        # Two accounts match "Casey Brandt": a person chooses, never a guess.
+        self.assertEqual(by_name["Casey Brandt"]["email"], "")
+        self.assertEqual(len(by_name["Casey Brandt"]["candidates"]), 2)
         self.assertEqual(by_name["Nobody Known"]["candidates"], [])
 
     def test_an_officer_reading_starts_the_scope_without_a_second_click(self, _delay):
@@ -339,7 +339,7 @@ class NamedPeopleScopingTests(_ScopingFixture):
             "asks_for_records": True,
             "record_system_slugs": [],
             "custodians": [],
-            "custodian_names": ["Wendy Malich"],
+            "custodian_names": ["Avery Lindqvist"],
         }
         with override_settings(PRR_AI_AUTOMATIC_REQUEST_INTENT_ENABLED=False):
             run = request_automatic_vault_count_from_intent(self.request.pk, proposal, actor=self.officer)
@@ -347,7 +347,7 @@ class NamedPeopleScopingTests(_ScopingFixture):
 
         session = ScopingSession.objects.get(request=self.request)
         self.assertEqual(session.trigger, ScopingSession.Trigger.MANUAL)
-        self.assertEqual(run.custodian_emails, ["wendy.malich@psd401.net"])
+        self.assertEqual(run.custodian_emails, ["avery.lindqvist@psd401.net"])
 
         # Reading again replaces the running scope instead of stacking one.
         request_automatic_vault_count_from_intent(self.request.pk, proposal, actor=self.officer)

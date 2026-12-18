@@ -105,10 +105,10 @@ it('asks a person found by name for records', async () => {
   const calls = stubFetch((url, init) => {
     if (url.startsWith('/api/staff/district-directory/sync/')) return { google: 120, known: 4, error: '' }
     if (url.startsWith('/api/staff/district-directory/')) {
-      return { results: [{ email: 'wendy.malich@psd401.net', name: 'Wendy Malich', title: 'Principal', department: '' }], google_connected: true, known_people: 4 }
+      return { results: [{ email: 'avery.lindqvist@psd401.net', name: 'Avery Lindqvist', title: 'Principal', department: '' }], google_connected: true, known_people: 4 }
     }
     if (init?.method === 'POST') {
-      const created = invite({ id: 'new', email: 'wendy.malich@psd401.net', name: 'Wendy Malich', send_count: 1 })
+      const created = invite({ id: 'new', email: 'avery.lindqvist@psd401.net', name: 'Avery Lindqvist', send_count: 1 })
       rows = [created]
       return [201, created]
     }
@@ -121,10 +121,10 @@ it('asks a person found by name for records', async () => {
   await user.click(screen.getByRole('button', { name: 'Ask someone' }))
   await user.click(screen.getByRole('button', { name: 'Refresh the directory' }))
   expect(await screen.findByText(/Refreshed 120 Google accounts/)).toBeInTheDocument()
-  await user.type(screen.getByRole('combobox'), 'wendy')
-  await screen.findByRole('option', { name: /Wendy Malich/ })
+  await user.type(screen.getByRole('combobox'), 'avery')
+  await screen.findByRole('option', { name: /Avery Lindqvist/ })
   await user.keyboard('{Enter}')
-  expect(screen.getByLabelText('District email')).toHaveValue('wendy.malich@psd401.net')
+  expect(screen.getByLabelText('District email')).toHaveValue('avery.lindqvist@psd401.net')
   await user.type(screen.getByLabelText(/What you need from them/), 'Email with the coach about spring tryouts.')
   await user.click(screen.getByRole('button', { name: 'Send the request' }))
 
@@ -132,12 +132,12 @@ it('asks a person found by name for records', async () => {
     expect(calls).toContainEqual({
       url: '/api/staff/upload-invites/', method: 'POST',
       body: {
-        request: 'PRR-2026-0178', email: 'wendy.malich@psd401.net', name: 'Wendy Malich',
+        request: 'PRR-2026-0178', email: 'avery.lindqvist@psd401.net', name: 'Avery Lindqvist',
         instructions: 'Email with the coach about spring tryouts.', due_date: null,
       },
     }),
   )
-  expect(await screen.findByRole('list', { name: 'Upload requests' })).toHaveTextContent('Wendy Malich')
+  expect(await screen.findByRole('list', { name: 'Upload requests' })).toHaveTextContent('Avery Lindqvist')
 })
 
 it('shows each answer, its signed certification, and lets the officer remind or stop asking', async () => {

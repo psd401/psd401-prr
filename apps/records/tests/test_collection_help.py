@@ -30,6 +30,8 @@ from apps.records.models import (
     CollectionSuggestion,
     CollectionTask,
     DistrictPerson,
+    IntakeAttachment,
+    MatterKind,
     PublicRecordsRequest,
     RecordItem,
     RecordSystem,
@@ -69,29 +71,29 @@ def person(email, name, title="", department="", **kwargs):
 @override_settings(**DOMAIN)
 class DirectoryTests(TestCase):
     def setUp(self):
-        person("wendy.malich@psd401.net", "Wendy Malich", "Principal", "Harbor Heights")
-        person("sean.m@psd401.net", "Sean Muilenburg", "Teacher")
-        person("ross.filkins@psd401.net", "Ross Filkins", "Coach", "Athletics")
-        person("ross.other@psd401.net", "Ross Otherton", "Custodian")
+        person("avery.lindqvist@psd401.net", "Avery Lindqvist", "Principal", "Harbor Heights")
+        person("jordan.o@psd401.net", "Jordan Okafor", "Teacher")
+        person("casey.brandt@psd401.net", "Casey Brandt", "Coach", "Athletics")
+        person("casey.other@psd401.net", "Casey Otherton", "Custodian")
 
     def test_search_matches_every_word_across_name_title_and_department(self):
-        self.assertEqual([p.email for p in directory.search("wendy heights")], ["wendy.malich@psd401.net"])
-        self.assertEqual(len(directory.search("ross")), 2)
+        self.assertEqual([p.email for p in directory.search("avery heights")], ["avery.lindqvist@psd401.net"])
+        self.assertEqual(len(directory.search("casey")), 2)
         self.assertEqual(directory.search("   "), [])
 
     def test_inactive_people_are_not_offered(self):
-        DistrictPerson.objects.filter(email="sean.m@psd401.net").update(active=False)
-        self.assertEqual(directory.search("sean"), [])
+        DistrictPerson.objects.filter(email="jordan.o@psd401.net").update(active=False)
+        self.assertEqual(directory.search("jordan"), [])
 
     def test_a_full_name_resolves_to_exactly_one_account(self):
-        resolution = directory.resolve_name("Ms. Wendy Malich")
+        resolution = directory.resolve_name("Ms. Avery Lindqvist")
         self.assertTrue(resolution.resolved)
-        self.assertEqual(resolution.email, "wendy.malich@psd401.net")
+        self.assertEqual(resolution.email, "avery.lindqvist@psd401.net")
 
     def test_an_ambiguous_name_is_left_for_a_person_with_candidates(self):
-        resolution = directory.resolve_name("Ross")
+        resolution = directory.resolve_name("Casey")
         self.assertFalse(resolution.resolved)
-        self.assertEqual(set(resolution.candidates), {"ross.filkins@psd401.net", "ross.other@psd401.net"})
+        self.assertEqual(set(resolution.candidates), {"casey.brandt@psd401.net", "casey.other@psd401.net"})
         self.assertEqual(resolution.as_dict()["email"], "")
 
     def test_an_address_is_used_only_inside_the_district(self):
@@ -101,8 +103,8 @@ class DirectoryTests(TestCase):
         self.assertFalse(directory.resolve_name("").resolved)
 
     def test_resolve_names_drops_repeats(self):
-        names = [r.name for r in directory.resolve_names(["Wendy Malich", "wendy malich", "", "Ross Filkins"])]
-        self.assertEqual(names, ["Wendy Malich", "Ross Filkins"])
+        names = [r.name for r in directory.resolve_names(["Avery Lindqvist", "avery lindqvist", "", "Casey Brandt"])]
+        self.assertEqual(names, ["Avery Lindqvist", "Casey Brandt"])
 
     def test_sync_reads_google_and_retires_accounts_google_no_longer_lists(self):
         old = person("left@psd401.net", "Gone Person", source=DistrictPerson.Source.GOOGLE)
@@ -486,6 +488,45 @@ class UploadInviteTests(TestCase):
             self.assertEqual(upload_invites.due_reminders(today=dt.date(2026, 12, 4)), 0)
         self.assertEqual(len(self.sent), 2)
 
+    def test_an_automatic_reminder_never_revives_an_expired_link(self):
+        invite = self._invite()
+        expiry = timezone.now() - dt.timedelta(minutes=5)
+        RecordUploadInvite.objects.filter(pk=invite.pk).update(due_date=dt.date(2026, 12, 1), expires_at=expiry)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(upload_invites.due_reminders(today=dt.date(2026, 12, 3)), 0)
+        self.assertEqual(len(self.sent), 1)
+        invite.refresh_from_db()
+        self.assertEqual(invite.expires_at, expiry)
+
+    def test_an_automatic_reminder_keeps_the_link_expiry(self):
+        invite = self._invite()
+        RecordUploadInvite.objects.filter(pk=invite.pk).update(due_date=dt.date(2026, 12, 1))
+        invite.refresh_from_db()
+        with self.captureOnCommitCallbacks(execute=True):
+            upload_invites.due_reminders(today=dt.date(2026, 12, 3))
+        before = invite.expires_at
+        invite.refresh_from_db()
+        self.assertEqual(invite.expires_at, before)
+
+    def test_only_public_records_requests_ask_staff_for_records(self):
+        """Rule 13: the email cites the Public Records Act's search duty."""
+        litigation = make_request(matter_kind=MatterKind.LITIGATION_DISCOVERY)
+        with self.assertRaises(ValidationError):
+            upload_invites.create_invite(
+                litigation, actor=self.officer, email="a@psd401.net", instructions="x" * 30
+            )
+
+    def test_apostrophes_and_ampersands_are_not_html_escaped(self):
+        self._invite(name="Pat O'Neil", instructions="Bus & route records from the coach's office.")
+        message = self.sent[0]
+        text = message.get_body(preferencelist=("plain",)).get_content()
+        self.assertIn("Bus & route records from the coach's office.", text)
+        self.assertIn("Hello Pat,", text)
+        self.assertNotIn("&#x27;", text)
+        html = message.get_body(preferencelist=("html",)).get_content()
+        self.assertIn("coach&#x27;s office", html)
+        self.assertNotIn("&amp;#x27;", html)
+
     def test_the_staff_api_creates_lists_reminds_and_cancels(self):
         self.client.force_login(self.officer)
         created = self.client.post(
@@ -652,3 +693,20 @@ class MissingIntentTests(TestCase):
         self.assertNotIn(done.pk, picked)
         self.assertNotIn(recent_fail.pk, picked)
         self.assertNotIn(closed.pk, picked)
+
+    def test_requests_waiting_on_attachment_scans_do_not_hold_the_slots(self):
+        from apps.records.advisory_ai import requests_needing_intent
+
+        waiting = [make_request(description=f"waiting {n}") for n in range(3)]
+        for prr in waiting:
+            IntakeAttachment.objects.create(
+                request=prr, original_filename="a.pdf", content_type="application/pdf",
+                size=1, sha256="0" * 64, storage_key=f"intake/{prr.pk}.pdf",
+                scan_status=IntakeAttachment.ScanStatus.PENDING,
+            )
+        ready = make_request(description="ready")
+        PublicRecordsRequest.objects.filter(pk=ready.pk).update(
+            received_at=timezone.now() - dt.timedelta(days=30)
+        )
+
+        self.assertEqual([r.pk for r in requests_needing_intent(limit=1)], [ready.pk])

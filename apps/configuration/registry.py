@@ -260,7 +260,9 @@ SETTINGS: tuple[SettingSpec, ...] = (
         consequence=(
             "On, routine deadline, estimate, stalled-case, and waiting-email "
             "alerts are gathered into one summary each weekday morning instead "
-            "of one email per case. Urgent footage and delivery-failure alerts "
+            "of one email per case. The summary goes out Monday to Friday, so a "
+            "response due Monday that turns critical on Friday evening is next "
+            "reported Monday morning. Urgent footage and delivery-failure alerts "
             "still go out at once. Off, every alert is its own email again."
         ),
     ),

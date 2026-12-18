@@ -42,7 +42,7 @@ class DistrictDirectoryViewSet(viewsets.ViewSet):
 
     role_permissions = {
         "list": WORKFLOW_STAFF_ROLES,
-        "sync": {StaffRole.RECORDS_OFFICER, StaffRole.ADMIN},
+        "sync": {StaffRole.RECORDS_OFFICER},
     }
 
     @extend_schema(

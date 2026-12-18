@@ -3264,11 +3264,9 @@ class RequestsViewSet(
             except VaultCountAlreadyRunning as exc:
                 raise serializers.ValidationError([str(exc)]) from exc
             return Response({"session": _scoping_data(session)}, status=status.HTTP_202_ACCEPTED)
-        from apps.records.scoping import current_collection
+        from apps.records.scoping import current_collection, missing_scope_reason
 
         session = ScopingSession.objects.filter(request=prr).order_by("-created_at").first()
-        from apps.records.scoping import missing_scope_reason
-
         return Response({
             "session": _scoping_data(session) if session else None,
             "current_collection": current_collection(prr),

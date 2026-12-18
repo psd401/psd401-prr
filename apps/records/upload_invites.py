@@ -21,8 +21,12 @@ What the link can do, and nothing more:
   files they uploaded are all the responsive records they have, or that they
   searched and have none. The exact words, name, account, and time are kept.
 
-Only the SHA-256 of the link's secret is stored. A reminder sends a fresh link
-(the old one stops working). Links expire after ``PRR_UPLOAD_INVITE_DAYS``.
+The invitation row keeps only the SHA-256 of the link's secret; the link
+itself exists only in the email (and its queued notification payload). A
+reminder sends a fresh link (the old one stops working) with the same expiry.
+Links expire after ``PRR_UPLOAD_INVITE_DAYS``; only an officer's reminder
+gives an expired invitation a new lifetime. Public records requests only
+(rule 13): the email cites the Act's search duty.
 """
 from __future__ import annotations
 
@@ -42,6 +46,7 @@ from . import notifications
 from .directory import is_district_address
 from .models import (
     CollectionTask,
+    MatterKind,
     PublicRecordsRequest,
     RecordUploadInvite,
     StatusEvent,
@@ -135,6 +140,9 @@ def create_invite(
         raise ValidationError(
             f"Say what records you need (at least {MIN_INSTRUCTIONS} characters); this is all the person sees."
         )
+    if request.matter_kind != MatterKind.PUBLIC_RECORDS:
+        # Rule 13: the email cites the Public Records Act's search duty.
+        raise ValidationError("Upload requests are for public records requests only.")
     if collection_task is not None and collection_task.request_id != request.pk:
         raise ValidationError("That collection task belongs to another request.")
     token, token_digest = _new_token()
@@ -421,14 +429,19 @@ def due_reminders(*, today=None) -> int:
     today = today or timezone.localdate()
     count = 0
     for invite in RecordUploadInvite.objects.filter(
-        state=RecordUploadInvite.State.OPEN, due_date__lt=today, send_count__lt=2
+        state=RecordUploadInvite.State.OPEN,
+        due_date__lt=today,
+        send_count__lt=2,
+        # An expired link stays expired: only an officer sends a new one.
+        expires_at__gt=timezone.now(),
+        request__matter_kind=MatterKind.PUBLIC_RECORDS,
     ).select_related("request", "created_by"):
         if invite.request.status in CLOSED_STATUSES:
             continue
+        # The secret is never stored, so a reminder carries a new link; it
+        # keeps the old link's expiry rather than extending it.
         token, token_digest = _new_token()
-        RecordUploadInvite.objects.filter(pk=invite.pk).update(
-            token_digest=token_digest, expires_at=timezone.now() + _lifetime()
-        )
+        RecordUploadInvite.objects.filter(pk=invite.pk).update(token_digest=token_digest)
         invite.refresh_from_db()
         _send(invite, token, actor=None, reminder=True)
         count += 1

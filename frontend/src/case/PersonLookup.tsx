@@ -28,7 +28,7 @@ function useDebounced(value: string, delay = 200) {
 
 export function PersonLookup({
   label = 'Find a person',
-  placeholder = 'Type a name, e.g. Wendy Malich',
+  placeholder = 'Type a name, e.g. Avery Lindqvist',
   onPick,
   canRefresh = false,
 }: {

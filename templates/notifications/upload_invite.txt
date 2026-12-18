@@ -1,4 +1,4 @@
-{% if reminder %}Reminder: the records below are still needed.
+{% autoescape off %}{% if reminder %}Reminder: the records below are still needed.
 
 {% endif %}Hello{% if name %} {{ name }}{% endif %},
 
@@ -13,4 +13,4 @@ Upload your records: {{ upload_url }}
 
 The link works only for {{ email }}: you will be asked to sign in with your district Google account. It can add files to this request and nothing else. Please do not delete, edit, or forward records you were asked for. Questions: reply to this email.
 
-Asked by {{ asked_by }}, Public Records.
+Asked by {{ asked_by }}, Public Records.{% endautoescape %}

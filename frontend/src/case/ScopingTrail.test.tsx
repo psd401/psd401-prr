@@ -147,19 +147,19 @@ it('shows the re-scope diff and needs a reason to approve it', async () => {
 it('names the mailboxes counted and the names it could not match (ticket 0178)', async () => {
   const first = {
     ...iteration(1, 40, 'The request names three staff members.', 'accounts'),
-    custodians: ['wendy.malich@psd401.net', 'sean.muilenburg@psd401.net'],
+    custodians: ['avery.lindqvist@psd401.net', 'jordan.okafor@psd401.net'],
     name_resolutions: [
-      { name: 'Wendy Malich', email: 'wendy.malich@psd401.net', candidates: [] },
-      { name: 'Ross Filkins', email: '', candidates: ['ross.filkins@psd401.net', 'ross.filkinsjr@psd401.net'] },
+      { name: 'Avery Lindqvist', email: 'avery.lindqvist@psd401.net', candidates: [] },
+      { name: 'Casey Brandt', email: '', candidates: ['casey.brandt@psd401.net', 'casey.brandtjr@psd401.net'] },
     ],
   }
   setup({
     id: 1, trigger: 'automatic', actor: null, reason: '', state: 'complete',
     stop_reason: 'Fine.', max_iterations: 4, iterations: [first], final: first,
   })
-  expect(await screen.findByText('Mailboxes: wendy.malich@psd401.net, sean.muilenburg@psd401.net')).toBeInTheDocument()
+  expect(await screen.findByText('Mailboxes: avery.lindqvist@psd401.net, jordan.okafor@psd401.net')).toBeInTheDocument()
   expect(screen.getByRole('note')).toHaveTextContent(
-    'Could not match “Ross Filkins” to one district account (possible: ross.filkins@psd401.net, ross.filkinsjr@psd401.net)',
+    'Could not match “Casey Brandt” to one district account (possible: casey.brandt@psd401.net, casey.brandtjr@psd401.net)',
   )
 })
 

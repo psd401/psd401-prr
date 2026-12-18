@@ -99,7 +99,9 @@ def _google_people(service=None):
             page = (
                 service.users()
                 .list(
-                    customer="my_customer",
+                    # The staff domain only: never another domain in the
+                    # Workspace account (a student domain, for one).
+                    domain=_district_domain(),
                     viewType="domain_public",
                     maxResults=500,
                     pageToken=token,
@@ -240,7 +242,7 @@ def resolve_name(name: str) -> NameResolution:
         query &= Q(search_text__icontains=word)
     matches = list(DistrictPerson.objects.filter(query).order_by("name", "email")[:6])
     # A match must carry every word in the person's name, not just the
-    # address or title: "Lantz" may match a name, "Wendy Malich" must.
+    # address or title: "Okafor" may match a name, "Avery Lindqvist" must.
     named = [p for p in matches if all(w in _fold(p.name) for w in words)] or matches
     if len(named) == 1:
         return NameResolution(name=cleaned, email=named[0].email)

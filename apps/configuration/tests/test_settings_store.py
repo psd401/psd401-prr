@@ -78,7 +78,10 @@ class RegistryTests(TestCase):
         """The CIO's decision of 2026-11-08: the AI reads every record and
         pre-marks redactions without anyone asking. It still applies
         nothing; a named person decides every outcome."""
-        self.assertIn("PRR_AI_AUTOMATIC_RECORD_REVIEW_ENABLED", DEFAULT_ON_SWITCHES)
+        self.assertEqual(
+            DEFAULT_ON_SWITCHES,
+            {"PRR_AI_AUTOMATIC_RECORD_REVIEW_ENABLED", "PRR_STAFF_DAILY_DIGEST_ENABLED"},
+        )
         self.assertTrue(SETTINGS_BY_KEY["PRR_AI_AUTOMATIC_RECORD_REVIEW_ENABLED"].default)
 
     def test_every_switch_carries_consequence_text_and_a_known_category(self):

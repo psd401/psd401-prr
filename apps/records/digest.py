@@ -157,7 +157,9 @@ def build_sections(*, today=None) -> list[Section]:
                 f"Search due {task.due_date:%b} {task.due_date.day} · {who}")
         )
     for invite in (
-        RecordUploadInvite.objects.filter(state=RecordUploadInvite.State.OPEN, due_date__lt=today)
+        RecordUploadInvite.objects.filter(
+            state=RecordUploadInvite.State.OPEN, due_date__lt=today, request__in=_open_requests()
+        )
         .select_related("request")
         .order_by("due_date")
     ):

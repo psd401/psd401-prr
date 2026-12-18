@@ -1,1 +1,1 @@
-{{ digest_text }}
+{% autoescape off %}{{ digest_text }}{% endautoescape %}
