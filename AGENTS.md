@@ -160,7 +160,9 @@ Full annotated map: [`docs/architecture.md`](docs/architecture.md) §10. What it
 - `templates/correspondence/` holds versioned requester templates with COUNSEL
   REVIEW REQUIRED markers.
 - `infra/cdk/` (TypeScript, bun) is the only AWS provisioning path — no console,
-  CLI, or Terraform. Stack `psd401-prr-prod` hosts production.
+  CLI, or Terraform. Stack `psd401-prr-prod` hosts production. It is moving to
+  Terraform in place ([ADR 0005](docs/decisions/0005-terraform-migration.md));
+  until that ADR's cutover step, CDK stays the only path.
 - `openwiki/` is generated, except `openwiki/INSTRUCTIONS.md` (the wiki brief) and
   `.openwikiignore`, which are hand-written.
 
