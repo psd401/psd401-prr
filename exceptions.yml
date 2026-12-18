@@ -15,7 +15,7 @@ exceptions:
       Nothing else is open; access is Session Manager only.
     scope: "infra/terraform/modules/prr-host/host.tf#aws_instance.host,infra/terraform/modules/prr-host/host.tf#aws_vpc_security_group_ingress_rule.http,infra/terraform/modules/prr-host/host.tf#aws_vpc_security_group_ingress_rule.https"
     approved_by: "CIO"
-    status: pending-review
+    status: active
     expires: "2027-06-30"
 
   - id: prr-buckets-as-built
@@ -30,7 +30,7 @@ exceptions:
       Each is a change of its own after the import, not part of it.
     scope: "infra/terraform/modules/prr-host/storage.tf#aws_s3_bucket.this"
     approved_by: "CIO"
-    status: pending-review
+    status: active
     expires: "2027-06-30"
 
   - id: runtime-secret-not-rotated
@@ -45,7 +45,7 @@ exceptions:
       without.
     scope: "infra/terraform/modules/prr-host/secrets.tf#aws_secretsmanager_secret.runtime"
     approved_by: "CIO"
-    status: pending-review
+    status: active
     expires: "2027-06-30"
 
   - id: prr-alarm-topic
@@ -57,5 +57,5 @@ exceptions:
       deleting this one, is a change after the import.
     scope: "infra/terraform/modules/prr-host/alarms.tf#aws_sns_topic.alarms"
     approved_by: "CIO"
-    status: pending-review
+    status: active
     expires: "2027-06-30"

@@ -5,12 +5,17 @@
 # - On a pull request that touches it, the plan runs as psd-aws-infra's
 #   read-only plan role (repository variable AWS_PLAN_ROLE_ARN) and is posted
 #   on the PR. Reviewers read the plan, not the HCL.
-# - On every merge to main, one job in the `prod` environment plans again and
-#   applies that saved plan as the deploy role (AWS_APPLY_ROLE_ARN_PROD on the
-#   environment). The environment's required reviewer approves it, and it
-#   deploys from `main` only. That apply is also the release: it uploads the
-#   merged commit (git archive) and the host builds, backs up, migrates and
-#   swaps containers, rolling back on failure (docs/aws-deploy.md).
+# - On the merge to main, the plan job plans the merge commit as the plan
+#   role, prints the plan in its log and job summary, and keeps it only as
+#   tfplan.age, sealed to the prod environment's age key
+#   (vars.PSD_PLAN_RECIPIENT_PROD). The apply job waits for the `prod`
+#   environment's required reviewer, who can read that plan first; it then
+#   opens the sealed plan with the environment secret PSD_PLAN_KEY and applies
+#   exactly that plan as the deploy role (AWS_APPLY_ROLE_ARN_PROD). It never
+#   plans again (standards/08, "Saved-plan handoff" and "Plan encryption").
+#   That apply is also the release: it uploads the merged commit (git
+#   archive) and the host builds, backs up, migrates and swaps containers,
+#   rolling back on failure (docs/aws-deploy.md).
 # - Both roles are psd-aws-infra's (modules/app-bootstrap), never this
 #   repository's. Until the variables exist, both jobs stop at credentials and
 #   change nothing.
@@ -38,22 +43,27 @@ env:
 jobs:
   plan:
     name: Plan prod
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+      || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
-    # A newer push to the PR supersedes its plan. Plans take no lock.
+    # A newer push to a PR supersedes its plan. On main each merge keeps its
+    # own run, so a waiting apply's plan is never cancelled. Plans take no lock.
     concurrency:
-      group: terraform-prod-plan-${{ github.ref }}
+      group: terraform-prod-plan-${{ github.event_name == 'push' && github.run_id || github.ref }}
       cancel-in-progress: true
     timeout-minutes: 20
     permissions:
       contents: read
       id-token: write
       pull-requests: write
+    outputs:
+      changes: ${{ steps.plan.outputs.changes }}
     defaults:
       run:
         working-directory: infra/terraform/envs/prod
     steps:
-      - name: Check out the pull request
+      - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           persist-credentials: false
@@ -84,14 +94,31 @@ jobs:
           role-session-name: psd401-prr-plan-${{ github.run_id }}
 
       # The plan role reads state only, so no lock (psd-aws-infra RUNBOOK.md
-      # §5); a stale plan is refused at apply.
+      # §5); a stale plan is refused at apply. The saved plan goes to the
+      # runner's temp folder, never the workspace.
       - name: Plan
+        id: plan
         run: |
           terraform init -lockfile=readonly
-          terraform plan -lock=false -no-color -out=tfplan
-          terraform show -no-color tfplan > plan.txt
+          set +e
+          terraform plan -lock=false -no-color -detailed-exitcode -out="$RUNNER_TEMP/tfplan"
+          code=$?
+          set -e
+          if [ "$code" -eq 1 ]; then exit 1; fi
+          echo "changes=$([ "$code" -eq 2 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          terraform show -no-color "$RUNNER_TEMP/tfplan" > "$RUNNER_TEMP/plan.txt"
+
+      # The apply job's reviewer reads this before approving.
+      - name: Show the plan in the job summary
+        run: |
+          {
+            printf '### Terraform plan, prod (`%s`)\n\n```\n' "$GITHUB_SHA"
+            head -c 60000 "$RUNNER_TEMP/plan.txt"
+            printf '\n```\n'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Post the plan on the pull request
+        if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -99,22 +126,71 @@ jobs:
         run: |
           {
             printf '### Terraform plan, prod (`%s`)\n\n<details><summary>Plan</summary>\n\n```\n' "$HEAD_SHA"
-            head -c 60000 plan.txt
+            head -c 60000 "$RUNNER_TEMP/plan.txt"
             printf '\n```\n\n</details>\n\n'
-            grep -E '^Plan:|^No changes' plan.txt || true
-          } > comment.md
-          gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" -F body=@comment.md > /dev/null
+            grep -E '^Plan:|^No changes' "$RUNNER_TEMP/plan.txt" || true
+          } > "$RUNNER_TEMP/comment.md"
+          gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null
+
+      # The binary plan holds every resolved value in plain text, and anyone
+      # who can read the repo can download a run's artifacts. It leaves this
+      # job only as tfplan.age; plan_seal.py removes the plaintext once sealed.
+      - name: Check out plan_seal.py and install_age.sh (PSD401/.github)
+        if: github.event_name == 'push' && steps.plan.outputs.changes == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          repository: PSD401/.github
+          ref: 10cc50e12f8f93c5c9da6424bd400323677ba92d  # v1.24.11
+          persist-credentials: false
+          path: _standards
+          sparse-checkout: |
+            scripts/iac/plan_seal.py
+            scripts/iac/install_age.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Install age (pinned, SHA-256 checked)
+        if: github.event_name == 'push' && steps.plan.outputs.changes == 'true'
+        working-directory: ${{ github.workspace }}
+        run: bash "$GITHUB_WORKSPACE/_standards/scripts/iac/install_age.sh"
+
+      - name: Seal the saved plan for apply (age)
+        if: github.event_name == 'push' && steps.plan.outputs.changes == 'true'
+        working-directory: ${{ github.workspace }}
+        env:
+          PLAN_RECIPIENT: ${{ vars.PSD_PLAN_RECIPIENT_PROD }}
+        run: python3 "$GITHUB_WORKSPACE/_standards/scripts/iac/plan_seal.py" seal --recipient "$PLAN_RECIPIENT" "$RUNNER_TEMP/tfplan" "$RUNNER_TEMP/tfplan.age"
+
+      - name: Keep the sealed plan for apply
+        if: github.event_name == 'push' && steps.plan.outputs.changes == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: tfplan-prod
+          path: ${{ runner.temp }}/tfplan.age
+          retention-days: 1
+          if-no-files-found: error
+
+      # The saved plan names the archive by path and hash, and apply runs on
+      # a fresh runner, so the archive built at plan time travels with it.
+      # It is the public repository's own files, so it needs no seal.
+      - name: Keep the release archive for apply
+        if: github.event_name == 'push' && steps.plan.outputs.changes == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: release-prod
+          path: ${{ runner.temp }}/release.zip
+          retention-days: 1
+          if-no-files-found: error
 
   apply:
     name: Apply prod
+    needs: plan
     # Defense in depth, not the control: the prod environment's main-only
     # deployment-branch rule and the deploy role's trust are.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.plan.outputs.changes == 'true'
     runs-on: ubuntu-latest
     environment: prod
     timeout-minutes: 60
-    # One apply against the one state at a time, never cancelled halfway. A
-    # plan run can't displace a waiting apply: plans use their own group.
+    # One apply against the one state at a time, never cancelled halfway.
     concurrency:
       group: terraform-psd401-prr-prod-apply
       cancel-in-progress: false
@@ -136,17 +212,43 @@ jobs:
           terraform_version: "1.16.5"
           terraform_wrapper: false
 
-      # standard 08 CI order: build artifacts, then plan. The release is the
-      # commit's tracked files, without the infrastructure code the host
-      # never uses (infra/aws stays: the host installs its units from it).
-      - name: Build the release archive
+      # The seal tools, the download and the open all run before the deploy
+      # role's credentials exist.
+      - name: Check out plan_seal.py and install_age.sh (PSD401/.github)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          repository: PSD401/.github
+          ref: 10cc50e12f8f93c5c9da6424bd400323677ba92d  # v1.24.11
+          persist-credentials: false
+          path: _standards
+          sparse-checkout: |
+            scripts/iac/plan_seal.py
+            scripts/iac/install_age.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Install age (pinned, SHA-256 checked)
         working-directory: ${{ github.workspace }}
-        run: |
-          git archive --format=zip -o "$RUNNER_TEMP/release.zip" HEAD -- . ':(exclude)infra/cdk' ':(exclude)infra/terraform'
-          {
-            echo "TF_VAR_release_id=$(git rev-parse HEAD)"
-            echo "TF_VAR_release_archive=$RUNNER_TEMP/release.zip"
-          } >> "$GITHUB_ENV"
+        run: bash "$GITHUB_WORKSPACE/_standards/scripts/iac/install_age.sh"
+
+      - name: Download the sealed plan
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: tfplan-prod
+          path: ${{ runner.temp }}
+
+      - name: Download the release archive
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: release-prod
+          path: ${{ runner.temp }}
+
+      # PSD_PLAN_KEY is the prod environment's secret, so it exists only in
+      # this job, after the reviewer approves. age reads it on stdin.
+      - name: Open the sealed plan (age)
+        working-directory: ${{ github.workspace }}
+        env:
+          PSD_PLAN_KEY: ${{ secrets.PSD_PLAN_KEY }}
+        run: python3 "$GITHUB_WORKSPACE/_standards/scripts/iac/plan_seal.py" open "$RUNNER_TEMP/tfplan.age" "$RUNNER_TEMP/tfplan"
 
       - name: Assume the deploy role
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739  # v6.3.3
@@ -155,12 +257,7 @@ jobs:
           aws-region: us-west-2
           role-session-name: psd401-prr-apply-${{ github.run_id }}
 
-      # Plan and apply that saved plan, in one job: the plan never leaves the
-      # runner, and nothing applies that this run didn't plan.
-      - name: Plan
+      - name: Apply the saved plan
         run: |
           terraform init -lockfile=readonly
-          terraform plan -no-color -out=tfplan
-
-      - name: Apply the saved plan
-        run: terraform apply -no-color tfplan
+          terraform apply -no-color "$RUNNER_TEMP/tfplan"
