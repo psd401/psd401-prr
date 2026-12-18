@@ -1524,6 +1524,8 @@ def _scoping_data(session) -> dict:
             "query": run.terms,
             "search_scope": run.search_scope,
             "custodians": iteration.custodians,
+            # How each person the reading named was matched to an account.
+            "name_resolutions": iteration.name_resolutions,
             "state": run.state,
             "total": run.total_count,
             # Per source: Gmail, Drive, Chat (counting, counted, unavailable).
@@ -3265,9 +3267,12 @@ class RequestsViewSet(
         from apps.records.scoping import current_collection
 
         session = ScopingSession.objects.filter(request=prr).order_by("-created_at").first()
+        from apps.records.scoping import missing_scope_reason
+
         return Response({
             "session": _scoping_data(session) if session else None,
             "current_collection": current_collection(prr),
+            "missing_reason": "" if session else missing_scope_reason(prr),
         })
 
     @extend_schema(

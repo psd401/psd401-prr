@@ -98,8 +98,11 @@ and cited from code, tests, and ADRs; never renumber them.
    the notice and keeps the hold's state; a run's final save never overwrites
    what the sweeper set.
 8. **The system registry routes collection** — `RecordSystem`, seeded by
-   `manage.py seed_systems`; `triage.route_to_systems` opens a CollectionTask per
-   match and urgent_hold systems (bus video!) fire a preservation email.
+   `manage.py seed_systems`; `triage.route_to_systems` opens a CollectionTask at
+   once only for urgent_hold systems (bus video!), which fire a preservation
+   email. Every other match, and each non-Google system the AI reading names, is
+   a `CollectionSuggestion` a Records Officer approves or dismisses
+   (`collection_suggestions.py`); nothing is assigned before a person approves.
 9. **`request.description` is never edited after intake** — it is the legal record
    of what was asked. Clarifications are new StatusEvents; two numbers for one
    request merge only through `services.merge_requests()`.
@@ -108,7 +111,10 @@ and cited from code, tests, and ADRs; never renumber them.
     `test_agent_capabilities` fails on drift. Parity never weakens rules 6 or 7.
 11. **Every integration fails closed and uses least privilege** — `POST
     /api/public/requests/` is the sole anonymous operation (write-only,
-    rate-limited, no PII echo). Shared stdio MCP holds only
+    rate-limited, no PII echo). Staff upload invitations
+    (`/api/public/upload-invites/<token>/`) need the live link *and* a Google
+    sign-in as the exact invited account before showing or accepting anything,
+    and grant no staff role. Shared stdio MCP holds only
     `records.read_staff_api`; hosted MCP uses attributed personal staff tokens,
     never that shared identity for its gated tools, and exposes exactly five
     gated draft/proposal tools (the fifth proposes a `DecisionBatch`, which
@@ -129,7 +135,8 @@ and cited from code, tests, and ADRs; never renumber them.
     unattended action beyond this. Web-form files are scan-gated
     `IntakeAttachment`s, never `RecordItem`s; no unscanned file is downloadable.
 12. **Google group authorization stays keyless and read-only** — a dedicated
-    group-reader service account plus named-user membership lookups. No private
+    group-reader service account plus named-user membership lookups. The staff
+    name lookup uses its own keyless `prr-directory-reader` ("Users > Read" only). No private
     key, domain-wide delegation, Vault-identity reuse, or Groups Editor/Admin
     role. A `DirectStaffRoleGrant` only adds roles; it never bypasses the last-admin guard.
 13. **A case's matter kind decides which law it answers to** —

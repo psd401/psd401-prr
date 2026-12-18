@@ -101,10 +101,14 @@ def create_scanned_record_item(
     sha256: str,
     size: int,
     content_type: str,
+    collection_task=None,
+    custodian: str = "",
 ) -> RecordItem:
     """Write the row for bytes ``retain_scanned_record_bytes`` retained."""
     record = RecordItem.objects.create(
         request=request,
+        collection_task=collection_task,
+        custodian=(custodian or "")[:255],
         source_system=source_system,
         original_filename=original_filename[:500],
         storage_key=storage_key,

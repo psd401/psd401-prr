@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { PersonLookup } from '../case/PersonLookup'
 import { api, unwrap, type Page } from '../api/client'
 import type { StaffRole } from '../api/auth'
 import { isTerminalStatus } from '../caseStatus'
@@ -1383,6 +1384,20 @@ export function RequestDetail({
                   </label>
                 </div>
               </fieldset>
+              {vaultSearchScope === 'accounts' && (
+                <PersonLookup
+                  label="Add a person by name"
+                  canRefresh
+                  onPick={(person) => {
+                    vaultTouched.current.custodians = true
+                    setVaultCustodians((current) => {
+                      const existing = current.split(/[\s,]+/).filter(Boolean)
+                      if (existing.some((email) => email.toLowerCase() === person.email)) return current
+                      return [...existing, person.email].join('\n')
+                    })
+                  }}
+                />
+              )}
               <Field
                 label="Custodian accounts"
                 hint={vaultSearchScope === 'entire_org'

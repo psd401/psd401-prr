@@ -14,6 +14,8 @@ interface Iteration {
   query: string
   search_scope: 'accounts' | 'entire_org'
   custodians: string[]
+  /** How each person the AI reading named was matched to a district account. */
+  name_resolutions?: { name: string; email: string; candidates: string[] }[]
   state: string
   total: number | null
   /** Gmail, Drive, Chat; absent on a count from before Drive and Chat. */
@@ -103,10 +105,20 @@ export function ScopingTrail({ number }: { number: string }) {
   const latest = useQuery({
     queryKey: ['scoping', number],
     queryFn: () =>
-      api<{ session: Session | null; current_collection: CurrentCollection | null }>(
+      api<{
+        session: Session | null
+        current_collection: CurrentCollection | null
+        missing_reason?: string
+      }>(
         `/api/staff/requests/${number}/scoping/`,
       ),
-    refetchInterval: (query) => (query.state.data?.session?.state === 'running' ? 4000 : false),
+    // Running: follow every count. None yet: the AI reading may be about to
+    // start one, so look again now and then instead of waiting for a reload.
+    refetchInterval: (query) => {
+      const data = query.state.data
+      if (data?.session?.state === 'running') return 4000
+      return data && !data.session ? 20000 : false
+    },
   })
   const session = latest.data?.session ?? null
   const collection = latest.data?.current_collection ?? null
@@ -116,8 +128,8 @@ export function ScopingTrail({ number }: { number: string }) {
     <Card title="Scope iterations">
       {latest.isError && <ErrorNote error={latest.error} />}
       {!session && latest.isSuccess && (
-        <p className="mb-3 text-sm text-ink-muted">
-          No scoping has run for this request yet. It starts from the intent proposal.
+        <p className="mb-3 text-sm text-ink-muted" role="status">
+          {latest.data.missing_reason || 'No scoping has run for this request yet. It starts from the AI reading of the request.'}
         </p>
       )}
       {session && (
@@ -137,6 +149,22 @@ export function ScopingTrail({ number }: { number: string }) {
                   <span className="text-sm text-ink-muted">{scopeText(iteration)}</span>
                 </div>
                 <p className="mt-1 text-sm text-ink">{iteration.reason}</p>
+                {iteration.search_scope === 'accounts' && iteration.custodians.length > 0 && (
+                  <p className="mt-1 text-xs text-ink">
+                    Mailboxes: {iteration.custodians.join(', ')}
+                  </p>
+                )}
+                {(iteration.name_resolutions ?? [])
+                  .filter((row) => !row.email)
+                  .map((row) => (
+                    <p key={row.name} className="mt-1 text-xs text-warning-ink" role="note">
+                      Could not match “{row.name}” to one district account
+                      {row.candidates.length
+                        ? ` (possible: ${row.candidates.join(', ')})`
+                        : ''}
+                      . Add the right mailbox under Count with Vault, then count again.
+                    </p>
+                  ))}
                 <code className="mt-1 block break-words text-xs text-ink-muted">{iteration.query}</code>
                 {iteration.source_counts && iteration.source_counts.length > 1 && (
                   <p className="mt-1 text-xs text-ink-muted">

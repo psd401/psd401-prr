@@ -38,7 +38,12 @@ GMAIL_IDENTITY = override_settings(
 )
 
 #: Boolean switches that ship on. Every other switch ships off.
-DEFAULT_ON_SWITCHES = {"PRR_AI_AUTOMATIC_RECORD_REVIEW_ENABLED"}
+DEFAULT_ON_SWITCHES = {
+    "PRR_AI_AUTOMATIC_RECORD_REVIEW_ENABLED",
+    # The CIO's request of 2026-12-17: one morning summary, not one email
+    # per case. It holds back no requester mail and no urgent alert.
+    "PRR_STAFF_DAILY_DIGEST_ENABLED",
+}
 
 PHASE_A_SWITCHES = {
     "PRR_AI_ADVISORY_ENABLED",
@@ -73,7 +78,7 @@ class RegistryTests(TestCase):
         """The CIO's decision of 2026-11-08: the AI reads every record and
         pre-marks redactions without anyone asking. It still applies
         nothing; a named person decides every outcome."""
-        self.assertEqual(DEFAULT_ON_SWITCHES, {"PRR_AI_AUTOMATIC_RECORD_REVIEW_ENABLED"})
+        self.assertIn("PRR_AI_AUTOMATIC_RECORD_REVIEW_ENABLED", DEFAULT_ON_SWITCHES)
         self.assertTrue(SETTINGS_BY_KEY["PRR_AI_AUTOMATIC_RECORD_REVIEW_ENABLED"].default)
 
     def test_every_switch_carries_consequence_text_and_a_known_category(self):

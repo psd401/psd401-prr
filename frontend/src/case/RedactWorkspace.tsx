@@ -41,7 +41,9 @@ interface RedactionAdvisory {
   proposals: RedactionProposal[]
 }
 
-const ZOOMS = [100, 150, 200]
+// The page is drawn finer as it is zoomed (the server renders at a higher
+// resolution), so 300% and 400% are sharp enough to read small print.
+const ZOOMS = [100, 150, 200, 300, 400]
 const BASIS_KEY = 'prr.redact.basis'
 
 function rememberedBasis(): string {
@@ -433,7 +435,7 @@ export function RedactWorkspace({ number }: { number: string }) {
               <img
                 draggable={false}
                 className="pointer-events-none block w-full select-none"
-                src={`/api/staff/record-items/${record.id}/preview-page/?page=${pageNumber}`}
+                src={`/api/staff/record-items/${record.id}/preview-page/?page=${pageNumber}${zoom > 100 ? `&zoom=${zoom}` : ''}`}
                 alt={`Page ${pageNumber} of ${pageCount}`}
               />
               {onPage.map((row) => <Region key={row.id} box={row} />)}

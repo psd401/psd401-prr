@@ -39,6 +39,7 @@ import {
   ErrorNote,
   Field,
   Input,
+  FloatingWindow,
   Modal,
   Select,
   Spinner,
@@ -1938,7 +1939,7 @@ export function CorrespondencePanel({
         </div>
       )}
 
-      <Modal
+      <FloatingWindow
         open={composeOpen && canDraft}
         title="Compose correspondence"
         onClose={() => setComposeOpen(false)}
@@ -2648,7 +2649,7 @@ export function CorrespondencePanel({
             </Button>
           </div>
         </form>
-      </Modal>
+      </FloatingWindow>
 
       <Modal
         open={edit !== null}

@@ -166,8 +166,17 @@ it('turns pages with the arrow keys and zooms the page', async () => {
   expect(await screen.findByLabelText('Draw redactions on page 1')).toBeInTheDocument()
 
   expect(screen.getByText('100%')).toBeInTheDocument()
+  const page = () => screen.getAllByRole('img').map((img) => img.getAttribute('src') ?? '').find((src) => src.includes('/preview')) ?? ''
+  expect(page()).not.toContain('zoom=')
   await user.click(screen.getByRole('button', { name: 'Zoom in' }))
   expect(screen.getByText('150%')).toBeInTheDocument()
+  // Zoomed pages are rendered sharper, up to 400% (request 0038).
+  await user.click(screen.getByRole('button', { name: 'Zoom in' }))
+  await user.click(screen.getByRole('button', { name: 'Zoom in' }))
+  await user.click(screen.getByRole('button', { name: 'Zoom in' }))
+  expect(screen.getByText('400%')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Zoom in' })).toBeDisabled()
+  await waitFor(() => expect(page()).toContain('zoom=400'))
 })
 
 it('says where to go when nothing is responsive yet', async () => {

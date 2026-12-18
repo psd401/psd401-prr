@@ -143,3 +143,31 @@ it('shows the re-scope diff and needs a reason to approve it', async () => {
     body: { count_run_id: 'run-2', expected_input_sha256: 'h2', reason: 'The newsletter made up most of the old collection.' },
   }]))
 })
+
+it('names the mailboxes counted and the names it could not match (ticket 0178)', async () => {
+  const first = {
+    ...iteration(1, 40, 'The request names three staff members.', 'accounts'),
+    custodians: ['wendy.malich@psd401.net', 'sean.muilenburg@psd401.net'],
+    name_resolutions: [
+      { name: 'Wendy Malich', email: 'wendy.malich@psd401.net', candidates: [] },
+      { name: 'Ross Filkins', email: '', candidates: ['ross.filkins@psd401.net', 'ross.filkinsjr@psd401.net'] },
+    ],
+  }
+  setup({
+    id: 1, trigger: 'automatic', actor: null, reason: '', state: 'complete',
+    stop_reason: 'Fine.', max_iterations: 4, iterations: [first], final: first,
+  })
+  expect(await screen.findByText('Mailboxes: wendy.malich@psd401.net, sean.muilenburg@psd401.net')).toBeInTheDocument()
+  expect(screen.getByRole('note')).toHaveTextContent(
+    'Could not match “Ross Filkins” to one district account (possible: ross.filkins@psd401.net, ross.filkinsjr@psd401.net)',
+  )
+})
+
+it('says why a request has no scope yet', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => ({
+    ok: true, status: 200,
+    text: async () => JSON.stringify({ session: null, missing_reason: 'The last AI reading (on nova) failed.' }),
+  }) as Response))
+  render(<QueryClientProvider client={new QueryClient()}><ScopingTrail number="PRR-2026-0206" /></QueryClientProvider>)
+  expect(await screen.findByRole('status')).toHaveTextContent('The last AI reading (on nova) failed.')
+})

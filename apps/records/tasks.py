@@ -1893,3 +1893,41 @@ def release_due_footage_preservations() -> int:
                 fp.pk,
             )
     return released
+
+
+@shared_task
+def prepare_missing_request_intents(*, limit: int = 6) -> int:
+    """Read requests that never had an AI reading, or whose last one failed.
+
+    Bounded per run so a backlog drains over a few hours instead of in one
+    burst of model calls. A reading that completes starts the scope count
+    the same way an intake-time reading does.
+    """
+    from .advisory_ai import prepare_missing_request_intents as prepare
+
+    return prepare(limit=limit)
+
+
+@shared_task
+def sync_district_directory() -> dict:
+    """Refresh the district people directory used for name lookup."""
+    from .directory import sync_directory
+
+    return sync_directory()
+
+
+@shared_task
+def send_daily_digest():
+    """The weekday morning summary for the records team."""
+    from .digest import send_daily_digest as send
+
+    result = send()
+    return result if isinstance(result, str) else bool(result)
+
+
+@shared_task
+def remind_upload_invites() -> int:
+    """Remind each staff member whose upload invitation is past due, once."""
+    from .upload_invites import due_reminders
+
+    return due_reminders()

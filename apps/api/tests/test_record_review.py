@@ -178,6 +178,7 @@ class RecordReviewApiTests(TestCase):
             self.item.pk,
             page_number="2",
             actor=self.reviewer,
+            zoom="100",
         )
 
     @patch("apps.api.resources.records_misc.create_redaction")

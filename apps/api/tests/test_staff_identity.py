@@ -443,6 +443,71 @@ class StaffOIDCBackendTests(TestCase):
 
         roles_for_email.assert_not_called()
 
+    def _invite_backend(self, email="coach@psd401.net"):
+        from apps.records import upload_invites
+        from apps.records.models import (
+            PublicRecordsRequest,
+            RecordUploadInvite,
+            Requester,
+        )
+
+        prr = PublicRecordsRequest.objects.create(
+            requester=Requester.objects.create(email="r@example.org"), description="d"
+        )
+        invite = RecordUploadInvite.objects.create(
+            request=prr,
+            email=email,
+            instructions="Paper files from spring.",
+            token_digest=upload_invites.digest("invite-token"),
+            due_date=timezone.localdate(),
+            expires_at=timezone.now() + timedelta(days=1),
+        )
+        request = RequestFactory().get("/api/staff/auth/oidc/callback/")
+        SessionMiddleware(lambda request: None).process_request(request)
+        upload_invites.begin_sign_in(request.session, "invite-token")
+        backend = StaffOIDCBackend()
+        backend.request = request
+        return backend, request, invite
+
+    @override_settings(PRR_GOOGLE_HOSTED_DOMAIN="psd401.net")
+    @patch("apps.api.identity.GoogleGroupDirectory.roles_for_email", return_value=set())
+    def test_an_invitee_without_a_role_verifies_the_invitation_and_gets_no_session(
+        self, roles_for_email
+    ):
+        from apps.records import upload_invites
+
+        backend, request, _invite = self._invite_backend()
+        claims = {"sub": "s", "email": "coach@psd401.net", "email_verified": True, "hd": "psd401.net"}
+
+        self.assertIsNone(backend.get_or_create_user(None, None, claims))
+        self.assertEqual(
+            upload_invites.verified_email(request.session, "invite-token"), "coach@psd401.net"
+        )
+        self.assertFalse(get_user_model().objects.filter(email="coach@psd401.net").exists())
+
+    @override_settings(PRR_GOOGLE_HOSTED_DOMAIN="psd401.net")
+    @patch(
+        "apps.api.identity.GoogleGroupDirectory.roles_for_email",
+        side_effect=GoogleDirectoryUnavailable("down"),
+    )
+    def test_a_different_account_on_an_invitation_verifies_nothing(self, roles_for_email):
+        from apps.records import upload_invites
+
+        backend, request, _invite = self._invite_backend()
+        claims = {"sub": "s", "email": "other@psd401.net", "email_verified": True, "hd": "psd401.net"}
+
+        self.assertIsNone(backend.get_or_create_user(None, None, claims))
+        self.assertEqual(upload_invites.verified_email(request.session, "invite-token"), "")
+
+    @override_settings(PRR_GOOGLE_HOSTED_DOMAIN="psd401.net")
+    @patch("apps.api.identity.GoogleGroupDirectory.roles_for_email")
+    def test_an_outside_account_is_refused_even_from_an_invitation(self, roles_for_email):
+        backend, _request, _invite = self._invite_backend()
+        claims = {"sub": "s", "email": "coach@gmail.com", "email_verified": True, "hd": "gmail.com"}
+
+        with self.assertRaises(SuspiciousOperation):
+            backend.get_or_create_user(None, None, claims)
+
 
 @override_settings(
     PRR_AUTH_MODE="google",

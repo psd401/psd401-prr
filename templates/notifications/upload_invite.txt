@@ -1,0 +1,16 @@
+{% if reminder %}Reminder: the records below are still needed.
+
+{% endif %}Hello{% if name %} {{ name }}{% endif %},
+
+The district's public records team needs your help with public records request {{ request_number }}. You may have records that the district's systems cannot reach, and the law requires the district to search everywhere responsive records might be.
+
+What we need:
+{{ instructions }}
+
+Please upload anything you find by {{ due_date }}. If you have nothing, say so on the same page; that answer matters too.
+
+Upload your records: {{ upload_url }}
+
+The link works only for {{ email }}: you will be asked to sign in with your district Google account. It can add files to this request and nothing else. Please do not delete, edit, or forward records you were asked for. Questions: reply to this email.
+
+Asked by {{ asked_by }}, Public Records.

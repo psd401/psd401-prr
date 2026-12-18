@@ -9,6 +9,22 @@ app.config_from_object("django.conf:settings", namespace="CELERY")
 app.autodiscover_tasks()
 
 app.conf.beat_schedule = {
+    "prepare-missing-request-intents": {
+        "task": "apps.records.tasks.prepare_missing_request_intents",
+        "schedule": crontab(minute="5,25,45"),  # a few readings at a time
+    },
+    "sync-district-directory": {
+        "task": "apps.records.tasks.sync_district_directory",
+        "schedule": crontab(hour=5, minute=10),
+    },
+    "send-daily-digest": {
+        "task": "apps.records.tasks.send_daily_digest",
+        "schedule": crontab(day_of_week="mon-fri", hour=7, minute=5),
+    },
+    "remind-upload-invites": {
+        "task": "apps.records.tasks.remind_upload_invites",
+        "schedule": crontab(day_of_week="mon-fri", hour=8, minute=0),
+    },
     "deadline-watchdog-hourly": {
         "task": "apps.records.tasks.deadline_watchdog",
         "schedule": crontab(minute=0),  # hourly; cheap and the stakes are high

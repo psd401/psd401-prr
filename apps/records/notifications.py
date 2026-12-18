@@ -46,10 +46,25 @@ SIGNAL_TYPES: Final = frozenset(
         "footage.adequate_search_review_queued",
         "footage.hold_scope_narrowed",
         "collection.task_created",
+        "collection.upload_invite",
+        "staff.daily_digest",
         "intake.auto_applied",
         "correspondence.delivery_effects_failed",
         "inbound.message_failed",
         "inbound.messages_recovered",
+        "inbound.triage_waiting",
+    }
+)
+#: Routine, per-case alerts that the weekday morning summary carries instead
+#: when ``PRR_STAFF_DAILY_DIGEST_ENABLED`` is on. Footage, collection, and
+#: failure alerts are not here: they still go out the moment they happen.
+DIGEST_SIGNALS: Final = frozenset(
+    {
+        "deadline.warning",
+        "deadline.critical",
+        "estimate.overdue",
+        "estimate.approaching",
+        "request.stalled",
         "inbound.triage_waiting",
     }
 )
@@ -96,8 +111,14 @@ def build_notification(
     template_name: str,
     context: Mapping[str, object],
     condition_key: str = "",
+    html_body: str = "",
+    eyebrow: str = "",
 ) -> dict[str, object]:
-    """Build one JSON-serializable, immutable task payload."""
+    """Build one JSON-serializable, immutable task payload.
+
+    ``html_body`` is an optional finished branded HTML alternative; without
+    one the HTML is derived from the rendered text when the message is built.
+    """
     if signal_type not in SIGNAL_TYPES:
         raise ValueError("Unknown internal staff notification signal type.")
     normalized_subject = str(subject).strip()
@@ -148,6 +169,8 @@ def build_notification(
         "subject": normalized_subject,
         "body": body,
         "fingerprint": fingerprint,
+        "html": str(html_body or ""),
+        "eyebrow": str(eyebrow or ""),
     }
 
 
@@ -255,6 +278,15 @@ def _message_bytes(payload: Mapping[str, object]) -> bytes:
         domain=runtime.get("PRR_CORRESPONDENCE_MESSAGE_ID_DOMAIN"),
     )
     message.set_content(str(payload["body"]))
+    from apps.correspondence.branded_email import add_branded_alternative
+
+    add_branded_alternative(
+        message,
+        subject=str(payload["subject"]),
+        text=str(payload["body"]),
+        eyebrow=str(payload.get("eyebrow") or "Public Records · Staff"),
+        html_body=str(payload.get("html") or ""),
+    )
     return message.as_bytes()
 
 
@@ -459,8 +491,19 @@ def enqueue_staff_notification(
     context: Mapping[str, object],
     condition_key: str = "",
     immediate: bool = False,
+    html_body: str = "",
+    eyebrow: str = "",
 ) -> bool | None:
     """Return true for delivery, false for failure/blocking, or none for dedupe."""
+    if signal_type in DIGEST_SIGNALS and runtime.get("PRR_STAFF_DAILY_DIGEST_ENABLED"):
+        # Routine alerts are gathered into the weekday morning summary
+        # (apps.records.digest), which reads the same facts from the database.
+        audit(
+            "staff_notification.digested",
+            target=str(getattr(request, "number", "") or MAILBOX_ALERT_TARGET),
+            signal_type=signal_type,
+        )
+        return None
     try:
         payload = build_notification(
             signal_type=signal_type,
@@ -470,6 +513,8 @@ def enqueue_staff_notification(
             template_name=template_name,
             context=context,
             condition_key=condition_key,
+            html_body=html_body,
+            eyebrow=eyebrow,
         )
     except Exception:
         logger.warning(
