@@ -1,0 +1,20 @@
+# ABOUTME: Deploys the release a merge published to the releases bucket, as root,
+# ABOUTME: because a release builds images and installs units. The instance name is the environment.
+[Unit]
+Description=PSD401 PRR release pull (%i)
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/srv/prr
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/aws-cli/current/bin:/snap/bin
+Environment=HOME=/root
+Environment=PRR_ENVIRONMENT=%i
+ExecStart=/usr/local/sbin/prr-run-release-pull
+# A release has the 55 minutes the association had; its own script rolls back.
+TimeoutStartSec=60min
+SuccessExitStatus=75
+UMask=0077

@@ -688,7 +688,8 @@ jobs:
             scripts/run-casework-acceptance.sh \
             infra/aws/run-app-backup.sh \
             infra/aws/verify-app-backup-restore.sh \
-            infra/aws/install-app-backup.sh
+            infra/aws/install-app-backup.sh \
+            infra/aws/run-release-pull.sh
 
   # The combined gate, reported as `psd-ci / psd-ci`. It runs even when an
   # upstream job fails (`if: always()`), so a failure reports as a failure
