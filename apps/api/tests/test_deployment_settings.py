@@ -634,12 +634,35 @@ class DeploymentReadinessTests(SimpleTestCase):
     def test_recurring_deployment_is_one_direct_cdk_command(self):
         root = Path(settings.BASE_DIR)
         runbook = (root / "docs" / "aws-deploy.md").read_text()
-        command = (
-            "bunx cdk deploy psd401-prr-prod --require-approval never "
-            "--profile psd401-prr-prod"
-        )
+        command = "bunx cdk deploy psd401-prr-prod --require-approval never"
+
+        # Merges deploy from GitHub (the CIO, 2026-12-18): the workflow runs
+        # that one command, behind the prod environment's reviewer, with
+        # OIDC credentials and no stored key; the runbook says so.
+        import yaml
+
+        workflow = (root / ".github" / "workflows" / "deploy.yml").read_text()
+        parsed = yaml.safe_load(workflow)
+        triggers = parsed.get("on", parsed.get(True))
+        self.assertEqual(triggers["push"]["branches"], ["main"])
+        self.assertIs(parsed["concurrency"]["cancel-in-progress"], False)
+        job = parsed["jobs"]["deploy"]
+        self.assertEqual(job["environment"], "prod")
+        self.assertEqual(job["permissions"]["id-token"], "write")
+        # A dispatched run uses the chosen branch's copy of the file, so the
+        # job itself refuses anything but main.
+        self.assertIn("github.ref == 'refs/heads/main'", job["if"])
+        runs = [step["run"] for step in job["steps"] if "run" in step]
+        self.assertEqual(runs, [command])
+        sign_in = [step for step in job["steps"] if "configure-aws-credentials" in step.get("uses", "")]
+        self.assertEqual(len(sign_in), 1)
+        self.assertEqual(sign_in[0]["with"]["role-to-assume"], "${{ vars.AWS_DEPLOY_ROLE_ARN }}")
+        for stored_key in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "secrets."):
+            self.assertNotIn(stored_key, workflow)
 
         self.assertEqual(runbook.count(command), 1)
+        self.assertIn(".github/workflows/deploy.yml", runbook)
+        self.assertIn("Break-glass only", runbook)
         obsolete_names = (
             "production_deploy_cli.py",
             "production_release_gate.py",

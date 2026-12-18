@@ -9,14 +9,25 @@ Production is `prr.psd401.net`. Application releases use the existing
 
 ## Deploy
 
-From a checkout of merged `main`, run:
+Every merge to `main` starts `.github/workflows/deploy.yml`. The job waits in
+the `prod` GitHub Environment until its required reviewer approves, signs in to
+AWS as `psd-deploy-psd401-prr-prod` through GitHub OIDC, and runs:
 
 ```bash
-cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod
+cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never
 ```
 
 That is the complete production deployment procedure. Nothing runs between
-merge and this command.
+merge and this command except the reviewer's approval. One deploy runs at a
+time and is never cancelled; a newer merge replaces a run still waiting for
+approval, so the approved run deploys the newest `main`. The deploy role is managed in `psd401/psd-aws-infra`
+(app-bootstrap entry `psd401-prr`) and may only assume the account's CDK
+bootstrap roles; no AWS key is stored in GitHub. Its ARN is the repository
+variable `AWS_DEPLOY_ROLE_ARN`; the job is skipped while that is unset.
+
+**Break-glass only** (GitHub Actions or the deploy role is broken): a person,
+never an agent, runs the same command from a checkout of merged `main` with
+`--profile psd401-prr-prod`, and records why in an issue.
 
 CDK packages the repository as an immutable application asset, sends it to the
 existing production host, builds the application image, creates an application

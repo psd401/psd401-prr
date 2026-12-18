@@ -1,0 +1,68 @@
+# Production deploy: every push to main runs the one documented command,
+# `cdk deploy psd401-prr-prod`, from GitHub instead of a laptop (the CIO,
+# 2026-12-18; psd-dev-standards 08 "Deploy roles and OIDC").
+#
+# The job waits in the `prod` GitHub Environment until its required reviewer
+# approves, then signs in to AWS as psd-deploy-psd401-prr-prod through GitHub
+# OIDC. That role comes from psd401/psd-aws-infra (app-bootstrap, entry
+# psd401-prr) and may only assume the account's CDK bootstrap roles. No AWS
+# key is stored anywhere. Until an admin sets the AWS_DEPLOY_ROLE_ARN
+# repository variable, the job is skipped.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time. A running deploy is never cancelled; GitHub keeps one
+# pending run per group, so a newer merge replaces a run still waiting for
+# approval, and the run the reviewer approves deploys the newest main.
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy psd401-prr-prod
+    # main only, for dispatch too: a dispatched run uses the chosen branch's
+    # copy of this file.
+    if: github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: prod
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: infra/cdk
+
+    steps:
+      - name: Check out the merged commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+
+      # The repository's shared toolchain setup (test_quality_gates): Bun and
+      # infra/cdk's frozen lockfile.
+      - name: Set up Bun dependencies
+        uses: ./.github/actions/setup-bun-deps
+        with:
+          bun-version: "1.3.x"
+          working-directory: infra/cdk
+
+      - name: Sign in to AWS as the deploy role
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e  # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: psd401-prr-deploy-${{ github.run_id }}
+          aws-region: us-west-2
+
+      # The command docs/aws-deploy.md gives; the credentials come from the
+      # step above, so it names no local AWS profile.
+      - name: Deploy
+        run: bunx cdk deploy psd401-prr-prod --require-approval never

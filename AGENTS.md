@@ -173,17 +173,22 @@ uv run python manage.py makemigrations --settings=config.test_settings
 uv run python manage.py seed_exemptions                       # exemption taxonomy
 uv sync --locked && docker compose up -d db redis minio      # deps from uv.lock; dev services
 uv run celery -A config worker -l info && uv run celery -A config beat -l info
-cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod
+cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod   # break-glass only; merges deploy via deploy.yml
 ```
 
 Tests use SQLite via `config/test_settings.py`; runtime is Postgres 16. Timezone is
 America/Los_Angeles and deadline math depends on it.
 
 Production is the sole deployed target (`prr.psd401.net`). After merging to
-`main`, the single CDK deploy command above — documented in
-[`docs/aws-deploy.md`](docs/aws-deploy.md) — is the whole deployment path; do not
-add a step between merge and that command, and do not treat local or CI tests as
-prerequisites. No dev environment (`<dev-host>`, decommissioned 2026-10-13).
+`main`, `.github/workflows/deploy.yml` runs the single CDK deploy command above
+(without `--profile`; GitHub OIDC supplies the credentials) once the `prod`
+environment's reviewer approves — documented in
+[`docs/aws-deploy.md`](docs/aws-deploy.md). That is the whole deployment path: the
+reviewer's approval (psd-dev-standards 08's prod gate) is the only thing between
+merge and that command; add no other step, and do not treat local or CI tests as
+prerequisites. Agents never run the deploy from a laptop (psd-dev-standards
+08); the local command is a person's break-glass only. No dev environment
+(`<dev-host>`, decommissioned 2026-10-13).
 
 ## Staff UI rules
 

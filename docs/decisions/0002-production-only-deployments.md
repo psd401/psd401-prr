@@ -30,3 +30,16 @@ operation.
 - Development and CI validation do not authorize or block deployment.
 - No application source is copied manually to the host.
 - The existing production host and private runtime configuration are reused.
+
+## Amendment, 2026-12-18: the command runs from GitHub
+
+The CIO chose to run that same command from GitHub instead of a laptop
+(psd-dev-standards 08, "Deploy roles and OIDC"). `.github/workflows/deploy.yml`
+runs it on every merge to `main`, after the `prod` GitHub Environment's
+required reviewer approves, signed in through GitHub OIDC as
+`psd-deploy-psd401-prr-prod`. psd401/psd-aws-infra manages that role, and it
+may only assume the account's CDK bootstrap roles; the CDK boundary exception
+is `psd401-prr-cdk-deploy` in that repository's `exceptions.yml`. The reviewer's
+approval is the standard's prod gate, not a release check: still nothing runs
+between merge and the command. Running it locally with `--profile` is a person's
+break-glass only, recorded in an issue (docs/aws-deploy.md).
