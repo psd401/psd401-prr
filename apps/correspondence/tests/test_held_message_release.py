@@ -6,8 +6,8 @@ from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.test import TransactionTestCase
-from rest_framework.authtoken.models import Token
 
+from apps.api import service_tokens
 from apps.api.identity import StaffRole, apply_staff_roles
 from apps.audit.models import AuditLog
 from apps.correspondence import held_messages, inbound
@@ -334,14 +334,14 @@ class HeldMessageReleaseTests(ReparseFixture):
 
     def test_token_callers_are_handed_off_to_a_person(self):
         receipt = self._quarantined_receipt()
-        token = Token.objects.create(user=self.officer)
+        token = service_tokens.issue(user=self.officer)
 
         for action in ("release", "open-request"):
             response = self.client.post(
                 f"/api/staff/inbound-correspondence-receipts/{receipt.pk}/{action}/",
                 {"reason": REASON, "expected_version": receipt.version},
                 content_type="application/json",
-                HTTP_AUTHORIZATION=f"Token {token.key}",
+                HTTP_AUTHORIZATION=f"Token {token.plaintext}",
             )
             self.assertEqual(response.status_code, 403, response.content)
             self.assertEqual(

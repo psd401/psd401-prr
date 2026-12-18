@@ -6,8 +6,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.test import TestCase, override_settings
 from django.utils import timezone
-from rest_framework.authtoken.models import Token
 
+from apps.api import service_tokens
 from apps.api.identity import apply_staff_roles
 from apps.api.models import PersonalAccessToken, StaffRole
 from apps.audit.models import AuditLog
@@ -115,8 +115,8 @@ class WorkItemApiTests(TestCase):
                 codename="read_staff_api",
             )
         )
-        token = Token.objects.create(user=principal)
-        return {"HTTP_AUTHORIZATION": f"Token {token.key}"}
+        token = service_tokens.issue(user=principal)
+        return {"HTTP_AUTHORIZATION": f"Token {token.plaintext}"}
 
     def test_list_and_detail_are_pii_minimal_and_include_personal_read_and_history(self):
         read = self.client.post(

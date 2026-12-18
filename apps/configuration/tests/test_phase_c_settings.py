@@ -731,10 +731,17 @@ class BreakGlassSignInTests(TestCase):
         PRR_AUTH_MODE="google", PRR_BREAK_GLASS_PASSWORD_AUTH=True
     )
     def test_a_password_works_while_break_glass_is_on(self):
-        self.assertEqual(
-            authenticate(username="app-admin", password="district-password"),
-            self.admin,
-        )
+        # Break-glass now also needs the account's authenticator code
+        # (apps.api.tests.test_break_glass_second_factor covers refusal).
+        with patch("apps.api.auth_backends.notify_break_glass_sign_in"):
+            self.assertEqual(
+                authenticate(
+                    username="app-admin",
+                    password="district-password",
+                    totp_code=self._enrolled_code(),
+                ),
+                self.admin,
+            )
 
     @override_settings(PRR_AUTH_MODE="local")
     def test_local_sign_in_accepts_a_password_without_break_glass(self):
@@ -750,10 +757,26 @@ class BreakGlassSignInTests(TestCase):
     )
     def test_break_glass_survives_a_broken_oidc_configuration(self):
         """The point of the door: a wrong OAuth client does not close it."""
-        self.assertEqual(
-            authenticate(username="app-admin", password="district-password"),
-            self.admin,
+        with patch("apps.api.auth_backends.notify_break_glass_sign_in"):
+            self.assertEqual(
+                authenticate(
+                    username="app-admin",
+                    password="district-password",
+                    totp_code=self._enrolled_code(),
+                ),
+                self.admin,
+            )
+
+    def _enrolled_code(self):
+        from apps.api import totp
+        from apps.api.models import BreakGlassTotp
+
+        secret = totp.new_secret()
+        BreakGlassTotp.objects.update_or_create(
+            user=self.admin,
+            defaults={"secret_sealed": secrets.encrypt(secret), "last_step": 0},
         )
+        return totp.code_at(secret, totp.current_step())
 
 
 class SignInRouteTests(TestCase):

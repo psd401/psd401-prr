@@ -27,6 +27,6 @@ class Command(BaseCommand):
             self.style.SUCCESS(
                 f"Provisioned {provisioned.user.get_username()}. Store this token "
                 "in the MCP client now; it will not be shown again:\n"
-                f"{provisioned.token.key}"
+                f"{provisioned.plaintext}"
             )
         )

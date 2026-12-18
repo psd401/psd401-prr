@@ -5,8 +5,8 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission, User
 from django.test import TestCase
-from rest_framework.authtoken.models import Token
 
+from apps.api import service_tokens
 from apps.api.identity import StaffRole, apply_staff_roles
 from apps.audit.models import AuditLog
 from apps.records.models import (
@@ -72,7 +72,7 @@ class KnowledgePackReadOnlyAgentTests(TestCase):
                 codename="read_staff_api",
             )
         )
-        self.headers = {"Authorization": f"Token {Token.objects.create(user=agent).key}"}
+        self.headers = {"Authorization": f"Token {service_tokens.issue(user=agent).plaintext}"}
 
     def test_the_read_only_agent_identity_cannot_read_the_pack(self):
         # Control: the same token reads an ordinary staff resource, so the

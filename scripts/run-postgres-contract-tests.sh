@@ -60,6 +60,7 @@ PRR_CONTRACT_PYTHON="$(bash "$PRR_REPOSITORY_ROOT/scripts/prr-python.sh")"
 
 PYTHON_DOTENV_DISABLED=1 "$PRR_CONTRACT_PYTHON" manage.py test \
   apps.api.tests.test_identity_config_concurrency \
+  apps.api.tests.test_audit_stream_postgres \
   apps.api.tests.test_personal_api_tokens_concurrency \
   apps.api.tests.test_case_workspace_postgres \
   apps.api.tests.test_requests.RequestsOrderingTests \

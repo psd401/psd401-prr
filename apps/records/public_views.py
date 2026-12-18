@@ -34,6 +34,7 @@ from .public_tokens import (
 from .throttles import (
     PublicIntakeGlobalThrottle,
     PublicIntakePerIpThrottle,
+    PublicIntakePerNetworkThrottle,
     public_intake_client_ip,
 )
 from .upload_handlers import IntakeAttachmentLimitUploadHandler
@@ -55,7 +56,11 @@ class PublicIntakeView(GenericAPIView):
 
     authentication_classes = [PublicCsrfAuthentication]
     permission_classes = [AllowAny]
-    throttle_classes = [PublicIntakePerIpThrottle, PublicIntakeGlobalThrottle]
+    throttle_classes = [
+        PublicIntakePerIpThrottle,
+        PublicIntakePerNetworkThrottle,
+        PublicIntakeGlobalThrottle,
+    ]
     serializer_class = PublicIntakeSerializer
     parser_classes = [JSONParser, MultiPartParser, FormParser]
 
@@ -69,6 +74,22 @@ class PublicIntakeView(GenericAPIView):
                 IntakeAttachmentLimitUploadHandler(request),
             )
         return super().initialize_request(request, *args, **kwargs)
+
+    def throttled(self, request, wait):
+        # A refused requester still has a lawful way in: the intake mailbox
+        # opens a request exactly as the form does.
+        from rest_framework.exceptions import Throttled
+
+        from apps.configuration import runtime
+
+        mailbox = runtime.get("PRR_GMAIL_MAILBOX")
+        raise Throttled(
+            wait=wait,
+            detail=(
+                "Too many requests have come from your network. Please try "
+                f"again later, or email your request to {mailbox}."
+            ),
+        )
 
     def _reject(self, reason):
         logger.warning("Public intake rejected: %s", reason)

@@ -13,9 +13,9 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
 from django.utils import timezone
-from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
+from apps.api import service_tokens
 from apps.api.identity import apply_staff_roles
 from apps.api.models import StaffRole
 from apps.audit.models import AuditLog
@@ -259,7 +259,7 @@ class DecisionBatchApiTests(_Fixture):
         self.session = APIClient()
         self.session.force_login(self.reviewer)
         self.token = APIClient()
-        self.token.credentials(HTTP_AUTHORIZATION=f"Token {Token.objects.create(user=self.reviewer).key}")
+        self.token.credentials(HTTP_AUTHORIZATION=f"Token {service_tokens.issue(user=self.reviewer).plaintext}")
         self.body = {
             "kind": "review",
             "payload": {"record_item_ids": [str(i.pk) for i in self.items], "state": "non_responsive"},
@@ -310,7 +310,7 @@ class DecisionBatchApiTests(_Fixture):
 
     def test_an_officer_token_is_handed_off_on_every_endpoint_a_batch_replaces(self):
         officer = APIClient()
-        officer.credentials(HTTP_AUTHORIZATION=f"Token {Token.objects.create(user=self.officer).key}")
+        officer.credentials(HTTP_AUTHORIZATION=f"Token {service_tokens.issue(user=self.officer).plaintext}")
         number = self.request.number
         task = CollectionTask.objects.create(
             request=self.request, kind=CollectionTask.Kind.VAULT_MAIL, state=CollectionTask.State.COMPLETE,

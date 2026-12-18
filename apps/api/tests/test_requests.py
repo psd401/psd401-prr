@@ -10,8 +10,8 @@ from django.db import connection
 from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
-from rest_framework.authtoken.models import Token
 
+from apps.api import service_tokens
 from apps.api.identity import apply_staff_roles
 from apps.api.models import StaffRole
 from apps.api.resources.requests import CASE_ORDERINGS
@@ -1154,7 +1154,7 @@ class RequestsTransitionActionTests(StaffApiTestCase):
         )
         reason = "Requester did not clarify by the documented response deadline."
         apply_staff_roles(self.officer, {StaffRole.RECORDS_OFFICER})
-        token = Token.objects.create(user=self.officer)
+        token = service_tokens.issue(user=self.officer)
         self.client.logout()
 
         response = self.client.post(
@@ -1164,7 +1164,7 @@ class RequestsTransitionActionTests(StaffApiTestCase):
                 "note": reason,
             },
             content_type="application/json",
-            HTTP_AUTHORIZATION=f"Token {token.key}",
+            HTTP_AUTHORIZATION=f"Token {token.plaintext}",
         )
 
         self.assertEqual(response.status_code, 200)

@@ -636,3 +636,59 @@ source "$1"
 
         self.assertNotIn("apt-get install -y -qq shellcheck", workflow)
         self.assertIn("shellcheck --version", workflow)
+
+
+class BackupUploadPostQuantumTests(SimpleTestCase):
+    """The backup leaves the host over hybrid ML-KEM TLS when the CLI can.
+
+    S3 accepts X25519MLKEM768; the Linux AWS CLI offers it from 2.34.54
+    (bundled OpenSSL 3.5). An older CLI still uploads - a missed backup is
+    worse - but says so in the journal every run.
+    """
+
+    def _check(self, version_line):
+        script = Path(settings.BASE_DIR) / "infra" / "aws" / "run-app-backup.sh"
+        harness = (
+            f"aws() {{ printf '%s\\n' {version_line!r}; }}\n"
+            "eval \"$(sed -n '/^aws_cli_pq_tls_ready()/,/^}/p' \"$1\")\"\n"
+            "aws_cli_pq_tls_ready\n"
+        )
+        return subprocess.run(
+            ["/bin/bash", "-c", harness, "pq-test", str(script)],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+
+    def test_a_current_cli_is_accepted_silently(self):
+        for line in (
+            "aws-cli/2.34.54 Python/3.13.7 Linux/6.8.0 exe/x86_64.ubuntu.24",
+            "aws-cli/2.40.1 Python/3.13.7 Linux/6.8.0 exe/x86_64.ubuntu.24",
+            "aws-cli/3.0.0 Python/3.14.1 Linux/6.8.0",
+        ):
+            with self.subTest(line=line):
+                result = self._check(line)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stderr, "")
+
+    def test_an_older_cli_is_named_in_the_journal(self):
+        for line in (
+            "aws-cli/2.34.53 Python/3.13.7 Linux/6.8.0",
+            "aws-cli/2.17.0 Python/3.11.9 Linux/6.8.0",
+            "aws-cli/1.33.0 Python/3.12.3 Linux/6.8.0 botocore/1.34",
+            "",
+        ):
+            with self.subTest(line=line):
+                result = self._check(line)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("post-quantum", result.stderr)
+
+    def test_the_backup_runs_the_check_before_uploading(self):
+        text = (
+            Path(settings.BASE_DIR) / "infra" / "aws" / "run-app-backup.sh"
+        ).read_text(encoding="utf-8")
+        self.assertIn("aws_cli_pq_tls_ready || true", text)
+        self.assertLess(
+            text.index("aws_cli_pq_tls_ready || true"),
+            text.index("upload \"$audit_path\""),
+        )

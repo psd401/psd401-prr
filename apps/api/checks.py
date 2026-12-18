@@ -1,5 +1,7 @@
+import ssl
+
 from django.conf import settings
-from django.core.checks import Error, Tags, register
+from django.core.checks import Error, Tags, Warning, register
 
 INSECURE_SECRET_KEYS = {"", "dev-only", "change-me", "build-only"}
 
@@ -82,4 +84,36 @@ def production_security_checks(app_configs, **kwargs):
     # nobody able to sign in, and the break-glass-needs-the-admin-route rule
     # (api.E010) is a registry ``requires`` on the switch itself. The Alta
     # HTTPS rule (api.E016) is the stored setting's own pattern.
+    if not getattr(settings, "PRR_CONVERTER_SANDBOX_URL", ""):
+        errors.append(
+            Error(
+                "PRR_CONVERTER_SANDBOX_URL must name the converter sandbox in "
+                "production: untrusted files are never converted next to the "
+                "application's credentials.",
+                id="api.E020",
+            )
+        )
     return errors
+
+
+# OpenSSL 3.5 is the first release that offers the hybrid X25519MLKEM768 key
+# exchange by default, so the app's outbound TLS (Google, S3, Aware) is
+# post-quantum only on 3.5 or later. The image's Debian 13 base ships it; this
+# warns if a base-image change ever drops it.
+PQ_OPENSSL_MINIMUM = (3, 5)
+
+
+@register(Tags.security, deploy=True)
+def post_quantum_tls_checks(app_configs, **kwargs):
+    if settings.PRR_DEPLOYMENT_MODE != "production":
+        return []
+    if tuple(ssl.OPENSSL_VERSION_INFO[:2]) >= PQ_OPENSSL_MINIMUM:
+        return []
+    return [
+        Warning(
+            f"{ssl.OPENSSL_VERSION} cannot offer post-quantum (ML-KEM) key "
+            "exchange on outbound TLS; build on a base image with OpenSSL "
+            "3.5 or later.",
+            id="api.W021",
+        )
+    ]

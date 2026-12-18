@@ -46,6 +46,7 @@ interface DirectGrant {
 interface IntegrationAccount {
   username: string
   token_created_at: string | null
+  token_expires_at?: string | null
   scope_valid: boolean
 }
 
@@ -409,7 +410,11 @@ export function IdentitySettings() {
                           <p className="font-mono text-sm text-ink">{account.username}</p>
                           <p className="text-xs text-ink-muted">
                             {account.token_created_at
-                              ? `Token created ${formatMoment(account.token_created_at)}`
+                              ? `Token created ${formatMoment(account.token_created_at)}${
+                                  account.token_expires_at
+                                    ? `; stops working ${formatMoment(account.token_expires_at)} unless rotated`
+                                    : ''
+                                }`
                               : 'No token issued'}
                           </p>
                         </div>

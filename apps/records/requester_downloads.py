@@ -14,10 +14,13 @@ nothing a holder of the token could not already infer.
 from __future__ import annotations
 
 import logging
+import shutil
+import tempfile
 import uuid
 from decimal import Decimal
 
 from django.contrib.auth.hashers import check_password
+from django.core.cache import cache
 from django.db.models import F
 from django.http import FileResponse
 from django.shortcuts import render
@@ -47,6 +50,71 @@ logger = logging.getLogger(__name__)
 
 
 #: Why a token that resolves to a real installment still cannot be served.
+#: Free space that must remain on the scratch disk after a package is copied
+#: there for verification. The same disk holds the database.
+SCRATCH_RESERVE_BYTES = 2 * 1024**3
+#: How long an unreleased download slot survives a crashed process.
+DOWNLOAD_SLOT_TTL_SECONDS = 3600
+
+
+class _DownloadSlot:
+    """One of a link's few concurrent downloads (security audit M1)."""
+
+    def __init__(self, key):
+        self.key = key
+        self.released = False
+
+    @classmethod
+    def acquire(cls, installment):
+        key = f"records:installment-download-slots:{installment.pk}"
+        limit = runtime.get("PRR_INSTALLMENT_CONCURRENT_DOWNLOADS")
+        if cache.add(key, 1, timeout=DOWNLOAD_SLOT_TTL_SECONDS):
+            count = 1
+        else:
+            try:
+                count = cache.incr(key)
+            except ValueError:
+                cache.add(key, 1, timeout=DOWNLOAD_SLOT_TTL_SECONDS)
+                count = 1
+        slot = cls(key)
+        if count > limit:
+            slot.release()
+            return None
+        return slot
+
+    def release(self):
+        if self.released:
+            return
+        self.released = True
+        try:
+            if cache.decr(self.key) <= 0:
+                cache.delete(self.key)
+        except ValueError:
+            pass
+
+
+class _SlotReleasingFile:
+    """The verified spool, handing its download slot back when closed."""
+
+    def __init__(self, spool, slot):
+        self._spool = spool
+        self._slot = slot
+
+    def read(self, *args):
+        return self._spool.read(*args)
+
+    def close(self):
+        try:
+            self._spool.close()
+        finally:
+            self._slot.release()
+
+
+def _has_scratch_room(size):
+    free = shutil.disk_usage(tempfile.gettempdir()).free
+    return free >= int(size) + SCRATCH_RESERVE_BYTES
+
+
 UNAVAILABLE_REVOKED = "revoked"
 UNAVAILABLE_EXPIRED = "expired"
 
@@ -311,6 +379,25 @@ class InstallmentPackageView(APIView):
                     status=status.HTTP_403_FORBIDDEN,
                 )
 
+        slot = _DownloadSlot.acquire(installment)
+        if slot is None:
+            response = Response(
+                {
+                    "detail": (
+                        "This download is already in progress. Please wait "
+                        "for it to finish, then try again."
+                    )
+                },
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+            response["Retry-After"] = "60"
+            return response
+        if not _has_scratch_room(installment.package_size):
+            slot.release()
+            logger.error("Requester installment download refused: scratch disk low")
+            return self._blocked(
+                installment, client_ip, "insufficient_scratch_space"
+            )
         try:
             verified = load_verified_object(
                 installment.package_storage_key,
@@ -318,13 +405,16 @@ class InstallmentPackageView(APIView):
                 expected_sha256=installment.package_sha256,
             )
         except ObjectIntegrityError:
+            slot.release()
             logger.exception(
                 "Requester installment download failed integrity verification"
             )
             return self._blocked(installment, client_ip, "integrity_check_failed")
         except Exception:  # any storage fault fails closed
+            slot.release()
             logger.exception("Requester installment storage read failed")
             return self._blocked(installment, client_ip, "storage_unavailable")
+        verified = _SlotReleasingFile(verified, slot)
 
         downloaded_at = timezone.now()
         Installment.objects.filter(pk=installment.pk).update(
@@ -365,7 +455,9 @@ class InstallmentPackageView(APIView):
             sequence=installment.sequence,
             reason=reason,
         )
-        return Response(
+        response = Response(
             {"detail": "The download is temporarily unavailable."},
             status=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
+        response["Retry-After"] = "300"
+        return response

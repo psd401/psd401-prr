@@ -1587,14 +1587,17 @@ describe.each(environments)("psd401-prr-%s identity", (envName, config) => {
 describe.each(environments)("psd401-prr-%s backups", (envName, config) => {
   const template = templateFor(config);
 
-  test("snapshots this instance only, daily, for fourteen days", () => {
+  test("snapshots this instance only, daily for fourteen days and hourly for two", () => {
+    // The hourly schedule bounds database loss to an hour between the daily
+    // app backups; EBS snapshots are crash-consistent and PostgreSQL replays
+    // its WAL on start.
     template.hasResourceProperties("AWS::DLM::LifecyclePolicy", {
       State: "ENABLED",
       PolicyDetails: {
         ResourceTypes: ["INSTANCE"],
         TargetTags: [{ Key: "psd401-prr-backup", Value: envName }],
         Schedules: [
-          {
+          Match.objectLike({
             CopyTags: true,
             CreateRule: {
               Interval: 24,
@@ -1602,10 +1605,44 @@ describe.each(environments)("psd401-prr-%s backups", (envName, config) => {
               Times: ["09:00"],
             },
             RetainRule: { Count: 14 },
-          },
+          }),
+          Match.objectLike({
+            CopyTags: true,
+            CreateRule: { Interval: 1, IntervalUnit: "HOURS" },
+            RetainRule: { Count: 48 },
+          }),
         ],
       },
     });
+  });
+
+  test("locks every backup object against deletion for thirty days", () => {
+    template.hasResourceProperties("AWS::S3::Bucket", {
+      BucketName: `psd401-prr-backups-${envName}`,
+      ObjectLockEnabled: true,
+      ObjectLockConfiguration: {
+        ObjectLockEnabled: "Enabled",
+        Rule: { DefaultRetention: { Mode: "COMPLIANCE", Days: 30 } },
+      },
+    });
+  });
+
+  test("alarms when the audit stream falls an hour behind or stops reporting", () => {
+    template.hasResourceProperties("AWS::CloudWatch::Alarm", {
+      AlarmName: `psd401-prr-${envName}-audit-stream-behind`,
+      MetricName: "AuditStreamLagSeconds",
+      Namespace: "PSD401/PRR",
+      Threshold: 3600,
+      ComparisonOperator: "GreaterThanThreshold",
+      TreatMissingData: "breaching",
+      AlarmActions: Match.anyValue(),
+    });
+  });
+
+  test("installs and starts the 15-minute audit stream on every deploy", () => {
+    const text = JSON.stringify(template.toJSON());
+    expect(text).toContain("prr-run-audit-ship");
+    expect(text).toContain(`systemctl enable --now prr-audit-ship@${envName}.timer`);
   });
 
   test("alarms when the daily app backup fails or stops reporting", () => {
@@ -1647,7 +1684,7 @@ describe.each(environments)("psd401-prr-%s backups", (envName, config) => {
   });
 
   test("alarms when inbound Gmail polling fails or stops reporting", () => {
-    template.resourceCountIs("AWS::CloudWatch::Alarm", 3);
+    template.resourceCountIs("AWS::CloudWatch::Alarm", 4);
     template.hasResourceProperties("AWS::CloudWatch::Alarm", {
       AlarmName: `psd401-prr-${envName}-gmail-inbound-missing-or-failed`,
       ComparisonOperator: "LessThanThreshold",
@@ -1695,7 +1732,7 @@ describe.each(environments)("psd401-prr-%s backups", (envName, config) => {
     });
 
     const alarms = Object.values(template.findResources("AWS::CloudWatch::Alarm"));
-    expect(alarms).toHaveLength(3);
+    expect(alarms).toHaveLength(4);
     for (const alarm of alarms) {
       expect(alarm.Properties.AlarmActions).toEqual([{ Ref: topicId }]);
       expect(alarm.Properties.OKActions).toEqual([{ Ref: topicId }]);

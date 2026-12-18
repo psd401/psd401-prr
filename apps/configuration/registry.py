@@ -1186,11 +1186,25 @@ SETTINGS: tuple[SettingSpec, ...] = (
         type=values.RATE,
         default="500/day",
         category=CATEGORY_INTAKE,
-        label="Public form rate overall",
+        label="Public form surge alert",
         consequence=(
-            "The ceiling on public-form submissions from everyone combined. "
-            "It is the last brake before an automated flood; once it is hit, "
-            "real requesters are turned away too."
+            "How many public-form submissions from everyone combined, in "
+            "the period, before the records team is told a flood may be "
+            "under way. It never turns a requester away: a shared ceiling "
+            "let a few dozen addresses close the form for everyone."
+        ),
+    ),
+    SettingSpec(
+        key="PRR_PUBLIC_INTAKE_PER_NETWORK_RATE",
+        type=values.RATE,
+        default="30/hour",
+        category=CATEGORY_INTAKE,
+        label="Public form rate per network",
+        consequence=(
+            "How many requests one network (an IPv4 /24 or an IPv6 /48) may "
+            "submit through the public form. It stops one sender rotating "
+            "through neighbouring addresses; set it well above the per-address "
+            "rate so a shared office or library network is not refused."
         ),
     ),
     SettingSpec(
@@ -1819,6 +1833,47 @@ SETTINGS: tuple[SettingSpec, ...] = (
         ),
     ),
     SettingSpec(
+        key="PRR_STAFF_API_RATE",
+        type=values.RATE,
+        default="1200/min",
+        category=CATEGORY_ACCESS,
+        label="Staff API limit per person",
+        consequence=(
+            "How many staff API calls one signed-in person or one personal "
+            "token may make. The staff application stays far below it; a "
+            "burst past it is refused and the records team is alerted, which "
+            "stops stolen credentials from copying every record at once."
+        ),
+    ),
+    SettingSpec(
+        key="PRR_SERVICE_TOKEN_API_RATE",
+        type=values.RATE,
+        default="300/min",
+        category=CATEGORY_ACCESS,
+        label="Staff API limit per integration token",
+        consequence=(
+            "How many staff API calls one integration token, such as the "
+            "shared read-only MCP token, may make. Past it the token is "
+            "refused for the rest of the period and the records team is "
+            "alerted."
+        ),
+    ),
+    SettingSpec(
+        key="PRR_SERVICE_TOKEN_MAX_AGE_DAYS",
+        type=values.INTEGER,
+        default=365,
+        minimum=30,
+        maximum=730,
+        unit="days",
+        category=CATEGORY_ACCESS,
+        label="Integration token lifetime",
+        consequence=(
+            "How long an integration token (such as the read-only MCP token) "
+            "works after it was issued or rotated. After that it is refused "
+            "until someone rotates it in Settings."
+        ),
+    ),
+    SettingSpec(
         key="PRR_PERSONAL_TOKEN_MAX_LIFETIME_DAYS",
         type=values.INTEGER,
         default=90,
@@ -1873,6 +1928,21 @@ SETTINGS: tuple[SettingSpec, ...] = (
             "How often one address may fetch released installment files. "
             "Lowering it can stop a requester collecting a large production "
             "they are entitled to."
+        ),
+    ),
+    SettingSpec(
+        key="PRR_INSTALLMENT_CONCURRENT_DOWNLOADS",
+        type=values.INTEGER,
+        default=2,
+        minimum=1,
+        maximum=20,
+        category=CATEGORY_ACCESS,
+        label="Simultaneous downloads per link",
+        consequence=(
+            "How many copies of one installment may be downloading at once. "
+            "Each download is checked in full on the server's disk before it "
+            "is sent, and that disk also holds the database, so a link "
+            "fetched many times in parallel could otherwise fill it."
         ),
     ),
     SettingSpec(

@@ -1,0 +1,35 @@
+# ABOUTME: Ships new audit rows write-once to the backups bucket.
+# ABOUTME: The instance name selects the non-secret deployment environment.
+[Unit]
+Description=PSD401 PRR audit stream (%i)
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+SupplementaryGroups=docker
+WorkingDirectory=/srv/prr/app
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/aws-cli/current/bin:/snap/bin
+Environment=DOCKER_CONFIG=/tmp/prr-docker-config
+Environment=PRR_ENVIRONMENT=%i
+Environment=PRR_BACKUP_STATE_DIR=/srv/prr/backups
+ExecStart=/usr/local/sbin/prr-run-audit-ship
+TimeoutStartSec=10min
+SuccessExitStatus=75
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadOnlyPaths=/srv/prr/app
+ReadWritePaths=/srv/prr/backups /var/run/docker.sock

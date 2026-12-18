@@ -8,8 +8,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.test import TestCase, override_settings
 from django.utils import timezone
-from rest_framework.authtoken.models import Token
 
+from apps.api import service_tokens
 from apps.api.identity import apply_staff_roles
 from apps.api.models import StaffRole
 from apps.audit.models import AuditLog
@@ -938,7 +938,7 @@ class InboundCorrespondenceReceiptApiTests(TestCase):
     )
     def test_match_is_human_only_for_officer_tokens(self, match):
         receipt = self.make_receipt()
-        token = Token.objects.create(user=self.officer)
+        token = service_tokens.issue(user=self.officer)
         reason = "The message headers and case history confirm this request."
 
         response = self.client.post(
@@ -949,7 +949,7 @@ class InboundCorrespondenceReceiptApiTests(TestCase):
                 "expected_version": receipt.version,
             },
             content_type="application/json",
-            HTTP_AUTHORIZATION=f"Token {token.key}",
+            HTTP_AUTHORIZATION=f"Token {token.plaintext}",
         )
 
         self.assertEqual(response.status_code, 403)
@@ -969,11 +969,11 @@ class InboundCorrespondenceReceiptApiTests(TestCase):
         agent.user_permissions.add(
             Permission.objects.get(codename="read_staff_api")
         )
-        token = Token.objects.create(user=agent)
+        token = service_tokens.issue(user=agent)
 
         response = self.client.get(
             f"/api/staff/inbound-correspondence-receipts/{receipt.id}/",
-            HTTP_AUTHORIZATION=f"Token {token.key}",
+            HTTP_AUTHORIZATION=f"Token {token.plaintext}",
         )
 
         self.assertEqual(response.status_code, 403)
