@@ -99,10 +99,34 @@ updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
 
-  # Google identity federation is the one Terraform-managed surface; AWS is
-  # CDK only (AGENTS.md).
+  # Terraform: the Google identity foundation, and production's AWS (adopted
+  # from CDK) with the module it calls.
   - package-ecosystem: "terraform"
     directory: "/infra/terraform/google-identity"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 3
+    groups:
+      terraform-providers:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "terraform"
+    directory: "/infra/terraform/envs/prod"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 3
+    groups:
+      terraform-providers:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "terraform"
+    directory: "/infra/terraform/modules/prr-host"
     schedule:
       interval: "weekly"
       day: "monday"

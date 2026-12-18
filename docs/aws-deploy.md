@@ -371,6 +371,40 @@ stack, or dropping a resource from it, then ends only CloudFormation's
 management of it. The change set for that deploy must show policy changes
 only; any other change means the deploy is not the retain step.
 
+`infra/terraform/envs/prod` adopts every resource with `import` blocks
+(`imports.tf`); the resources themselves are in `infra/terraform/modules/prr-host`.
+`.github/workflows/terraform-prod.yml` plans each PR as psd-aws-infra's
+read-only plan role and, on the merge, applies the saved plan as the deploy
+role in the `prod` environment. Two things are left to be deleted by hand,
+not imported: the secret's first name `psd401-prr/prod/runtime`, and the DLM
+snapshot policy with its role (an app repo writes no DLM; `psd:backup`
+replaces it).
+
+The cutover, in order. Each step is a person's; nothing here runs from a
+laptop except the AWS account admin's console or CLI steps.
+
+1. **Break-glass window (the CIO):** deploy the merged retain, profile and
+   secret changes with CDK, run the secret copy (Runtime secret, step 5), then
+   deploy the switch to `psd401-prr-prod-runtime`.
+2. **psd-aws-infra:** merge and apply the `psd401-prr` app-bootstrap entry.
+3. **AWS account admin:** attach `psd-boundary-instance-psd401-prr` to
+   `psd401-prr-prod-runtime` (psd-aws-infra `RUNBOOK.md` §5 step 5), and set
+   `psd:repo = psd401-prr` and `psd:managed-by = terraform` on every resource
+   the stack built, the root volume and network interface included. The key
+   pair and instance profile get all six `psd:*` tags; the key pair's old
+   `Application`, `Environment` and `ManagedBy` tags go. The deploy role
+   can't change `psd:repo` itself.
+4. **AWS account admin:** list the stack's resources
+   (`aws cloudformation describe-stack-resources --stack-name psd401-prr-prod`)
+   and give the four `PENDING` values in `psd.auto.tfvars` to the import PR.
+5. **The CIO:** set `AWS_PLAN_ROLE_ARN` (repository variable) and
+   `AWS_APPLY_ROLE_ARN_PROD` (on the `prod` environment, required reviewer,
+   `main` only).
+6. **AWS account admin:** turn off the stack's termination protection and
+   delete it. Every resource stays.
+7. **The import PR:** its plan must show the imports and no other change.
+   Merge it, and approve the apply.
+
 ## Post-deploy housekeeping
 
 The 48 GB root volume has filled before, so the deployment ends by reclaiming

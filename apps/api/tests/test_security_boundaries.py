@@ -677,6 +677,8 @@ class DependencySecurityAutomationTests(SimpleTestCase):
                 ("npm", "/frontend"),
                 ("bun", "/infra/cdk"),
                 ("terraform", "/infra/terraform/google-identity"),
+                ("terraform", "/infra/terraform/envs/prod"),
+                ("terraform", "/infra/terraform/modules/prr-host"),
                 ("docker", "/"),
                 ("docker-compose", "/"),
             },

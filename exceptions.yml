@@ -1,0 +1,61 @@
+---
+# Exceptions to psd-dev-standards for this repository (standard 08,
+# "Exceptions file"). Each entry says why, who approved it and when it
+# expires. Until this repository calls reusable-iac-checks.yml, the PR
+# reviewer checks these, not CI.
+exceptions:
+  - id: prr-host-public-ip
+    standard: "08-iac.md#ec2-hosts"
+    rule: "No public IP unless exceptions.yml says why; 80 and 443 open to the internet only on a public web front end"
+    reason: >-
+      The host is PRR's public web front end. Its Elastic IP serves the
+      public records request form and the staff app on 443, and 80 only
+      answers ACME HTTP-01 and redirects to 443. No load balancer sits in
+      front (the CIO chose not to add CloudFront and WAF yet, 2026-12-18).
+      Nothing else is open; access is Session Manager only.
+    scope: "infra/terraform/modules/prr-host/host.tf#aws_instance.host,infra/terraform/modules/prr-host/host.tf#aws_vpc_security_group_ingress_rule.http,infra/terraform/modules/prr-host/host.tf#aws_vpc_security_group_ingress_rule.https"
+    approved_by: "CIO"
+    status: pending-review
+    expires: "2027-06-30"
+
+  - id: prr-buckets-as-built
+    standard: "08-iac.md#platform-aws-terraform"
+    rule: "Checkov CKV_AWS_144, CKV_AWS_145, CKV2_AWS_61, CKV2_AWS_62, CKV_AWS_18 on the three buckets"
+    reason: >-
+      The buckets are adopted exactly as CDK built them, so the import plan
+      shows no change. SSE-S3 rather than the app's KMS key, no second-Region
+      copy, no S3 lifecycle (records follow the records schedule; backups
+      expire under 30-day Object Lock), no event notifications (nothing
+      consumes them), and the access-log bucket doesn't log to itself.
+      Each is a change of its own after the import, not part of it.
+    scope: "infra/terraform/modules/prr-host/storage.tf#aws_s3_bucket.this"
+    approved_by: "CIO"
+    status: pending-review
+    expires: "2027-06-30"
+
+  - id: runtime-secret-not-rotated
+    standard: "08-iac.md#platform-aws-terraform"
+    rule: "Checkov CKV2_AWS_57 and CKV_AWS_149 on the runtime secret"
+    reason: >-
+      The value is the settings-store encryption key as well as the Django
+      signing key. Rotation would strand every encrypted district setting, so
+      it is copied from the live host and never rotated. AWS-managed
+      encryption: one named role reads it, and a customer-managed key adds a
+      recovery dependency around the one value the host can't be rebuilt
+      without.
+    scope: "infra/terraform/modules/prr-host/secrets.tf#aws_secretsmanager_secret.runtime"
+    approved_by: "CIO"
+    status: pending-review
+    expires: "2027-06-30"
+
+  - id: prr-alarm-topic
+    standard: "08-iac.md#tags-lambda-to-aurora-district-defaults"
+    rule: "Alarm channel: the account's shared alerts topic; Checkov CKV_AWS_26"
+    reason: >-
+      PRR's own alarm topic, adopted as built. Its notifications carry no
+      record data. Pointing the alarms at the shared alerts topic, and
+      deleting this one, is a change after the import.
+    scope: "infra/terraform/modules/prr-host/alarms.tf#aws_sns_topic.alarms"
+    approved_by: "CIO"
+    status: pending-review
+    expires: "2027-06-30"
