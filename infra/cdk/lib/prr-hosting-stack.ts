@@ -1061,6 +1061,14 @@ export class PrrHostingStack extends cdk.Stack {
       'python3 - "$release/.env.app" <<\'PY\'',
       ...directDeploymentRuntimeFilePython,
       "PY",
+      // The application containers run as the image's unprivileged user
+      // (10001, docker-compose.deploy.yml) and read the keyless Google
+      // configuration mounted from here. Hand the directory to that user,
+      // read-only, and to nobody else. Root still reads it, so a rollback to
+      // a release whose containers ran as root keeps working.
+      "mkdir -p /srv/prr/secrets",
+      "chown -R 10001:10001 /srv/prr/secrets",
+      "chmod -R u=rX,go= /srv/prr/secrets",
       'docker build --quiet --build-arg "PRR_RELEASE_SHA=$version" --tag "$image" "$release"',
       'replacement_image_id="$(docker image inspect --format \'{{.Id}}\' "$image")"',
       'test -n "$replacement_image_id"',
@@ -1226,6 +1234,12 @@ export class PrrHostingStack extends cdk.Stack {
       // signatures, and web is not replaced until the scanner is healthy.
       "compose_runtime up -d --no-deps clamav",
       'await_container_health "$gmail_inbound_mode" clamav healthy replacement_scanner_unavailable',
+      // The converter sandbox (apps/records/converter_sandbox.py) must be up
+      // before the replacement worker sends it a file. Compose recreates it
+      // when its image or configuration changed; a sandbox that never turns
+      // healthy fails the deploy and rolls back.
+      "compose_runtime up -d --no-deps converter",
+      'await_container_health "$gmail_inbound_mode" converter healthy replacement_converter_unavailable',
       "compose_runtime up -d --no-deps --force-recreate web",
       'web_id="$(compose_runtime ps -q web)"',
       'test -n "$web_id"',

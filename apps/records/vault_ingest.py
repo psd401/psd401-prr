@@ -7,6 +7,7 @@ import html
 import io
 import mailbox
 import re
+import subprocess
 import tempfile
 import textwrap
 import uuid
@@ -24,6 +25,7 @@ from apps import secure_files
 from apps.audit.models import audit
 from apps.configuration import runtime
 
+from . import converter_sandbox
 from .email_metadata import parse_delivered_to, parse_email_metadata
 from .models import (
     CollectionTask,
@@ -86,6 +88,14 @@ class VaultIngestError(RuntimeError):
 
 class VaultIngestPermanentError(VaultIngestError):
     pass
+
+
+class VaultOcrError(VaultIngestError):
+    """OCR of a rendered message did not finish."""
+
+
+#: Wall clock for one OCR pass over a rendered message.
+OCR_TIMEOUT_SECONDS = 300
 
 
 class _BoundedWriter:
@@ -535,25 +545,43 @@ def _render_text_pdf(text: str) -> bytes:
 
 
 def _ocr_pdf(pdf_bytes: bytes) -> bytes:
-    import ocrmypdf
+    """Add a text layer with OCRmyPDF, in the converter sandbox.
 
-    with (
-        tempfile.NamedTemporaryFile(suffix=".pdf") as input_pdf,
-        tempfile.NamedTemporaryFile(suffix=".pdf") as output_pdf,
-    ):
-            input_pdf.write(pdf_bytes)
-            input_pdf.flush()
-            ocrmypdf.ocr(
-                input_pdf.name,
-                output_pdf.name,
-                skip_text=True,
-                output_type="pdf",
-                optimize=1,
-                progress_bar=False,
-                jobs=1,
-            )
-            output_pdf.seek(0)
-            return output_pdf.read()
+    OCRmyPDF drives Ghostscript and Tesseract, so it runs where a hostile
+    page reaches no credential (``converter_sandbox``).
+    """
+    try:
+        completed = converter_sandbox.run_tool(
+            "ocrmypdf",
+            [
+                "--skip-text",
+                "--output-type", "pdf",
+                "--optimize", "1",
+                "--jobs", "1",
+                "--quiet",
+                "{workspace}/input.pdf",
+                "{workspace}/output.pdf",
+            ],
+            inputs={"input.pdf": pdf_bytes},
+            outputs=["output.pdf"],
+            timeout=OCR_TIMEOUT_SECONDS,
+        )
+    except (
+        FileNotFoundError,
+        subprocess.TimeoutExpired,
+        converter_sandbox.SandboxError,
+    ) as exc:
+        raise VaultOcrError(
+            "ocr_unavailable",
+            "The OCR step could not run; the message will be retried.",
+        ) from exc
+    produced = completed.outputs.get("output.pdf")
+    if completed.returncode != 0 or produced is None:
+        raise VaultOcrError(
+            "ocr_failed",
+            "OCR could not process the rendered message.",
+        )
+    return produced
 
 
 def convert_message_to_searchable_pdf(raw_message: bytes) -> ConvertedVaultRecord:

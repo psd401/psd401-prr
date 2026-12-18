@@ -31,6 +31,20 @@ x-google-identity: &google-identity
   # federation file read-only. It contains no service-account private key.
   GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/prr-google-runtime-credential.json
 
+# Where the converter sandbox listens. Every Django process gets it: workers
+# send untrusted files there, and `manage.py check --deploy` refuses to start
+# production without it (api.E020).
+x-converter-sandbox: &converter-sandbox
+  PRR_CONVERTER_SANDBOX_URL: http://converter:8100
+
+# The application processes run as the image's unprivileged `prr` user with
+# every capability dropped. The deployment hands /srv/prr/secrets to that
+# user before anything starts (infra/cdk/lib/prr-hosting-stack.ts).
+x-unprivileged: &unprivileged
+  user: "10001:10001"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
 services:
   # db/redis publish NO host ports here on purpose: this stack is
   # network-facing, and publishing them would hand anyone on the network the
@@ -115,10 +129,11 @@ services:
   # dependency that store needs before the schema may be touched.
   migrate:
     image: "${PRR_RELEASE_IMAGE:?Set PRR_RELEASE_IMAGE to the exact reviewed release tag}"
+    <<: *unprivileged
     command: ["true"]
     env_file: .env.app
     environment:
-      <<: *google-identity
+      <<: [*google-identity, *converter-sandbox]
       PRR_DEPLOYMENT_MODE: "production"
       DJANGO_DEBUG: "false"
       RUN_MIGRATIONS: "${PRR_RUN_MIGRATIONS:-false}"
@@ -136,11 +151,13 @@ services:
 
   web:
     image: "${PRR_RELEASE_IMAGE:?Set PRR_RELEASE_IMAGE to the exact reviewed release tag}"
+    <<: *unprivileged
+    networks: [default, converter]
     # Includes the complete PRR_GMAIL_* set and bare ADC path. Store overlays
     # mount the corresponding keyless external-account file read-only.
     env_file: .env.app
     environment:
-      <<: *google-identity
+      <<: [*google-identity, *converter-sandbox]
       PRR_DEPLOYMENT_MODE: "production"
       DJANGO_DEBUG: "false"
       DATABASE_URL: "postgres://${POSTGRES_APP_USER:-prr_app}:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@db:5432/prr"
@@ -167,11 +184,13 @@ services:
 
   worker:
     image: "${PRR_RELEASE_IMAGE:?Set PRR_RELEASE_IMAGE to the exact reviewed release tag}"
+    <<: *unprivileged
+    networks: [default, converter]
     command: celery -A config worker -l info
     # Keep transport switches identical across every long-running process.
     env_file: .env.app
     environment:
-      <<: *google-identity
+      <<: [*google-identity, *converter-sandbox]
       PRR_DEPLOYMENT_MODE: "production"
       DJANGO_DEBUG: "false"
       DATABASE_URL: "postgres://${POSTGRES_APP_USER:-prr_app}:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@db:5432/prr"
@@ -183,6 +202,8 @@ services:
 
   beat:
     image: "${PRR_RELEASE_IMAGE:?Set PRR_RELEASE_IMAGE to the exact reviewed release tag}"
+    <<: *unprivileged
+    networks: [default, converter]
     command: celery -A config beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
     # Application-managed switches (Gmail, correspondence, staff alerts, the
     # safety net, advisory AI) live in the in-app settings store, changed by an
@@ -190,7 +211,7 @@ services:
     # defaults for the settings that remain in .env.app.
     env_file: .env.app
     environment:
-      <<: *google-identity
+      <<: [*google-identity, *converter-sandbox]
       PRR_DEPLOYMENT_MODE: "production"
       DJANGO_DEBUG: "false"
       DATABASE_URL: "postgres://${POSTGRES_APP_USER:-prr_app}:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@db:5432/prr"
@@ -198,6 +219,44 @@ services:
       web:
         condition: service_healthy
 
+  # The converter sandbox (apps/records/converter_sandbox.py). LibreOffice,
+  # ffmpeg, Ghostscript, and Tesseract parse untrusted files here, never in
+  # the application containers. It joins only the internal `converter`
+  # network, which has no gateway: no internet, no instance metadata service,
+  # so no AWS role and no Google identity. No env file, no secrets mount, no
+  # credential in its environment, a read-only root filesystem, no
+  # capabilities, its own unprivileged user, and bounded memory and processes.
+  converter:
+    image: "${PRR_RELEASE_IMAGE:?Set PRR_RELEASE_IMAGE to the exact reviewed release tag}"
+    entrypoint: ["python", "/app/docker/converter/server.py"]
+    user: "10002:10002"
+    environment:
+      CONVERTER_PORT: "8100"
+      CONVERTER_WORK_ROOT: /work
+      CONVERTER_MAX_JOBS: "2"
+    networks: [converter]
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    volumes:
+      - converterwork:/work
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 3g
+    pids_limit: 256
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+networks:
+  default: {}
+  converter:
+    internal: true
+
 volumes:
   pgdata:
   clamavdata:
+  converterwork:

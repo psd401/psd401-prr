@@ -82,4 +82,13 @@ def production_security_checks(app_configs, **kwargs):
     # nobody able to sign in, and the break-glass-needs-the-admin-route rule
     # (api.E010) is a registry ``requires`` on the switch itself. The Alta
     # HTTPS rule (api.E016) is the stored setting's own pattern.
+    if not getattr(settings, "PRR_CONVERTER_SANDBOX_URL", ""):
+        errors.append(
+            Error(
+                "PRR_CONVERTER_SANDBOX_URL must name the converter sandbox in "
+                "production: untrusted files are never converted next to the "
+                "application's credentials.",
+                id="api.E020",
+            )
+        )
     return errors

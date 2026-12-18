@@ -30,12 +30,12 @@ from __future__ import annotations
 import hashlib
 import io
 import subprocess
-import tempfile
 from pathlib import Path
 
 from apps.audit.models import audit
 from apps.configuration import runtime
 
+from . import converter_sandbox
 from .handling import CONVERT, MEDIA, OPAQUE, PREVIEW, handling_for_item
 from .models import RecordItem
 from .storage import (
@@ -174,55 +174,57 @@ def _outlook_message_to_pdf(payload: bytes) -> bytes:
 
 
 def _office_to_pdf(payload: bytes, item) -> bytes:
-    """Convert through headless LibreOffice in a throwaway profile.
+    """Convert through headless LibreOffice in the converter sandbox.
 
-    Runs with its own HOME so concurrent conversions cannot collide in a
-    shared user profile, and under a wall clock because a malformed document
-    can otherwise hang the converter indefinitely.
+    The sandbox gives each job its own workspace and ``HOME``, so concurrent
+    conversions cannot collide in a shared user profile, and runs it under a
+    wall clock because a malformed document can otherwise hang the converter
+    indefinitely. A document is hostile input; LibreOffice never sees it
+    where a credential could be reached (``converter_sandbox``).
     """
-    binary = runtime.get("PRR_OFFICE_CONVERTER_BINARY")
     suffix = _suffix(item)
-    with tempfile.TemporaryDirectory() as workspace:
-        root = Path(workspace)
-        source = root / f"input{suffix}"
-        source.write_bytes(payload)
-        profile = root / "profile"
-        profile.mkdir()
-        try:
-            completed = subprocess.run(
-                [
-                    binary,
-                    "--headless",
-                    "--norestore",
-                    "--nolockcheck",
-                    f"-env:UserInstallation=file://{profile}",
-                    "--convert-to", "pdf",
-                    "--outdir", str(root),
-                    str(source),
-                ],
-                capture_output=True,
-                timeout=runtime.get("PRR_OFFICE_CONVERTER_TIMEOUT_SECONDS"),
-                env={"HOME": str(profile), "PATH": "/usr/bin:/bin"},
-                check=False,
-            )
-        except FileNotFoundError as exc:
-            raise DerivativeError(
-                "No office document converter is installed in this "
-                "environment, so this record cannot be rendered for review.",
-                permanent=False,
-            ) from exc
-        except subprocess.TimeoutExpired as exc:
-            raise DerivativeError(
-                "The office document converter timed out on this record.",
-                permanent=False,
-            ) from exc
-        produced = root / "input.pdf"
-        if completed.returncode != 0 or not produced.is_file():
-            detail = (completed.stderr or b"").decode("utf-8", "replace").strip()
-            raise DerivativeError(
-                f"The office document converter could not read this file. {detail}"[:400]
-            )
-        return produced.read_bytes()
+    source = f"input{suffix}"
+    try:
+        completed = converter_sandbox.run_tool(
+            "soffice",
+            [
+                "--headless",
+                "--norestore",
+                "--nolockcheck",
+                "-env:UserInstallation=file://{workspace}/profile",
+                "--convert-to", "pdf",
+                "--outdir", "{workspace}",
+                "{workspace}/" + source,
+            ],
+            inputs={source: payload},
+            outputs=["input.pdf"],
+            timeout=runtime.get("PRR_OFFICE_CONVERTER_TIMEOUT_SECONDS"),
+            local_binary=runtime.get("PRR_OFFICE_CONVERTER_BINARY"),
+        )
+    except FileNotFoundError as exc:
+        raise DerivativeError(
+            "No office document converter is installed in this "
+            "environment, so this record cannot be rendered for review.",
+            permanent=False,
+        ) from exc
+    except subprocess.TimeoutExpired as exc:
+        raise DerivativeError(
+            "The office document converter timed out on this record.",
+            permanent=False,
+        ) from exc
+    except converter_sandbox.SandboxError as exc:
+        raise DerivativeError(
+            "The document converter sandbox is unavailable; this record "
+            "will be retried.",
+            permanent=False,
+        ) from exc
+    produced = completed.outputs.get("input.pdf")
+    if completed.returncode != 0 or produced is None:
+        detail = (completed.stderr or b"").decode("utf-8", "replace").strip()
+        raise DerivativeError(
+            f"The office document converter could not read this file. {detail}"[:400]
+        )
+    return produced
 
 
 def _converter_for(item):
