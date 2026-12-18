@@ -133,14 +133,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        # GitHub refuses a comment body over 65,536 characters, so the whole
+        # body is held under 64,000 bytes: the change list first (cut only if
+        # it alone is too long), then as much of the plan text as fits. The
+        # job summary and the Plan step log have the whole plan.
         run: |
           {
             printf '### Terraform plan, prod (`%s`)\n\n' "$HEAD_SHA"
-            cat "$RUNNER_TEMP/changes.md"
-            printf '\n\n<details><summary>Full plan (truncated at 60000 bytes when longer)</summary>\n\n```\n'
-            head -c 60000 "$RUNNER_TEMP/plan.txt"
-            printf '\n```\n\n</details>\n'
+            head -c 50000 "$RUNNER_TEMP/changes.md"
           } > "$RUNNER_TEMP/comment.md"
+          budget=$((64000 - $(wc -c < "$RUNNER_TEMP/comment.md") - 300))
+          plan_size=$(wc -c < "$RUNNER_TEMP/plan.txt")
+          {
+            if [ "$plan_size" -gt "$budget" ]; then
+              printf '\n\n<details><summary>Full plan, truncated at %s of %s bytes (the whole plan is in the run summary)</summary>\n\n```\n' "$budget" "$plan_size"
+            else
+              printf '\n\n<details><summary>Full plan</summary>\n\n```\n'
+            fi
+            head -c "$budget" "$RUNNER_TEMP/plan.txt"
+            printf '\n```\n\n</details>\n'
+          } >> "$RUNNER_TEMP/comment.md"
           gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null
 
       # The binary plan holds every resolved value in plain text, and anyone

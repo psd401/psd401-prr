@@ -200,6 +200,10 @@ class IacGateWiringTests(SimpleTestCase):
             run = _step(plan, name)["run"]
             self.assertIn("changes.md", run)
             self.assertIn("truncated", run)
+        # GitHub refuses a comment over 65,536 characters: the whole body is
+        # held under it, not only the plan text.
+        post = _step(plan, "Post the plan on the pull request")["run"]
+        self.assertIn("budget=$((64000 -", post)
 
     def test_the_python_setup_action_can_skip_the_project_environment(self):
         """The two Checkov lanes need uv, not the application's dependencies."""
