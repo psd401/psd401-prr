@@ -381,10 +381,18 @@ deploy is not the retain step; stop.
 (`imports.tf`); the resources themselves are in `infra/terraform/modules/prr-host`.
 `.github/workflows/terraform-prod.yml` plans each PR as psd-aws-infra's
 read-only plan role and, on the merge, applies the saved plan as the deploy
-role in the `prod` environment. Two things are left to be deleted by hand,
-not imported: the secret's first name `psd401-prr/prod/runtime`, and the DLM
-snapshot policy with its role (an app repo writes no DLM; `psd:backup`
-replaces it).
+role in the `prod` environment. Four things are left out of the import:
+
+- the secret's first name `psd401-prr/prod/runtime`, deleted by hand;
+- the DLM snapshot policy with its role (an app repo writes no DLM;
+  `psd:backup` replaces it), deleted by hand;
+- the release association `psd401-prr-prod-application`. The host pulls each
+  release itself (CIO, 2026-12-18), so the deploy role has no Systems Manager
+  rights: an association targeted by tag could run as root on any managed
+  instance. An AWS account admin deletes it once the stack is gone;
+- the email diagnostics document `psd401-prr-prod-email-diagnostics`, for the
+  same reason. It stays as CDK built it until the host carries the
+  diagnostic itself, then an AWS account admin deletes it.
 
 The cutover, in order. Each step is a person's; nothing here runs from a
 laptop except the AWS account admin's console or CLI steps.
@@ -411,7 +419,9 @@ laptop except the AWS account admin's console or CLI steps.
    key in the `prod` environment secret `PSD_PLAN_KEY`. Without them the
    merge's plan can't be sealed and nothing applies.
 6. **AWS account admin:** turn off the stack's termination protection and
-   delete it. Every resource stays.
+   delete it. Every resource stays. Then delete the release association
+   `psd401-prr-prod-application`, so nothing the deploy role can't see can
+   change the host.
 7. **The import PR:** its plan must show the imports and no other change.
    Merge it. The merge's plan run shows its plan in the run summary before
    the `prod` approval is asked for; approve only if that plan, too, is the

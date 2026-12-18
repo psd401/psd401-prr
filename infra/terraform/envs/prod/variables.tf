@@ -83,11 +83,6 @@ variable "instance_id" {
   type        = string
 }
 
-variable "application_association_id" {
-  description = "ID of the release association CloudFormation created, for its import."
-  type        = string
-}
-
 variable "alarm_subscription_arn" {
   description = "ARN of the alarm topic's email subscription, for its import."
   type        = string

@@ -94,9 +94,13 @@ data "aws_iam_policy_document" "runtime" {
     ]
     resources = ["*"]
   }
+  # The CDK-built email diagnostics document, which stays outside
+  # Terraform: the deploy role has no Systems Manager rights (the host
+  # pulls its releases, CIO 2026-12-18). The statement goes with the
+  # document.
   statement {
     actions   = ["ssm:DescribeDocument", "ssm:GetDocument"]
-    resources = [aws_ssm_document.email_diagnostics.arn]
+    resources = ["arn:aws:ssm:us-west-2:${var.account_id}:document/${var.repo}-${var.environment}-email-diagnostics"]
   }
   statement {
     actions   = ["sts:GetCallerIdentity"]

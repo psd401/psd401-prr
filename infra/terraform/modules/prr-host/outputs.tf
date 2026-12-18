@@ -53,11 +53,6 @@ output "bucket_names" {
   value       = local.buckets
 }
 
-output "email_diagnostics_document_name" {
-  description = "Read-only email diagnostics command (docs/gmail-transport.md)."
-  value       = aws_ssm_document.email_diagnostics.name
-}
-
 output "advisory_profile_names" {
   description = "Application inference profile name for each advisory model."
   value       = local.advisory_profile_names

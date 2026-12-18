@@ -33,7 +33,3 @@ output "bedrock_profile_arns" {
   value       = module.prr.bedrock_profile_arns
 }
 
-output "email_diagnostics_document_name" {
-  description = "Read-only email diagnostics command."
-  value       = module.prr.email_diagnostics_document_name
-}
