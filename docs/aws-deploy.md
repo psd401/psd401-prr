@@ -403,11 +403,17 @@ laptop except the AWS account admin's console or CLI steps.
    gave the import IDs in `psd.auto.tfvars` that no lookup can find.
 5. **The CIO:** set `AWS_PLAN_ROLE_ARN` (repository variable) and
    `AWS_APPLY_ROLE_ARN_PROD` (on the `prod` environment, required reviewer,
-   `main` only).
+   `main` only). Make the `prod` environment's age key pair (PSD401/.github
+   `templates/terraform-app/README.md`, "Plan encryption keys"): the public
+   key goes in the repository variable `PSD_PLAN_RECIPIENT_PROD`, the secret
+   key in the `prod` environment secret `PSD_PLAN_KEY`. Without them the
+   merge's plan can't be sealed and nothing applies.
 6. **AWS account admin:** turn off the stack's termination protection and
    delete it. Every resource stays.
 7. **The import PR:** its plan must show the imports and no other change.
-   Merge it, and approve the apply.
+   Merge it. The merge's plan run shows its plan in the run summary before
+   the `prod` approval is asked for; approve only if that plan, too, is the
+   imports and nothing else. The apply applies exactly that plan.
 
 ## Post-deploy housekeeping
 
