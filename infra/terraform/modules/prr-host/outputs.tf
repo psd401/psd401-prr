@@ -57,3 +57,8 @@ output "advisory_profile_names" {
   description = "Application inference profile name for each advisory model."
   value       = local.advisory_profile_names
 }
+
+output "releases_bucket_name" {
+  description = "Where CI uploads each release zip."
+  value       = aws_s3_bucket.releases.bucket
+}

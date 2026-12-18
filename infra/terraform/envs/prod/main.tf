@@ -18,4 +18,7 @@ module "prr" {
   legacy_runtime_secret_arn = var.legacy_runtime_secret_arn
   instance_profile_name     = var.instance_profile_name
   host_ami                  = var.host_ami
+  release_id                = var.release_id
+  release_archive           = var.release_archive
+  release_request           = var.release_request
 }

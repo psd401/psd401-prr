@@ -13,6 +13,9 @@
 #   opens the sealed plan with the environment secret PSD_PLAN_KEY and applies
 #   exactly that plan as the deploy role (AWS_APPLY_ROLE_ARN_PROD). It never
 #   plans again (standards/08, "Saved-plan handoff" and "Plan encryption").
+#   That apply is also the release: it uploads the merged commit (git
+#   archive) and the host builds, backs up, migrates and swaps containers,
+#   rolling back on failure (docs/aws-deploy.md).
 # - Both roles are psd-aws-infra's (modules/app-bootstrap), never this
 #   repository's. Until the variables exist, both jobs stop at credentials and
 #   change nothing.
@@ -25,12 +28,10 @@ on:
       - "infra/terraform/envs/prod/**"
       - "infra/terraform/modules/**"
       - ".github/workflows/terraform-prod.yml"
+  # Every merge is a release: the apply uploads the merged commit and the
+  # host deploys it.
   push:
     branches: [main]
-    paths:
-      - "infra/terraform/envs/prod/**"
-      - "infra/terraform/modules/**"
-      - ".github/workflows/terraform-prod.yml"
 
 permissions:
   contents: read
@@ -58,6 +59,7 @@ jobs:
       pull-requests: write
     outputs:
       changes: ${{ steps.plan.outputs.changes }}
+      release_request: ${{ steps.release.outputs.request }}
     defaults:
       run:
         working-directory: infra/terraform/envs/prod
@@ -72,6 +74,23 @@ jobs:
         with:
           terraform_version: "1.16.5"
           terraform_wrapper: false
+
+      # standard 08 CI order: build artifacts, then plan. The release is the
+      # commit's tracked files, without the infrastructure code the host
+      # never uses (infra/aws stays: the host installs its units from it).
+      # Each run is one release request: the host deploys a request once, and
+      # a re-run of this workflow is a new request.
+      - name: Build the release archive
+        id: release
+        working-directory: ${{ github.workspace }}
+        run: |
+          git archive --format=zip -o "$RUNNER_TEMP/release.zip" HEAD -- . ':(exclude)infra/cdk' ':(exclude)infra/terraform'
+          {
+            echo "TF_VAR_release_id=$(git rev-parse HEAD)"
+            echo "TF_VAR_release_archive=$RUNNER_TEMP/release.zip"
+            echo "TF_VAR_release_request=${{ github.run_id }}-${{ github.run_attempt }}"
+          } >> "$GITHUB_ENV"
+          echo "request=${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
 
       - name: Assume the plan role
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739  # v6.3.3
@@ -194,6 +213,18 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      # The saved plan names the archive by path and hash, and apply runs on
+      # a fresh runner, so the archive built at plan time travels with it.
+      # It is the public repository's own files, so it needs no seal.
+      - name: Keep the release archive for apply
+        if: github.event_name == 'push' && steps.plan.outputs.changes == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: release-prod
+          path: ${{ runner.temp }}/release.zip
+          retention-days: 30
+          if-no-files-found: error
+
   apply:
     name: Apply prod
     needs: plan
@@ -202,7 +233,8 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.plan.outputs.changes == 'true'
     runs-on: ubuntu-latest
     environment: prod
-    timeout-minutes: 60
+    # The apply, then up to 60 minutes for the host's release.
+    timeout-minutes: 80
     # One apply against the one state at a time, never cancelled halfway.
     concurrency:
       group: terraform-psd401-prr-prod-apply
@@ -249,6 +281,12 @@ jobs:
           name: tfplan-prod
           path: ${{ runner.temp }}
 
+      - name: Download the release archive
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: release-prod
+          path: ${{ runner.temp }}
+
       # PSD_PLAN_KEY is the prod environment's secret, so it exists only in
       # this job, after the reviewer approves. age reads it on stdin.
       - name: Open the sealed plan (age)
@@ -268,3 +306,26 @@ jobs:
         run: |
           terraform init -lockfile=readonly
           terraform apply -no-color "$RUNNER_TEMP/tfplan"
+
+      # The apply wrote the release and pointed current.json at it; the host's
+      # timer deploys it and reports status/<request>.json (docs/aws-deploy.md,
+      # "The release pull"). A release that fails, or never reports, fails
+      # this job. The host's own script has rolled back by then.
+      - name: Wait for the host's release result
+        env:
+          RELEASE_REQUEST: ${{ needs.plan.outputs.release_request }}
+          RELEASE_BUCKET: psd401-prr-releases-prod
+        run: |
+          deadline=$((SECONDS + 3600))
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            if aws s3api get-object --bucket "$RELEASE_BUCKET" --key "status/${RELEASE_REQUEST}.json" "$RUNNER_TEMP/status.json" >/dev/null 2>&1; then
+              cat "$RUNNER_TEMP/status.json"
+              result="$(jq -r .result "$RUNNER_TEMP/status.json")"
+              if [ "$result" = "succeeded" ]; then exit 0; fi
+              echo "::error::The host reported release request ${RELEASE_REQUEST} as ${result}; see journalctl -u prr-release-pull@prod on the host."
+              exit 1
+            fi
+            sleep 20
+          done
+          echo "::error::No result for release request ${RELEASE_REQUEST} after 60 minutes; see journalctl -u prr-release-pull@prod on the host."
+          exit 1

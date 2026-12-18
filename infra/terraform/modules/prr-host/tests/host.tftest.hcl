@@ -28,6 +28,9 @@ variables {
   legacy_runtime_secret_arn = "arn:aws:secretsmanager:us-west-2:338414773271:secret:psd401-prr/prod/runtime-AbCdEf"
   instance_profile_name     = "psd401-prr-prod-InstanceInstanceProfileAB5AEF02-Example"
   host_ami                  = "ami-0ac74609c6396bed3"
+  release_id                = "0123456789abcdef0123456789abcdef01234567"
+  release_archive           = "tests/fixtures/release.zip"
+  release_request           = "123456789-1"
   advisory_models = [
     "us.amazon.nova-2-lite-v1:0",
     "us.anthropic.claude-opus-5-5",
@@ -110,4 +113,69 @@ run "names_match_what_cdk_built" {
     condition     = aws_cloudwatch_metric_alarm.this["gmail_inbound"].dimensions.Environment == "production"
     error_message = "The Gmail poller reports Environment=production."
   }
+}
+
+run "release_pointer" {
+  command = plan
+
+  # The profile ARNs are known at plan here, so the pointer is too.
+  override_resource {
+    target          = aws_bedrock_inference_profile.advisory
+    override_during = plan
+    values          = { arn = "arn:aws:bedrock:us-west-2:338414773271:application-inference-profile/mockprofile" }
+  }
+
+  assert {
+    condition     = aws_s3_object.release.key == "releases/0123456789abcdef0123456789abcdef01234567.zip"
+    error_message = "Each release is stored under its commit SHA."
+  }
+  assert {
+    condition     = aws_s3_object.pointer.key == "current.json" && aws_s3_bucket.releases.bucket == "psd401-prr-releases-prod"
+    error_message = "The host reads current.json in the releases bucket (infra/aws/run-release-pull.sh)."
+  }
+  assert {
+    condition = jsondecode(local.release_pointer) == {
+      request_id           = "123456789-1"
+      release_id           = "0123456789abcdef0123456789abcdef01234567"
+      key                  = "releases/0123456789abcdef0123456789abcdef01234567.zip"
+      sha256               = filesha256("tests/fixtures/release.zip")
+      bedrock_profile_arns = "us.amazon.nova-2-lite-v1:0=arn:aws:bedrock:us-west-2:338414773271:application-inference-profile/mockprofile,us.anthropic.claude-opus-5-5=arn:aws:bedrock:us-west-2:338414773271:application-inference-profile/mockprofile,us.openai.gpt-6.1-terra=arn:aws:bedrock:us-west-2:338414773271:application-inference-profile/mockprofile"
+    }
+    error_message = "The pointer carries exactly the five fields the host checks."
+  }
+}
+
+# Whoever can write a release or the pointer gets root on the host, so only
+# the merge's deploy role may, and only the host reports a result.
+run "release_bucket_writers" {
+  command = plan
+
+  assert {
+    condition     = local.release_writer_arns == ["arn:aws:iam::338414773271:role/psd-deploy-psd401-prr-prod"]
+    error_message = "Only the deploy role writes releases/ and current.json."
+  }
+  assert {
+    condition     = local.status_writer_arns == ["arn:aws:iam::338414773271:role/psd401-prr-prod-runtime"]
+    error_message = "Only the host's runtime role writes status/."
+  }
+}
+
+run "release_request_is_a_run_id" {
+  command = plan
+
+  variables {
+    release_request = "1; reboot"
+  }
+
+  expect_failures = [var.release_request]
+}
+
+run "release_id_is_a_full_sha" {
+  command = plan
+
+  variables {
+    release_id = "main"
+  }
+
+  expect_failures = [var.release_id]
 }

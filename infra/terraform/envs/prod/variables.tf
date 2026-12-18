@@ -87,3 +87,18 @@ variable "alarm_subscription_arn" {
   description = "ARN of the alarm topic's email subscription, for its import."
   type        = string
 }
+
+variable "release_id" {
+  description = "Commit SHA of the release to deploy. CI sets TF_VAR_release_id."
+  type        = string
+}
+
+variable "release_archive" {
+  description = "Path to the release zip CI built with git archive. CI sets TF_VAR_release_archive."
+  type        = string
+}
+
+variable "release_request" {
+  description = "This release request's id, <run id>-<run attempt>. CI sets TF_VAR_release_request."
+  type        = string
+}

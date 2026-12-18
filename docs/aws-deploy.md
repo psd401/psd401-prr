@@ -4,26 +4,30 @@
 > (standards/22 Part E). This repo is not private, so it keeps no `docs/restricted/`;
 > the values are with each system's owner.
 
-Production is `prr.psd401.net`. Application releases use the existing
-`psd401-prr-prod` CDK stack and no other deployment mechanism.
+Production is `prr.psd401.net`. Its AWS resources are Terraform
+(`infra/terraform/envs/prod`, adopted from the retired CDK stack; "Moving
+production to Terraform" below), and every release goes through one workflow.
 
 ## Deploy
 
-From a checkout of merged `main`, run:
+Merge to `main`. `.github/workflows/terraform-prod.yml` then plans the merge
+commit, shows the plan in the run summary, and waits for the `prod`
+environment's required reviewer. Once approved, it applies exactly that saved
+plan as psd-aws-infra's deploy role. Nothing runs between the merge and that apply,
+and nobody deploys from a laptop (psd-dev-standards standard 08).
 
-```bash
-cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod
-```
-
-That is the complete production deployment procedure. Nothing runs between
-merge and this command.
-
-CDK packages the repository as an immutable application asset, sends it to the
-existing production host, builds the application image, creates an application
-backup, applies Django migrations, replaces the web, worker, beat, and Caddy
-containers, and retains the previous application image for automatic rollback
-when replacement fails. These are implementation steps inside the CDK
-deployment, not external gates or operator decisions.
+The apply publishes the release, and the host deploys it. CI zips the merged
+commit (`git archive`, without `infra/cdk` and `infra/terraform`). Terraform
+uploads it to `psd401-prr-releases-prod` and points `current.json` at it. The
+host's release pull ("The release pull" below) then fetches it, checks its
+SHA-256, and runs the release's own `infra/aws/prr-release.sh`. That script
+builds the application image, creates an application backup, applies Django
+migrations, replaces the web, worker, beat, and Caddy containers, and keeps
+the previous image for automatic rollback when replacement fails. The
+workflow waits for the host's result for that run and fails unless it
+succeeded. These are steps inside the merge's workflow, not external gates or
+operator decisions. Releases stay under `/srv/prr/cdk-releases/<commit>` on
+the host, the directory CDK used, so a rollback finds the earlier ones.
 
 The release transaction also preserves an already-approved inbound Gmail
 activation only from the exact private activation overlay. It validates the
@@ -41,11 +45,9 @@ submit to the API or create a synthetic legal request.
 CloudWatch alarm
 `psd401-prr-prod-gmail-inbound-missing-or-failed` treats either two consecutive
 failed health values or two minutes of missing poll telemetry as a breach.
-Every stack alarm emails `techalerts@psd401.net` through the
-`psd401-prr-prod-alarms` SNS topic when it fires and when it clears. AWS sends a
-subscription confirmation email after the first deploy that creates the topic;
-nothing is delivered until the recipient confirms it. Recipients are
-`alarmEmails` in `infra/cdk/lib/config.ts`.
+Every alarm emails `techalerts@psd401.net` through the
+`psd401-prr-prod-alarms` SNS topic when it fires and when it clears
+(`infra/terraform/modules/prr-host/alarms.tf`).
 
 ## District settings are not a deployment
 
@@ -459,6 +461,11 @@ laptop except the AWS account admin's console or CLI steps.
    Merge it. The merge's plan run shows its plan in the run summary before
    the `prod` approval is asked for; approve only if that plan, too, is the
    imports and nothing else. The apply applies exactly that plan.
+8. **The release PR:** its plan creates the releases bucket, uploads the
+   merged commit and writes `current.json`, and changes the runtime role's
+   policy to read them and report `status/`. Merge and approve it. Within a
+   minute the host's timer deploys that commit, and the workflow passes once
+   the host reports success. From then on every merge is a release.
 
 ## Post-deploy housekeeping
 

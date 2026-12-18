@@ -191,6 +191,18 @@ class IacGateWiringTests(SimpleTestCase):
         for upload in uploads:
             self.assertNotRegex(upload["with"]["path"], r"tfplan(?!\.age)")
         self.assertTrue(any(u["with"]["path"].endswith("tfplan.age") for u in uploads))
+        # The release pull (docs/aws-deploy.md): each run is one request, and
+        # the apply waits for the host's result for that request.
+        build = _step(plan, "Build the release archive")["run"]
+        self.assertIn("TF_VAR_release_request=${{ github.run_id }}-${{ github.run_attempt }}", build)
+        self.assertEqual(plan["outputs"]["release_request"], "${{ steps.release.outputs.request }}")
+        wait = _step(apply, "Wait for the host's release result")
+        self.assertLess(names.index("Apply the saved plan"), names.index("Wait for the host's release result"))
+        self.assertEqual(wait["env"]["RELEASE_REQUEST"], "${{ needs.plan.outputs.release_request }}")
+        self.assertIn("status/${RELEASE_REQUEST}.json", wait["run"])
+        self.assertIn('"succeeded"', wait["run"])
+        self.assertNotIn("ssm", str(prod).lower())
+
         # The reviewer sees every change by address, whatever the length of
         # the full plan, and is told when the full text is cut.
         listing = _step(plan, "List every change in the plan")["run"]

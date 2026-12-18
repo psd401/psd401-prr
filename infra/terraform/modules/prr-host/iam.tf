@@ -169,15 +169,16 @@ data "aws_iam_policy_document" "runtime" {
       values   = ["PSD401/PRR"]
     }
   }
-  # The CDK release assets the deploy association downloads. The instance
-  # boundary already denies this; the statement goes when the release moves
-  # to Terraform.
+  # The release pull (release.tf, infra/aws/run-release-pull.sh): the
+  # pointer and the zips it reads, and the result it reports. Nothing else in
+  # the releases bucket.
   statement {
-    actions = ["s3:GetObject*", "s3:GetBucket*", "s3:List*"]
-    resources = [
-      "arn:aws:s3:::cdk-hnb659fds-assets-${var.account_id}-us-west-2",
-      "arn:aws:s3:::cdk-hnb659fds-assets-${var.account_id}-us-west-2/*",
-    ]
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.releases.arn}/current.json", "${aws_s3_bucket.releases.arn}/releases/*"]
+  }
+  statement {
+    actions   = ["s3:PutObject"]
+    resources = ["${aws_s3_bucket.releases.arn}/status/*"]
   }
 }
 

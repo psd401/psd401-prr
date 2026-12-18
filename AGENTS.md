@@ -4,8 +4,8 @@
 
 This repository uses OpenWiki for recurring code documentation. Start with `openwiki/quickstart.md`, then follow its links to architecture, workflows, domain concepts, operations, integrations, testing guidance, and source maps.
 
-OpenWiki deployment pages use the same direct production CDK command documented
-below.
+OpenWiki deployment pages describe the same deploy path documented below: the
+merge's Terraform apply.
 
 The scheduled OpenWiki GitHub Actions workflow refreshes the repository wiki. Do not hand-edit generated OpenWiki pages unless explicitly asked; prefer updating source code/docs and letting OpenWiki regenerate.
 
@@ -160,9 +160,8 @@ Full annotated map: [`docs/architecture.md`](docs/architecture.md) §10. What it
 - `templates/correspondence/` holds versioned requester templates with COUNSEL
   REVIEW REQUIRED markers.
 - `infra/terraform/envs/prod` (Terraform, module `infra/terraform/modules/prr-host`)
-  is the only AWS provisioning path — no console or CLI. It adopted the retired
-  CDK stack `psd401-prr-prod`; `infra/cdk/` is that stack's code, kept until the
-  cleanup after the move. Never run `cdk deploy`: the stack is gone.
+  is the only AWS provisioning path — no console or CLI. `infra/cdk/` is the
+  retired stack's code, kept until the cleanup after the move.
 - `openwiki/` is generated, except `openwiki/INSTRUCTIONS.md` (the wiki brief) and
   `.openwikiignore`, which are hand-written.
 
@@ -181,12 +180,11 @@ cd infra/terraform/modules/prr-host && terraform init -backend=false && terrafor
 Tests use SQLite via `config/test_settings.py`; runtime is Postgres 16. Timezone is
 America/Los_Angeles and deadline math depends on it.
 
-Production is the sole deployed target (`prr.psd401.net`). Its AWS changes
-only through `.github/workflows/terraform-prod.yml`: a merge to `main` plans,
-the `prod` environment's reviewer approves, and the saved plan is applied
-([ADR 0005](docs/decisions/0005-terraform-ci-apply.md),
-[`docs/aws-deploy.md`](docs/aws-deploy.md)). Do not add a step between merge
-and that apply, and never deploy, apply or import from a laptop. No dev
+Production is the sole deployed target (`prr.psd401.net`). Merging to `main` is
+the whole deployment path: `.github/workflows/terraform-prod.yml` applies the
+saved plan, which is also the release, once the `prod` environment's reviewer
+approves ([`docs/aws-deploy.md`](docs/aws-deploy.md)). Do not add a step between
+merge and that apply, and never deploy, apply or import from a laptop. No dev
 environment (`<dev-host>`, decommissioned 2026-10-13).
 
 ## Staff UI rules

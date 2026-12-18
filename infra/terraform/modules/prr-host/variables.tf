@@ -78,3 +78,28 @@ variable "host_ami" {
   type        = string
 }
 
+
+variable "release_id" {
+  description = "Commit SHA of the release to deploy (CI sets TF_VAR_release_id)."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9a-f]{40}$", var.release_id))
+    error_message = "release_id must be a full 40-character commit SHA."
+  }
+}
+
+variable "release_archive" {
+  description = "Path to the release zip CI built with git archive (TF_VAR_release_archive)."
+  type        = string
+}
+
+variable "release_request" {
+  description = "This release request's id, the workflow run's id and attempt (CI sets TF_VAR_release_request). The host deploys each request once."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9]{1,20}-[0-9]{1,6}$", var.release_request))
+    error_message = "release_request must be <run id>-<run attempt>."
+  }
+}
