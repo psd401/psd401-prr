@@ -125,7 +125,10 @@ class ReleaseScriptTests(SimpleTestCase):
     script = ROOT / "deploy/release.sh"
 
     def test_it_parses(self):
-        subprocess.run(["bash", "-n", str(self.script)], check=True)
+        result = subprocess.run(
+            ["bash", "-n", str(self.script)], capture_output=True, text=True, check=False
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_it_refuses_a_release_the_command_did_not_name(self):
         for release, version in (
