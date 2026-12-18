@@ -336,7 +336,12 @@ export class PrrHostingStack extends cdk.Stack {
         resources: ["*"],
       }),
     );
-    grantAdvisoryBedrockInference(runtimeRole, config.account);
+    const bedrockProfileArns = grantAdvisoryBedrockInference(
+      this,
+      runtimeRole,
+      config.account,
+      config.envName,
+    );
 
     const quarantinePrefixes = [
       "quarantine/intake/*",
@@ -628,8 +633,12 @@ export class PrrHostingStack extends cdk.Stack {
       "import sys",
       "path = pathlib.Path(sys.argv[1])",
       "lines = path.read_text(encoding='utf-8').splitlines()",
-      "for key in ('RUN_MIGRATIONS', 'AUTO_SEED'):",
-      "    replacement = f'{key}=false'",
+      // The advisory models' application inference profiles
+      // (advisory-bedrock.ts), rewritten on every deployment so a replaced
+      // profile's ARN never outlives it.
+      `values = {'RUN_MIGRATIONS': 'false', 'AUTO_SEED': 'false', 'PRR_BEDROCK_PROFILE_ARNS': '${bedrockProfileArns}'}`,
+      "for key, value in values.items():",
+      "    replacement = f'{key}={value}'",
       "    indexes = [index for index, line in enumerate(lines) if line.startswith(f'{key}=')]",
       "    if indexes:",
       "        lines[indexes[0]] = replacement",

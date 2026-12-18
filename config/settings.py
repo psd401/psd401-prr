@@ -14,6 +14,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # No PRR_RUNTIME_SECRET_ID: the environment is used as-is (local, CI, tests).
 # Lower-case on purpose: Django copies every upper-case name here into
 # django.conf.settings, and this dict must not become a setting.
+from config.bedrock_profiles import parse_bedrock_profile_arns  # noqa: E402
 from config.runtime_secrets import read_runtime_secret  # noqa: E402
 
 _runtime_secret = read_runtime_secret(os.environ)
@@ -535,6 +536,11 @@ PRR_AI_AUTOMATIC_RECORD_REVIEW_ENABLED = _parse_strict_boolean(
 PRR_AI_AUTOMATIC_REQUEST_INTENT_ENABLED = _parse_strict_boolean(
     "PRR_AI_AUTOMATIC_REQUEST_INTENT_ENABLED",
     os.environ.get("PRR_AI_AUTOMATIC_REQUEST_INTENT_ENABLED", "false"),
+)
+# The advisory models' Bedrock application inference profiles, written by the
+# production deployment (config/bedrock_profiles.py). Blank outside it.
+PRR_BEDROCK_PROFILE_ARNS = parse_bedrock_profile_arns(
+    os.environ.get("PRR_BEDROCK_PROFILE_ARNS", "")
 )
 # Application-managed (apps.configuration), Phase B: the provider, region,
 # model, timeout, input ceiling, and response ceiling. "Does this deployment

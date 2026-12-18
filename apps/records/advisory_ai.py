@@ -21,6 +21,7 @@ from botocore.exceptions import (
     ConnectTimeoutError,
     ReadTimeoutError,
 )
+from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Q
@@ -400,6 +401,24 @@ def account_data_retention_mode() -> str:
         return str(client.get_account_data_retention().get("mode", ""))
     except (ClientError, BotoCoreError) as exc:
         raise AdvisoryProviderError("provider_unavailable") from exc
+
+
+def bedrock_model_target(model_identifier: str) -> str:
+    """The ``modelId`` a Converse call for ``model_identifier`` names.
+
+    Production calls each approved model through PRR's own application
+    inference profile (``settings.PRR_BEDROCK_PROFILE_ARNS``), the only path
+    psd-aws-infra's runtime-role boundary allows. Where the deployment wrote
+    a mapping, a model it does not name is refused before anything is sent.
+    Without one (development, tests) the model is called as named.
+    """
+    profiles = settings.PRR_BEDROCK_PROFILE_ARNS
+    if not profiles:
+        return model_identifier
+    target = profiles.get(model_identifier)
+    if target is None:
+        raise AdvisoryProviderError("provider_rejected")
+    return target
 
 
 def inference_config(kind: str, model_identifier: str) -> dict[str, Any]:
@@ -2213,6 +2232,7 @@ def invoke_advisory_model(
     if account_data_retention_mode() != "none":
         raise AdvisoryProviderError("provider_rejected")
     system_message = _advisory_system_message(kind)
+    model_target = bedrock_model_target(model_identifier)
     try:
         client = boto3.client(
             "bedrock-runtime",
@@ -2224,7 +2244,7 @@ def invoke_advisory_model(
             ),
         )
         response = client.converse(
-            modelId=model_identifier,
+            modelId=model_target,
             system=[{"text": system_message}],
             messages=[
                 {

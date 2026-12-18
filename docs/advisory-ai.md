@@ -779,6 +779,19 @@ in `us-east-1`, `us-east-2`, and `us-west-2` only:
 - `us.openai.gpt-6.1-sol`
 - `us.openai.gpt-6.1-terra`
 
+Production calls each of these through PRR's own Bedrock application inference
+profile, `psd401-prr-prod-<model>`, which the stack copies from the system
+profile above and tags with PRR's `psd:*` set. The deployment writes the
+model-to-profile map to `PRR_BEDROCK_PROFILE_ARNS` in `.env.app`
+(`config/bedrock_profiles.py`), and the Converse call names the mapped ARN
+(`bedrock_model_target` in `apps/records/advisory_ai.py`). Settings, runs and
+this list keep the system profile's name. Where the map is present, a model it
+lacks fails closed as `provider_rejected` before anything is sent. This is the
+only call path psd-aws-infra's runtime-role boundary allows
+(`modules/app-bootstrap`, `BedrockInvokeOwnProfiles` and
+`BedrockInvokeThroughProfiles`), which PRR's roles take on when its deploys
+move to psd-aws-infra's CI roles.
+
 **Zero data retention (district decision, 2026-11-05).** The district AWS
 account's Bedrock data retention mode is `none` in `us-west-2`, `us-east-1`,
 and `us-east-2` (`PutAccountDataRetention`). Under that mode, per AWS, "No

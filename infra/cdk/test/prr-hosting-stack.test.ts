@@ -172,7 +172,25 @@ function applicationDeploymentCommand(template: Template): string {
       "psd401-prr-prod-application",
   );
   expect(association).toBeDefined();
-  return association!.Properties.Parameters.commands.join("\n");
+  return association!.Properties.Parameters.commands
+    .map(renderIntrinsic)
+    .join("\n");
+}
+
+// The script carries the advisory profiles' ARNs as Fn::GetAtt tokens inside
+// an Fn::Join. Render those as ${LogicalId.Attribute} so the script reads as
+// the text the host runs, with a placeholder where an ARN goes.
+function renderIntrinsic(value: unknown): string {
+  if (typeof value === "string") return value;
+  const intrinsic = value as Record<string, unknown>;
+  if (Array.isArray(intrinsic["Fn::Join"])) {
+    const [separator, parts] = intrinsic["Fn::Join"] as [string, unknown[]];
+    return parts.map(renderIntrinsic).join(separator);
+  }
+  if (Array.isArray(intrinsic["Fn::GetAtt"])) {
+    return `\${${(intrinsic["Fn::GetAtt"] as string[]).join(".")}}`;
+  }
+  throw new Error(`unexpected intrinsic in the deployment script: ${JSON.stringify(value)}`);
 }
 
 type IamStatement = {
@@ -1185,7 +1203,7 @@ describe.each(environments)("psd401-prr-%s identity", (envName, config) => {
     expect(stsStatements.flatMap(actionsFor)).not.toContain("sts:AssumeRole");
   });
 
-  test("invokes only the allow-listed US advisory inference profiles", () => {
+  test("invokes the allow-listed US models only through PRR's own profiles", () => {
     const statements = runtimePolicyStatements(template).filter((statement) =>
       actionsFor(statement).some((action) => action.startsWith("bedrock:")),
     );
@@ -1207,31 +1225,61 @@ describe.each(environments)("psd401-prr-%s identity", (envName, config) => {
     expect(actionsFor(retention[0])).toEqual(["bedrock:GetAccountDataRetention"]);
     expect(JSON.stringify(statements)).not.toContain("PutAccountDataRetention");
     const invoke = statements.filter((statement) => statement !== retention[0]);
-    statements.splice(0, statements.length, ...invoke);
-    expect(statements).toHaveLength(allowed.length * 2);
-    expect(new Set(statements.flatMap(actionsFor))).toEqual(
+    expect(invoke).toHaveLength(2);
+    expect(new Set(invoke.flatMap(actionsFor))).toEqual(
       new Set(["bedrock:InvokeModel"]),
     );
-    allowed.forEach(([profileId, foundationModelId], index) => {
-      const profileArn =
+    const [direct, through] = invoke;
+
+    // psd-aws-infra's runtime-role boundary allows a model call only through
+    // an application inference profile tagged as PRR's own (Tags.of(app)
+    // tags these; app.test.ts holds the tag set).
+    const profiles = template.findResources(
+      "AWS::Bedrock::ApplicationInferenceProfile",
+    );
+    expect(Object.keys(profiles)).toHaveLength(allowed.length);
+    const profileArns = allowed.map(([profileId]) => {
+      const systemProfileArn =
         `arn:aws:bedrock:us-west-2:${config.account}:inference-profile/` +
         profileId;
-      const profile = statements[index * 2];
-      const foundation = statements[index * 2 + 1];
-      expect(resourcesFor(profile)).toEqual([profileArn]);
-      expect(profile.Condition).toBeUndefined();
-      expect(resourcesFor(foundation)).toEqual(
-        ["us-east-1", "us-east-2", "us-west-2"].map(
+      const [logicalId, profile] = Object.entries(profiles).find(
+        ([, candidate]) =>
+          candidate.Properties.ModelSource.CopyFrom === systemProfileArn,
+      )!;
+      expect(profile.Properties.InferenceProfileName).toBe(
+        `psd401-prr-prod-${profileId.replace(/[^0-9A-Za-z]+/g, "-")}`,
+      );
+      return { "Fn::GetAtt": [logicalId, "InferenceProfileArn"] };
+    });
+    expect(resourcesFor(direct)).toEqual(profileArns);
+    expect(direct.Condition).toBeUndefined();
+    expect(resourcesFor(through)).toEqual(
+      allowed.flatMap(([profileId, foundationModelId]) => [
+        `arn:aws:bedrock:us-west-2:${config.account}:inference-profile/${profileId}`,
+        ...["us-east-1", "us-east-2", "us-west-2"].map(
           (region) =>
             `arn:aws:bedrock:${region}::foundation-model/${foundationModelId}`,
         ),
-      );
-      expect(foundation.Condition).toEqual({
-        StringLike: { "bedrock:InferenceProfileArn": profileArn },
-      });
+      ]),
+    );
+    expect(through.Condition).toEqual({
+      StringEquals: { "bedrock:InferenceProfileArn": profileArns },
     });
     expect(json).not.toContain("bedrock:*");
     expect(json).not.toContain("foundation-model/*");
+  });
+
+  test("deployment writes the profiles' ARNs for the application", () => {
+    const script = applicationDeploymentCommand(template);
+    const pairs = Object.keys(
+      template.findResources("AWS::Bedrock::ApplicationInferenceProfile"),
+    ).map((logicalId) => `\${${logicalId}.InferenceProfileArn}`);
+    const line = script
+      .split("\n")
+      .find((candidate) => candidate.includes("'PRR_BEDROCK_PROFILE_ARNS'"));
+    expect(line).toBeDefined();
+    expect(line).toContain("'PRR_BEDROCK_PROFILE_ARNS': 'us.amazon.nova-2-lite-v1:0=");
+    for (const placeholder of pairs) expect(line).toContain(placeholder);
   });
 
   test("grants exactly the private object operations the application uses", () => {
