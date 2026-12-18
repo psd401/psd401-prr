@@ -4,7 +4,7 @@
 > (standards/22 Part E). This repo is not private, so it keeps no `docs/restricted/`;
 > the values are with each system's owner.
 
-- **Status:** Accepted; the deploy mechanism superseded 2026-12-18
+- **Status:** Accepted; the deploy mechanism superseded 2026-12-18 by [ADR 0005](0005-terraform-ci-apply.md)
 - **Date:** 2026-08-25
 
 > **Superseded in part (2026-12-18).** Production still has one target and
