@@ -402,8 +402,9 @@ denies writes and deletes on `releases/*` and `current.json` to every
 principal but the deploy role `psd-deploy-psd401-prr-prod`, which only the
 `prod` environment's approved apply can assume, and on `status/*` to every
 principal but the host's runtime role. Versioning keeps every earlier object.
-Before the move, a missing bucket or pointer is quiet; once the host has read
-a pointer, a missing one fails the unit.
+Until the host has read its first pointer, a missing bucket or pointer is
+quiet and any other read error is logged without failing the unit; after
+that, any failure to read the pointer fails the unit.
 
 `infra/aws/prr-release.sh` is CDK's release command with its inputs read from
 the environment; `infra/cdk/test/host-release-script.test.ts` fails if the two

@@ -22,14 +22,19 @@ install -d -m 700 "$state_dir"
 exec 9>"$state_dir/lock"
 flock -n 9 || exit 75
 
-# Before the move to Terraform there is no bucket or pointer: nothing to do,
-# and nothing to say every minute. Once this host has read a pointer, a
-# missing one is an error too. Any failure to read the pointer (a denied read
-# included) is logged and fails the unit, and the merge's apply, waiting for a
+# Before the move to Terraform there is no bucket or pointer: nothing to do.
+# Until this host has read its first pointer, a missing bucket or key is
+# quiet and any other read error (a denied read, say) is logged but doesn't
+# fail the unit every minute. Once it has read one, any failure to read the
+# pointer is logged and fails the unit, and the merge's apply, waiting for a
 # result it never gets, fails too.
 pointer="$state_dir/pointer.json"
 if ! aws s3api get-object --bucket "$bucket" --key current.json "$pointer" >/dev/null 2>"$state_dir/pointer.err"; then
-  if [ ! -e "$state_dir/pointer-seen" ] && grep -Eq '\((NoSuchKey|NoSuchBucket)\)' "$state_dir/pointer.err"; then
+  if [ ! -e "$state_dir/pointer-seen" ]; then
+    if ! grep -Eq '\((NoSuchKey|NoSuchBucket)\)' "$state_dir/pointer.err"; then
+      echo "release pointer unreadable (no release pulled yet):" >&2
+      cat "$state_dir/pointer.err" >&2
+    fi
     exit 0
   fi
   echo "release pointer unreadable:" >&2
