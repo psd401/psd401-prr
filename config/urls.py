@@ -13,6 +13,7 @@ from drf_spectacular.views import (
 )
 
 from apps.api import spa
+from apps.api.admin_forms import BreakGlassAdminLoginForm
 from apps.api.middleware import admin_route_enabled
 from apps.records.requester_downloads import (
     InstallmentDownloadPageView,
@@ -30,6 +31,8 @@ def _break_glass_admin_permission(request):
 # The application-admin role configures identity through the role-protected
 # staff API. Django admin is a separate break-glass surface for superusers only.
 admin.site.has_permission = _break_glass_admin_permission
+admin.site.login_form = BreakGlassAdminLoginForm
+admin.site.login_template = "admin/break_glass_login.html"
 
 def _not_in_production(view):
     """The browsable docs load their script from a public CDN; production
