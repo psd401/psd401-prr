@@ -407,7 +407,9 @@ class UploadInviteTests(TestCase):
         base = f"/api/public/upload-invites/{token}/"
         pdf = SimpleUploadedFile("texts.pdf", b"%PDF-1.4\n% texts\n%%EOF\n", content_type="application/pdf")
 
-        self.assertEqual(self.client.post(f"{base}files/", {"files": [pdf]}).status_code, 403)
+        refused = self.client.post(f"{base}files/", {"files": [pdf]})
+        self.assertEqual(refused.status_code, 403)
+        self.assertEqual(refused.json(), {"detail": "Sign in with the district account this link was sent to."})
         self._signed_in_session(token)
         self.assertEqual(
             self.client.post(f"{base}certify/", {"choice": "all_records", "signed_name": "Pat Smith"},
@@ -435,7 +437,9 @@ class UploadInviteTests(TestCase):
         self.assertEqual(invite.certification_text, upload_invites.CERTIFICATIONS["all_records"])
         self.assertTrue(StatusEvent.objects.filter(request=self.request, note__contains="certified").exists())
         # The link is finished; it accepts nothing more.
-        self.assertEqual(self.client.post(f"{base}files/", {"files": []}).status_code, 403)
+        closed = self.client.post(f"{base}files/", {"files": []})
+        self.assertEqual(closed.status_code, 403)
+        self.assertEqual(closed.json(), {"detail": "This link is no longer open."})
 
     def test_a_person_with_nothing_certifies_that_under_their_name(self):
         invite = self._invite()

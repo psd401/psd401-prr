@@ -69,6 +69,26 @@ CERTIFICATIONS = {
 MIN_INSTRUCTIONS = 20
 
 
+class LinkNotValid(PermissionDenied):
+    """No invitation has this link."""
+
+
+class WrongAccount(PermissionDenied):
+    """The Google sign-in in this browser is not the invited account."""
+
+
+class LinkClosed(PermissionDenied):
+    """The invitation is finished, cancelled, expired, or its case is closed."""
+
+
+#: The only words a refused invitation caller is shown, by refusal.
+REFUSALS = {
+    LinkNotValid: "This link is not valid.",
+    WrongAccount: "Sign in with the district account this link was sent to.",
+    LinkClosed: "This link is no longer open.",
+}
+
+
 def digest(token: str) -> str:
     return hashlib.sha256(str(token or "").encode()).hexdigest()
 
@@ -333,11 +353,11 @@ def verified_email(session, token: str) -> str:
 def require_verified(session, token: str) -> RecordUploadInvite:
     invite = find_by_token(token)
     if invite is None:
-        raise PermissionDenied("This link is not valid.")
+        raise LinkNotValid(REFUSALS[LinkNotValid])
     if verified_email(session, token) != invite.email:
-        raise PermissionDenied("Sign in with the district account this link was sent to.")
+        raise WrongAccount(REFUSALS[WrongAccount])
     if not is_usable(invite):
-        raise PermissionDenied("This link is no longer open.")
+        raise LinkClosed(REFUSALS[LinkClosed])
     return invite
 
 

@@ -67,6 +67,12 @@ class _CsrfSession(SessionAuthentication):
         return
 
 
+def _refused(exc) -> Response:
+    """Answer a refusal with fixed words only, never the exception's text."""
+    detail = upload_invites.REFUSALS.get(type(exc), upload_invites.REFUSALS[upload_invites.LinkClosed])
+    return Response({"detail": detail}, status=status.HTTP_403_FORBIDDEN)
+
+
 class _InviteView(APIView):
     authentication_classes = [_CsrfSession]
     permission_classes = [InviteLinkHolder]
@@ -156,7 +162,7 @@ class UploadInviteFilesView(_InviteView):
         try:
             results = upload_invites.upload(request.session, token, files)
         except PermissionDenied as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_403_FORBIDDEN)
+            return _refused(exc)
         except RecordUploadClosedCase:
             return Response({"detail": "This request is closed."}, status=status.HTTP_409_CONFLICT)
         except RecordUploadLimitExceeded as exc:
@@ -204,7 +210,7 @@ class UploadInviteCertifyView(_InviteView):
                 note=str(request.data.get("note", "")),
             )
         except PermissionDenied as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_403_FORBIDDEN)
+            return _refused(exc)
         except ValidationError as exc:
             return Response({"detail": exc.messages[0]}, status=status.HTTP_400_BAD_REQUEST)
         return Response({"state": invite.state, "responded_at": invite.responded_at})

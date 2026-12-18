@@ -25,7 +25,8 @@ from apps.records.models import (
 
 def _raise(exc) -> NoReturn:
     if isinstance(exc, DjangoPermissionDenied):
-        raise PermissionDenied(str(exc)) from exc
+        # Fixed words: every refusal here is a missing Records Officer role.
+        raise PermissionDenied("Only a Records Officer can do this.") from exc
     detail = getattr(exc, "message_dict", None) or exc.messages
     raise serializers.ValidationError(detail) from exc
 

@@ -168,9 +168,9 @@ def sync_directory(*, actor=None, _service=None) -> dict:
     if google_directory_configured() or _service is not None:
         try:
             people = list(_google_people(_service))
-        except DirectoryUnavailable as exc:
+        except DirectoryUnavailable:
             logger.warning("District directory sync could not read Google", exc_info=True)
-            result["error"] = str(exc)
+            result["error"] = "Google's staff directory could not be read."
         else:
             with transaction.atomic():
                 result["google"] = _upsert(people, source=DistrictPerson.Source.GOOGLE, now=now)
