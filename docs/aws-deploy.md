@@ -351,9 +351,11 @@ aws secretsmanager get-secret-value --profile psd401-prr-prod --region us-west-2
       --query VersionId --output text
 ```
 
-**Then deploy the switch.** `docker-compose.aws.yml` now sets
-`PRR_RUNTIME_SECRET_ID` to `psd401-prr-prod-runtime`, so deploy it only after
-the copy above. That deploy is the check that the copy is exact:
+**Then merge the switch, and deploy it as usual.** The change that sets
+`PRR_RUNTIME_SECRET_ID` in `docker-compose.aws.yml` to
+`psd401-prr-prod-runtime` merges only after the copy above has printed its
+version id, so the order is held by the merge, not by a step between merge
+and deploy. That deploy is the check that the copy is exact:
 `verify_settings_secrets` fails it, and it rolls back, unless every stored
 setting decrypts under the copied key. The runtime role keeps reading the old
 name until production has run on the new one, so a rollback to the previous
