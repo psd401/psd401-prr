@@ -41,8 +41,11 @@ jobs:
   deploy:
     name: Deploy psd401-prr-prod
     runs-on: ubuntu-latest
-    # Run workflow can pick any branch, and the environment's OIDC subject
-    # names no branch: only main's commits, which passed PR review, deploy.
+    # Defense in depth, not the control: Run workflow can pick any branch and
+    # runs that branch's copy of this file, which could drop this line. The
+    # controls are the prod environment's main-only deployment-branch rule
+    # and the role trust's ref condition (psd-aws-infra#290); the first
+    # deploy waits until both are confirmed.
     if: github.ref == 'refs/heads/main'
     environment: prod
     timeout-minutes: 60
