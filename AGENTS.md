@@ -4,8 +4,8 @@
 
 This repository uses OpenWiki for recurring code documentation. Start with `openwiki/quickstart.md`, then follow its links to architecture, workflows, domain concepts, operations, integrations, testing guidance, and source maps.
 
-OpenWiki deployment pages use the same direct production CDK command documented
-below.
+OpenWiki deployment pages describe the same deploy path documented below: the
+merge's Terraform apply.
 
 The scheduled OpenWiki GitHub Actions workflow refreshes the repository wiki. Do not hand-edit generated OpenWiki pages unless explicitly asked; prefer updating source code/docs and letting OpenWiki regenerate.
 
@@ -159,8 +159,9 @@ Full annotated map: [`docs/architecture.md`](docs/architecture.md) §10. What it
   format (`apps/records/handling.py`).
 - `templates/correspondence/` holds versioned requester templates with COUNSEL
   REVIEW REQUIRED markers.
-- `infra/cdk/` (TypeScript, bun) is the only AWS provisioning path — no console,
-  CLI, or Terraform. Stack `psd401-prr-prod` hosts production.
+- `infra/terraform/envs/prod` (Terraform, module `infra/terraform/modules/prr-host`)
+  is the only AWS provisioning path — no console or CLI. `infra/cdk/` is the
+  retired stack's code, kept until the cleanup after the move.
 - `openwiki/` is generated, except `openwiki/INSTRUCTIONS.md` (the wiki brief) and
   `.openwikiignore`, which are hand-written.
 
@@ -173,17 +174,18 @@ uv run python manage.py makemigrations --settings=config.test_settings
 uv run python manage.py seed_exemptions                       # exemption taxonomy
 uv sync --locked && docker compose up -d db redis minio      # deps from uv.lock; dev services
 uv run celery -A config worker -l info && uv run celery -A config beat -l info
-cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod
+cd infra/terraform/modules/prr-host && terraform init -backend=false && terraform test  # offline
 ```
 
 Tests use SQLite via `config/test_settings.py`; runtime is Postgres 16. Timezone is
 America/Los_Angeles and deadline math depends on it.
 
-Production is the sole deployed target (`prr.psd401.net`). After merging to
-`main`, the single CDK deploy command above — documented in
-[`docs/aws-deploy.md`](docs/aws-deploy.md) — is the whole deployment path; do not
-add a step between merge and that command, and do not treat local or CI tests as
-prerequisites. No dev environment (`<dev-host>`, decommissioned 2026-10-13).
+Production is the sole deployed target (`prr.psd401.net`). Merging to `main` is
+the whole deployment path: `.github/workflows/terraform-prod.yml` applies the
+saved plan, which is also the release, once the `prod` environment's reviewer
+approves ([`docs/aws-deploy.md`](docs/aws-deploy.md)). Do not add a step between
+merge and that apply, and never deploy, apply or import from a laptop. No dev
+environment (`<dev-host>`, decommissioned 2026-10-13).
 
 ## Staff UI rules
 

@@ -4,8 +4,17 @@
 > (standards/22 Part E). This repo is not private, so it keeps no `docs/restricted/`;
 > the values are with each system's owner.
 
-- **Status:** Accepted
+- **Status:** Accepted; the deploy mechanism superseded 2026-12-18
 - **Date:** 2026-08-25
+
+> **Superseded in part (2026-12-18).** Production still has one target and
+> nothing runs between merge and deploy. The deploy is no longer a CDK command
+> from a laptop: merging to `main` runs `.github/workflows/terraform-prod.yml`,
+> which applies the saved Terraform plan through psd-aws-infra's deploy role
+> once the `prod` environment's reviewer approves (psd-dev-standards standard
+> 08; the CIO, 2026-12-18). That apply is the release, with the same backup,
+> migration, health handling and rollback. See `docs/aws-deploy.md`. The
+> decision below is kept as it was made.
 
 ## Decision
 

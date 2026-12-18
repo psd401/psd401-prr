@@ -7,10 +7,19 @@ resource "aws_ssm_document" "email_diagnostics" {
   content         = jsonencode(jsondecode(file("${path.module}/email-diagnostics.json")))
 }
 
+locals {
+  release_command = templatefile("${path.module}/templates/release.sh.tftpl", {
+    release_id           = var.release_id
+    release_bucket       = aws_s3_bucket.releases.bucket
+    release_key          = local.release_key
+    bedrock_profile_arns = join(",", [for m in var.advisory_models : "${m}=${aws_bedrock_inference_profile.advisory[m].arn}"])
+  })
+}
+
 # The release association: AWS-RunShellScript on the host, which backs up,
-# migrates, swaps containers and rolls back on failure (docs/aws-deploy.md).
-# Its command still fetches the last release CDK built. The parameters are
-# ignored here until the deploy moves to Terraform, which writes them.
+# migrates, swaps containers and rolls back on failure (docs/aws-deploy.md;
+# release.tf). templates/release.sh.tftpl is the command CDK rendered, with
+# the release's location and the advisory profiles as its inputs.
 resource "aws_ssm_association" "application" {
   association_name                 = "${var.repo}-${var.environment}-application"
   name                             = "AWS-RunShellScript"
@@ -21,7 +30,11 @@ resource "aws_ssm_association" "application" {
     values = [aws_instance.host.id]
   }
 
-  lifecycle {
-    ignore_changes = [parameters]
+  # The zip must be in place before the command that fetches it runs.
+  depends_on = [aws_s3_object.release]
+
+  parameters = {
+    commands         = local.release_command
+    executionTimeout = "3300"
   }
 }

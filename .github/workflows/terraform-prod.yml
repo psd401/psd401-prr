@@ -5,10 +5,12 @@
 # - On a pull request that touches it, the plan runs as psd-aws-infra's
 #   read-only plan role (repository variable AWS_PLAN_ROLE_ARN) and is posted
 #   on the PR. Reviewers read the plan, not the HCL.
-# - On the merge to main, one job in the `prod` environment plans again and
+# - On every merge to main, one job in the `prod` environment plans again and
 #   applies that saved plan as the deploy role (AWS_APPLY_ROLE_ARN_PROD on the
 #   environment). The environment's required reviewer approves it, and it
-#   deploys from `main` only.
+#   deploys from `main` only. That apply is also the release: it uploads the
+#   merged commit (git archive) and the host builds, backs up, migrates and
+#   swaps containers, rolling back on failure (docs/aws-deploy.md).
 # - Both roles are psd-aws-infra's (modules/app-bootstrap), never this
 #   repository's. Until the variables exist, both jobs stop at credentials and
 #   change nothing.
@@ -21,12 +23,10 @@ on:
       - "infra/terraform/envs/prod/**"
       - "infra/terraform/modules/**"
       - ".github/workflows/terraform-prod.yml"
+  # Every merge is a release: the apply uploads the merged commit and the
+  # host deploys it.
   push:
     branches: [main]
-    paths:
-      - "infra/terraform/envs/prod/**"
-      - "infra/terraform/modules/**"
-      - ".github/workflows/terraform-prod.yml"
 
 permissions:
   contents: read
@@ -63,6 +63,18 @@ jobs:
         with:
           terraform_version: "1.16.5"
           terraform_wrapper: false
+
+      # standard 08 CI order: build artifacts, then plan. The release is the
+      # commit's tracked files, without the infrastructure code the host
+      # never uses (infra/aws stays: the host installs its units from it).
+      - name: Build the release archive
+        working-directory: ${{ github.workspace }}
+        run: |
+          git archive --format=zip -o "$RUNNER_TEMP/release.zip" HEAD -- . ':(exclude)infra/cdk' ':(exclude)infra/terraform'
+          {
+            echo "TF_VAR_release_id=$(git rev-parse HEAD)"
+            echo "TF_VAR_release_archive=$RUNNER_TEMP/release.zip"
+          } >> "$GITHUB_ENV"
 
       - name: Assume the plan role
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739  # v6.3.3
@@ -123,6 +135,18 @@ jobs:
         with:
           terraform_version: "1.16.5"
           terraform_wrapper: false
+
+      # standard 08 CI order: build artifacts, then plan. The release is the
+      # commit's tracked files, without the infrastructure code the host
+      # never uses (infra/aws stays: the host installs its units from it).
+      - name: Build the release archive
+        working-directory: ${{ github.workspace }}
+        run: |
+          git archive --format=zip -o "$RUNNER_TEMP/release.zip" HEAD -- . ':(exclude)infra/cdk' ':(exclude)infra/terraform'
+          {
+            echo "TF_VAR_release_id=$(git rev-parse HEAD)"
+            echo "TF_VAR_release_archive=$RUNNER_TEMP/release.zip"
+          } >> "$GITHUB_ENV"
 
       - name: Assume the deploy role
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739  # v6.3.3

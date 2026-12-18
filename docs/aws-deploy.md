@@ -4,26 +4,28 @@
 > (standards/22 Part E). This repo is not private, so it keeps no `docs/restricted/`;
 > the values are with each system's owner.
 
-Production is `prr.psd401.net`. Application releases use the existing
-`psd401-prr-prod` CDK stack and no other deployment mechanism.
+Production is `prr.psd401.net`. Its AWS resources are Terraform
+(`infra/terraform/envs/prod`, adopted from the retired CDK stack; "Moving
+production to Terraform" below), and every release goes through one workflow.
 
 ## Deploy
 
-From a checkout of merged `main`, run:
+Merge to `main`. `.github/workflows/terraform-prod.yml` then waits for the
+`prod` environment's required reviewer, plans, and applies that saved plan as
+psd-aws-infra's deploy role. Nothing runs between the merge and that apply,
+and nobody deploys from a laptop (psd-dev-standards standard 08).
 
-```bash
-cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod
-```
-
-That is the complete production deployment procedure. Nothing runs between
-merge and this command.
-
-CDK packages the repository as an immutable application asset, sends it to the
-existing production host, builds the application image, creates an application
-backup, applies Django migrations, replaces the web, worker, beat, and Caddy
-containers, and retains the previous application image for automatic rollback
-when replacement fails. These are implementation steps inside the CDK
-deployment, not external gates or operator decisions.
+The apply is the release. CI zips the merged commit (`git archive`, without
+`infra/cdk` and `infra/terraform`) and Terraform uploads it to
+`psd401-prr-releases-prod`. The release association's command
+(`infra/terraform/modules/prr-host/templates/release.sh.tftpl`) then fetches
+it on the host, builds the application image, creates an application backup,
+applies Django migrations, replaces the web, worker, beat, and Caddy
+containers, and keeps the previous image for automatic rollback when
+replacement fails. Terraform waits for the command to succeed. These are
+steps inside the apply, not external gates or operator decisions. Releases
+stay under `/srv/prr/cdk-releases/<commit>` on the host, the directory CDK
+used, so a rollback finds the earlier ones.
 
 The release transaction also preserves an already-approved inbound Gmail
 activation only from the exact private activation overlay. It validates the
@@ -41,11 +43,9 @@ submit to the API or create a synthetic legal request.
 CloudWatch alarm
 `psd401-prr-prod-gmail-inbound-missing-or-failed` treats either two consecutive
 failed health values or two minutes of missing poll telemetry as a breach.
-Every stack alarm emails `techalerts@psd401.net` through the
-`psd401-prr-prod-alarms` SNS topic when it fires and when it clears. AWS sends a
-subscription confirmation email after the first deploy that creates the topic;
-nothing is delivered until the recipient confirms it. Recipients are
-`alarmEmails` in `infra/cdk/lib/config.ts`.
+Every alarm emails `techalerts@psd401.net` through the
+`psd401-prr-prod-alarms` SNS topic when it fires and when it clears
+(`infra/terraform/modules/prr-host/alarms.tf`).
 
 ## District settings are not a deployment
 
