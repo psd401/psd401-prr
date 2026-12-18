@@ -23,14 +23,15 @@ exec 9>"$state_dir/lock"
 flock -n 9 || exit 75
 
 # Before the move to Terraform there is no bucket or pointer: nothing to do,
-# and nothing to say every minute. After it, a pointer that can't be read
-# leaves the merge's apply waiting for a result it never gets, so the
-# failure shows in CI.
+# and nothing to say every minute. Any other failure to read the pointer (a
+# denied read included) is logged and fails the unit, and the merge's apply,
+# waiting for a result it never gets, fails too.
 pointer="$state_dir/pointer.json"
 if ! aws s3api get-object --bucket "$bucket" --key current.json "$pointer" >/dev/null 2>"$state_dir/pointer.err"; then
-  if grep -Eq 'NoSuchKey|NoSuchBucket|AccessDenied|\(403\)|\(404\)' "$state_dir/pointer.err"; then
+  if grep -Eq '\((NoSuchKey|NoSuchBucket)\)' "$state_dir/pointer.err"; then
     exit 0
   fi
+  echo "release pointer unreadable:" >&2
   cat "$state_dir/pointer.err" >&2
   exit 69
 fi
@@ -64,16 +65,11 @@ PY
 fi
 { read -r request_id; read -r release_id; read -r key; read -r digest; read -r profiles || true; } <<<"$fields"
 
-# One attempt per request: a failed release is not retried every minute. A
-# new merge, or a re-run of the merge's workflow, is a new request.
-if [ "$(cat "$state_dir/handled" 2>/dev/null || true)" = "$request_id" ]; then
-  exit 0
-fi
-printf '%s\n' "$request_id" >"$state_dir/handled.tmp"
-mv -f "$state_dir/handled.tmp" "$state_dir/handled"
-
+# The result is kept on the host before it is uploaded, so a result that
+# never reached the bucket is sent on the next run.
+status_file="$state_dir/status-${request_id}.json"
 report() {
-  local result="$1" code="$2" status_file="$state_dir/status.json"
+  local result="$1" code="$2"
   python3 - "$request_id" "$release_id" "$result" "$code" >"$status_file" <<'PY'
 import datetime
 import json
@@ -87,13 +83,49 @@ print(json.dumps({
     "finished_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
 }))
 PY
+  upload_status
+}
+upload_status() {
   aws s3api put-object --bucket "$bucket" --key "status/${request_id}.json" \
     --body "$status_file" --content-type application/json >/dev/null
+  printf '%s\n' "$request_id" >"$state_dir/reported.tmp"
+  mv -f "$state_dir/reported.tmp" "$state_dir/reported"
 }
 
-# Anything that stops this script after here still reports, so the merge's
-# apply doesn't wait out its timeout.
-trap 'code=$?; trap - ERR; report failed "$code" || true; exit "$code"' ERR
+# One attempt per request: a failed release is not retried every minute. A
+# new merge, or a re-run of the merge's workflow, is a new request. A request
+# that was started but never reported (the host restarted, or the run was
+# killed past its own traps) is reported now: as its kept result if it has
+# one, else as failed with 70.
+if [ "$(cat "$state_dir/handled" 2>/dev/null || true)" = "$request_id" ]; then
+  if [ "$(cat "$state_dir/reported" 2>/dev/null || true)" != "$request_id" ]; then
+    if [ -s "$status_file" ]; then
+      upload_status
+    else
+      echo "release request ${request_id} stopped before it reported" >&2
+      report failed 70
+    fi
+  fi
+  exit 0
+fi
+printf '%s\n' "$request_id" >"$state_dir/handled.tmp"
+mv -f "$state_dir/handled.tmp" "$state_dir/handled"
+
+# Anything that stops this script after here, an error or a signal (a
+# systemd timeout or stop), still reports, so the merge's apply doesn't wait
+# out its timeout. The release's own script, in the same cgroup, gets the
+# signal too and rolls back.
+on_stop() {
+  local code="$1"
+  trap - ERR TERM INT HUP
+  report failed "$code" || true
+  echo "release ${release_id} (request ${request_id}): stopped with ${code}" >&2
+  exit "$code"
+}
+trap 'on_stop $?' ERR
+trap 'on_stop 143' TERM
+trap 'on_stop 130' INT
+trap 'on_stop 129' HUP
 
 echo "release ${release_id} (request ${request_id}): starting"
 release="$releases_dir/$release_id"
@@ -128,6 +160,9 @@ PRR_RELEASE_KEY="$key" \
 PRR_RELEASE_BEDROCK_PROFILE_ARNS="$profiles" \
   /bin/bash "$release/infra/aws/prr-release.sh" || code=$?
 if [ "$code" -eq 0 ]; then
+  # A failed upload of a success must not be reported as a failure: the
+  # kept result goes up on the next run.
+  trap - ERR
   report succeeded 0
   echo "release ${release_id} (request ${request_id}): succeeded"
 else
