@@ -1,6 +1,6 @@
 {
   "pyright": "1.1.414",
-  "total": 1783,
+  "total": 1775,
   "files": {
     "apps/api/access_tokens.py": 2,
     "apps/api/advisory.py": 1,
