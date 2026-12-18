@@ -111,3 +111,16 @@ class ModelIdTests(TestCase):
             call["inferenceConfig"]["maxTokens"],
             max_output_tokens(AdvisoryRun.Kind.REQUEST_INTENT),
         )
+
+
+class UnprovisionedModelDetailTests(SimpleTestCase):
+    def test_the_failed_run_says_the_model_is_not_set_up_not_that_output_failed(self):
+        from apps.records.advisory_ai import failure_detail
+
+        detail = failure_detail("model_not_provisioned")
+        self.assertEqual(detail, "This model is not set up for this deployment.")
+        self.assertNotIn("validation", detail)
+        self.assertEqual(
+            failure_detail("invalid_model_output"),
+            "The advisory result failed local validation.",
+        )

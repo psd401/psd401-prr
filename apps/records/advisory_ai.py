@@ -2314,25 +2314,26 @@ def invoke_advisory_model(
     return result
 
 
+def failure_detail(safe_code: str) -> str:
+    """The run's stored explanation for a safe failure code. Fixed text only."""
+    if safe_code in _SAFE_PROVIDER_FAILURE_CODES:
+        return "The advisory provider did not return a usable result."
+    return {
+        "worker_error": "The advisory worker could not complete the analysis.",
+        "unsearchable_record": "No coordinate-bearing searchable text was found in this PDF.",
+        # PRR_BEDROCK_PROFILE_ARNS has no profile for the run's model: a
+        # deployment gap, not anything the model returned.
+        "model_not_provisioned": "This model is not set up for this deployment.",
+    }.get(safe_code, "The advisory result failed local validation.")
+
+
 def _fail_run(run_id, *, code: str, reason: str = "") -> None:
     safe_code = (
         code
         if code in _SAFE_PROVIDER_FAILURE_CODES | _SAFE_LOCAL_FAILURE_CODES
         else "provider_unavailable"
     )
-    detail = (
-        "The advisory provider did not return a usable result."
-        if safe_code in _SAFE_PROVIDER_FAILURE_CODES
-        else (
-            "The advisory worker could not complete the analysis."
-            if safe_code == "worker_error"
-            else (
-                "No coordinate-bearing searchable text was found in this PDF."
-                if safe_code == "unsearchable_record"
-                else "The advisory result failed local validation."
-            )
-        )
-    )
+    detail = failure_detail(safe_code)
     if reason:
         detail = f"{detail[:-1]}: {reason}"
     AdvisoryRun.objects.filter(
