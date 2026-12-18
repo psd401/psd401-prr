@@ -26,7 +26,6 @@ SECURE_HSTS_SECONDS = 0
 # here. The store's bootstrap resolves a key with no stored row through
 # Django settings first, which is also what keeps `override_settings` working
 # for these keys in tests that need a different sign-in world.
-PRR_ENABLE_ADMIN = True
 PRR_AUTH_MODE = "local"
 PRR_CORRESPONDENCE_OUTBOUND_ENABLED = True
 PRR_TEST_EAGER_SOURCE_WORK_RECONCILIATION = False

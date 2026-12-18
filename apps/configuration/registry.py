@@ -2206,9 +2206,8 @@ SETTINGS: tuple[SettingSpec, ...] = (
         consequence=(
             "How staff sign in. 'google' is the deployed mode: Google "
             "accounts in the district's Workspace domain. 'local' accepts "
-            "Django passwords and exists for a developer's machine — "
-            "choosing it on a deployed instance turns district sign-in into "
-            "a password list."
+            "Django passwords and exists for a developer's machine only; "
+            "production refuses it."
         ),
     ),
     SettingSpec(
@@ -2264,32 +2263,6 @@ SETTINGS: tuple[SettingSpec, ...] = (
             "How long a sign-in waits on Google before giving up. Too short "
             "turns a slow Google into a failed sign-in; too long leaves "
             "staff watching a spinner during an outage."
-        ),
-    ),
-    SettingSpec(
-        key="PRR_ENABLE_ADMIN",
-        type=values.BOOLEAN,
-        default=False,
-        category=CATEGORY_SIGN_IN,
-        label="Django admin break-glass route",
-        consequence=(
-            "On, the superuser-only Django admin route answers. It is an "
-            "incident escape hatch that bypasses the staff application's "
-            "role checks, so it is off except while one is in progress."
-        ),
-    ),
-    SettingSpec(
-        key="PRR_BREAK_GLASS_PASSWORD_AUTH",
-        type=values.BOOLEAN,
-        default=False,
-        requires=("PRR_ENABLE_ADMIN",),
-        category=CATEGORY_SIGN_IN,
-        label="Break-glass password sign-in",
-        consequence=(
-            "On, a Django password may be used to sign in even while Google "
-            "is the sign-in mode. It is the way back in when Google sign-in "
-            "is broken, and it is a password door into the district's "
-            "records while it is open."
         ),
     ),
     # ----------------------------------------------------------- Operations

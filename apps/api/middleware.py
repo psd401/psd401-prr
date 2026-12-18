@@ -37,28 +37,26 @@ class ApplicationSecurityHeadersMiddleware:
 
 
 def admin_route_enabled() -> bool:
-    """Whether the break-glass Django admin route answers, right now.
+    """Whether the Django admin answers, right now: only on a developer machine.
 
-    Read on the request rather than at process start. The route used to be
-    left out of the URLconf unless the container booted with it enabled,
-    which meant opening the escape hatch during an incident required editing
-    the host's environment and restarting — the operation the escape hatch
-    exists so nobody has to perform. An unreadable settings store closes the
-    route: a high-privilege bypass is the last thing that may fail open.
+    The admin is a developer's tool for inspecting local data. It signs in
+    with a password, so it follows the password backend's rule exactly: local
+    sign-in mode on a development deployment, and never in production
+    (standard 19 rule 1). Read on the request, so switching modes on a
+    developer machine needs no restart; an unreadable store closes it.
     """
-    try:
-        return bool(runtime.get("PRR_ENABLE_ADMIN"))
-    except Exception:  # noqa: BLE001
-        return False
+    from apps.api.auth_backends import password_sign_in_allowed
+
+    return password_sign_in_allowed()
 
 
-class BreakGlassAdminRouteMiddleware:
-    """404 every ``/admin/`` request while the break-glass route is off.
+class DevelopmentAdminRouteMiddleware:
+    """404 every ``/admin/`` request unless the admin may answer.
 
     A whole-prefix refusal rather than a per-view one, so nothing under the
-    admin — not its login page, not a static asset, not a reversed URL — is
-    reachable while the switch is off, which is the same surface the route
-    had when it was simply absent from the URLconf.
+    admin (not its login page, not a static asset, not a reversed URL) is
+    reachable in production, the same surface as a route left out of the
+    URLconf.
     """
 
     PREFIX = "/admin/"

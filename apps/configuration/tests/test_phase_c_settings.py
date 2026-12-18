@@ -169,26 +169,14 @@ class SecretStorageTests(TestCase):
             actor=self.admin,
             reason=REASON,
         )
-        with GOOGLE_SIGN_IN:
-            # Clearing the client secret would lock everyone out of Google
-            # sign-in, so the break-glass door has to be open for it.
-            services.set_value(
-                "PRR_ENABLE_ADMIN", True, actor=self.admin, reason=REASON
-            )
-            self.admin.is_superuser = True
-            self.admin.save(update_fields=["is_superuser"])
-            services.set_value(
-                "PRR_BREAK_GLASS_PASSWORD_AUTH",
-                True,
-                actor=self.admin,
-                reason=REASON,
-            )
-            services.set_secret(
-                "PRR_GOOGLE_OIDC_CLIENT_SECRET",
-                "",
-                actor=self.admin,
-                reason=REASON,
-            )
+        # Local sign-in (a developer's machine) keeps a door open, so
+        # clearing the Google client secret strands nobody.
+        services.set_secret(
+            "PRR_GOOGLE_OIDC_CLIENT_SECRET",
+            "",
+            actor=self.admin,
+            reason=REASON,
+        )
 
         self.assertEqual(runtime.get_secret("PRR_GOOGLE_OIDC_CLIENT_SECRET"), "")
         latest = AppSettingChange.objects.filter(
@@ -567,16 +555,22 @@ class LockoutProtectionTests(TestCase):
         self.assertEqual(runtime.get("PRR_AUTH_MODE"), "google")
 
     @GOOGLE_SIGN_IN
-    def test_break_glass_makes_the_otherwise_refused_change_possible(self):
-        """The escape hatch is what turns a refusal into a decision."""
+    def test_granting_an_admin_at_the_new_domain_makes_the_move_possible(self):
+        """With no break-glass door, a domain move is planned: the new
+        domain's administrator is granted first, then the domain changes."""
         self._install_client_secret()
-        self.admin.is_superuser = True
-        self.admin.save(update_fields=["is_superuser"])
-        services.set_value(
-            "PRR_ENABLE_ADMIN", True, actor=self.admin, reason=REASON
-        )
-        services.set_value(
-            "PRR_BREAK_GLASS_PASSWORD_AUTH", True, actor=self.admin, reason=REASON
+        with self.assertRaises(ValidationError):
+            services.set_value(
+                "PRR_GOOGLE_HOSTED_DOMAIN",
+                "someone-elses-district.org",
+                actor=self.admin,
+                reason=REASON,
+            )
+        DirectStaffRoleGrant.objects.create(
+            email="admin@someone-elses-district.org",
+            role=StaffRole.ADMIN,
+            reason="Named Application Admin for the district's new domain.",
+            granted_by=self.admin,
         )
 
         services.set_value(
@@ -589,32 +583,6 @@ class LockoutProtectionTests(TestCase):
         self.assertEqual(
             runtime.get("PRR_GOOGLE_HOSTED_DOMAIN"), "someone-elses-district.org"
         )
-
-    @GOOGLE_SIGN_IN
-    def test_turning_break_glass_off_is_refused_while_google_is_broken(self):
-        """The asymmetry Phase A established does not hold here.
-
-        A prerequisite is asked only on enable. This is asked in both
-        directions, because turning the last working door off is exactly the
-        change that strands everyone.
-        """
-        self.admin.is_superuser = True
-        self.admin.save(update_fields=["is_superuser"])
-        services.set_value(
-            "PRR_ENABLE_ADMIN", True, actor=self.admin, reason=REASON
-        )
-        services.set_value(
-            "PRR_BREAK_GLASS_PASSWORD_AUTH", True, actor=self.admin, reason=REASON
-        )
-        # No client secret was ever installed, so Google sign-in cannot work.
-
-        with self.assertRaises(ValidationError):
-            services.set_value(
-                "PRR_BREAK_GLASS_PASSWORD_AUTH",
-                False,
-                actor=self.admin,
-                reason=REASON,
-            )
 
     @GOOGLE_SIGN_IN
     def test_a_direct_grant_counts_before_its_holder_has_an_account(self):
@@ -698,7 +666,7 @@ class DeployTimeSignInTests(TestCase):
                 call_command("import_environment_settings", verbosity=0)
 
 
-class BreakGlassSignInTests(TestCase):
+class PasswordSignInTests(TestCase):
     """The password door answers to the store, not to the boot."""
 
     def setUp(self):
@@ -719,64 +687,18 @@ class BreakGlassSignInTests(TestCase):
                     )
                 )
 
-    @override_settings(
-        PRR_AUTH_MODE="google", PRR_BREAK_GLASS_PASSWORD_AUTH=False
-    )
-    def test_a_password_is_refused_while_break_glass_is_off(self):
+    @override_settings(PRR_AUTH_MODE="google")
+    def test_a_password_is_refused_in_google_mode(self):
         self.assertIsNone(
             authenticate(username="app-admin", password="district-password")
         )
 
-    @override_settings(
-        PRR_AUTH_MODE="google", PRR_BREAK_GLASS_PASSWORD_AUTH=True
-    )
-    def test_a_password_works_while_break_glass_is_on(self):
-        # Break-glass now also needs the account's authenticator code
-        # (apps.api.tests.test_break_glass_second_factor covers refusal).
-        with patch("apps.api.auth_backends.notify_break_glass_sign_in"):
-            self.assertEqual(
-                authenticate(
-                    username="app-admin",
-                    password="district-password",
-                    totp_code=self._enrolled_code(),
-                ),
-                self.admin,
-            )
-
     @override_settings(PRR_AUTH_MODE="local")
-    def test_local_sign_in_accepts_a_password_without_break_glass(self):
+    def test_local_sign_in_accepts_a_password(self):
         self.assertEqual(
             authenticate(username="app-admin", password="district-password"),
             self.admin,
         )
-
-    @override_settings(
-        PRR_AUTH_MODE="google",
-        PRR_BREAK_GLASS_PASSWORD_AUTH=True,
-        PRR_GOOGLE_OIDC_CLIENT_ID="",
-    )
-    def test_break_glass_survives_a_broken_oidc_configuration(self):
-        """The point of the door: a wrong OAuth client does not close it."""
-        with patch("apps.api.auth_backends.notify_break_glass_sign_in"):
-            self.assertEqual(
-                authenticate(
-                    username="app-admin",
-                    password="district-password",
-                    totp_code=self._enrolled_code(),
-                ),
-                self.admin,
-            )
-
-    def _enrolled_code(self):
-        from apps.api import totp
-        from apps.api.models import BreakGlassTotp
-
-        secret = totp.new_secret()
-        BreakGlassTotp.objects.update_or_create(
-            user=self.admin,
-            defaults={"secret_sealed": secrets.encrypt(secret), "last_step": 0},
-        )
-        return totp.code_at(secret, totp.current_step())
 
 
 class SignInRouteTests(TestCase):
@@ -813,13 +735,17 @@ class SignInRouteTests(TestCase):
 
 
 class AdminRouteTests(TestCase):
-    @override_settings(PRR_ENABLE_ADMIN=False)
-    def test_the_admin_route_is_absent_while_the_switch_is_off(self):
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+    @override_settings(PRR_AUTH_MODE="google")
+    def test_the_admin_route_is_absent_in_google_mode(self):
         self.assertEqual(self.client.get("/admin/").status_code, 404)
         self.assertEqual(self.client.get("/admin/login/").status_code, 404)
 
-    @override_settings(PRR_ENABLE_ADMIN=True)
-    def test_the_admin_route_answers_while_the_switch_is_on(self):
+    @override_settings(PRR_AUTH_MODE="local")
+    def test_the_admin_route_answers_in_local_mode(self):
         self.assertNotEqual(self.client.get("/admin/login/").status_code, 404)
 
 
@@ -898,13 +824,6 @@ class RegistryContractTests(TestCase):
         for key in SECRET_KEYS:
             self.assertEqual(SETTINGS_BY_KEY[key].default, "", key)
 
-    def test_break_glass_requires_the_admin_route(self):
-        """api.E010, as a registry dependency instead of a startup check."""
-        self.assertIn(
-            "PRR_ENABLE_ADMIN",
-            SETTINGS_BY_KEY["PRR_BREAK_GLASS_PASSWORD_AUTH"].requires,
-        )
-
     def test_every_phase_c_key_is_registered(self):
         for key in (
             "PRR_GMAIL_IMPERSONATION_TARGET",
@@ -918,8 +837,6 @@ class RegistryContractTests(TestCase):
             "PRR_GOOGLE_OIDC_CLIENT_SECRET",
             "PRR_GOOGLE_HOSTED_DOMAIN",
             "PRR_GOOGLE_OIDC_TIMEOUT_SECONDS",
-            "PRR_ENABLE_ADMIN",
-            "PRR_BREAK_GLASS_PASSWORD_AUTH",
             "PRR_CLOUDWATCH_REGION",
             "PRR_OFFICE_CONVERTER_BINARY",
         ):

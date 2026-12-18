@@ -116,8 +116,8 @@ Enforced by the schema and the test suite, not by policy:
   domain validation, administrator-configurable group-to-role mappings, and
   periodic fail-closed group revalidation; local developers need no Google or
   AWS credentials
-- React SPA on the PSD brand system. Django admin is a disabled-by-default,
-  superuser-only break-glass surface rather than a daily workspace
+- React SPA on the PSD brand system. Django admin is a developer's tool,
+  answering only in local sign-in mode on a development deployment
 
 **Integrations**
 - Google Vault client: matters, holds, Gmail/Drive exports, export polling

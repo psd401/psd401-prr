@@ -8,6 +8,12 @@ ADR 0002 superseded this decision's deployed-development topology on
 production is now the sole deployment target, and dev is a legacy inventory
 candidate pending separately approved decommissioning.
 
+On 2026-12-18 the CIO removed the incident-only break-glass password backend
+(and the Django admin outside development) to meet psd-dev-standards 19
+rule 1: no service collects passwords or runs its own login. Recovery when
+Google sign-in is broken is `manage.py recover_sign_in_setting` on the host
+under the AWS break-glass role ([google-identity-bootstrap.md](../google-identity-bootstrap.md#when-nobody-can-sign-in)).
+
 ## Decision
 
 Use Direct Google Workspace OIDC for deployed staff authentication. Keep
@@ -22,8 +28,8 @@ plane without adding a current capability.
 
 Developers use explicit local identity mode and the same application roles.
 They do not need Google Cloud, Google Admin, AWS, production OAuth, or
-production secret access. Password login routes are absent from Google mode;
-an incident-only superuser break-glass backend can be enabled independently.
+production secret access. Password login routes are absent from Google mode,
+and production refuses local mode (see the 2026-12-18 note above).
 
 ## Security consequences
 

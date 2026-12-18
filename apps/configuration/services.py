@@ -23,7 +23,7 @@ from .registry import (
     relations_for,
     spec_for,
 )
-from .signin import SIGN_IN_KEYS, lockout_blocker
+from .signin import SIGN_IN_KEYS, lockout_blocker, production_mode_blocker
 
 REASON_MIN_LENGTH = 10
 REASON_MAX_LENGTH = 2000
@@ -129,15 +129,20 @@ def _check_no_lockout(key, *, resolve, resolve_secret) -> None:
 
     What it compares is before against after, not after alone. A deployment
     whose sign-in is *already* broken must still be repairable, and repair
-    takes several saves -- open the admin route, then turn on break-glass,
-    then fix the client. Judging the end state alone would refuse the first
-    of those and leave the only way back in a shell on the host, which is
-    the situation this whole phase exists to end. So the rule is narrower
-    and exactly as protective: a change may not be the thing that closes the
-    last door.
+    can take several saves (the client ID, then its secret). Judging the end
+    state alone would refuse the first of those. So the rule is narrower and
+    exactly as protective: a change may not be the thing that closes the
+    last door. Those repair saves are made on the host with
+    ``recover_sign_in_setting`` when nobody can sign in to make them.
+
+    Production refusing local password sign-in comes first and is never
+    waived, broken Google or not (standard 19 rule 1).
     """
     if key not in SIGN_IN_KEYS:
         return
+    refused = production_mode_blocker(resolve)
+    if refused:
+        raise ValidationError(refused)
     if lockout_blocker(_resolver(), _secret_resolver()) is not None:
         return
     problem = lockout_blocker(resolve, resolve_secret)

@@ -1,3 +1,0 @@
-Someone just signed in to the break-glass administration page as {{ username }}{% if ip_address %} from {{ ip_address }}{% endif %}, using a password and authenticator code instead of Google.
-
-Break-glass exists for the hour when Google sign-in is broken. If you do not know why it was used, treat it as an incident: turn break-glass off in Settings, change the account's password, re-enroll its authenticator, and tell technology services.

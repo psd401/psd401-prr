@@ -13,7 +13,6 @@ from drf_spectacular.views import (
 )
 
 from apps.api import spa
-from apps.api.admin_forms import BreakGlassAdminLoginForm
 from apps.api.middleware import admin_route_enabled
 from apps.records.requester_downloads import (
     InstallmentDownloadPageView,
@@ -21,7 +20,7 @@ from apps.records.requester_downloads import (
 )
 
 
-def _break_glass_admin_permission(request):
+def _development_admin_permission(request):
     user = request.user
     return bool(
         user.is_active and user.is_superuser and admin_route_enabled()
@@ -29,10 +28,9 @@ def _break_glass_admin_permission(request):
 
 
 # The application-admin role configures identity through the role-protected
-# staff API. Django admin is a separate break-glass surface for superusers only.
-admin.site.has_permission = _break_glass_admin_permission
-admin.site.login_form = BreakGlassAdminLoginForm
-admin.site.login_template = "admin/break_glass_login.html"
+# staff API. Django admin is a developer's tool, for superusers on a
+# development deployment in local sign-in mode only; production has none.
+admin.site.has_permission = _development_admin_permission
 
 def _not_in_production(view):
     """The browsable docs load their script from a public CDN; production
@@ -72,7 +70,7 @@ urlpatterns = [
 ]
 
 # The admin route is always wired and always gated. Whether it answers is
-# decided per request by ``BreakGlassAdminRouteMiddleware``, which 404s the
-# whole prefix while the switch is off, so a disabled route looks exactly as
-# absent as it used to when it was left out of this list.
+# decided per request by ``DevelopmentAdminRouteMiddleware``, which 404s the
+# whole prefix outside local sign-in on a development deployment, so in
+# production it looks exactly as absent as a route left out of this list.
 urlpatterns.insert(0, path("admin/", admin.site.urls))
