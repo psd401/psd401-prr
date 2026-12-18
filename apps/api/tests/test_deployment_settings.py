@@ -634,12 +634,25 @@ class DeploymentReadinessTests(SimpleTestCase):
     def test_recurring_deployment_is_one_direct_cdk_command(self):
         root = Path(settings.BASE_DIR)
         runbook = (root / "docs" / "aws-deploy.md").read_text()
-        command = (
-            "bunx cdk deploy psd401-prr-prod --require-approval never "
-            "--profile psd401-prr-prod"
-        )
+        command = "bunx cdk deploy psd401-prr-prod --require-approval never"
+
+        # Merges deploy from GitHub (the CIO, 2026-12-18): the workflow runs
+        # that one command, behind the prod environment's reviewer, with
+        # OIDC credentials and no stored key; the runbook says so.
+        workflow = (root / ".github" / "workflows" / "deploy.yml").read_text()
+        self.assertEqual(workflow.count(command), 1)
+        self.assertNotIn("--profile", workflow)
+        self.assertIn("environment: prod", workflow)
+        self.assertIn("id-token: write", workflow)
+        self.assertIn("role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}", workflow)
+        for stored_key in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "secrets."):
+            self.assertNotIn(stored_key, workflow)
+        self.assertIn("branches: [main]", workflow)
+        self.assertIn("cancel-in-progress: false", workflow)
 
         self.assertEqual(runbook.count(command), 1)
+        self.assertIn(".github/workflows/deploy.yml", runbook)
+        self.assertIn("Break-glass only", runbook)
         obsolete_names = (
             "production_deploy_cli.py",
             "production_release_gate.py",
