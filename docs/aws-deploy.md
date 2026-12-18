@@ -42,7 +42,9 @@ CloudWatch alarm
 `psd401-prr-prod-gmail-inbound-missing-or-failed` treats either two consecutive
 failed health values or two minutes of missing poll telemetry as a breach.
 Every stack alarm emails `techalerts@psd401.net` through the
-`psd401-prr-prod-alarms` SNS topic when it fires and when it clears. AWS sends a
+`psd401-prr-prod-alarms` SNS topic, and notifies the account's shared
+`psd-alerts` topic, when it fires and when it clears. The stack's own topic
+goes when the CDK stack is deleted (ADR 0005). AWS sends a
 subscription confirmation email after the first deploy that creates the topic;
 nothing is delivered until the recipient confirms it. Recipients are
 `alarmEmails` in `infra/cdk/lib/config.ts`.

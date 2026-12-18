@@ -149,15 +149,19 @@ describe("stateful logical IDs are pinned", () => {
   });
 
   // The pin above is only half the protection: a resource could keep its ID
-  // and still be moved into a stack that is itself replaceable. Both stacks
-  // hold stateful resources, so both must refuse a plain `cdk destroy`.
-  test("both stacks keep termination protection", () => {
+  // and still be moved into a stack that is itself replaceable. The state
+  // stack must refuse a plain `cdk destroy`. The hosting stack is being
+  // retired for Terraform (ADR 0005, standard 08 "Migrating from CDK to
+  // Terraform"): every resource in it is Retain (prr-hosting-stack.test.ts),
+  // so deleting the stack keeps them, and its protection comes off so a
+  // person can delete it.
+  test("the state stack keeps termination protection; the hosting stack is ready to retire", () => {
     const app = new App();
     const hosting = new PrrHostingStack(app, "psd401-prr-prod", prodConfig);
     const state = new TerraformStateStack(app, "psd401-prr-terraform-state", {
       env: { account: prodConfig.account, region: prodConfig.region },
     });
-    expect(hosting.terminationProtection).toBe(true);
+    expect(hosting.terminationProtection).toBe(false);
     expect(state.terminationProtection).toBe(true);
   });
 

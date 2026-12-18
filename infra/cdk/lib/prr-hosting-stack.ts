@@ -44,7 +44,10 @@ export class PrrHostingStack extends cdk.Stack {
       env: { account: config.account, region: config.region },
       // The root volume holds FERPA-covered records. A stray `cdk destroy` or
       // console terminate has to fail loudly rather than take the data.
-      terminationProtection: true,
+      // Off for the move to Terraform (ADR 0005): every resource Terraform
+      // takes over is Retain (the aspect at the end of this constructor), so
+      // a person can delete the stack and keep them for Terraform to import.
+      terminationProtection: false,
     });
 
     // Grant S3 log delivery through the access-log bucket's policy, not the
@@ -487,6 +490,10 @@ export class PrrHostingStack extends cdk.Stack {
       userData,
     });
     cdk.Tags.of(instance).add("psd401-prr-backup", config.envName);
+    // psd-aws-infra's AWS Backup plan selects the host by this tag
+    // (psd-dev-standards 08 "Backups"). It runs alongside the DLM policy
+    // below until the stack is deleted (ADR 0005).
+    cdk.Tags.of(instance).add("psd:backup", "daily-14d");
     // EC2 detailed (one-minute) monitoring is off. It would buy nothing here:
     // the alarms this stack actually relies on - the daily app backup, root
     // disk fill, inbound Gmail polling - are custom PSD401/PRR metrics the
@@ -1633,7 +1640,13 @@ export class PrrHostingStack extends cdk.Stack {
       resource.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
     }
 
+    // Retiring (ADR 0005): deleted with the stack, once a person has seen
+    // an AWS Backup recovery point for the host. Its name is outside the
+    // psd401-prr-* pattern so psd-aws-infra's deploy role, which may pass
+    // psd401-prr-* roles to EC2, can never pass this one (psd-aws-infra
+    // RUNBOOK.md §5 step 5).
     const snapshotRole = new iam.Role(this, "SnapshotPolicyRole", {
+      roleName: `dlm-snapshots-psd401-prr-${config.envName}`,
       assumedBy: new iam.ServicePrincipal("dlm.amazonaws.com"),
       description: `EBS snapshot lifecycle, psd401-prr ${config.envName}`,
       managedPolicies: [
@@ -1657,7 +1670,7 @@ export class PrrHostingStack extends cdk.Stack {
 
     // Disaster recovery only. The compound target tag is unique to this
     // stack so the policy cannot pick up another team's instances.
-    new dlm.CfnLifecyclePolicy(this, "SnapshotPolicy", {
+    const snapshotPolicy = new dlm.CfnLifecyclePolicy(this, "SnapshotPolicy", {
       description: `psd401-prr ${config.envName} EBS snapshots - daily 14 and hourly 48 - disaster recovery only not records retention`,
       state: "ENABLED",
       executionRoleArn: snapshotRole.roleArn,
@@ -1810,6 +1823,18 @@ export class PrrHostingStack extends cdk.Stack {
       treatMissingData: cloudwatch.TreatMissingData.BREACHING,
     });
 
+    // The account's shared psd-alerts topic, which emails the team
+    // (psd-dev-standards 08 rule 4, standard 20 rule 34; psd-aws-infra
+    // accounts/psd401/alerts-topic.tf). Every alarm notifies it and the
+    // stack's own topic until the stack is deleted, so no alarm goes
+    // unheard during the move (ADR 0005).
+    const psdAlerts = new cloudwatchActions.SnsAction(
+      sns.Topic.fromTopicArn(
+        this,
+        "PsdAlerts",
+        `arn:aws:sns:${config.region}:${config.account}:psd-alerts`,
+      ),
+    );
     const alarmAction = new cloudwatchActions.SnsAction(alarmTopic);
     for (const alarm of [
       appBackupAlarm,
@@ -1817,8 +1842,8 @@ export class PrrHostingStack extends cdk.Stack {
       gmailInboundPollAlarm,
       auditStreamAlarm,
     ]) {
-      alarm.addAlarmAction(alarmAction);
-      alarm.addOkAction(alarmAction);
+      alarm.addAlarmAction(alarmAction, psdAlerts);
+      alarm.addOkAction(alarmAction, psdAlerts);
     }
 
     new cdk.CfnOutput(this, "InstanceId", { value: instance.instanceId });
@@ -1858,6 +1883,24 @@ export class PrrHostingStack extends cdk.Stack {
     new cdk.CfnOutput(this, "EmailDiagnosticsDocumentName", {
       value: emailDiagnostics.name ?? "",
     });
+    // ADR 0005: deleting this stack must leave every resource Terraform
+    // takes over in place for it to import, so each of those is Retain. The
+    // retiring ones (the DLM policy and role, the stack's alarm topic and
+    // its subscription and policy) are deleted with the stack instead.
+    const retiring: readonly Construct[] = [snapshotRole, snapshotPolicy, alarmTopic];
+    cdk.Aspects.of(this).add({
+      visit(node) {
+        if (!(node instanceof cdk.CfnResource) || node.cfnResourceType === "AWS::CDK::Metadata") {
+          return;
+        }
+        const path = node.node.path;
+        if (retiring.some((r) => path === r.node.path || path.startsWith(`${r.node.path}/`))) {
+          return;
+        }
+        node.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
+      },
+    });
+
     new cdk.CfnOutput(this, "ApplicationAssetHash", {
       value: applicationSource.assetHash,
     });
