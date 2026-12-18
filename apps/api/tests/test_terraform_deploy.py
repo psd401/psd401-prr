@@ -26,7 +26,7 @@ def _tf(name):
 def _resource(text, kind, name):
     """The body of one resource block, up to the next top-level block."""
     match = re.search(
-        rf'^resource "{kind}" "{name}" \{{\n(.*?)^\}}', text, flags=re.M | re.S
+        rf'^resource "{kind}" "{name}" \{{\n(.*?)^\}}', text, flags=re.MULTILINE | re.DOTALL
     )
     if match is None:
         raise AssertionError(f"No resource {kind}.{name}")
@@ -209,12 +209,12 @@ class TerraformRootTests(SimpleTestCase):
         bedrock = _tf("bedrock.tf")
         block = bedrock[bedrock.index("advisory_models = {") :]
         block = block[: block.index("\n  }\n")]
-        self.assertEqual(set(re.findall(r'^\s+"(us\.[^"]+)"\s+=', block, flags=re.M)), set(BEDROCK_PROFILES))
+        self.assertEqual(set(re.findall(r'^\s+"(us\.[^"]+)"\s+=', block, flags=re.MULTILINE)), set(BEDROCK_PROFILES))
 
     def test_every_import_names_a_resource_in_this_root(self):
         text = "".join(p.read_text(encoding="utf-8") for p in TF.glob("*.tf"))
-        declared = set(re.findall(r'^resource "([a-z0-9_]+)" "([a-z0-9_]+)"', text, flags=re.M))
-        for target in re.findall(r"^\s+to\s+=\s+([a-z0-9_]+)\.([a-z0-9_]+)", _tf("imports.tf"), flags=re.M):
+        declared = set(re.findall(r'^resource "([a-z0-9_]+)" "([a-z0-9_]+)"', text, flags=re.MULTILINE))
+        for target in re.findall(r"^\s+to\s+=\s+([a-z0-9_]+)\.([a-z0-9_]+)", _tf("imports.tf"), flags=re.MULTILINE):
             with self.subTest(target=".".join(target)):
                 self.assertIn(target, declared)
 
