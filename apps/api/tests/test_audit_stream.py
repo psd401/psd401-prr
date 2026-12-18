@@ -72,6 +72,36 @@ class IncrementalExportTests(TestCase):
 
         self.assertEqual(out.getvalue().strip(), "")
 
+    def test_a_transaction_open_longer_than_the_window_still_holds_the_cursor(self):
+        """A row stamped long ago can still be invisible if its transaction
+        is open. The export also stops before any row stamped after the
+        oldest open write transaction began, so it can never ship past one."""
+        with _written_minutes_ago(30):
+            audit("test.before-open-transaction", target="a")
+        with _written_minutes_ago(10):
+            audit("test.during-open-transaction", target="b")
+        out = StringIO()
+
+        with patch(
+            "apps.audit.management.commands.export_audit_log.oldest_open_write_start",
+            return_value=timezone.now() - timedelta(minutes=20),
+        ):
+            call_command(
+                "export_audit_log", "--after-id", "0", "--settle-seconds", "300",
+                stdout=out,
+            )
+
+        lines = out.getvalue().strip().splitlines()
+        self.assertEqual(len(lines), 1)
+        self.assertIn("before-open-transaction", lines[0])
+
+    def test_the_open_transaction_probe_is_quiet_off_postgres(self):
+        from apps.audit.management.commands.export_audit_log import (
+            oldest_open_write_start,
+        )
+
+        self.assertIsNone(oldest_open_write_start())
+
     def test_without_a_cursor_the_whole_ledger_is_exported(self):
         audit("test.one", target="a")
         audit("test.two", target="b")
