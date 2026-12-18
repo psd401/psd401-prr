@@ -63,6 +63,8 @@ from . import values
 
 #: The Bedrock inference profiles the production grant names
 #: (``infra/cdk/lib/advisory-bedrock.ts``), offered on the model settings.
+#: Production calls each through PRR's own application inference profile
+#: (``settings.PRR_BEDROCK_PROFILE_ARNS``); these names stay the setting.
 #: A test keeps this list and the grant identical.
 BEDROCK_PROFILES = (
     "us.amazon.nova-2-lite-v1:0",
