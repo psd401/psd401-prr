@@ -174,6 +174,17 @@ class ReleaseScriptTests(SimpleTestCase):
                 self.assertEqual(result.returncode, 64, result.stderr)
                 self.assertIn("application_release_parameters_invalid", result.stderr)
 
+    def test_a_rollback_to_the_cdk_release_reads_the_terraform_secret(self):
+        """The host role may read only psd401-prr-prod-runtime. A rollback
+        recreates the previous release's containers from its own compose
+        files, which for the last CDK release still name the CDK secret, so
+        the release points that file at the Terraform secret first."""
+        source = self.script.read_text()
+        rewrite = source.index("psd401-prr/prod/runtime")
+        self.assertLess(rewrite, source.index("run_application_backup; fi"))
+        self.assertIn('"$previous_working_dir/docker-compose.aws.yml"', source[rewrite - 400 : rewrite + 400])
+        self.assertIn("psd401-prr-prod-runtime", source[rewrite : rewrite + 200])
+
     def test_it_keeps_the_cdk_deploys_safety_steps(self):
         text = self.script.read_text(encoding="utf-8")
         for marker in (

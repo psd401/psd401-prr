@@ -139,6 +139,11 @@ if test "$deployment_start_mode" = warm; then
   previous_working_dir="$(docker inspect --format '{{ index .Config.Labels "com.docker.compose.project.working_dir" }}' "$previous_worker_id")"
   test -f "$previous_working_dir/.env.app"
   runtime_app_env="$previous_working_dir/.env.app"
+  # The host role (infra/terraform/prod/iam.tf) reads only the Terraform
+  # runtime secret, which holds the CDK secret's value. The last CDK release's
+  # compose overlay still names the CDK secret, and a rollback recreates its
+  # containers from that file, so point it at the Terraform secret first.
+  sed -i 's#PRR_RUNTIME_SECRET_ID: psd401-prr/prod/runtime$#PRR_RUNTIME_SECRET_ID: psd401-prr-prod-runtime#' "$previous_working_dir/docker-compose.aws.yml"
 else
   previous_working_dir=
   runtime_app_env="$(python3 - <<'PY'
