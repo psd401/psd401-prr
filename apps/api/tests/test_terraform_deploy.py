@@ -120,8 +120,9 @@ class ReleaseCommandTests(SimpleTestCase):
         on Ubuntu and rejects `set -o pipefail`; the first release failed on
         it. A shebang on the first line makes the script run under bash."""
         commands = self.ssm[self.ssm.index("release_commands = [") :]
-        first = re.search(r'\[\s*"([^"]*)"', commands).group(1)
-        self.assertEqual(first, "#!/bin/bash")
+        first = re.search(r'\[\s*"([^"]*)"', commands)
+        assert first is not None
+        self.assertEqual(first.group(1), "#!/bin/bash")
         self.assertIn('"set -Eeuo pipefail"', commands)
 
     def test_the_archive_is_checked_before_it_is_unpacked(self):
