@@ -69,6 +69,26 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
         self.assertIn("oidc_callback_urls", outputs)
         self.assertIn("local.application_hosts", outputs)
         self.assertIn("for_each = var.aws_runtimes", main)
+        # Each runtime role gets its own principal set, and the provider pins
+        # the exact account plus the exact role list (never a prefix or wildcard).
+        self.assertIn("for_each = local.aws_runtime_roles", main)
+        self.assertIn(
+            "attribute.aws_account == '${each.value.account_id}' && attribute.aws_role in [",
+            main,
+        )
+        for binding in (
+            "aws_runtime_group_reader",
+            "aws_runtime_gmail",
+            "aws_runtime_vault",
+            "aws_runtime_gmail_token_creator",
+            "aws_runtime_vault_token_creator",
+            "aws_runtime_directory_reader_token_creator",
+        ):
+            self.assertIn(
+                f'from = google_service_account_iam_member.{binding}["prod"]\n'
+                f'  to   = google_service_account_iam_member.{binding}["prod/psd401-prr-prod-runtime"]',
+                main,
+            )
 
         # Production is the only environment (ADR 0002); the retired dev box's
         # host and federated role were removed on 2026-10-13.
