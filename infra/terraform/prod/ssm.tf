@@ -22,11 +22,11 @@ locals {
   # shell quoting. No other {{ }} may appear here: Run Command would read it
   # as a parameter.
   #
-  # aws:runShellScript runs these with /bin/sh (dash on Ubuntu), which has no
-  # pipefail; the shebang makes the agent's script file run under bash.
+  # aws:runShellScript runs these with /bin/sh (dash on Ubuntu), so they are
+  # POSIX sh: no pipefail, no -E. The one pipeline ends in the check that
+  # matters (sha256sum), so set -e still stops on a bad archive.
   release_commands = [
-    "#!/bin/bash",
-    "set -Eeuo pipefail",
+    "set -eu",
     "umask 077",
     "sha256='{{ releaseSha256 }}'",
     "commit='{{ commitSha }}'",

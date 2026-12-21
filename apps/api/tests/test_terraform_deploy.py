@@ -6,8 +6,10 @@ environment, that the host can never be replaced by an apply, that the
 release command cannot be handed anything but hex, and that the release
 script refuses to run on anything the command did not unpack.
 """
+import json
 import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -115,15 +117,23 @@ class ReleaseCommandTests(SimpleTestCase):
             ["{{ commitSha }}", "{{ releaseSha256 }}"],
         )
 
-    def test_the_commands_run_under_bash(self):
+    def test_the_commands_are_posix_sh(self):
         """aws:runShellScript runs the commands with /bin/sh, which is dash
-        on Ubuntu and rejects `set -o pipefail`; the first release failed on
-        it. A shebang on the first line makes the script run under bash."""
+        on Ubuntu; the first release failed on `set -o pipefail`. The
+        commands are run here under dash itself, up to the archive download."""
         commands = self.ssm[self.ssm.index("release_commands = [") :]
-        first = re.search(r'\[\s*"([^"]*)"', commands)
-        assert first is not None
-        self.assertEqual(first.group(1), "#!/bin/bash")
-        self.assertIn('"set -Eeuo pipefail"', commands)
+        commands = commands[: commands.index("\n  ]\n")]
+        self.assertNotIn("pipefail", commands)
+        lines = re.findall(r'^    "((?:[^"\\]|\\.)*)",?$', commands, re.MULTILINE)
+        self.assertEqual(lines[0], "set -eu")
+        dash = shutil.which("dash")
+        if dash is None:
+            self.skipTest("dash is not installed")
+        script = "\n".join(json.loads(f'"{line}"') for line in lines)
+        result = subprocess.run([dash, "-n"], input=script, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        result = subprocess.run([dash, "-c", lines[0]], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_the_archive_is_checked_before_it_is_unpacked(self):
         commands = self.ssm[self.ssm.index("release_commands = [") :]
