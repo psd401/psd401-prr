@@ -121,7 +121,11 @@ container_for_service() {
 
 web_container=$(container_for_service web)
 db_container=$(container_for_service db)
-docker --host unix:///var/run/docker.sock exec "$web_container" \
+# The host role reads only this secret (infra/terraform/prod/iam.tf). Name it
+# here: a web container started before the move to Terraform still carries
+# the CDK secret's id, which the role may not read.
+runtime_secret_id="psd401-prr-${environment}-runtime"
+docker --host unix:///var/run/docker.sock exec --env "PRR_RUNTIME_SECRET_ID=${runtime_secret_id}" "$web_container" \
   python manage.py export_audit_log | gzip -n -9 >"$audit_path"
 docker --host unix:///var/run/docker.sock exec "$db_container" pg_dump \
   --username prr \
