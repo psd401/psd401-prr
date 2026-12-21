@@ -148,6 +148,15 @@ exceptions:
       policy on, so the CIO chose on 2026-12-21 to keep it as AWS ships it.
       The other wildcards in the policy are an account setting
       (bedrock:GetAccountDataRetention) and PutMetricData scoped by namespace.
+      AWS's service authorization reference (servicereference.us-east-1.amazonaws.com,
+      read 2026-12-21) lists no resource type for the six ec2messages actions,
+      ssm:ListAssociations, ssmmessages:CreateControlChannel,
+      CreateDataChannel or OpenControlChannel, so those need "*". These
+      accept a resource and are kept on "*": ssm:UpdateInstanceInformation,
+      ListInstanceAssociations and UpdateInstanceAssociationStatus
+      (instance), ssm:UpdateAssociationStatus (document or instance),
+      ssm:DescribeAssociation (association) and ssmmessages:OpenDataChannel
+      (session).
     scope: "infra/terraform/prod/iam.tf#aws_iam_role_policy.host"
     approved_by: "CIO"
     status: active
