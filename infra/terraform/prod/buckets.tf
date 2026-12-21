@@ -4,6 +4,7 @@
 
 resource "aws_s3_bucket" "access_logs" {
   # checkov:skip=CKV_AWS_145:SSE-S3, as under CDK (exceptions.yml#prr-buckets-sse-s3)
+  # checkov:skip=CKV2_AWS_6:Set by aws_s3_bucket_public_access_block.all (exceptions.yml#prr-buckets-lifecycle-plan-scan)
   bucket = "${var.repo}-access-logs-${var.environment}"
   tags   = { "psd:backup" = "daily-14d" }
 
@@ -14,6 +15,7 @@ resource "aws_s3_bucket" "access_logs" {
 
 resource "aws_s3_bucket" "records" {
   # checkov:skip=CKV_AWS_145:SSE-S3, as under CDK (exceptions.yml#prr-buckets-sse-s3)
+  # checkov:skip=CKV2_AWS_6:Set by aws_s3_bucket_public_access_block.all (exceptions.yml#prr-buckets-lifecycle-plan-scan)
   bucket = "${var.repo}-records-${var.environment}"
   tags   = { "psd:backup" = "daily-14d" }
 
@@ -24,6 +26,7 @@ resource "aws_s3_bucket" "records" {
 
 resource "aws_s3_bucket" "backups" {
   # checkov:skip=CKV_AWS_145:SSE-S3, as under CDK (exceptions.yml#prr-buckets-sse-s3)
+  # checkov:skip=CKV2_AWS_6:Set by aws_s3_bucket_public_access_block.all (exceptions.yml#prr-buckets-lifecycle-plan-scan)
   bucket              = "${var.repo}-backups-${var.environment}"
   object_lock_enabled = true
   tags                = { "psd:backup" = "daily-14d" }

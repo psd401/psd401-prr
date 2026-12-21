@@ -110,6 +110,20 @@ exceptions:
     status: active
     expires: "2027-12-17"
 
+  - id: prr-buckets-lifecycle-plan-scan
+    standard: "08-iac.md#platform-aws-terraform"
+    rule: "Checkov CKV2_AWS_6 on the records, backups and access-logs buckets (public access block)"
+    reason: >-
+      aws_s3_bucket_public_access_block.all blocks all public access on
+      every bucket. Checkov's plan scan stops linking it to a bucket that
+      also has an aws_s3_bucket_lifecycle_configuration: these three passed
+      until the expiry windows of 2026-12-21 added theirs, and the source
+      scan still passes.
+    scope: "infra/terraform/prod/buckets.tf"
+    approved_by: "CIO"
+    status: active
+    expires: "2027-06-30"
+
   - id: prr-releases-plan-scan
     standard: "08-iac.md#platform-aws-terraform"
     rule: "Checkov CKV2_AWS_6, CKV_AWS_18 and CKV_AWS_21 on aws_s3_bucket.releases (public access block, access logging, versioning)"
