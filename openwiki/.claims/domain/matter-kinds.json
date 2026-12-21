@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c52e2da10e33e1d01d47fc02b631968242aca184ba282be359dd8676d7ffa267",
+  "pageVersion": "sha256:f55933240a41600ca578996350913780dd360bfb03947da49406f9d95e455450",
   "claims": [
     {
       "id": "claim_18fc8e47c1b14854a11f6b0c994a5f69",
@@ -12,7 +12,7 @@
         },
         {
           "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
         },
         {
           "resource": "repo://docs/decisions/0004-matter-kinds.md",
@@ -22,11 +22,11 @@
     },
     {
       "id": "claim_9ba3ecd70bfa41a78f1963a3468e6628",
-      "statement": "Case numbers carry the matter kind through independent per-kind sequences with PRR-, LIT-, and FER- prefixes, so a litigation or FERPA number is never mistaken for a public records request.",
+      "statement": "Case numbers carry the matter kind: PRR-, LIT-, and FER- prefixes each run an independent sequence that restarts per calendar year (PublicRecordsRequest._next_number), so a litigation or FERPA number is never mistaken for a public records request.",
       "evidence": [
         {
           "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
         },
         {
           "resource": "repo://apps/records/tests/test_request_numbering.py",
@@ -40,7 +40,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
         },
         {
           "resource": "repo://apps/records/tests/test_matter_kinds.py",
@@ -68,8 +68,12 @@
     },
     {
       "id": "claim_95c05e7762604dc5a3e13f518bef2e6f",
-      "statement": "Intake refuses any non-public_records kind on a requester-originated channel (portal and email, the REQUESTER_ORIGINATED_CHANNELS set), so the anonymous public form and the intake mailbox can only open public records requests; only a staff actor on a staff channel may open a litigation or FERPA matter.",
+      "statement": "Intake (submit_intake) refuses any non-public_records kind on a requester-originated channel (portal and email, the REQUESTER_ORIGINATED_CHANNELS set). The anonymous public form and the email intake call it without a kind, so both can only open public records requests. The staff intake API is the only caller that passes a non-default kind, and it accepts channels mail, in_person, and phone only.",
       "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
+        },
         {
           "resource": "repo://apps/records/email_intake.py",
           "version": "repo-file-v1:sha256:23c532435ade13e5abddd754baec89bfd7c022d35546e6b0ab74e223ac720329"
@@ -80,11 +84,11 @@
         },
         {
           "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
         },
         {
           "resource": "repo://apps/records/public_views.py",
-          "version": "repo-file-v1:sha256:8bd2b4ddc224bb25fa781a41b2c508c88574c15ea1e8ecdc3c98368eca052048"
+          "version": "repo-file-v1:sha256:a018192e0b842f3a7d9a894ddccd1397ae1529a4dbe20e2645c5c335c75b1862"
         }
       ]
     },
@@ -94,7 +98,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/requests.py",
-          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
         }
       ]
     },
@@ -112,7 +116,7 @@
         },
         {
           "resource": "repo://apps/records/tasks.py",
-          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
         }
       ]
     },
@@ -126,7 +130,7 @@
         },
         {
           "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
         },
         {
           "resource": "repo://apps/records/tests/test_matter_kinds.py",
@@ -168,15 +172,11 @@
     },
     {
       "id": "claim_820a1c465169434ebb58615e4ba8d5fb",
-      "statement": "The day-5 safety net (auto_acknowledge_safety_net) and the scope and estimate letter drafting sources read only PublicRecordsRequest.objects.public_records(), so litigation and FERPA matters are never queued for an automated acknowledgment or system-drafted RCW letter.",
+      "statement": "The day-5 safety net (auto_acknowledge_safety_net) queries only PublicRecordsRequest.objects.public_records(), and the scope and estimate letter drafting sources filter matter_kind to public_records, so litigation and FERPA matters are never queued for an automated acknowledgment or a system-drafted RCW letter.",
       "evidence": [
         {
           "resource": "repo://apps/records/estimate_letters.py",
           "version": "repo-file-v1:sha256:2369775914aab0988f9bc0e2b369b4a3a47bdc73289557537a87f35e45ca4b7d"
-        },
-        {
-          "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
         },
         {
           "resource": "repo://apps/records/scope_letters.py",
@@ -184,7 +184,7 @@
         },
         {
           "resource": "repo://apps/records/tasks.py",
-          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
         }
       ]
     },
@@ -221,15 +221,15 @@
       "statement": "Recording a FERPA identity verification is a Records Officer action: record_ferpa_identity_verification() requires a current Records Officer, a FERPA matter, an allowed method, and a note of at least MIN_FERPA_IDENTITY_NOTE characters, stores one append-only FerpaIdentityVerification row per case, and writes a timeline StatusEvent and an audit row. The staff API view calls human_only_handoff() for the requests.verify_ferpa_identity capability, which is registered as human_confirmation execution with high risk and records_officer_authority and append_only_audit constraints, so an agent cannot record a verification.",
       "evidence": [
         {
-          "resource": "repo://apps/api/capabilities.py#L770-L790",
+          "resource": "repo://apps/api/capabilities.py#L781-L801",
           "version": "repo-lines-v1:sha256:084098e810dff05b8f57cd230b717f380235ff9b36d726a4fb12f55a1f5a1e9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMzY2MTQxNjJlOTUxZjI3MGIxNDYxMWQ3YWY2NjU3ODdjNGY5ZDdlNTFjMDJkNGZhMjJkNGZmMDViYTEzZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzMDRlYjY2MjljMWYxYWQ2ZGM4ODg1YzdmYTQ0ZjhjMGEzMjNkOGVjNTAyMzYzNzUxYTg3MDRhMzk4ZWY0ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlNDc3OTA3Y2E2MzA3YjRjOTE3NTgwODcyYjZmZTJhOWE0Yjc2ZmNkMTdjZWVmZWFmNzBkZmUwYmU0MjViYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2NDZlYTQ5NzJmMGUyMGVkZDk5ODk0N2ZmNmJiNDExZGI5ZWFjM2U4ZjM2M2I0MzQyMTYxODkzNmM2MjMwYTIifQ"
         },
         {
-          "resource": "repo://apps/api/resources/requests.py#L2886-L2912",
+          "resource": "repo://apps/api/resources/requests.py#L2870-L2896",
           "version": "repo-lines-v1:sha256:7ec43808950e8e7fbb8ae92d4a23fabcfc631c39e48c38bd9f63c6d3695d2d53:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkMmZiNTU4MTMxZmJjMjExMDdiNTM0YTFjODlmMWM0NmYwYTc3NWNjMGU3OGE4YWUwNGJkOTAwNTJlOGVjMzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDMyZTk2NGQwOTMyMzUxZTVkMTg1MjY5MjgxYjE3MWEzYTA5YjA4YjI4NmU2NjFlYTQ3MDMyM2M4MmViNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1NGJjYTY5YjdjNTdhZTQ5MjBhYTM2NGM0NGY2NTlmNzhhZDFiZjU5ZjlhMGJkMWI2MDFiZmMxNzNmZGRhODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmNmE3ODBlYTgxYjliOWM3MzBlMGIyMjIzYzdhOTVkNDY2MDMxZjQyOTMxYjk0OGQzNzViNDRlZmVlMDE5NTYifQ"
         },
         {
-          "resource": "repo://apps/records/models.py#L2618-L2660",
+          "resource": "repo://apps/records/models.py#L2584-L2626",
           "version": "repo-lines-v1:sha256:fdf7f48e49aed36a183f43dca42d9b6cc9f02951dcaf343ba35ca58f5e19d918:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2YTA1YmZlMjViODg0ODI5ODJkOTJjY2I2YmVhNGUxNzRmMzk3MDFiOTVhNWRmYTNjMjg0MGMxY2MwMjA3ZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZDZkYmI0NmY3ODcyNmI2OGE5NWMwYTNkMjJiYzgxYWFhZDQ3M2FhMDNmYjZmNzk0ZDk5OGQzZTEwMzRkMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjODA1YmNkNTk4NTBjMWQwYWI3OTdlZTA5ZGY3ZGNjMjdkODU1YzNiNzk0MThmZjhmZDhjNWU3ZjRlMTBjOTUifQ"
         },
         {
@@ -244,7 +244,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/requests.py",
-          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
         },
         {
           "resource": "repo://apps/records/services.py",
@@ -275,10 +275,68 @@
           "version": "repo-lines-v1:sha256:6a4296ab9bb035c4152c435ad2d30e36ca057001ca449f75cda1b817d530e8de:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3MmU1ZDJhNmRiZDRmZmI1OWE1MDQ3Y2RjZTU0MmI5Y2QwYzA4NWUzNzczYTgxNTc1YThlOGE2ZTYyYzU3YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwYjM3Y2MwMmNjM2M4NWU2NzgzNGYxNDM3ZGE2MjZhMTEyODVhOGFiNzZkYjUxYzFmN2M4NjZjZDliZTJiNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmMzVhNWMxMjIzYTUyNTI4MDVmOWI1NmZjODUyYTMwOGRlM2NkZTYxZjBhNjM0NWQwYjg1NTIzOTI3NmEyZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlZDM5OTg5NWViMzkyMTYwYTc4NTgyYmVmZmFlYTdiMjEzNjI1OWM2NjJhOTczZGY3M2MyOWIwYjI4OWQ1NjIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_eec102fc49d9472f939c429b0261e1e3",
+      "statement": "The deadline watchdog query in apps/records/tasks.py reads only PublicRecordsRequest.objects.public_records(), so a litigation or FERPA matter never raises a statutory overdue alert.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py#L440-L470",
+          "version": "repo-lines-v1:sha256:77394b9d764519d4750b567daba3a6b29a7f30a1a829017df4826171c26b7924:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5MTAyYWYyMmU1NTkxYmNlMzc1N2I2YzM0YTBkYjgyOTJlYTFmMGI3MWY1ZjJkYTZiOWZmMzk2ZThhZmNlNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4YTI4YmUxYTVkMDI2YjJlMTZiY2M4YTRlY2IzOTA2YzIyZmZlNjI2YWJiOTQxMGM1YjA4ZjkyNWVlYWZiMjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhOGY4MDQxNDZiYTc3NGFiNDkzZjU5NmViMDMyYmZmOTRiNDkyYmUzZDNjNDc0NDM2MmRhMjU3NjU5OWQzNGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzMTdkYjczNmE1MGE2MzA5MDBkNmIzODQwNjAzYjMxYzMyNDZhMTI0MzZlMGRhYTBjN2ExNjM1OTE5NjA1NGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5ee4304357084385ac8aecf24c98cfff",
+      "statement": "AGENTS.md rule 13 states that a case's matter kind decides which law it answers to, that PublicRecordsRequest.matter_kind is fixed at intake, and that it is immutable in the ORM and the database.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L146-L148",
+          "version": "repo-lines-v1:sha256:92813eb18b82ad6e9f8769b8414d25a2753226ecd5eef1d709d7f5dfda07960b:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmNmOTYxMGIzMWRkY2ZhZmY4YmZjMmY2OTUxY2MwOGExYWE2NzdiM2QxNDZjNWM1MDU2MWQ1MWQwNjA2ZDU5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQ5MzY4NzM3MzllMTI0Yzc3NTQyY2EyZmQ5ODBlOGZhNzE4OWMxNTBkZjkzMDY2MjM5ODFlMjY0NWE5NTU3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU0YjY3MWYzMmUyNzU2NzQ0YmIxNTVkNDNiZGE1NjFlMWVlMWQzY2Y2YzdlMDM5YTMxZTcwMjQwZDhlMzAxYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjg4OGQ0NGFiYmJhOTllN2Q1NTcyM2Y1MzJlMTgxNmZjZjJmYjFhNzJkZWNmMTkwOWYzOTNiNDk5Yjc1MWRlYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b98311949940428c8d35818f616061e7",
+      "statement": "The request serializers expose matter_kind and matter_kind_display as read-only fields, so the staff and public API cannot change a case's kind after it is opened.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py#L376-L392",
+          "version": "repo-lines-v1:sha256:de480d52b2ef6c9564a189428693bf63e3b83390d7b65201832d12d3a1789e54:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNzQ4MDY0YTBkOWQyMWFkMTE3ZjE3YzFiMWY4NWQxN2I4ZWM1ZjU3MzJjOGQ2MzA3NjkyYWMwYTA2YjY1NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlN2JhYTRkOGExZmIzNTU1M2NlNTliZjA1NzM1MTYzNzE0ZTgxYzI1NmIzN2E0MzgzNTQ3ZDBkOTk1MmM4NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ODFiZTMwMDVlMThjZWRjOTQ2NTVjZjg2ZGQ0ZDJhM2ZjZTEwODZjYWI1ZmNmYWJlZGZjY2FmNjM5NjExYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0M2U5MTM3YjQ4MzNkYjQ3ZmNhZTU4YjdjN2UwMjk1MGEwYzg3YjIwNTI0NjM2MzIxNjY4NWVmNDc0OTdiZGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_363fe38da1a74eb384a6d5c95edf6d2d",
+      "statement": "The FERPA identity verification note is returned only to a user with the Records Officer role; other staff roles see whether a verification exists, its method, and when and by whom it was recorded.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py#L534-L562",
+          "version": "repo-lines-v1:sha256:c4a8807e3c083860faddae3760624f7244f7e3f06b14e3c6d36b49177b334791:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNzY2ZmYyOGJjYTVkODE5MzE5NDY5ODhmMmZlNDAwY2I5MjRiMDY3Yzg1OTEzYWVmODExOWM5ZTUyMjg1YWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYjFjNWEwYWMwYzUyYWU4MjJkNGIwZDc4Zjg4NzliZTA3OWIyNjFkNjAxYmZhYTZlMDRmYjczM2EwMWYzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkNmQxZjM2NjE3YWJiZjA0MmM0NDMwMzNjMDRjMTA2N2JiY2FlNmUwNDgzNDkwMmRkZTcyMTBjMDhhZjliZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0MzY3N2I3Mjc4MTI3NmEwZDI4MzcwYjQ0NDcyZGRhZTdmNDM5MzRiNzkyNDAzOThiMTE2NTVmOGQwYjYxNWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_498c59b3f76c4a4790cc2adc4da30cc3",
+      "statement": "Inbound correspondence matching and the MCP case-number guard recognize all three matter-kind prefixes (PRR-, LIT-, FER-), so a litigation or FERPA case number is accepted wherever a case number is parsed.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/inbound.py",
+          "version": "repo-file-v1:sha256:e3f1ae20c1d53f697772fddfebd7a750b2ba6c9c785972f24b3fa77f44aed715"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_matter_kinds.py",
+          "version": "repo-file-v1:sha256:45196fdc401b98b5565ad65f224a7373b6663b30cbc4738695ecd3cbd2568d63"
+        },
+        {
+          "resource": "repo://integrations/mcp/client.py",
+          "version": "repo-file-v1:sha256:2ab38a2b34343d0e95cb81bf1bfa38e44f61d4c715235ccfa11e21424b29e9c4"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:21:12.744Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:20402b390119e54e68cda8dd52bcf6e3e243cb6b64c1860dc2b7b103943c3838",
+  "pageVersion": "sha256:d3f7587a052c2571b0ad3d8389c63f2bd71c4145e7bd2c5b5c5973bfe117b243",
   "claims": [
     {
       "id": "claim_cff8f68e5bbb4bf3970cf0c6b7116301",
@@ -21,8 +21,8 @@
       "statement": "The Celery beat schedule is defined in config/celery.py (watchdogs, Vault polling, advisory and letter draft preparation, footage release and stall sweeping, correspondence recovery, and inbound Gmail polling), and the local compose stack runs a single worker and a beat process using the Django database scheduler.",
       "evidence": [
         {
-          "resource": "repo://config/celery.py#L1-L118",
-          "version": "repo-lines-v1:sha256:77abf0271b24d1cbf9b5bdd96b635c5089993acea6c52250f3154f683c6a77fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNzI3YWRmZjUyNGUwNjE2MDIyZWFkZDhmNGFmMjFhMDc3OGIyOWZjNGM3N2JkZmVmZDFhZmNlMmNiZjVlNGI3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://config/celery.py#L1-L138",
+          "version": "repo-lines-v1:sha256:98c54eecd601c168462dc845adee0b9b2c9b38884a6f482bcb98147e93cbb7f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNzI3YWRmZjUyNGUwNjE2MDIyZWFkZDhmNGFmMjFhMDc3OGIyOWZjNGM3N2JkZmVmZDFhZmNlMmNiZjVlNGI3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://docker-compose.yml#L80-L102",
@@ -36,10 +36,10 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
         },
         {
-          "resource": "repo://infra/cdk/lib/app.ts#L102-L102",
+          "resource": "repo://infra/cdk/lib/app.ts#L104-L104",
           "version": "repo-lines-v1:sha256:78788684850edc42c55f7d37f59b0eda2bd05cd8751cdfea1eebfb30679a4cd1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg3ODg2ODQ4NTBlZGM0MmM1NWY3ZDM3ZjU5YjBlZGEyYmQwNWNkODc1MWNkZmVhMWVlYmZiMzA2NzlhNGNkMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg3ODg2ODQ4NTBlZGM0MmM1NWY3ZDM3ZjU5YjBlZGEyYmQwNWNkODc1MWNkZmVhMWVlYmZiMzA2NzlhNGNkMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjNkNzk2MzQ5ZTk1Yzk4OGI0YThjY2UxNmRlMzUxYzVjNDBkYWUzMDAxZjRlM2JlMzAzM2Q2OTQ1ZWFjYzA4NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmY0NmE5MzAwMDE0ZDE4MWI5MTk0NmUxZTZhZGFmOGRkODhjYWY2M2FkMjE3MmQwN2IyZDZmZWYyMWZmMDlkYSJ9"
         }
       ]
@@ -50,21 +50,29 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
         },
         {
           "resource": "repo://docs/development.md",
-          "version": "repo-file-v1:sha256:f1f3f37c019f8c84d507548786668665bcd24c4563989da6201daf9016300f7e"
+          "version": "repo-file-v1:sha256:42554a9281236c71849ef45fa88981da5b5156f059e7446ac5116f9b3c3c85c2"
         }
       ]
     },
     {
       "id": "claim_f98301189074454cb753d3e4caf7b165",
-      "statement": "Local development selects Django-user sign-in through DJANGO_DEBUG=true and does not need Google or AWS access; production rejects the local identity mode at startup.",
+      "statement": "Local development selects local Django-user sign-in when DJANGO_DEBUG=true, requiring no Google or AWS access; a production deployment refuses local sign-in mode and accepts only Google OIDC staff sign-in.",
       "evidence": [
         {
+          "resource": "repo://apps/configuration/signin.py",
+          "version": "repo-file-v1:sha256:67fe3ae2489e4d4bee8bd9fb4101677d52f1d2c69bb1309738d39ecdbafa960b"
+        },
+        {
+          "resource": "repo://config/settings.py#L398-L410",
+          "version": "repo-lines-v1:sha256:b6b8c68df61742cf373d04676791152e2e187492144bcb5411f034f076cc78ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NjI2YzZhY2EzZDlkZjk5M2NlMmY2NDFmZDNiNzg0ZDYyZmY4YzNiOTU0MTY3ZWM3OGI1YWRmZTIwMzg0NTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmYTdmNDFkZTQxZWMzNGNmNDgyYWJjZDc2YjNkM2Y4M2QyMjRjMmE3MGMzNThjZDYyMzkyOTk4Mzk1NzEwNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5Nzg3MWMyYTFiMTc0ODBkNGJkZDFlODkyZWE4Nzc0ZjhlNjhlZjNjYjE2YTE2NWIzZDdhZmYzNWIxMzE0NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkZWNjOTFiNDU3NmVmODMwYTYxOTM3OWY2MGZhYWEzOWZhOGQxZDUzNWFjN2M3Mjc2MDM0ZmEwYzM1OWM4YzQifQ"
+        },
+        {
           "resource": "repo://docs/development.md",
-          "version": "repo-file-v1:sha256:f1f3f37c019f8c84d507548786668665bcd24c4563989da6201daf9016300f7e"
+          "version": "repo-file-v1:sha256:42554a9281236c71849ef45fa88981da5b5156f059e7446ac5116f9b3c3c85c2"
         }
       ]
     },
@@ -74,7 +82,23 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+        },
+        {
+          "resource": "repo://apps/append_only.py",
+          "version": "repo-file-v1:sha256:7e72c8ce8056d1d6f2f5b2c6b45746be2f6e9a1225e8ac092be7abc487b49168"
+        },
+        {
+          "resource": "repo://apps/audit/models.py#L10-L18",
+          "version": "repo-lines-v1:sha256:8e6f81ffda34dae18908440c04aa10aba39607904b3244ce1b2a44e18fddcb5b:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjQxZDE1ZTc5NWQzNjU1MGY1MDBmMTkyNzk1OTY1MmE0YWUyYWJhYzNhZmRkMjIwOWU0YmI2MTMxOWMwNzAzNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWEyNjI4MzBkZmI0ZWU1MjViNTA5NGJlNGUzNjA3YzM0ODI2ZWRkOWU1MjdhYjAyOTVlODgzNjVhMGFiZjI1NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmNhYzYyZGEzNTQ4NDYyMDA3MTA0OTE5MDc5Njg4NjdmNGFhMzBkZGI2MmZmMTg1MTI4ZTJlZTBjNzdjMWJiNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTZiYjMyZmVhYWQzMmVlY2Y3ZDZiMzZmYjY2ZDZmMDM3ZDU2Y2E4YWNkMjcwNzYxOTZhMWViMWI4ZTI2NTExOCJ9"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L496-L533",
+          "version": "repo-lines-v1:sha256:bb819297d0af05b8a8b6506e875b9e3ce3ce414534489c8f1426305630dd87a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMjRjMzQ0YjBkMTliYWRiZWQ2YzBmNGRlYjA4ZDA2ZDEyZDk1NGM5MDUxMzFlOGMwNmMzMDRjYzIxY2ViNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMjYyODMwZGZiNGVlNTI1YjUwOTRiZTRlMzYwN2MzNDgyNmVkZDllNTI3YWIwMjk1ZTg4MzY1YTBhYmYyNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0OWUyNjk1NDA1ZjE0YWQ5YTQzMGUzYThlMjZhOWQ1NzMzMWM4NDdjODlkYTliZTEwZDY0M2FkOWJhZDg2OGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlNTdjMThiYjFjZGE2YjU2NGIyMWE5NzI0YTFkNjgyMmMyZGE3ZDM1ODVhMTQ4YTIwYTM4YzkwZTY5Y2ZmZDkifQ"
+        },
+        {
+          "resource": "repo://apps/records/services.py#L628-L628",
+          "version": "repo-lines-v1:sha256:ef12e60532d4d0c6ec0f7e15853b340bb9e50926937ada04456524a138464b00:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWYxMmU2MDUzMmQ0ZDBjNmVjMGY3ZTE1ODUzYjM0MGJiOWU1MDkyNjkzN2FkYTA0NDU2NTI0YTEzODQ2NGIwMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWYxMmU2MDUzMmQ0ZDBjNmVjMGY3ZTE1ODUzYjM0MGJiOWU1MDkyNjkzN2FkYTA0NDU2NTI0YTEzODQ2NGIwMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzc4NWMyODAwYzZmZTdkYWZmMDAyYTdiZTJjNTYxMmE0OTUxZGQ2MWQxYTYyMGRmMzUxZDJhYzNlMzgzMjBjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGVhNDczNTQyZWZiYzIxZGE2YjQ3M2ZkYTQxMDA5NzJkMDJjNjMwMzc1YmM2MjZjZTY4OTEyNGNmN2ExNGU0MCJ9"
         }
       ]
     },
@@ -98,15 +122,23 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/requests.py#L2888-L2920",
-          "version": "repo-lines-v1:sha256:cde09e70719d1ad2222d5e7f094fe89b552b6aa489d01bed4ee14ba6f99bab19:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlODI4M2JiM2JjYzRhOGYyMGU1N2EzYWZhMDJkMWJhZjUzMjg2YzIzZmFlM2RjNzU0Yjg2YzQ3ODU1NGVhNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDMyZTk2NGQwOTMyMzUxZTVkMTg1MjY5MjgxYjE3MWEzYTA5YjA4YjI4NmU2NjFlYTQ3MDMyM2M4MmViNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViODZlOGMyNWRlZjRkN2MzZDZlY2Q2NWIyNmZmYzBhOGVkNGY3OThkYTRmOTgwZTgxODM4MDhkZGE0YThjOGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiMjgzNGQ5M2VhODhlODJmNTkxOWI4NTNkMTg0MWU4YzhhY2U0N2RmZTA5MTQwZjdlMWMxYmE3MGVmMTY3Y2MifQ"
+          "version": "repo-lines-v1:sha256:2bb80382f745c6eb8f2f50052eb5f370cb95b5330f2153b2e710d6496a12092b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwM2MxY2MyNjJmMjViNTRlMzdhZjA0NTQxMGU0NmMxZjYzZTg3YWUwOTU1MDRlZWU3ZTgyNWM3YWNjODQ2MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNjNlMTc0OTIzOWM5YjEyMmFjMDVjNjZkYWMzZWY5NDVlNTcxYjQ3ZjhjMWMwMWIyMGY3NjIyNDYxNTUwYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0NjA0ZmY1Yjg2ZDRlZGFiMWU3NWNkYmFjZTUyY2MyY2MzZjg0NWY1ZmFkMTFiMjhjYzVlNjgxMTRlZTQ4Y2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzNWMzNmE2YWM3NTlmYjliZWEwYzdkZWUzNmVlYzdiMjUzNDQ1MTVjNjE0MjkyMTcxMWM2NTdjOTVjNmJkNWIifQ"
         },
         {
           "resource": "repo://apps/records/installments.py",
-          "version": "repo-file-v1:sha256:278499c49f6139e7b33d266e76773a468e769cc597dfedbf1d01ac3a793a3a74"
+          "version": "repo-file-v1:sha256:3053ba241d45d0c79ba3436b473884158c003e747a02488ff3527ccf7fa18044"
         },
         {
           "resource": "repo://apps/records/models.py#L2620-L2645",
-          "version": "repo-lines-v1:sha256:211736824115459a537c50b33bc36fedb96f545202b29bf888f18983ed44eb98:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2NGNlMWIwZWE0ODUxMDM2ODIxZWNmZTFiZmYxODBlM2QxYWQ4M2ZiNjRlMDY1MDkxZDY3YTNiN2FiMGZiMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMjYyODMwZGZiNGVlNTI1YjUwOTRiZTRlMzYwN2MzNDgyNmVkZDllNTI3YWIwMjk1ZTg4MzY1YTBhYmYyNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4MGFhNDMxZmVjZWFmZTAwNTk5MGU3NjU3MDUzNGUxYWNiNGFjMWNlMGQzODdmMjhjODExODRiY2I2YjU5ZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0Yzk5Y2RmNjllM2E5MGRkM2I1OTRkYmIyNmYxYWZmM2RmMTU1ZmE3MGJhMzJmZmY4ZTM2MzM4OTQzZmJlMWYifQ"
+          "version": "repo-lines-v1:sha256:3f9d4c4edae05eadd5f2cc67acfef4554e8a2e6c0a8010f70ba6ae826a5bc99b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkOTA1ZjNhNGZjOTc4ZjcyNWU3NTJlNzA5MTBiNGY0YTc4YjRhZjA3NmE1YzEyNTQxNzQ3Njg3ZDRkMzkyOGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3NzVjZWM1NjY2Y2QwZTcyMjYxMmY0ZTE4YWYxNDNmYTc0NGZhZGI5M2Q4MjI3NWU4MzkxMWYxOGY0YzMwYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2MjZkMWY4ZWI1MmFkZDViOTk5MjljMDBmM2Q0YzEyZGQ2NjBjM2MyMWIwMDFhMGNmNjQzN2YxNTU3ZThlNWIifQ"
+        },
+        {
+          "resource": "repo://apps/records/release_package.py",
+          "version": "repo-file-v1:sha256:98a778c38eda9c955da9af0530e19bc7efb25dc8b39e4b11230304adcdf80d07"
+        },
+        {
+          "resource": "repo://apps/records/requester_downloads.py",
+          "version": "repo-file-v1:sha256:6de688a1e545a85f45bee96a9c6bb93e356db2532ea7a76123766b7e0239fa69"
         },
         {
           "resource": "repo://apps/records/services.py#L1122-L1190",
@@ -120,7 +152,7 @@
       "evidence": [
         {
           "resource": "repo://docs/development.md",
-          "version": "repo-file-v1:sha256:f1f3f37c019f8c84d507548786668665bcd24c4563989da6201daf9016300f7e"
+          "version": "repo-file-v1:sha256:42554a9281236c71849ef45fa88981da5b5156f059e7446ac5116f9b3c3c85c2"
         }
       ]
     },
@@ -137,6 +169,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:21:12.744Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }

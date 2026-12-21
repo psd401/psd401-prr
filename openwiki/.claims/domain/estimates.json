@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ebb6470b45e58292f79bcc460d4bd11a3042b243579d91e3b835feb8f0c3b90e",
+  "pageVersion": "sha256:8a9a8c8eb40e00870f2e9f4ae77c151cbe98c87b9f8f60364e5a810961a8cdd5",
   "claims": [
     {
       "id": "claim_7542b53d54a74ff8b3baa82bf9bc595b",
@@ -66,7 +66,7 @@
         },
         {
           "resource": "repo://config/celery.py",
-          "version": "repo-file-v1:sha256:77abf0271b24d1cbf9b5bdd96b635c5089993acea6c52250f3154f683c6a77fc"
+          "version": "repo-file-v1:sha256:98c54eecd601c168462dc845adee0b9b2c9b38884a6f482bcb98147e93cbb7f9"
         }
       ]
     },
@@ -136,11 +136,19 @@
     },
     {
       "id": "claim_2bab61e5360443e3b01adc6669bb88fa",
-      "statement": "The staff endpoint GET /api/staff/requests/{number}/estimate-letter/ is read-only and returns the waiting interpretation-letter draft together with its stored estimate, which the case-header EstimateLetterCard previews before calling the ordinary approve-and-send endpoint.",
+      "statement": "The staff endpoint GET /api/staff/requests/{number}/estimate-letter/ is read-only, restricted to the Records Officer role, and returns only the waiting interpretation-letter draft in DRAFT status together with its stored estimate; the case-header EstimateLetterCard previews it before calling the ordinary approve-and-send endpoint.",
       "evidence": [
         {
-          "resource": "repo://apps/api/resources/requests.py",
-          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+          "resource": "repo://apps/api/capabilities.py#L493-L493",
+          "version": "repo-lines-v1:sha256:f15c3374efc907b516604072933b68cfa2cb051700fc3b2e7130a9d9ca274ba9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjE1YzMzNzRlZmM5MDdiNTE2NjA0MDcyOTMzYjY4Y2ZhMmNiMDUxNzAwZmMzYjJlNzEzMGE5ZDljYTI3NGJhOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjE1YzMzNzRlZmM5MDdiNTE2NjA0MDcyOTMzYjY4Y2ZhMmNiMDUxNzAwZmMzYjJlNzEzMGE5ZDljYTI3NGJhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTU2ZDA0ZDBiMjdmMDc1MWM1Njc3Y2JmNzI1MDBjZGMxMDIyMjRiZTk4NzBmNTBiYjAzY2ViODNiZTc3Zjk4ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTE5YmZjM2M3NWJhMWI4YmJmNjZmYTQwYjUwOTdjNzdmNWY5Y2NlMTlhN2ExYmQzMGYyNjc3NWM0MzNkYTNkZSJ9"
+        },
+        {
+          "resource": "repo://apps/api/resources/requests.py#L1600-L1600",
+          "version": "repo-lines-v1:sha256:3e8c21ff59c07a91f0c7d554cff2ed2eb2821cf1effdf782b1664dfaff127b3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2U4YzIxZmY1OWMwN2E5MWYwYzdkNTU0Y2ZmMmVkMmViMjgyMWNmMWVmZmRmNzgyYjE2NjRkZmFmZjEyN2IzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2U4YzIxZmY1OWMwN2E5MWYwYzdkNTU0Y2ZmMmVkMmViMjgyMWNmMWVmZmRmNzgyYjE2NjRkZmFmZjEyN2IzYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2U5NmVmOGMzYjVlNzJmOGJjYTQ4YjJkOWRkMzMwYzRmMTI3YjA4ZjI5NDI1NjEyMGVjMWYyNjU1YjBjNjNjYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDA4ZjBkMTQ3MDJlZWIyMWY2MGExYmM5MjYyOWRmZmE0YmNjZjFjMThmNDdiMjBmNDgyNTk1ODQ1MjZiNThjZCJ9"
+        },
+        {
+          "resource": "repo://apps/api/resources/requests.py#L3160-L3200",
+          "version": "repo-lines-v1:sha256:9f7dfaca1b9074a6855ca5a8d729f3e1fb4090bfe55e94e98bea9e6be74a9b90:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1NjgwZmY3MTY1OWQ0OGRkMmM5ZjQxNzQ3ZWNlNjMyNTNlYTZiMWI0NWJkMzg0MTJiOWE2YjBkNzAzZTViODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViNTgzNmYzNGQ0MjVjOWQ3NDE2ZTVhODNkNjc1NWQwNTYxNzM5MjFjNDI3ODA3NWViMzVlY2NiN2IwMmYyYTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5ZWQ0MzhlZTJmNDQ1YTAzODI1MjQwMWNhZjg3NzE1NTUwNTEyYjc5MTE0ODU4MjNiYjA3YjIyNWU2ZjZmMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiYTNhOGUwNGRmMmUwNmU3NTI4NDBiZDlmOTQxMDBiMGYwM2ZlNmI4ZDBiOWNlMGRjMGU4MmUwNGRmOWRlYjYifQ"
         },
         {
           "resource": "repo://frontend/src/case/EstimateLetterCard.tsx",
@@ -150,15 +158,15 @@
     },
     {
       "id": "claim_2e9928a242024b42885c48c7dbf2ee68",
-      "statement": "prepare_scope_letters() drafts an informational scope letter only when PRR_AI_AUTOMATIC_SCOPE_LETTER_ENABLED (requiring advisory AI, off by default) is on, and only for an open public_records case not in clarification with a completed request-intent run and a finished Vault count not yet marked prepared, no running scoping session, no Vault collection task, and no unsent scope-clarification letter.",
+      "statement": "prepare_scope_letters() drafts an informational scope letter only when PRR_AI_AUTOMATIC_SCOPE_LETTER_ENABLED (which requires advisory AI and is off by default) and PRR_AI_ADVISORY_ENABLED are on, and only for an open public_records case not in clarification with a completed request-intent run and a finished Vault count not yet marked prepared, no running scoping session, no Vault collection task, and no scope-clarification letter in draft, approved, queued, or failed status.",
       "evidence": [
         {
-          "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
+          "resource": "repo://apps/configuration/registry.py#L314-L325",
+          "version": "repo-lines-v1:sha256:9a45d869311072ce7cc3fb6a30f5b884c3ae9bcdb12583b503e7c582e8d9fdab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1OGE1ZmY1Zjg3NGQ0ODJmMzVlZDg0NTA0NjZlNDgxNjAyOGZmZjlmZThmZDExMjBmYTM0MDZkZTZiMzI5NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MzNkMGVhOWVjZjJmMzljOWE1MDQwNzM5NWVlNDExNzJmZTY4MmM5Yzg4NWEzNTA4Zjc1YmRlZTE1MWVmZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllMDlhZGQ1ZjU5NWJmNGQ2NmY3NTlmNmQ4N2U5ZTQ0NWYzMTQ3MTM3ZjM0MmVkOWU2ODlhMjYxMTY3ZWJkNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllMDlhZGQ1ZjU5NWJmNGQ2NmY3NTlmNmQ4N2U5ZTQ0NWYzMTQ3MTM3ZjM0MmVkOWU2ODlhMjYxMTY3ZWJkNGEifQ"
         },
         {
-          "resource": "repo://apps/records/scope_letters.py",
-          "version": "repo-file-v1:sha256:cb3f3df90fd6b9a68d23c6488431c73b12149cc9f3e7ec9cb79ce3f64f67624a"
+          "resource": "repo://apps/records/scope_letters.py#L1-L172",
+          "version": "repo-lines-v1:sha256:cb3f3df90fd6b9a68d23c6488431c73b12149cc9f3e7ec9cb79ce3f64f67624a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NjhjMDBlNTNmZTgwYWM3MjdjM2MyNjZiZmJlNTI5NTk2MDNmNmUxYzEyYzNiNmMyZmNkNTcxOTQ2Nzk0YjY4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmMDIwNTJmNTJkZDIyOTQyOGI2NGI4MmU2MTRkNTJjMTk5NmFiMDYzYmI4ODBjZGMyMGExODE1OGFlMDk0ZDRjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -198,7 +206,7 @@
       "evidence": [
         {
           "resource": "repo://config/celery.py",
-          "version": "repo-file-v1:sha256:77abf0271b24d1cbf9b5bdd96b635c5089993acea6c52250f3154f683c6a77fc"
+          "version": "repo-file-v1:sha256:98c54eecd601c168462dc845adee0b9b2c9b38884a6f482bcb98147e93cbb7f9"
         }
       ]
     },
@@ -291,6 +299,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:21:12.744Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }

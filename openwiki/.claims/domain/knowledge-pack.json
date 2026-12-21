@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:850ff332d6b8f279ef6867ea28832ea1ef44aa7e6ead2f9912ccac829871e08c",
+  "pageVersion": "sha256:e0cf34df6eaf48e9f7a1f4979272649464432e2d8c711404b259c1da57f1fdca",
   "claims": [
     {
       "id": "claim_54a8bca5a15f4127a536b45f51b4d681",
@@ -11,7 +11,7 @@
           "version": "repo-file-v1:sha256:349c96add7a3a747df1ac121a8bf6de973e275fc9f99cddc8840f15e78059af1"
         },
         {
-          "resource": "repo://apps/records/models.py#L2978-L3065",
+          "resource": "repo://apps/records/models.py#L2946-L3033",
           "version": "repo-lines-v1:sha256:42748af8900b17845a20d9eaa8050cb710a63802593fa14c42ab3c641778c3b1:eyJzZWxlY3RlZExpbmVDb3VudCI6ODgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2NWMzNzhmYzYwNTJjYjA0MTZlY2NlMWNkOGYwNzIyY2M2NWMxNmM5YmY2YTMwZmNjMTRmYmVjNWFlYTRlYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYmM4OGYwNTc4YzU1NDZkNGJiNzlmOGY1ZDU5NGNlM2FlN2Y0MTk4NGRiZWI5ZDQ4YTFiZTNjNjMwOGI3M2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1NTc5YTQzYzFmM2FmYThkZTgzNWE4YjFjNTYxZDUzNGNiYWNjMmEyMzM2Nzk4MTI0ZmY2OGMwNWE2YTY4MDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyY2NhMzI2MWVmY2Y0ZjE3NWM0YzhjMWM5NzZhNTU3ZGRjYjA5MGI2Y2RlYjI4Njk2ZGQ3MTgzZTE2N2NhMDIifQ"
         }
       ]
@@ -21,7 +21,7 @@
       "statement": "The pack is a separate store from the system registry: search notes live in their own table keyed to RecordSystem, so re-seeding the registry does not touch them, and registry custodian and retention edits are preserved on re-seed (compliance rule 8).",
       "evidence": [
         {
-          "resource": "repo://apps/records/models.py#L3045-L3065",
+          "resource": "repo://apps/records/models.py#L3013-L3033",
           "version": "repo-lines-v1:sha256:c4d17080a74bf4f26ddaef4ad7de394e2478c404201bcd400ddb3ccd20a561b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwZDhmYzlmMzEwMTQ5ODAxYzlmNWEzN2UzZTM4NTVlOWEwNmM2NjA0NzAxYTJiN2JlMDc4ZTAxNTQwNTJlZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYmM4OGYwNTc4YzU1NDZkNGJiNzlmOGY1ZDU5NGNlM2FlN2Y0MTk4NGRiZWI5ZDQ4YTFiZTNjNjMwOGI3M2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwMjA2MmEzNmVkNzBhODhiOWExYzFjNzM1ZjhiZWZhYjU2M2NlMWYxZWY3MDhjY2I3MDljZWY0ZmY2NzgxNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyY2NhMzI2MWVmY2Y0ZjE3NWM0YzhjMWM5NzZhNTU3ZGRjYjA5MGI2Y2RlYjI4Njk2ZGQ3MTgzZTE2N2NhMDIifQ"
         },
         {
@@ -32,15 +32,19 @@
     },
     {
       "id": "claim_5f3041cdff4d409ab441179555cce464",
-      "statement": "The three staff endpoints under /api/staff/knowledge/ are restricted to the Records Officer role and refuse the read-only agent identity (allow_readonly_agent is False); the tests assert 403 for admin, liaison, and the read-only agent token on every endpoint.",
+      "statement": "The three staff endpoints under /api/staff/knowledge/ are restricted to the Records Officer role and set allow_readonly_agent to False, so the read-only agent identity is refused on them; the tests assert 403 for admin and liaison users on GET and POST for all three endpoints, and 403 for the read-only agent token on GET for all three endpoints.",
       "evidence": [
         {
-          "resource": "repo://apps/api/resources/knowledge.py#L185-L265",
-          "version": "repo-lines-v1:sha256:2176438c75ced939c5796f56dad95e0dc6775ab1c3f07456d72a95d15cabffc4:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4Y2RkZjk2ZWUyNjI5MDgzODgxMWVhZDA3NTE5YTNlMDJkZTNiODM4YTQ0MDU0MzRiOTM0ZjJiMzRkYTc5ZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1NWFjOGFhMmQzYzQ4MGY1Y2Y0Nzc4MjdjMDVmODM0MTM3YWUyOTI3ZmQ3ZDQ3Y2ZkMWUzYTY2YzI2ZTA1MWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://apps/api/permissions.py#L60-L83",
+          "version": "repo-lines-v1:sha256:c5639a3d5a37b18298293e7cc6024fa27316ae6233c8224161d453127100edef:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ZWJiNmI4ODQ1NTNjMTc4NjQ4ZmRmYWQyOTJkZjdmZjM1MWFlYmY3NTBiYWE5MWMzYTQ0NWRhMjk4ZTIxYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzMDYyNDRkODFiMWYzNThmM2RkMzRiNmMxMDAzMzFkMWExYTMxYzJlOGJiNGQwODJkZTVhY2NkMmI0ZDljMWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://apps/api/tests/test_knowledge_pack.py#L29-L84",
-          "version": "repo-lines-v1:sha256:3157b27f2a60ed1b185b6a8d5c3c193e5f1595b77856d41f8de41a497dae4987:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczMDc1MjU1NTE4MTlhMmQ2YzU0ZjFmYTI4MDhkNDhkMDg4OWU1NTdlOGQ2MzcwZmYyNTM4ZGU4YjAwZGFiODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1NTRmZThjZGFmODg3NmZlMjk1NDE0ODNjNjU1ZDcwNDFiZTQ2NTI1Njg2MDM5NGJhNWM3MzQ2NzM5ZDQxY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1ZTNjZjQ3YzJiNmYxMTM4ZWI5ZGViNmYxYTIxYmM5OGNmMjRkZmM3ZTQ5MDE0ODI0ZDYyNDQxNzc0MzE5NWYifQ"
+          "resource": "repo://apps/api/resources/knowledge.py#L185-L195",
+          "version": "repo-lines-v1:sha256:c152f55defda28c3300eb3a0cf4f8e3baba18878df5e9838d121645c8e550586:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4Y2RkZjk2ZWUyNjI5MDgzODgxMWVhZDA3NTE5YTNlMDJkZTNiODM4YTQ0MDU0MzRiOTM0ZjJiMzRkYTc5ZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1NWFjOGFhMmQzYzQ4MGY1Y2Y0Nzc4MjdjMDVmODM0MTM3YWUyOTI3ZmQ3ZDQ3Y2ZkMWUzYTY2YzI2ZTA1MWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljNGM5OTAzNjgyM2I1YWRkMzJlOTUwNWM4YzQ1NGJkYWRkOTYyZGIwNmZiMzQ0YmNkZDA0YzgzMDBhNTdkMzQifQ"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_knowledge_pack.py#L29-L103",
+          "version": "repo-lines-v1:sha256:daf673b3807e0aa8fd5a5b3699c5201c687dc20bca38f97f4c7cd2339433c957:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczMDc1MjU1NTE4MTlhMmQ2YzU0ZjFmYTI4MDhkNDhkMDg4OWU1NTdlOGQ2MzcwZmYyNTM4ZGU4YjAwZGFiODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1NTRmZThjZGFmODg3NmZlMjk1NDE0ODNjNjU1ZDcwNDFiZTQ2NTI1Njg2MDM5NGJhNWM3MzQ2NzM5ZDQxY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzMmJiMGNjMjFiNDZmNGU0MWQ5ZTg2NDY3ZWExY2YxYmQ0ODI0ZTA2Yzc1OTM1YTk2MTliMmFjZThlOTAzNGEifQ"
         }
       ]
     },
@@ -79,12 +83,12 @@
       "statement": "When request-intent input is built, every active record system contributes its slug, name, and triage keywords, which are never cut and are the only vocabulary record_system_slugs may use; custodian, retention, checklist, and search-note detail is added per system only if the whole context still fits the budget, and otherwise dropped for that system with the run marked truncated.",
       "evidence": [
         {
-          "resource": "repo://apps/records/advisory_ai.py#L498-L578",
+          "resource": "repo://apps/records/advisory_ai.py#L701-L781",
           "version": "repo-lines-v1:sha256:6017abfdb3f1684c22154234caaa1acd88ef8ce42a67eb1481c5550127f3779b:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3NmU2OWI5MTc5YjRhMzMzZmVmZDM5NjU3M2M1MDBmOWRjMDNiNTAzZTllMjY4MTU2YzIwYzRkYThlYzA4ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4YjdlZDdkNzJmNzMyMjhkMzQ2OTFiMGY2YjY1NjMzM2NlY2ZiMDE5YmZlNWE5NWQwOGY0NWNhZDY4OWE2M2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkODJhNDMzNzU0NzJmM2IzYzYwNmYzZmUwZDQ5ODViYTI1NWQ2NDliZTFjNjU0ODg3OTE3NTE0NjhhMzhlMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiMzRhMjRiMzg4ZDU3ZTU2ZTk3Y2I5OWQwZDkyYzk3MGFjMmUzMjIyMDc2ZjQ4NDBmYWUyYzY4YWI5M2M0YjgifQ"
         },
         {
-          "resource": "repo://apps/records/advisory_ai.py#L700-L760",
-          "version": "repo-lines-v1:sha256:a540502b767a7ec0a93d0e7c7aa69b7b097a34218526d8c7dd3da74486ad8e56:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlM2I4MWFkYmRhMmQ0N2VhYTViYjg5MGM4ODgxNWUyNzc2N2IyMTBjM2FiMTlhMmY3ZjYzODEwNDFkMmQwZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzYjMyZTI0NjA4NDExZjUzMWEzMTJmYjBmOGFjODNhNWJhZmQ2OTFkODViNDg3YjAwM2U4YjQ2ZjM4MzIyNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0ODZiMTQ4OWQ3MGZlNGJiYzk0NTk2MjVlZjMwNjkyN2VjNWQ1MGU4ODBiMTA2OTNlYTM0Y2Y3NGQyMTkyZTkifQ"
+          "resource": "repo://apps/records/advisory_ai.py#L903-L976",
+          "version": "repo-lines-v1:sha256:99486eae085bcb96981563170066b1111c9c82f05df8cc392add80649f75e374:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlM2I4MWFkYmRhMmQ0N2VhYTViYjg5MGM4ODgxNWUyNzc2N2IyMTBjM2FiMTlhMmY3ZjYzODEwNDFkMmQwZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzYjMyZTI0NjA4NDExZjUzMWEzMTJmYjBmOGFjODNhNWJhZmQ2OTFkODViNDg3YjAwM2U4YjQ2ZjM4MzIyNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0ODZiMTQ4OWQ3MGZlNGJiYzk0NTk2MjVlZjMwNjkyN2VjNWQ1MGU4ODBiMTA2OTNlYTM0Y2Y3NGQyMTkyZTkifQ"
         }
       ]
     },
@@ -93,7 +97,7 @@
       "statement": "All role accounts and only active noise senders are candidates for the request-intent district_knowledge section; each entry is appended only if the context still fits the input budget, and a skipped entry marks the run truncated while later entries are still tried.",
       "evidence": [
         {
-          "resource": "repo://apps/records/advisory_ai.py#L560-L578",
+          "resource": "repo://apps/records/advisory_ai.py#L763-L781",
           "version": "repo-lines-v1:sha256:5a463293b96b43ef3e897d497de34a9d591449155c08f0a89393b19764d21440:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzNWQ1MzQyZTFjNWQzMjQ1NTQ2MGQyODNhYjQyYzkwZDMyMDM1OGE1MDZmZTdlMTU1N2JhMWU1NzBmMzI2NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4YjdlZDdkNzJmNzMyMjhkMzQ2OTFiMGY2YjY1NjMzM2NlY2ZiMDE5YmZlNWE5NWQwOGY0NWNhZDY4OWE2M2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4YTA1ZTczN2JjNGVmYjkxNDU1NGYyOWI0NzEyYmIyZmVlNmVkN2QyNTI0NTZiNzY4NTVlOTY2NzgwOGE0YWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiMzRhMjRiMzg4ZDU3ZTU2ZTk3Y2I5OWQwZDkyYzk3MGFjMmUzMjIyMDc2ZjQ4NDBmYWUyYzY4YWI5M2M0YjgifQ"
         }
       ]
@@ -103,7 +107,7 @@
       "statement": "Checklist and search-note text is shortened to 2,000 characters for the advisory input and marks the run truncated when shortened; other free-text pack fields are not cut by this code path.",
       "evidence": [
         {
-          "resource": "repo://apps/records/advisory_ai.py#L498-L560",
+          "resource": "repo://apps/records/advisory_ai.py#L701-L763",
           "version": "repo-lines-v1:sha256:9e836e3a5a091d0e6052120ef13a04b8c27b02ebba11f7674434ab6c42d667fe:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3NmU2OWI5MTc5YjRhMzMzZmVmZDM5NjU3M2M1MDBmOWRjMDNiNTAzZTllMjY4MTU2YzIwYzRkYThlYzA4ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzNWQ1MzQyZTFjNWQzMjQ1NTQ2MGQyODNhYjQyYzkwZDMyMDM1OGE1MDZmZTdlMTU1N2JhMWU1NzBmMzI2NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkODJhNDMzNzU0NzJmM2IzYzYwNmYzZmUwZDQ5ODViYTI1NWQ2NDliZTFjNjU0ODg3OTE3NTE0NjhhMzhlMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0NjM0NDY2ZTIzY2Y1N2ZhZjMxNzQ2YmQ5YzU4ZDk0MWYyZTNkMTVhZmJjZTJjYzUzN2Y0ZDVhZjAwZGY0NDYifQ"
         }
       ]
@@ -113,11 +117,11 @@
       "statement": "The request-intent input fingerprint (advisory_input_sha256) hashes the payload as cut to fit together with the attachment manifest, and the worker fails a run as source_changed when the recomputed digest or truncated flag differs from the stored run, so a pack edit that changes what is sent prevents reuse of a stale proposal.",
       "evidence": [
         {
-          "resource": "repo://apps/records/advisory_ai.py#L2020-L2040",
+          "resource": "repo://apps/records/advisory_ai.py#L2402-L2422",
           "version": "repo-lines-v1:sha256:442e18d1d142fe30ca260d0d69582576622fd023cae6b6091a23c83a2894e7e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMzgzNWFiMTk4YjU2YTY1M2ZjNjE5NjY1YzAxMzU5YTNkZTRmZDkwNTcwOWM1Y2ZmYzIzMGE0NmQzNTEwNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0ZDRhNWYyOTZlMWExMTA4YmU4MzAxM2ZmNmRkNmQ0ZjE0N2RmNTc4NGYzOTY1MDMzYWYzYzkzZDBmNTRiMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlYTQxZjI4N2Y4ZTA3OGU2OWY0YzkyOTQ3ZjEwNzIwZDVmYzkyZDEzM2UyNDg0ZmY2NDUxYTBlMThjZTNiYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4MjNmOTk2NDNiZTQzZDFlMTA2N2MwMGJmZDVmYTc1ZDQwNWIzZDg0OTU5MmQ4MmRjZmU1NWQ4OGMyMDZmYWQifQ"
         },
         {
-          "resource": "repo://apps/records/advisory_ai.py#L866-L868",
+          "resource": "repo://apps/records/advisory_ai.py#L1085-L1087",
           "version": "repo-lines-v1:sha256:e6f90b08a45c238323660221c478a3b628b3f0cf11ac732b82637c8ce88faf45:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjYwYTNjYjUwNDJkNTBmMDM3YWQ1NDYyYTUzNTNhNTNhMmM5ZTdjMGEzYThkNmVlNTBhMzJjZTc4YTFmNjA0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGNkYjNkMGM4OTVlMTQ5YzFiOGQ5ZDQ1NzhkZjgxN2QzYzRjYTNkYzUzMDBiZDNiN2U2NjI1MGYzOTY1MGFmMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGNjNGE3ZDFjYzc5NmFiYTNlNDY3MjMzMjdmNTE3ZTlmODExOTgyZDI1MGYwNzAyOTg2ZTRiNTc2NGFkOTU4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGZjZDYxZmFiZjc2YjlkZDk5Y2E4OWY0ZWQyY2QzZGI3YWMyZTU5NWIwMGQxZTZjZjA4ZTIwY2NkODI2NWQyYSJ9"
         },
         {
@@ -131,32 +135,40 @@
       "statement": "The district_knowledge contents, including custodian and role-account email addresses, noise-sender values, and search notes, are part of the payload passed to the model provider when advisory AI runs.",
       "evidence": [
         {
-          "resource": "repo://apps/records/advisory_ai.py#L755-L790",
-          "version": "repo-lines-v1:sha256:adb10c3d5af46e98f6f7e6dcf7a5a58a05bc1229c5729d23617efb67a71bc6ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkOWRiZTg5MjU3MGVmNmJhMDg0MDUzOTRmZWViMjg1M2U4MzQ1NjFmZTE4MWJiYmFiNTliMzAyODQyMWUwMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5OWU4NTExNDg5MWNiNzNhM2Y3NTc3MDExNjU2N2M0NDE5ZGYzN2NkMmQ3ZDhiM2U5MWJiODNiYjc1OWJjZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyY2I3MjAyNWU2YWFkNmQzNGU5NzRlNGE1NzQ0ZTJiZmVlYmNhZmVjMjc5YTI5NmJiNGFlZDEwNjBiYjgyNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiMTJmMmUzZjVkNzQ1NmY2MTU4NmI2YzUwZWMwNzA4ODQzNWFiNTBmMGVjODQ1YzhhYmU3NDRjODRlMjBiMDUifQ"
+          "resource": "repo://apps/records/advisory_ai.py#L2430-L2460",
+          "version": "repo-lines-v1:sha256:da776c05958da3bf34feb5bca84a901dd4f0341d9d77823cb67ad6502bc55d57:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0MjRkZGMxOWZjMzc3Yzc0YWI4MjgyYmQ1MDhkZWIxMjA5MjRhNzExOTBhN2E4ZjIzMDliMTNiODllY2M1NjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiODM0MjFiNDc3N2IwZGZmMDMxODk5ODlhMTQyMjYxNGYwMjdiMGFlOWU4MDNmNTZjYzI3ZTViYzY1MWM5ZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxZWNiZGJkMzNhMGM3MzE0OTI2M2JhNTExZjQ0MWEzNTIxZTQ4N2Y0Y2NiMDAxMGYyODUyN2MxODUxM2ZkOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMGVkYzJjNmZlMDI1MjY4MjcyNjg0Nzk1Nzk2YWE3NTYyZGE5NGE5ZTVlODg1ODY0MTcwNWMxZmI3OWRhMmEifQ"
         },
         {
-          "resource": "repo://docs/advisory-ai.md#L550-L575",
-          "version": "repo-lines-v1:sha256:1f8475a6a7efc5de62f25f64765b21d2b1f10d81741f0b07998518fdad8eae6e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ZGJmNDM5NjJhNjdiMTJkNmNmNjA1OTlkYjdiZjE0ZDM4MzRlYTY2NmJkNmZkZjk2YjIwNWYyY2ViNjdiZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4ODQ1NjZjZDVkZWYyMDFhNjg5MjZiNmY0ZjFlODVhNmMxODE4YTlmMTBmYmFmOWFkYzVmMWFlOWI0MDMzODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2NjBmZGNkNDAyMzE0NmYyMGJmMDY4NTQyYzczNDIyZWEyNDk2NDliZjA5NDgyZTQxNjU2NjQ4YjM3ZmEwYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczOTZiMDZlZDcwNzk4OWI2N2JjODVmZGEwNDI4OWY3Y2RiMThkNGVmZWM0ZWZkOGViYzJlMGRiMmE2NTU2ZTYifQ"
+          "resource": "repo://apps/records/advisory_ai.py#L755-L790",
+          "version": "repo-lines-v1:sha256:7eccd835e6d3ebd86adf0b4a504529a83942cbfa42508627924b7b2c867ae5c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1N2E5N2MyY2UxOWViMTRmZWI0NWJjODg2NmRmMjY1YmJhOTEwZDY4Y2JkYThkZGU2MDY1NTVjZWU4MDRjNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlZmE1ZGNhZWNkYTM2NzBjNzZiZWFhZDU2MjAwMzhiNDI2ZGEyMzY0ZWJhZDkyZjEzYzMyNDc1OGIzNTkxZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyYjVkNTNjODdhOGE2MzcwOWQ1MjBhMDdjZGVlMjRkOWY1YWFlZmViMWE1NDk4OTgxNzNmNDQ4OGExNTUyY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5OGEzOGJhM2VmZWY5NTM2MmEyOTY5ZjA4YTA4YzNlYjllNDI3NjZiNjQzOWZiZTg3NTQ2MTgwNDJkMzU1NWUifQ"
+        },
+        {
+          "resource": "repo://docs/advisory-ai.md#L583-L600",
+          "version": "repo-lines-v1:sha256:97345deb1d042de7ab50ea429356dc1ab1696c87e580de7302ce4b91cdf9c461:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ZGJmNDM5NjJhNjdiMTJkNmNmNjA1OTlkYjdiZjE0ZDM4MzRlYTY2NmJkNmZkZjk2YjIwNWYyY2ViNjdiZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiYjMwZTYxMjQ0Y2M2MWFkNjM5YmNmMTg0YTc3MjNkMjdhMGJjYTk3YTI3YzkzYzhkMDAxMTNjZGMwNTlkYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2NjBmZGNkNDAyMzE0NmYyMGJmMDY4NTQyYzczNDIyZWEyNDk2NDliZjA5NDgyZTQxNjU2NjQ4YjM3ZmEwYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1YTEzMWE0MDJmNTk4MDA1ODAwYzYwYjU4ZmMxYWMxY2Q2ZWRjZjFlODVlNmZhZmYxYmZmNzFiMDg2MWVmMWYifQ"
         }
       ]
     },
     {
       "id": "claim_4c6e03657b104025bb3ee0aafc59d03c",
-      "statement": "The iterative-scoping refinement payload sends up to 200 active noise senders to the scope-refinement model call, and the intent proposal's exclude_senders, typically drawn from those senders, become Gmail exclusion syntax in the Vault query that is counted.",
+      "statement": "The iterative-scoping refinement payload sends up to 200 active noise senders to the scope-refinement model call, and the request-intent instruction asks the model to fill exclude_senders from those senders; vault_query_from_intent turns the exclude_senders into -from: terms in the Vault query that is counted.",
       "evidence": [
         {
-          "resource": "repo://apps/records/scoping.py#L352-L372",
-          "version": "repo-lines-v1:sha256:7898fbfb68c6f2d0a28cada491a44027f15b209148b7a02b8f675a6e9bf3f7e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmOTJiYWY4OGYyZDcwMDM2ZTcxZjc5Yjk1MTRmMTM3Y2EzOTAyMzllOWU0YTRjZmRkN2I5NmY3ZDFlZmU1N2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3MWQ2M2MzZGM2ZjNkNzRiZDVmYjYyYmIyZTIxZTE0M2I3MGVkMzYzOTYzN2M0NzY0NjUwYTIwYzY1ZjAzNzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzZTY0NDQ3MmVkNDFlZDk2YjdhYjcxNDk2MWEzNzA3NWY3MDY1OGM5NmIyOThmZjJlMzdiMGFjODQyYjUzNTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyZTQwMmU5NDM1YjIxMjU3MDIzNTJmZTc0MGY5NzQwMThjOTRhZjI3NjNjNmIzYWI0YzdjNTY1YzgyMGI2OWIifQ"
+          "resource": "repo://apps/records/advisory_ai.py#L2055-L2066",
+          "version": "repo-lines-v1:sha256:d8ee9b6e156def385105339e69d097dee2730cc6342f71b3aa50555e80c45fd3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZTYzNmQxYzQ2NjFjYTQzZjYzOTk5YTU4NzcwMmM4NGU1MjY0ZTNkYTVkMzc3YTE2YzZiODJjMjAzOTE5YWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjZGIzNDhmYTU5NzBmNDlkYWFkNDNmMTYyZjkyZDg0NGM5YmYwOThmY2RlYmVlYzA4YzM1MGNkMDJkMmMwODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyMTE2MDQ3YzdkMmJhM2QwOWYzOWU5MWYzNmUyMzQ4OWYwZDk1NmRkY2JkNjQzYjIzZGFiYjhmMWJkNDVhYWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3OWQ5NDliM2MxMTdhYzQzZjMwMGIwYzZhODgwNmIwNDg3NDBhMTNmNzI0YjEyMmRlMDdkM2Q4NTJlNDc4NjkifQ"
         },
         {
-          "resource": "repo://docs/advisory-ai.md#L110-L130",
-          "version": "repo-lines-v1:sha256:532c46c182c68c3ece3b982eac567543606054e27a2d86ab20c60123c1ceceb7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0ZGJmZmM2MDM3ZmNhZGVlYWQyZDliYmYzMzM0OGUwMTRkMzE5Yjg2NTUyYjE0NzhjMmU4ZTFiNjkyYWVmMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MWU5YjY1MDMwNDllZTllODFlZWRhZjU5YzE5OWE0ODFkMzQ0MDA0MjBhYjYwMmM3MjU3OTM3NDU5MTNhNjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmMTZhNmExYWRmMGViN2RhMThiMjlmNjE2YzJmMzBlMDViNzQxZGJhMWI4ODA4NDM3OTkxYjkwOWVkOTlhMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3YjlhNjUzODAzMGIyODUwZTQ1YzE0YThhZGJmYTA5ODhjNTA4YzMwMDM3M2FhZDIyYjAyN2MxZmY2MWU3YjAifQ"
+          "resource": "repo://apps/records/scoping.py#L385-L395",
+          "version": "repo-lines-v1:sha256:d3c07c53f50e811e972ad0bd220cd04ebe612332f74817ea25170181dddce4da:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwYTgyM2EwZGE3NTBjNjJjMWYyYjE2ZWI0NjgzM2U1NWZhYjg3ZDA5ODZjOTJkZjcwYzhlZDUyZmY5MGZjZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkNmM4NmY3ZmFhM2RkZjkwNjIzYzZjMGZhMzE2NzBhZjY2NzU2MGIzZjFjZGJjODBjMDQ2MWM5NzM2ZWIyY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlMzQ5NjNiNjBiNjUwMzVmZDAzMGI5ZWJkOGViZDBhMGE5ZDgyYmNjNzNhM2JlMGY2YzYxYTIzYmI5OTE2ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyNzk3NjdmYzA4M2I0MzEyNjdkMjcwNDM0NTZmZjRmMDI3NTI5ZWM2ZjM2ZWQ4ZWRiZjk3ZDhlNGJiOTgwMjgifQ"
+        },
+        {
+          "resource": "repo://apps/records/vault_counts.py#L183-L233",
+          "version": "repo-lines-v1:sha256:121a2135f64cb1e2b72aeeaf5468ddc4fa607a74f7f5634606214d9954b08e62:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTNmMmFiMTk0YjVkMDI5ZDNiMzVhZjhkODhjYzZjOTQ0Mzk4YWViN2ZhZDY2NzljOWFmZTMzYThmMmNjNzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmM2UyODBiMzhmYjBiMDM5MzdjMzQwODgxZDQ3N2Q0MzkyMjE1MTNmMDZkY2RiODA2NmY1MTJhNTc0MzkwYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyMDMyYjg2MDRjMmRkN2Y5OWJmMDA5N2U5Zjk0ODFjZDA0ODkwNmQ2YTJmNDg0ZTFlMzRlZjVkZDE1OTQ4YTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1MjNkNTExMjZjODg5ZTY1OGU5ZWVmNjUwYjU4YjFiMmFkODA2MDM2Yjg0ZmEwMjdlMTBhODUyZDAxMDdhN2QifQ"
         }
       ]
     },
     {
       "id": "claim_cac59857ad3c488d91427db2a6348c88",
-      "statement": "The knowledge pack is advisory input only: nothing in it routes a request, places a hold, starts a collection, changes status, or reaches a requester, consistent with compliance rule 11 and rule 6.",
+      "statement": "The knowledge pack is advisory input only: nothing in it routes a request, places a hold, starts a collection, changes status, or reaches a requester, and it never decides an outcome; the advisory boundary keeps model output non-applying and compliance rule 6 limits requester-facing automation to two paths that do not read the pack.",
       "evidence": [
         {
           "resource": "repo://apps/api/resources/knowledge.py#L1-L15",
@@ -164,11 +176,11 @@
         },
         {
           "resource": "repo://docs/advisory-ai.md#L1-L60",
-          "version": "repo-lines-v1:sha256:ccfcca610775c57306a01b973ad4f361f8ae651073587de617d2da359d13cdcb:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0ZDdlNTk2NDU5ZDYwNzQ5YjgzMDMwZmEwMjE2MmQ5ZTlkNjE4OWI5ZGYzZjNmZjc5NTYzZGU3YzlkMjcxMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0Zjc5MDQ3OTc4MTU1MGY4NTg4OWZhZGQ2NWI0MWQxNGZiYmQyZjE2MGJmYTI1MDRmM2ViZDM4OGJhYjBjNDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmZjY3NDkwM2Y5NWFlMDg2YzBkMTk0ZmMxMzFiMTA1Zjc3N2YzNGFlY2IzNGEzOWE4ZDdjMjA1Yjc5MjJjNWMifQ"
+          "version": "repo-lines-v1:sha256:116ce01055c3ae74c1d86a141f6472ddf4da7db55f9391b8ea2ec10dd3c8f790:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0ZDdlNTk2NDU5ZDYwNzQ5YjgzMDMwZmEwMjE2MmQ5ZTlkNjE4OWI5ZGYzZjNmZjc5NTYzZGU3YzlkMjcxMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlZjE3MDE2NDM0ZTlkZDJiNDA5N2E3YjhmY2YzNWE3YjgwNWYwZTNlNDNjN2YzZTBmYTg2OWE5ZWYxMjM5NTUifQ"
         },
         {
-          "resource": "repo://docs/compliance-rules.md#L1-L60",
-          "version": "repo-lines-v1:sha256:cc428674b35c96a4358521b10c91018d93211ef0c246a4b553c91ffc36ef1d1b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NmRhNjliODY1MzZjOTAwMjZjYWY1OGY2YTUxMGQzYWFkYjljOGJjZjgyY2QyZGVmNGU5NjZlNTZhYmQ4ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhMzkyOGIwOWJmNGQ4NDZiZjZlZWE4ZDFhMWYyYTM1YWM0ZGIxZGEwMmU1MGIzYTdmNTczOGQ3YTRkNjcxMjUifQ"
+          "resource": "repo://docs/compliance-rules.md#L41-L60",
+          "version": "repo-lines-v1:sha256:0da487d567fe7d27f0cf9b57c134bb589a2f244b05ee533dc1ccfe0fad1611cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwYThiZjc3ZDUzMTEwODhkZWU3NTI0OWE4OWJlZjYxMTEzMGFkNmQyYjcyZTdiNWQxNDE2MmQ0ZTk0YzhhMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5YWMzNzljNWVkYzEwYTA5M2E0YzQ5Nzk5NDRiMmE2MjA5YjA1MzZkZDMwN2ZjYjRkNDc5ZTlmMjRiNWE2NWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhMzkyOGIwOWJmNGQ4NDZiZjZlZWE4ZDFhMWYyYTM1YWM0ZGIxZGEwMmU1MGIzYTdmNTczOGQ3YTRkNjcxMjUifQ"
         }
       ]
     },
@@ -181,7 +193,7 @@
           "version": "repo-lines-v1:sha256:af4ba40a03aea489cb9f5856fbf240c235a1c1589966e6b6a1c43530c2ed8dc4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNjQ4MjkwOTA5NjE2OTU1OGY3NzczZDAzNTgwNmY2YzA1NTk5ODZlNTJmNDA2NDJhNmMzODlmYjQ3MTNiZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4YzY0NjY4YmE0Y2EyNTcxZjhiNWQ5ZGQ5YWU4Y2RlYjBhM2Y2ZWE1YTViMDA2OGUzMjljZGRhNGMxNjQ0MDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5NDYzYzc3MmI2YzhlNWNhNDc3NmQ0YTc1ZmMwMTQ1MmFmNWNmY2ExMjgzYWE4MTYzNTFmOTA5MDYzZTNhMzQifQ"
         },
         {
-          "resource": "repo://apps/records/exemption_logs.py#L160-L200",
+          "resource": "repo://apps/records/exemption_logs.py#L156-L196",
           "version": "repo-lines-v1:sha256:371d93a1a52259a51797884bb540d95550819d1fb4a8943e66fa71691dcf8315:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NWE3YzFkMzk3ZWM1ODc0MDJkZTg1ZWNjNTc0ZWU3ZWNiMjgzZjBkMTk1ZTdkMTU3ZjlhMzM5YTMzNDcyNDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YTkzZmVmYmM4MzNkZGQwYzhkMzkxZjQyNmUxNjkxZjgzMTkzZjIzMTQyZGM1NmFiNWI1NjY3YWM3OTI2YWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkZWE0YTgwZTBhZTQ3OTM1NTAwYjBhNmNmYjRhMjAzOTQ4Y2ZjOTYwMzg3YzA0NmRjM2EwZTU1MGE5MzY2YmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyYWY5MWI2ZjQyZDZmZDllOWQ2MTA3ZWUwODQwMzAxNTMwZGVlY2JiMDFjNmJhMDJlY2E2NTViYjM1Y2JjMDkifQ"
         }
       ]
@@ -191,7 +203,7 @@
       "statement": "The knowledge write operations are registered in the capability catalog as knowledge.* rows (role_accounts, noise_senders, system_notes) limited to the /configuration/knowledge screen, satisfying the agent-parity rule 10.",
       "evidence": [
         {
-          "resource": "repo://apps/api/capabilities.py#L1975-L2065",
+          "resource": "repo://apps/api/capabilities.py#L2079-L2169",
           "version": "repo-lines-v1:sha256:345081125c7c207390575063d59229080415ded42850abee5b608589abd9aed0:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1NGI1MGViOTE2NjJkYjJhZWFmMjIxZDU5OGFiM2M4MTRlMDk1MDZhMTEzNWUzMWQ3ZDhkYjA3YTEwNmJhZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyZDcyODc0OTg2ZDRmZTlkOTkxNzc0MGJmZDA2ZjVlOTBlM2VkYjBmMTkzNzkxNzE1ZDJkMGY4Yzk1MTlhMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjZDE4MTJlMzdjZWIyODA2ZTZlYjQyOTliZTg1NzNhM2Q4ZjljNTY0MGNkMWRhZGFmZWU4ZTI5Y2NjNDhkNDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjMDgxZmYzZTI5Mjk0ZTMzNzU0ZTkyNDU4MTk0MzMwOGU2ODc0OWI1YTliMGVkZDdmNGViMzA0OGU0N2Y0MGQifQ"
         },
         {
@@ -205,7 +217,7 @@
       "statement": "The Knowledge screen is served at /configuration/knowledge and listed in the navigation for the records_officer role only; the client check is a convenience and the server enforces the role.",
       "evidence": [
         {
-          "resource": "repo://frontend/src/App.tsx#L120-L120",
+          "resource": "repo://frontend/src/App.tsx#L121-L121",
           "version": "repo-lines-v1:sha256:73c7c099c0f5147f74219fc0e9f415b4f0cda37e9cb99e00008b496197543b62:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzNjN2MwOTljMGY1MTQ3Zjc0MjE5ZmMwZTlmNDE1YjRmMGNkYTM3ZTljYjk5ZTAwMDA4YjQ5NjE5NzU0M2I2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzNjN2MwOTljMGY1MTQ3Zjc0MjE5ZmMwZTlmNDE1YjRmMGNkYTM3ZTljYjk5ZTAwMDA4YjQ5NjE5NzU0M2I2MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWFhZjhmNmVjMmRhNWMxZGNlNDMyN2RiN2I5OGI2MDVmMzlmZWRhOTkzZTI2MWJkMDRjMGY3MGYwZjlmZDQxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2I4M2RjOTUzNWUxZTg4MjliOGQ4Y2YwZThjNGFhYzFiMjc0NjY1YmRmOTYzNTMyMjdhNjczOGQyZjM5ZGIxYyJ9"
         },
         {
@@ -220,21 +232,71 @@
     },
     {
       "id": "claim_7d8c82a75ff440dcba083b7c51e3c1c8",
-      "statement": "The focused checks for the pack are apps/api/tests/test_knowledge_pack.py (access, read-only agent refusal, audit, validation, races) and apps/records/tests/test_advisory_knowledge.py (input shape, fingerprint, truncation), run with the Django test command in the page front matter.",
+      "statement": "The focused checks for the pack are apps/api/tests/test_knowledge_pack.py (access, read-only agent refusal, audit, validation, races) and apps/records/tests/test_advisory_knowledge.py (input shape, fingerprint, truncation, role-account and noise-sender sections), run with the Django test command in the page front matter.",
       "evidence": [
         {
-          "resource": "repo://apps/api/tests/test_knowledge_pack.py#L1-L30",
-          "version": "repo-lines-v1:sha256:d450d9aaed99645f2bbefc12f5664d8706c3adbed34386b76119fc803e6e262e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1NjI0OGIxY2QxY2RkZmFlZjVjMzgxYTlhMTMyMzk1MmMxZTExNDQ3MjRiNjE3NjM5ODUzZTE4MDgxODA4YzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MzNjZGM0YzQzOTBmNDEwOTg5MjIwODg5Y2QxYzAxY2RiYzJiYzYxNTUyZGFkY2YyMWEwMTg0NzU5MTRmZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmNzZlNjk5MmFlNTU0Zjk0NjYwZjNiMGNjYjM4Zjk2ZDE2ZTRjZjNmMWIyZDAzNTJhNjEzYzUxMDJmNDhiZjMifQ"
+          "resource": "repo://apps/api/tests/test_knowledge_pack.py#L134-L160",
+          "version": "repo-lines-v1:sha256:5523716137a664d1ea24432a8c7fb554d9c19f38ed77574bbd0ff07031fd8c75:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhOWFhNWI3MWYxODdhZjdlYjRhNzJkZWQ3YzJkNGZmNDc4NDVjOWJlZmJkMTEzY2FhM2Y0OGRkNjQxMjI4NzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxMGJhMWMxYmU1NjRmMzRhNjVmZTQ3MDZiZWM5YTM4ZWZlYzE5ZmViNDI5OTgyNmIwZjY4Mjc5NzdkMTE4YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwZDFiNjlkNzEyNGY5MGJmYzIwZDAxZWY5YWVjM2E3YjY3NDNjYmNlNTJhZDc1ZTAyNTY2MzczM2Q3ZjAzMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0NjE0MGE0ZDBlMzIwZGQxYjIwYjc3OTdkYjMxMjllYzI0OTYzODZkNjUwN2ZhN2EzNjNhMjA5YjYzZjA4ZDQifQ"
         },
         {
-          "resource": "repo://apps/records/tests/test_advisory_knowledge.py#L1-L30",
-          "version": "repo-lines-v1:sha256:9bd027969a0fdaf9eb9bf0676e431e75df0fe48433e8de5fe8fa61a1cb2965a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhZDZlYTg4ZmM1MjNlZTJmYmQzODQ2YzNiMTkwZWVhYjBmOThlNGU3YWE3N2FmNjQxYTQ4NGY1MGE4YmFkNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MzNjZGM0YzQzOTBmNDEwOTg5MjIwODg5Y2QxYzAxY2RiYzJiYzYxNTUyZGFkY2YyMWEwMTg0NzU5MTRmZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4ZDRlOWUyZTcwYWVmNDQyMGU2YzZjYjc1ZjdkZWE2NjVkZDQwYjZiYjYwNDU1ZTVjOTMxM2EyOWFiZTQ2Y2IifQ"
+          "resource": "repo://apps/api/tests/test_knowledge_pack.py#L29-L103",
+          "version": "repo-lines-v1:sha256:daf673b3807e0aa8fd5a5b3699c5201c687dc20bca38f97f4c7cd2339433c957:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczMDc1MjU1NTE4MTlhMmQ2YzU0ZjFmYTI4MDhkNDhkMDg4OWU1NTdlOGQ2MzcwZmYyNTM4ZGU4YjAwZGFiODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1NTRmZThjZGFmODg3NmZlMjk1NDE0ODNjNjU1ZDcwNDFiZTQ2NTI1Njg2MDM5NGJhNWM3MzQ2NzM5ZDQxY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzMmJiMGNjMjFiNDZmNGU0MWQ5ZTg2NDY3ZWExY2YxYmQ0ODI0ZTA2Yzc1OTM1YTk2MTliMmFjZThlOTAzNGEifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_advisory_knowledge.py#L29-L172",
+          "version": "repo-lines-v1:sha256:280e0a479442671073ae6ef6f390be437bbb7c49c54e4b64c976bfe9912b56ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NjdjNTg4NDg1MTU3OTQ1ZTdmNTg4MDg5OTA4ZmZlYTI2NDAyYWVhMzllZDdmYjExYWRhYTIxYjY5NWVmOWQ5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjYzQwZjNlY2Y2MzFkZmY1NjMwYzllYjVlM2YxOWFjZGNmNDgzMjJkN2UyYTA0ZWFiNWRiNWM3NjQ2OTc2ZDgwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzM2JjODUwZGM2MTMxYWI5YjUzN2VmOWZmNmY1ODBhOWU2MzgyNjg2MDI5OTA3YzhhM2NkODAzNGE4ZTY1YzUzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_ee10e6ef78bd4b7ba7a0e175ea7c0ed9",
+      "statement": "The request-intent payload carries advisory_schema_version 10 (_REQUEST_INTENT_SCHEMA_VERSION), while docs/advisory-ai.md still describes the request-intent input as schema version 6 in one section and version 8 in another, so the code value is the authority.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py#L144-L144",
+          "version": "repo-lines-v1:sha256:86d9008949856bf735875eb3f5269e959b96efabf40941074dc6f905c11c2d03:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODZkOTAwODk0OTg1NmJmNzM1ODc1ZWIzZjUyNjllOTU5Yjk2ZWZhYmY0MDk0MTA3NGRjNmY5MDVjMTFjMmQwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODZkOTAwODk0OTg1NmJmNzM1ODc1ZWIzZjUyNjllOTU5Yjk2ZWZhYmY0MDk0MTA3NGRjNmY5MDVjMTFjMmQwMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTcxOTgyOGNkZDUzMmZiZDk4YzE3NTAxZDZjNjIzM2Y4ODJmMzhhMTUxNDBhN2JiNGRkNjhmMWMzYjZmYjM0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGIyY2VjM2NiZDE2ZGQ0YmUzOTY2OGVkMDk0MTYwYTlmNTQ3YTkwYjBlNWZhNzkzZmJhODBhZDFlNTczY2NhMSJ9"
+        },
+        {
+          "resource": "repo://apps/records/advisory_ai.py#L975-L985",
+          "version": "repo-lines-v1:sha256:32f463e7e99bd67b079445076b55feda84e8004cb9434b58e582db61f55128ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5OWQxNTZlNTM4MDI3NGNhMmRlZGZiZDFiZjg3MDJkY2VlM2ViNjYyNzE3ZDNhMTQzYjhmY2YwNWZjZDQ5MDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMjNiMGFjZTZhMDkzM2RmZDFkOGM1NjI2MDFkYjI4NThjN2UwZjZiNzQ5NGI3NjAyY2RhZjIyZDU0ZmY3NTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2MmE5ZGE0NzFkNWIyNDNmNDY2YzViZDdlMTc0Y2M1Y2Y1ODU1YzdhZDk4NWQzYmFkMzljNDcxYjdmMGFiMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhOGE3MWNmMDAyYTNmZWI5NWFhNDgwZjIyMzhhYTMyMmJmNWI4ZTU2NWIzNzYxYTQxNzgwOTIwNzk3YWRiMzMifQ"
+        },
+        {
+          "resource": "repo://docs/advisory-ai.md#L583-L610",
+          "version": "repo-lines-v1:sha256:30ca14e185ad4ab3c7bcd0929dd8bfe73af2df73a2721252f4b18b5ad156a716:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ZGJmNDM5NjJhNjdiMTJkNmNmNjA1OTlkYjdiZjE0ZDM4MzRlYTY2NmJkNmZkZjk2YjIwNWYyY2ViNjdiZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkM2Q1MmQ0YWIyMGE1ZGE1ZGM1OTU0ZGZkOWNhZWM5M2IwMWNiOWY3YTc0ZTU0NmNmNDhlYzRjYmFmNzVlOWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2NjBmZGNkNDAyMzE0NmYyMGJmMDY4NTQyYzczNDIyZWEyNDk2NDliZjA5NDgyZTQxNjU2NjQ4YjM3ZmEwYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjNDQ3NjgzMTM3YjQzN2MxZWIxNzNhZTMwNTViZGE4ZDAyMjI1ZTk3Yzk5NGNlODQ1YzQ4MWQyY2ZmMDU3YjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6d3aa74ca0b14ffa9666e5340e865e47",
+      "statement": "The district directory sync reads KnowledgeRoleAccount rows as known people, so a role-account edit can change a DistrictPerson entry, while the directory does not feed advisory routing.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/directory.py#L177-L184",
+          "version": "repo-lines-v1:sha256:7f472b1e5da959bf5f3bdb2440d895f298fd538bbbedc7d4aca7c8714ab90ccf:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDk3ZWQwM2ZiYTBlMzQzZWQwZjZkNDA4OTVlNDFiYjg5MDdmNjhiMDgyYjgyNzhlZThlN2RiMzZkY2E1MGU3YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY4NzIxMzI0NmIzYjY2N2JiZDZlM2M5MzUwNjI2YjU2M2U0YmRlZGE4MjIxZTY2NTcyMDBlYjVjNTI1M2Y3NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjM3MzJhYTE4YTY4ZWI4MGJlZDM4NTUzMDQ2YmIzODFlODUxNDMxZTNmYTA4N2Y0MzNiM2IyNjE2ZGMzZGM4ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDQ5ZGQ1MWZiZTViOTczNDMxYTRlOTMyOTQ2MGJjOWVmZGY1OGI5OTM2YTQ2OWM2NDkxNzRiNjdhYWNhMTc4OSJ9"
+        },
+        {
+          "resource": "repo://apps/records/directory.py#L230-L240",
+          "version": "repo-lines-v1:sha256:2fea6c36bee4186e1e458c7d70a789bdf990d8d86d1a2c9f04fb79fbc48b2f6b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiOTgwMTYzYTU2ODIyZjM3ZjFhYTE5YWQ1ODA4ZGNiM2IwM2ZjODQ3N2ViNzRjMWQyOGJjMWNiNTI2OGM1OTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YTkzZmVmYmM4MzNkZGQwYzhkMzkxZjQyNmUxNjkxZjgzMTkzZjIzMTQyZGM1NmFiNWI1NjY3YWM3OTI2YWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxZjFjODBiOWFmOTE0NTk0MWYwN2E1OWViN2FkYWM5NDFkNDdhYzg4MGVhMDE4MWFjZmNiMjczMTYxODg0MWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxZTc5ZDIwNjdhYTQ0MjNjZTM2ZDEzN2IyYzU0YWEzYTE3NzM1ZGIyNzRiOGU1ZDg4Y2NjZjNjY2Q0ZGIxNDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_517cdccbe4c04d49a03871e96921bec8",
+      "statement": "The worker re-derives the request-intent input fingerprint and truncation flag both before the model call and again after it returns, before the proposal is stored, so a pack edit made while the call runs fails the run as source_changed.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py#L2395-L2420",
+          "version": "repo-lines-v1:sha256:f328429d91b580ff9699ee4dd0e00308d66f2eb3e57ca46d19d864e53dbdb1da:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNzJlZDMzNTRiOGY4MGE5MmZkMzU4NWFhNTZjMTg2MTI2ODg3ZGU3Nzc0YTA0ODQzMWQ5ZGQ0YTJkZTY0NDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwODIxNmVkNWQyMGM0OGZjYWIzZjI2ZDI0NzI1YjFmMGI2ZDNmZjQ4ZDEwMjU4ZjY0YWYzMjQ0ODZjN2EwNDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlZmM2MjkyMDlkMDdmNzc3ZGY3NzhmOGE3NWRlZjVkYTVlMmJiZDE5ZmZjZWIyMDQyNTQyODFkZDdiMDhlYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwZTZiY2NkMjMzMWE3YmQwY2JkZTYyY2E2OTgzZTgwMGNlOWFjZjc3ZmQ2OWFhNzBlMTMzYjI4YzU0OTFlMTEifQ"
+        },
+        {
+          "resource": "repo://apps/records/advisory_ai.py#L2470-L2500",
+          "version": "repo-lines-v1:sha256:6b13a1b3eef9b01c6d87017f5ff6ab56c481e909faccde3604bbd6eff882bb8d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4M2FmYjZkMDNjZWUzMGUwMTAwN2M2YjI5YWZkOGFhZTI5MjY0ZWExOGIwM2FhOWRiZWNmNjNjMTA5ZDc2OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMTRhZWIwMTVlOGI4ZTcxMDdjNTQyNmZjODY2ZGZmOWRiYWMyNjBjNmYxMTZhYzM1ODYxYjcwOTk5OGM4ZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmYzYxYzcyODlmNjU2MGE4ZmM0M2E5NWQzZjFiMjhhMTYzMjU4YTAyZDk5ZTRkMTgzZGVkYjM5ZDRjYWU4MWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkMjNhNDk4ODYwZjc0YTIxY2U3ZDllZTY5M2YxOGUzYTJmNmQ1NDVmOTAxMTM2NzFhNWRhOTdkNTczNTg1MmEifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }

@@ -1,14 +1,14 @@
 ---
 type: Domain
 title: Collection and Vault
-description: How PRR records are collected through the RecordSystem registry and Google Vault - collection tasks, the reviewed count, the human-gated collection and export, the count-only export for Drive and Chat, the two unattended Vault actions, and the resumable ingest of exports into RecordItems. Use it to find the gates, per-source states, and tests for each step.
+description: How PRR records are collected through the RecordSystem registry, collection suggestions and urgent collection tasks, and Google Vault - the reviewed count, the human-gated collection and export, the count-only export for Drive and Chat, the two unattended Vault actions, and the resumable ingest of exports into RecordItems. Use it to find the gates, per-source states, and tests for each step.
 tags: [domain, collection, vault, record-systems, ingest, google-vault, drive, chat, scoping]
 openwiki:
   roles: [domain, integration, workflow]
   change_kinds: [vault, collection, record-system, ingest, scoping]
-  source_paths: [apps/records/vault_counts.py, apps/records/vault_collections.py, apps/records/vault_ingest.py, apps/records/vault_metadata.py, apps/records/scoping.py, apps/records/tasks.py, apps/records/triage.py, apps/records/models.py, apps/integrations/vault/client.py, apps/api/vault_counts.py, apps/api/resources/record_systems.py, apps/api/resources/collection_tasks.py]
-  symbols: [VaultCountRun, CollectionTask, VaultIngestRun, VaultMessageArtifact, ScopingSession, ScopeIteration, request_vault_count, queue_vault_collection, start_vault_collection, ingest_completed_export, route_to_systems, poll_vault_exports, ingest_vault_export, start_scoping, continue_scoping, rerun_scoping, rescope, queue_automatic_vault_collection, run_sources, source_count_summary, collectable_sources, SOURCE_KINDS, source_query, ensure_count_export]
-  test_paths: [apps/records/tests/test_vault_counts.py, apps/records/tests/test_vault_collections.py, apps/records/tests/test_vault_ingest.py, apps/records/tests/test_vault_tasks.py, apps/records/tests/test_vault_scope_recovery.py, apps/records/tests/test_vault_custodian_metadata.py, apps/records/tests/test_vault_source_counts.py, apps/records/tests/test_vault_source_collections.py, apps/records/tests/test_vault_source_ingest.py, apps/records/tests/test_vault_client_sources.py, apps/records/tests/test_scoping.py, apps/records/tests/test_approve_and_collect.py, apps/api/tests/test_vault_counts.py, apps/api/tests/test_collection_tasks.py]
+  source_paths: [apps/records/vault_counts.py, apps/records/vault_collections.py, apps/records/vault_ingest.py, apps/records/vault_metadata.py, apps/records/scoping.py, apps/records/tasks.py, apps/records/triage.py, apps/records/collection_suggestions.py, apps/records/models.py, apps/integrations/vault/client.py, apps/api/vault_counts.py, apps/api/resources/record_systems.py, apps/api/resources/collection_tasks.py]
+  symbols: [VaultCountRun, CollectionTask, CollectionSuggestion, suggest_from_keywords, VaultIngestRun, VaultMessageArtifact, ScopingSession, ScopeIteration, request_vault_count, queue_vault_collection, start_vault_collection, ingest_completed_export, route_to_systems, poll_vault_exports, ingest_vault_export, start_scoping, continue_scoping, rerun_scoping, rescope, queue_automatic_vault_collection, run_sources, source_count_summary, collectable_sources, SOURCE_KINDS, source_query, ensure_count_export]
+  test_paths: [apps/records/tests/test_systems.py, apps/records/tests/test_vault_counts.py, apps/records/tests/test_vault_collections.py, apps/records/tests/test_vault_ingest.py, apps/records/tests/test_vault_tasks.py, apps/records/tests/test_vault_scope_recovery.py, apps/records/tests/test_vault_custodian_metadata.py, apps/records/tests/test_vault_source_counts.py, apps/records/tests/test_vault_source_collections.py, apps/records/tests/test_vault_source_ingest.py, apps/records/tests/test_vault_client_sources.py, apps/records/tests/test_scoping.py, apps/records/tests/test_approve_and_collect.py, apps/api/tests/test_vault_counts.py, apps/api/tests/test_collection_tasks.py]
   invariants:
     - "A Vault count estimates a search universe; it never creates a hold, export, collection task, status change, or requester message."
     - "A Vault collection starts only from a completed count, with no blocking collection deposit gate, the same reviewed scope hash, at least one collectable source, and a current Records Officer."
@@ -18,7 +18,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_vault_counts apps.records.tests.test_vault_collections apps.records.tests.test_vault_source_counts apps.records.tests.test_vault_source_collections --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -28,6 +28,10 @@ sources:
     resource: repo://apps/configuration/registry.py
   - id: openwiki-source-a9b519e6225fa6a8b75ec5fb
     resource: repo://apps/integrations/vault/client.py
+  - id: openwiki-source-a076f7a2a2aa9cd04138bd1d
+    resource: repo://apps/records/advisory_ai.py
+  - id: openwiki-source-f112a0d535762cbac358ba14
+    resource: repo://apps/records/collection_suggestions.py
   - id: openwiki-source-f7c2801d8d72abf235735dc9
     resource: repo://apps/records/collection_supersession.py
   - id: openwiki-source-c2d34ba9b3539cc104171bf0
@@ -54,7 +58,7 @@ sources:
     resource: repo://apps/records/vault_metadata.py
   - id: openwiki-source-e199e2170ae23cac761c9ee6
     resource: repo://config/celery.py
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # Collection and Vault
@@ -76,9 +80,10 @@ custodian and retention edits. Staff CRUD is in
 Its `destroy` action refuses every delete with HTTP 405 and tells staff to set
 `active=false`, because registry rows are referenced by collection tasks.
 
-Each system's `search_checklist` is the adequate-search procedure for that source. Triage
-copies it into the collection task's instructions (`apps/records/triage.py`), and staff
-alerts carry it too ([background jobs](../architecture/background-jobs.md#staff-alerts)).
+Each system's `search_checklist` is the adequate-search procedure for that source. An urgent
+task copies it into the collection task's instructions (`apps/records/triage.py`), an approved
+suggestion does the same through `default_instructions()`, and the collection-task notice carries
+it too ([background jobs](../architecture/background-jobs.md#staff-alerts)).
 Some seeded entries are off-system custodian sources with `RecordSystem.Integration.MANUAL`
 and no connector. The personal-devices entry is one. Its checklist points to the human
 personal-device search directive in `templates/sops/personal-device-search.md`. That SOP is
@@ -87,13 +92,29 @@ not rendered by code. Before changing registry or triage scope, read
 `AGENTS.md` names as required reading for that change.
 
 Intake calls `triage.route_to_systems()` in
-[`apps/records/triage.py`](../../apps/records/triage.py). For each active system whose
-triage keywords match the request description, it creates one manual `CollectionTask`
-(idempotent per request and system), records a `TRIAGE` status event, and sends a
-collection-task notice. A system flagged `urgent_hold`, such as bus video, gets a due
-date one business day out instead of five, and its notice is marked URGENT and sent
-immediately to the system's custodian (or the Records Officers when none is set) with
-the supervisor copied. The footage path is separate. See [Footage triage](footage.md).
+[`apps/records/triage.py`](../../apps/records/triage.py). It matches the request description
+against each active system's triage keywords, and what happens next depends on the system:
+
+- **Urgent systems** (`urgent_hold`, such as bus video) get a manual `CollectionTask` at once.
+  The task is created once per request and system, carries the custodian and checklist in its
+  instructions, is due one business day out instead of five, and is paired with a `TRIAGE`
+  status event and a `triage.system_matched` audit row.
+- **Every other match** becomes a `CollectionSuggestion` in
+  [`apps/records/collection_suggestions.py`](../../apps/records/collection_suggestions.py), one
+  per request and system, with the matched keywords as its reason. No task is opened and no one
+  is notified until a Records Officer decides it. `approve()` opens the task (due five business
+  days out, with the system's default assignee unless the officer names one), and `dismiss()`
+  needs a reason of at least 10 characters.
+
+The AI request reading adds suggestions too. `suggest_from_intent()` suggests each active
+non-Google system the reading names in `record_system_slugs`, using the reading's summary as the
+reason. Vault systems are left out, because Vault scoping covers them. This path assigns nothing
+either. The footage path is separate. See [Footage triage](footage.md).
+
+`notify_collection_task()` sends the task notice. For an urgent system it is marked URGENT and
+sent immediately to the system's custodian, or to the Records Officers when no custodian is set,
+with the PRA supervisor copied. Other task notices are ordinary, non-immediate staff
+notifications.
 
 A `CollectionTask` has a `kind` (`vault_mail`, `vault_drive`, `vault_chat`, or `manual`), a
 `state` (`pending`, `running`, `ingesting`, `complete`, or `failed`), a `trigger`
@@ -355,7 +376,7 @@ person can review before any hold or export. Its module docstring states the rul
 scoping counts only. It never holds, exports, writes a status, or reaches a requester.
 
 With `PRR_AI_AUTOMATIC_REQUEST_INTENT_ENABLED` on, a completed automatic intent proposal
-that maps a request to an active Vault-backed system calls `start_scoping()`. The
+that says the message asks for records, has usable search terms, and either maps the request to an active Vault-backed system or names the people whose mail is asked for calls `start_scoping()`. The
 session is a `ScopingSession` with a `max_iterations` copied from
 `PRR_INTENT_MAX_COUNT_ITERATIONS`, and its first `ScopeIteration` is counted through
 `_queue_iteration()` with `trigger=automatic`:
@@ -392,13 +413,17 @@ AGENTS.md rule 11 allows exactly two Vault actions without a person:
 
 1. **Automatic intent counts** of Gmail, Drive, and Chat, run by iterative scoping. These
    only count. They never hold, collect, change status, or reach the requester. Drive and
-   Chat are counted with a count-only export that is read once and deleted. It is never
-   downloaded and never becomes a record. `count-export-ast-guard` in
-   `apps/records/tests/test_compliance.py` pins that the count path cannot call the download,
-   hold, export, collection, or record-creating functions, and that only `vault_counts.py`
-   calls `ensure_count_export` and `delete_export`.
-2. **Automatic collection**, only when `PRR_TRUST_SCOPE_MODE` is `auto` (its default is
-   `suggest`, under which nothing is collected automatically). `_finish()` schedules
+   Chat, which Vault's `matters.count` does not support, are counted with a count-only export
+   that is never downloaded and is deleted once its count is read. `count-export-ast-guard`
+   in `apps/records/tests/test_compliance.py` pins that the count path cannot call the
+   download, hold, export, collection, or record-creating functions, and that only
+   `vault_counts.py` calls `ensure_count_export` and `delete_export`.
+2. **Automatic collection**, only in the in-app `PRR_TRUST_SCOPE_MODE=auto` (its default is
+   `suggest`, under which nothing is collected automatically): the export of a finished
+   automatic scoping session's final count, on a request with no Vault collection yet,
+   recorded `trigger=automatic`. That export covers every source that counted above zero or
+   could not be counted, places Gmail's targeted hold only, and places no Drive or Chat hold.
+   AGENTS.md rule 11 allows nothing wider. `_finish()` schedules
    `_collect_automatically()` after commit for a finished automatic session.
    That calls `queue_automatic_vault_collection()` on the session's final completed count.
    The call is refused unless the session is automatic and complete, the count is the

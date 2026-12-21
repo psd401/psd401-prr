@@ -1,7 +1,7 @@
 ---
 type: Operations
 title: Operator Management Commands
-description: The Django management commands operators run by hand - settings-store and registry seeding, readiness and status gates, NextRequest import and cutover, file and timeline migration, backfills and repairs, activation, and read-only verifications - with the guard each enforces and which ones are dry-run by default or refuse to run without an explicit confirmation.
+description: The Django management commands operators run by hand - settings-store and registry seeding, audited sign-in recovery, readiness and status gates, NextRequest import and cutover, file and timeline migration, backfills and repairs, activation, and read-only verifications - with the guard each enforces and which ones are dry-run by default or refuse to run without an explicit confirmation.
 tags: [operations, management-commands, migration, readiness, seeding, runbook]
 openwiki:
   roles: [operations, delivery]
@@ -19,12 +19,14 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.correspondence.tests.test_operations apps.records.tests.test_systems --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-8f8411897d961f5846a8330f
     resource: repo://apps/audit/management/commands/export_audit_log.py
   - id: openwiki-source-b8281912f974a5b10096a56c
     resource: repo://apps/configuration/management/commands/import_environment_settings.py
+  - id: openwiki-source-509b78a99c04892a0b53fdee
+    resource: repo://apps/configuration/management/commands/recover_sign_in_setting.py
   - id: openwiki-source-5998baeb9c6d10c495be9d0d
     resource: repo://apps/configuration/management/commands/verify_settings_secrets.py
   - id: openwiki-source-81ec69d3e1e6ed250a3faddf
@@ -95,6 +97,8 @@ sources:
     resource: repo://apps/records/management/commands/verify_alta.py
   - id: openwiki-source-11bc3834fe7b3710a4407922
     resource: repo://apps/records/nextrequest_migration.py
+  - id: openwiki-source-4a32d55d851a78c30f32bffc
+    resource: repo://apps/records/service_identities.py
   - id: openwiki-source-438b62806f7beb89db780304
     resource: repo://apps/records/tests/test_systems.py
   - id: openwiki-source-b86fec2b4b0cdbd8ca3d5157
@@ -105,7 +109,7 @@ sources:
     resource: repo://docker/entrypoint.sh
   - id: openwiki-source-ecdf6298a0cb124ebc44967d
     resource: repo://infra/cdk/lib/prr-hosting-stack.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # Operator management commands
@@ -138,7 +142,7 @@ settings-store commands are described below.
 
 | Command | What it writes | Re-run behavior | Source | Tests |
 |---|---|---|---|---|
-| `seed_exemptions` | Upserts the exemption citation taxonomy by `citation`: short name, second-review flag, and `active=True` for each starter RCW, FERPA, and HIPAA entry. | Each run overwrites `short_name`, `requires_second_review`, and `active` on the seeded citations. It prints a reminder that district counsel must review the set before production use. | `apps/records/management/commands/seed_exemptions.py` | `apps/api/tests/test_mcp_evals.py` and `test_mcp_client.py` call it; no dedicated module |
+| `seed_exemptions` | Upserts the exemption citation taxonomy by `citation`: short name and `active=True` for each starter RCW, FERPA, and HIPAA entry. It does not set `requires_second_review`. | Each run overwrites `short_name` and `active` on the seeded citations; the second-review flag on an existing citation is left as it is. It prints a reminder that district counsel must review the set before production use. | `apps/records/management/commands/seed_exemptions.py` | `apps/api/tests/test_mcp_evals.py` and `test_mcp_client.py` call it; no dedicated module |
 | `seed_systems` | Creates the record-system registry (`RecordSystem`) by `slug`, with custodian titles, retention notes, urgent-hold flags, triage keywords, and search checklists. | Creates missing systems. For an existing slug it refreshes only `triage_keywords` and `search_checklist` from the seed. District-entered custodian and retention fields are kept. | `apps/records/management/commands/seed_systems.py` | `apps/records/tests/test_systems.py` |
 
 The seed encodes open district work: its output lists the to-dos that remain after a run
@@ -157,7 +161,22 @@ values are read through `runtime.get()`, not `settings.PRR_*`; see
 | Command | Behavior | Source | Tests |
 |---|---|---|---|
 | `import_environment_settings` | One-time import of each deployed application-managed value into the store. Only keys with no stored row are written, so a later deploy never reverts a district decision, and a second run imports nothing. Only those keys are checked: each deployed non-secret value for a key with no stored row is coerced strictly, and if the registry refuses any of them the command raises before writing anything and names every refused key. Stored keys are never judged. Secrets are not range-checked; each one with no stored row is stored encrypted, and a blank deployed secret imports nothing. It logs a warning when an imported `True` switch would be refused by the Settings page, and logs an error (without failing) when the imported configuration would leave nobody able to sign in. | `apps/configuration/management/commands/import_environment_settings.py` | `apps/configuration/tests/test_settings_store.py` |
+| `recover_sign_in_setting KEY --operator USER --reason TEXT` (with `--value`, or `--secret-from-stdin` for a secret) | Changes one sign-in setting from the host when nobody can sign in. See the recovery section below. | `apps/configuration/management/commands/recover_sign_in_setting.py` | `apps/api/tests/test_no_password_sign_in_outside_local.py` |
 | `verify_settings_secrets` | Deploy gate. Exits nonzero unless every stored secret decrypts under the running key. It prints counts and key names only, never values. A row with empty ciphertext is skipped, and a row whose key the registry no longer has is named as retired rather than failing the deploy. | `apps/configuration/management/commands/verify_settings_secrets.py` | `apps/configuration/tests/test_verify_settings_secrets.py` |
+
+### Sign-in recovery
+
+`recover_sign_in_setting` is the audited recovery step for the case where Google sign-in
+is broken and no staff member can reach the Settings page. An operator holding the AWS
+break-glass role opens a shell on the host, records the break-glass under the incident
+process, and runs the command. It changes exactly one sign-in setting. The change goes
+through the same services path as the Settings page, so it writes the same history and
+audit rows and applies the same authority and lockout checks. Requests for keys outside
+the sign-in set are refused. The command requires `--operator`, a username for an active
+staff account that is accountable for the change, and `--reason`. A secret is read from
+stdin so it does not appear in the shell history or the process list. The AWS session log,
+not the typed `--operator` name, is the identity of record. Treat this command as a
+recorded repair of the sign-in configuration only; it is not a way to sign in.
 
 ## Readiness and status gates
 
@@ -231,11 +250,11 @@ compliance tests include guards for that.
 |---|---|---|
 | `audit_migrated_case_status [--json]` | Lists migrated cases in a terminal status, or with no first response on record. It changes no status and writes no `StatusEvent`. | `apps/records/management/commands/audit_migrated_case_status.py` |
 | `check_message_templates` | Validates each activated `AutomaticMessageTemplate` against the current `TemplateSpec`. Run it after any change to a template spec, and against production after a deploy that touches one. | `apps/correspondence/management/commands/check_message_templates.py` |
-| `export_audit_log` | Streams the append-only `AuditLog` as canonical JSON Lines, as independently readable evidence beside database backups. | `apps/audit/management/commands/export_audit_log.py` |
+| `export_audit_log [--after-id ID] [--settle-seconds N]` | Streams the append-only `AuditLog` as canonical JSON Lines, as independently readable evidence beside database backups. `--after-id` resumes after a row id for the off-host stream. `--settle-seconds` stops at the first row newer than the settle window, and on PostgreSQL also before the oldest open write transaction, so a row still in flight is not skipped; it reports the held-back lag on stderr. | `apps/audit/management/commands/export_audit_log.py` |
 | `verify_gmail` | Verifies Gmail credentials, delegation, scopes, and mailbox profile. It sends no mail. | `apps/integrations/gmail/management/commands/verify_gmail.py` |
 | `verify_alta` | Signs in to Avigilon Alta and counts devices, recording heads, and device groups. With `--smoke-bookmark <device guid>` it also creates one 10-minute bookmark, reads it back, and deletes it. Output is ids, counts, and times only. | `apps/records/management/commands/verify_alta.py` |
 | `verify_advisory_ai [--model]` | Verifies Bedrock advisory inference with synthetic data only, without reading or writing a request. | `apps/records/management/commands/verify_advisory_ai.py` |
-| `provision_mcp_readonly USERNAME [--rotate]` | Provisions a noninteractive, read-only token for the MCP server. The token is printed once; `--rotate` revokes the current token and prints a replacement. | `apps/records/management/commands/provision_mcp_readonly.py` |
+| `provision_mcp_readonly USERNAME [--rotate]` | Provisions a noninteractive, read-only token for the MCP server through the shared integration-identity service. The token is printed once. Without `--rotate` it refuses an account that already has a token. `--rotate` deletes the current token and prints a replacement. The service refuses to repurpose an existing account that has interactive access, extra permissions, or a usable password. | `apps/records/management/commands/provision_mcp_readonly.py` |
 | `build_eval_set --kind KIND --actor EMAIL` | Snapshots labelled examples from production decisions into an `EvaluationSet`, as references and labels, never text. It sends nothing. | `apps/records/management/commands/build_eval_set.py` |
 | `evaluate_models` | Sends every example in an evaluation set to every listed model through the advisory provider path and stores an `EvaluationRun`, with per-model prices supplied by `--price`. | `apps/records/management/commands/evaluate_models.py` |
 

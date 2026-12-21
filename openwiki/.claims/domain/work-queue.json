@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5eaf741c00d3eff4e200411fddd3212d35a46dd14f7e0b3eee02bd4ef0e5cf0f",
+  "pageVersion": "sha256:1380f0cd8290557f23fe68276a3e686e87dca9bd5980148fdc63e7184d5dba74",
   "claims": [
     {
       "id": "claim_452e55ade2c44c57859d4bd8d9ebbd7e",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://apps/work_queue/models.py",
-          "version": "repo-file-v1:sha256:074581aa5c841b605842f409b48e8f03c54117abd3b3cb57d1075c0cf0110318"
+          "version": "repo-file-v1:sha256:7a05e5fc2c527ccaf67b3c285f401d435806754e3c386713a547ea7a66472a0c"
         },
         {
           "resource": "repo://apps/work_queue/services.py",
@@ -84,11 +84,15 @@
     },
     {
       "id": "claim_0a5467fa562646ef89f460927b1b5d60",
-      "statement": "The shared team dispositions set through the service are only Waiting and Handled; Handled is terminal until reopened, records disposed_by, and a terminal item must be reopened before it is redispositioned or assigned.",
+      "statement": "A person sets only Waiting or Handled through set_work_item_disposition; Handled records disposed_by. The model treats handled, no_action_required, and source_excluded as terminal, and a terminal item must be reopened before it is redispositioned or assigned; assign and unassign refuse terminal items unless allow_terminal is passed, and the collection-task handoff is the only caller that passes it.",
       "evidence": [
         {
+          "resource": "repo://apps/api/resources/collection_tasks.py",
+          "version": "repo-file-v1:sha256:86fbbf0b762352026ee3eb0c3b6e723556919f85066e97bb4e061c40f2fd364d"
+        },
+        {
           "resource": "repo://apps/work_queue/models.py",
-          "version": "repo-file-v1:sha256:074581aa5c841b605842f409b48e8f03c54117abd3b3cb57d1075c0cf0110318"
+          "version": "repo-file-v1:sha256:7a05e5fc2c527ccaf67b3c285f401d435806754e3c386713a547ea7a66472a0c"
         },
         {
           "resource": "repo://apps/work_queue/services.py",
@@ -120,7 +124,7 @@
         },
         {
           "resource": "repo://apps/work_queue/source_reconciliation.py",
-          "version": "repo-file-v1:sha256:921447543847256ca809acb13300535301984bc2bd02270f02f478c3331baee1"
+          "version": "repo-file-v1:sha256:bf879dd3aebc9ce2d3d2c1f406eecf191c4d8f2db244c058bf152d010c5314ae"
         }
       ]
     },
@@ -176,7 +180,7 @@
         },
         {
           "resource": "repo://apps/api/tests/test_work_items.py",
-          "version": "repo-file-v1:sha256:3cabffc2effd52549e47f162544810d116f24eb6121dab82ea8dfadcbb7b40b4"
+          "version": "repo-file-v1:sha256:4a28a0c97550c884ebce08b605b78e11034f33478903faf6b20ed80a013ec62b"
         }
       ]
     },
@@ -200,11 +204,11 @@
       "evidence": [
         {
           "resource": "repo://apps/work_queue/tests/test_source_projections.py",
-          "version": "repo-file-v1:sha256:156d2dc99be2724cdde67bba5fcb9e2adf996c293f3e3de0503d6a3f1c0135a0"
+          "version": "repo-file-v1:sha256:8137b8cd93a628575aed10a2453e6adbcfb85fb8746cde751b273df67d8ec407"
         },
         {
           "resource": "repo://config/test_settings.py",
-          "version": "repo-file-v1:sha256:4813d2afeb7db016ba8dff2e908c038f741038900a3591e6ed4ca24bfecad41e"
+          "version": "repo-file-v1:sha256:192b94bfd35318f5f36d7901113951571f92d40e0350092a11e1b326550d3a77"
         }
       ]
     },
@@ -220,11 +224,11 @@
     },
     {
       "id": "claim_6c42521604ff4525a986f6fb9429563a",
-      "statement": "Case-source reconciliation derives eligibility per source (request while received and no initial response delivered; collection task while not complete; non-automated outbound draft; unreviewed record for record_review and second-review-required record for second_review), marks a non-terminal projection source_excluded when it stops being eligible, and reopens it when eligible again; it refuses to move a projection between public-records requests.",
+      "statement": "Case-source reconciliation derives eligibility per source: a request while received with no delivered initial response, a collection task while not complete, a non-automated outbound draft in Draft, and a record item while unreviewed (record_review). When an eligible non-terminal projection stops being eligible it becomes source_excluded, and it reopens when eligible again; a case-source projection cannot move to a different public-records request.",
       "evidence": [
         {
           "resource": "repo://apps/work_queue/source_reconciliation.py",
-          "version": "repo-file-v1:sha256:921447543847256ca809acb13300535301984bc2bd02270f02f478c3331baee1"
+          "version": "repo-file-v1:sha256:bf879dd3aebc9ce2d3d2c1f406eecf191c4d8f2db244c058bf152d010c5314ae"
         }
       ]
     },
@@ -234,7 +238,7 @@
       "evidence": [
         {
           "resource": "repo://apps/work_queue/source_reconciliation.py",
-          "version": "repo-file-v1:sha256:921447543847256ca809acb13300535301984bc2bd02270f02f478c3331baee1"
+          "version": "repo-file-v1:sha256:bf879dd3aebc9ce2d3d2c1f406eecf191c4d8f2db244c058bf152d010c5314ae"
         },
         {
           "resource": "repo://apps/work_queue/tasks.py",
@@ -252,7 +256,7 @@
         },
         {
           "resource": "repo://config/celery.py",
-          "version": "repo-file-v1:sha256:77abf0271b24d1cbf9b5bdd96b635c5089993acea6c52250f3154f683c6a77fc"
+          "version": "repo-file-v1:sha256:98c54eecd601c168462dc845adee0b9b2c9b38884a6f482bcb98147e93cbb7f9"
         }
       ]
     },
@@ -272,7 +276,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/tasks.py",
-          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
         }
       ]
     },
@@ -286,7 +290,7 @@
         },
         {
           "resource": "repo://config/celery.py",
-          "version": "repo-file-v1:sha256:77abf0271b24d1cbf9b5bdd96b635c5089993acea6c52250f3154f683c6a77fc"
+          "version": "repo-file-v1:sha256:98c54eecd601c168462dc845adee0b9b2c9b38884a6f482bcb98147e93cbb7f9"
         }
       ]
     },
@@ -306,7 +310,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:c8e3d2b1629c0cb638339c43cbad7a3c615bb8fdb49f4b37307b6511a49f14fa"
+          "version": "repo-file-v1:sha256:ad710e95345481a73de56e073aca6624b6f6ea608d7fa26f9be54d22219ce0c6"
         }
       ]
     },
@@ -319,10 +323,38 @@
           "version": "repo-file-v1:sha256:c9ec7aa0c2d73cde5a68003a517578726b2d5e727a4af60342992e51fba3fe1d"
         }
       ]
+    },
+    {
+      "id": "claim_091261d823304b2ead1074c74ce3f55c",
+      "statement": "Second review of redactions has been retired (CIO decision, 2026-12-15): record reconciliation never opens a second_review projection and instead retires any still-open legacy second_review projection for the record as source_excluded; the enum value remains so historical rows still read.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/models.py",
+          "version": "repo-file-v1:sha256:7a05e5fc2c527ccaf67b3c285f401d435806754e3c386713a547ea7a66472a0c"
+        },
+        {
+          "resource": "repo://apps/work_queue/source_reconciliation.py",
+          "version": "repo-file-v1:sha256:bf879dd3aebc9ce2d3d2c1f406eecf191c4d8f2db244c058bf152d010c5314ae"
+        },
+        {
+          "resource": "repo://apps/work_queue/tests/test_source_projections.py",
+          "version": "repo-file-v1:sha256:8137b8cd93a628575aed10a2453e6adbcfb85fb8746cde751b273df67d8ec407"
+        }
+      ]
+    },
+    {
+      "id": "claim_94ae1f7b16014c0da9171dc413175d12",
+      "statement": "Inbound receipt reconciliation excludes a routeless receipt by marking an existing non-terminal projection source_excluded, but leaves an existing terminal projection (handled, no_action_required, or already excluded) unchanged and creates no projection for a receipt with no route.",
+      "evidence": [
+        {
+          "resource": "repo://apps/work_queue/reconciliation.py",
+          "version": "repo-file-v1:sha256:58c1ee7aa02b00170fcfdfb17238018137e7cb35fcf1c27e9854ccb2bf922070"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c4b900886d80568dd34bc30bfa0ed4e9bd71ca499a1956de7576f4eddf6fa7eb",
+  "pageVersion": "sha256:4261f5733a8096141dafe83679ab5e7a594fdef26d0ffb6891d2120647739ac9",
   "claims": [
     {
       "id": "claim_92667dcc89ed49a89555d356496a95df",
@@ -50,11 +50,11 @@
     },
     {
       "id": "claim_c3dfc4fec0024eb7ab65b10dba764d2d",
-      "statement": "transition_manually() is the Records Officer's administrative path. It refuses closed_non_request (dedicated email closure), closed_duplicate (merge workflow), and acknowledgment, clarification, and denial targets, which require confirmed requester delivery; while a request is in clarification it allows only the cancelling closures.",
+      "statement": "transition_manually() is the Records Officer's administrative path. It refuses closed_non_request (dedicated email closure), closed_duplicate (merge workflow), and every correspondence-driven target (acknowledged, clarification, denied, closed_no_records), which require confirmed requester delivery; while a request is in clarification it allows only the cancelling closures.",
       "evidence": [
         {
-          "resource": "repo://apps/records/services.py#L1501-L1561",
-          "version": "repo-lines-v1:sha256:aca588b1889dd432afc94fe76de68518f0219d8095aea0fb56acb76ca28ea7a5:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3MzczYzI5ZDg3NjA2NzA0ZjI1NDI1NTY3YWFhNzkwYWRhY2M2OTBiZjE4MmY3ODUxMTBjMjU5MDUzNWIwNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwMzlmMjRmNmEzNjJiNzg0YjgzNGU4Mjk2YWExOTZkMTk5NzI4YTkzODkzZGMwN2IwNDAyOWMwZTM3ODI4NTIifQ"
+          "resource": "repo://apps/records/services.py#L1497-L1562",
+          "version": "repo-lines-v1:sha256:eb08cdb7f7cd4ea883bb858267e27bb9c0698f9a759e3208072d606962dd235f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjOTVjMTkyMTZlZTA0MDIzYzhjYmQwY2NjNGE2YzBhZGVjNzA1OTM1YzFlMzQ2YWM2ZjVjYWQzZGNhMjZjYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlYjJmNjE4ZGUxYjFjNThiOGZjNzQ3MTk3NTdhOTgxYmVhNmI4ZmM5NWM5ZjA3YTA5MmZmOTRlYmRiYWMwMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3NGE4NDU3YzJiNzA5NDU1OWY0MDhjYmU5NjFiYTFhZjliZGQ3ZjBhN2U0NjM1MmI0MTRhYzE5Y2I4YzUwMTkifQ"
         }
       ]
     },
@@ -140,11 +140,11 @@
     },
     {
       "id": "claim_ad90493e90fc41dba13a03f9e567789c",
-      "statement": "Merges are reachable only through the Records Officer merge endpoint, which is a human-only handoff for token callers, and through a person-approved duplicate_of intake_label decision batch that calls merge_requests().",
+      "statement": "Merges are reachable only through the Records Officer merge endpoint, which takes a target_number and reason, is a human-only handoff for token callers, and calls merge_requests(); and through a person-approved duplicate_of intake_label decision batch that calls merge_requests().",
       "evidence": [
         {
-          "resource": "repo://apps/api/resources/requests.py#L2933-L2970",
-          "version": "repo-lines-v1:sha256:98c33dc4e017a4f21d16bbaf86cbc88b16a949225aa5982c432f2754be1cc4e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3ZWY2N2NhZjRlODFjZTJhM2U4MjRiMGMxNWYwOGIzMGFmNTM3OGQ3NjI4MWZjOTE2ZjZiYTI0MjJiYWEzZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhMDIzNDY4YzgxM2ExYmU4MmY5MWEzYTk0MDk5N2JiZjRkZmFkYjcwZGMxOGIwZWM3OTMwMWNhZjA3YWM4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjMjBiNWNmODdkNDg5OGY1OTUzNzBhNmVlN2RjZDVhZDMzODhlNDU2YzJjZjEyY2IyMzQzNTExNzY4NDNiMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxYzY0YzM4ZTE4MThhNDdhNDc0MjUxYjE0ODkwMmI3MzYzNGEwYzg5YTY1NWViNmZjZmEzNTcxYjM0OWRhNzIifQ"
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
         },
         {
           "resource": "repo://apps/records/decision_batches.py#L213-L220",
@@ -161,7 +161,7 @@
           "version": "repo-lines-v1:sha256:e5d427ae07210cc2ef50ca031a17031de5f314a9c6ad6ccff519a41b047ee9bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NWQ4OGNhMzdlNzMyMzMzZDZkMmZmODU2NzBiYzUzNGVkOTc1MTE2NTk2YTViNTY3ZDcxMjg2MzEyZWFkNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3ODEzNjEyN2FhZTdmZDA0ZGI1NjkwYWZlZGE5NjYwNWYzYTcyYjZmNTBlZmJlZDFiZjRjYTI3M2IzNjIyODkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkNzlmZTlhMDVlNWY2N2YzYjBiZWUwMmIzN2FhMmEzMWYzNzU5YzY2YmE2ZjcyNTE5YzQ4MjU3ZDJhNTVjODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyMDAwZjFjODhhMDhlZTQ4YTMyNGI4MjQ5NTkzYzE4YTQ3YWE4ODg2NGQ1ZmVhYmI1M2U2MWJmOTNiZWY4M2IifQ"
         },
         {
-          "resource": "repo://apps/records/public_views.py#L87-L207",
+          "resource": "repo://apps/records/public_views.py#L108-L228",
           "version": "repo-lines-v1:sha256:6ff5615a2473ddc2cfa567b5447a24834d6b207475a43c49ace0845de5aab5fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkZDMxMTUwZTU5OGM5YjRjZDdjZWIwNmUxZWU3ZTJjMzExZTk4NjQ5MjhmNTNiZGYxZjA5YjA3ZWQ5ZmI1NDY5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1OTA5YTUzYTYxOGQwMjhlMWQzMDAwYzBhN2FiY2VlY2JlNWZiMzdmNGU1MTFlZmU0NjY0M2ZhZDZlNjY4NzJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0NGY2Y2Q4ZDU3MzY5ZTlmYzc3OTk4Yjk2MmQ5NWIzMjE5YTU4MGE3ODQxMzJmMmU3NjQzNjY3ODg4Yjk1MmNhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwZmZhOTVkMThjNjY1Nzg1ZjJjMDQyZGU0M2E2ODBjZjc1OGU0YWZkMDE0MmZhZmQ4YmJlMGViMTAxZjNlMmVmIn0"
         }
       ]
@@ -185,10 +185,70 @@
           "version": "repo-lines-v1:sha256:91a9be7cefa38f9b19bda4926aa02e0711212963663be6c52d50351cdc984e94:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhYjRhZWU3MjVhNDE4MGNmYWRjYzkyZTY2ZTE5Y2ViNTdlODBlNWQ2ZmY0MzRlOWJlOWZmNTdhZGQ3ODhiMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4OTY3N2ZkNDVmMjQyMWMwMzA0ZTM2NzAwMmEyZWFmMDQ2NTc2ZjY2Njg1MTkxN2YyN2E1ZDliYjA4YzQzZDUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_9d1217e36784473185da96ecb248eac8",
+      "statement": "POST /api/staff/requests/intake/ is idempotent per acting user and idempotency key: a StaffIntakeSubmission receipt stores a digest of the canonical payload, an exact replay of a completed intake returns the existing number with 200, a different payload with the same key returns 409, and a failed intake is marked FAILED and answers 503 without retrying the legal write.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
+        },
+        {
+          "resource": "repo://apps/records/models.py",
+          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
+        }
+      ]
+    },
+    {
+      "id": "claim_e0a92184c6d5473e9bce4093e59d664e",
+      "statement": "Migration 0046 re-arms the request description trigger and adds records_prevent_request_matter_kind_rewrite, so matter_kind is rejected at the database level as well as by the ORM save path and queryset update/bulk_update guards.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/migrations/0046_matter_kinds.py",
+          "version": "repo-file-v1:sha256:891551725839630233dee7a844fd23160a13b8d876a30f22330e50af7b6187ef"
+        },
+        {
+          "resource": "repo://apps/records/models.py",
+          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
+        }
+      ]
+    },
+    {
+      "id": "claim_50beb6d5e2694cc3a0c3df1d29631cc1",
+      "statement": "Case-owner assignment is written only by services.assign_request_owner(), reached through PATCH /api/staff/requests/<number>/: under lock it re-checks that the actor is a current Records Officer, returns unchanged when the owner is already the target, and writes a request.owner_changed audit entry, creating no StatusEvent and moving no clock.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
+        },
+        {
+          "resource": "repo://apps/records/services.py#L131-L200",
+          "version": "repo-lines-v1:sha256:b8d11685ee1b943af79297f68078404c43b164fe8821562bccbd1153a1b539c0:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MmZhMDUyOTkxYzBkMzM4ZDQ4ZDU3NDQ0YzA3YTQ1YjA4NzA5NmJmM2VkMGI2ZDcyOGMzODVjZDcxZjRjY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYmVjNDg0ZGMzODQ1NGFiMTg3ZDczZmM1NGRlMGIzODBhZDYyNzMxNTA5ODc1MzgwZTUwYzFjOGUwZDE1YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5OGIwNjNkOWI0N2U2NTM3OTYyNTU3MmNjZTE5NzY2OWQ1NzY3ZTEyYzE4YmUwNzU2NTJiOGNkOTgxY2U4ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmY2JhZDJjYTBjMWZlMGRmMjgyMTBlYjE3MGFkNjY2ZmU5NmU0OWMyOTg2MjY0ZWYxYjIyOTdkYzRmNDg1YzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_52cd8052a46540a38ea2cee18ef83798",
+      "statement": "In RequestsViewSet, status-changing and lifecycle actions are gated to the Records Officer (transition, merge, reopen, close-non-request, correct-requester, external-initial-response, ferpa-identity-verification, inbox-handled), while close (withdrawn or abandoned only) is open to every workflow staff role; the merge, close-non-request, and external-initial-response actions answer token callers with a human-only handoff.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py#L1563-L1600",
+          "version": "repo-lines-v1:sha256:6c276f4310a0a33cca25066238c3ab9abd3de6be40dcb08b066bb47502d16036:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlOGMyMWZmNTljMDdhOTFmMGM3ZDU1NGNmZjJlZDJlYjI4MjFjZjFlZmZkZjc4MmIxNjY0ZGZhZmYxMjdiM2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3N2JhMmFjY2Y5YzVmMGFlYmE4OGI1YzA1Y2M5M2RmMDM0ZWE1M2Q2NDEzOWJhZmFmMzE5Y2JmNTYxMWFkYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwOGYwZDE0NzAyZWViMjFmNjBhMWJjOTI2MjlkZmZhNGJjY2YxYzE4ZjQ3YjIwZjQ4MjU5NTg0NTI2YjU4Y2QifQ"
+        },
+        {
+          "resource": "repo://apps/api/resources/requests.py#L2654-L2680",
+          "version": "repo-lines-v1:sha256:12dda6523492ede394d3983388e1da23c57f4f6dbca22ec94a0115872e940be6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhMzY5MTcwMjhjODEyNmRhMTBlOWExYmRlNDljMjQzMjIzMjAyNDA2MDE4MjI3NmYyMGE1OWNmYjNjZDEzM2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNTc5OWIwMTUyYjQxNDJlMDQ2NTlkOTI5OGViNmI3Nzg2Mzk0Y2RjZmE2MjNiMWE5MWY4MTUxNmQwNDRkNDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhZGU5YTI4ZjFjN2VjMGJiZmY4NDhjZjAzYzM3MmU5MjkzODJhYjU2NzczYTE1YmU2YTVkNDNkZTdkMjgxYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZTgzZjgyZTQzN2M0ZWY5MWQ3NjNmNjkyYzIyM2U0ZjY3ODhkYjk3OGU5MjhiZjQzYjc1ODI3MWJjZjczY2YifQ"
+        },
+        {
+          "resource": "repo://apps/api/resources/requests.py#L2917-L2935",
+          "version": "repo-lines-v1:sha256:d773620cd2f7c95ad5ae8f673e8b4910f2133f13927db8d31b3dbcd82f4e87f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3ZWY2N2NhZjRlODFjZTJhM2U4MjRiMGMxNWYwOGIzMGFmNTM3OGQ3NjI4MWZjOTE2ZjZiYTI0MjJiYWEzZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNGZhZmZjY2IyNTYwNGU3ZGRhMmE1YTIxYTRlNTRjNGQ4YTIyYjdiMjI5Y2ZjNjkzODRmMWE0ZjBlZGZhYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjMjBiNWNmODdkNDg5OGY1OTUzNzBhNmVlN2RjZDVhZDMzODhlNDU2YzJjZjEyY2IyMzQzNTExNzY4NDNiMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4YzdlNTkyOGIwMTRiMGQwODY0ZGVmNmQwZDczYzg5MThlN2JlM2FmZTE2OWUzZjc2OTRhYWMwMTRmMjMyODEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }

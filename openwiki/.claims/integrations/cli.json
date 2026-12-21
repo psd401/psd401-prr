@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f89abc051a0352eada9f89de00dec2e6c3179db84a453acabf54c21431d270cb",
+  "pageVersion": "sha256:4e3412a561a19288e16626c69722494f1b35d7bf6f4e554369a62d160bf3a02f",
   "claims": [
     {
       "id": "claim_ae9ae9dd48464ab09d800c49116e8c44",
@@ -49,11 +49,11 @@
       "statement": "Time logging, task updates, and request transitions call the capability rows time_entries.create, collection_tasks.update, and requests.transition; requests.transition is registered as human_confirmation rather than direct.",
       "evidence": [
         {
-          "resource": "repo://apps/api/capabilities.py#L1921-L1921",
+          "resource": "repo://apps/api/capabilities.py#L2025-L2025",
           "version": "repo-lines-v1:sha256:9449dc98c76e118400013c8d52c1af05c1611ac05e3ea3e10ee4b6f7609a7520:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ0OWRjOThjNzZlMTE4NDAwMDEzYzhkNTJjMWFmMDVjMTYxMWFjMDVlM2VhM2UxMGVlNGI2Zjc2MDlhNzUyMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ0OWRjOThjNzZlMTE4NDAwMDEzYzhkNTJjMWFmMDVjMTYxMWFjMDVlM2VhM2UxMGVlNGI2Zjc2MDlhNzUyMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjllZjFlM2UwYTI4MDU0NzlhOWVmNGE1YmRhYzUwYTI4MmY2NmM1ZWNmM2YzMGFmMmFhMTI1M2NhZGE0NTNhZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmJmYTIzZjUyOWNkNDhiMDk1Y2RjNTYxMzExZDMxNDUyZGI3YjdiMmE5YmRjYzQwYzAyMGY2MGJkZDk0ODdjZiJ9"
         },
         {
-          "resource": "repo://apps/api/capabilities.py#L651-L663",
+          "resource": "repo://apps/api/capabilities.py#L662-L674",
           "version": "repo-lines-v1:sha256:c51b5f163bde4bd93022022655488d59e8669a620b83b955936275505ad6a399:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmMzM2MDc0MzU5ZjlmNzAyNTI2N2ZiOGViOTRlYzJmYTVjMWY1OTFlNzNhZDEyMzQxMTI3MzcwMTFiYWIzOTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0YjQ5ZDZhNWEwNTgyMzU0ZDYwNjY4ZTJiMzIzMWQyOTViNzc4NmIyODg2YmE2MWMwMzJkOWYyOWIyYTUzMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyMjJkNTk5N2UzYTA4MGU3ZTNkYjE2ZjVkMjI4Y2NhZDZiYmY4MmM4OGJiNzRjMjYzZTgxMTk4OThiZWEyN2UifQ"
         },
         {
@@ -67,7 +67,7 @@
       "statement": "The CLI can create correspondence drafts for each supported kind, including the installment draft whose registered capability is human_confirmation and Records-Officer-only, but it has no command to approve, queue, or send correspondence; those are human-only operations outside the CLI.",
       "evidence": [
         {
-          "resource": "repo://apps/api/capabilities.py#L2389-L2398",
+          "resource": "repo://apps/api/capabilities.py#L2493-L2502",
           "version": "repo-lines-v1:sha256:18dce0dc32db3af50c706ad6da1596c84d1252d09d4fa242fd180fe59dbb4c82:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MTE1MGFlMGNhNWQ3ODcxMDMxNGE0OGUyYzMwMDdhN2RjYjExNDljZTAxNWQzMmEyZDk4Yjg2ODk3NTVhZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1M2FjNTY4NWJjOGM4ZjVmNzZkZmIxMTU1NTRjMGNlODJiM2Y2MjZmNTE5MGQxODdlZjZmZGVlNjkwMjVmYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiMTcwZDZiZmVjMTZkMjYzMjBkZmEyNmIzZGNmZTkzMjEzYzkzYjBiMTBiMTk5YmVkMjM4ZWQ3NmM4MGE5YTIifQ"
         },
         {
@@ -82,15 +82,19 @@
     },
     {
       "id": "claim_2469644be88d4d959d7e2b6412dffe79",
-      "statement": "A request transition to denied is answered with a human-only handoff before any state change, so the CLI cannot deny a request; the server responds to the token caller instead of applying the transition.",
+      "statement": "A requests transition to denied is answered with a human-only handoff for personal-token callers before the closed-status check or any state change, so the CLI cannot deny a request through its transition command; the handoff check applies only to token authentication, and staff-session callers are not handed off by it.",
       "evidence": [
         {
-          "resource": "repo://apps/api/resources/requests.py",
-          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+          "resource": "repo://apps/api/handoffs.py#L8-L23",
+          "version": "repo-lines-v1:sha256:1ce2058e0df005c87d1ee6264f42ce75a8ac0663bfdfcef5d8b9d62d9c966e3e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjOGY0YmU1ZGFhNDc2OWU1NWMwMDJiYjM4YzhiYjUzYTRjYTQ2ZDNlODEzZTVhZjhkYWJlNTQ1MTRlODcwNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlN2M5NTdiY2I0NGZiNjczYzk4YjAwNTBhNzVkMzgwODJkYjgxZDkxOGRlMzEzYTNmMDdjMTIzNTMwNmQ3ZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzYTU0NDUwNDdlNmZhMjExOTEyYjdkYmEyZTU5ZDVhNDdlZGVkYzU2YTk2ZjQ4OWZlMzJhNDBjZWZlNWVmMmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3ZWI4N2ZjYzU3MzRmNjA0NGQ1OWY0ZDg2NTM4OTFiYWYyZjE1NzQ5OGMyNjQ4MGUwMDNlYzk2YjQzOWNiMzEifQ"
         },
         {
-          "resource": "repo://apps/api/tests/test_human_only_handoffs.py#L61-L72",
-          "version": "repo-lines-v1:sha256:c948c2a376eca0407b4fd2c0861fb2afd261065361fb97293c068feafd22f611:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5Yzc2YTZmZmY1OTljYjYyYjE0MmJiMDBiMmNiZThmZTg5NTA4YmU1YmU1M2M5ZGY0OTZkM2ViNWU3NGMzN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmZDA2MDUwZWUzNzRlOTNiZTMyNTRmY2Y2NTljNWNlMzdmODcwMjYwYjIzMzc3MjcxMzIwMGYyYTE1MWNjMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyYTYyODUzNjhhNDk5M2Q5YTE3ZDBjNDQ1MjZmYjg0NzMyYTQ2ZGI1NzM4YjAwNGY5ZDk5NWIwOWQ3OTU2ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0OTA0ZTliMDBjNDE2OWFjMzI0MWMwNDE2NGE2MTNmZWZkOWU4NGMxNTYyY2YxZWJkMzI0M2JlY2ViMjY0Y2YifQ"
+          "resource": "repo://apps/api/resources/requests.py#L2620-L2633",
+          "version": "repo-lines-v1:sha256:21dd85bba0925668cc96c93b58686bbcb1655c0aaadff003d33ab30258b9db8b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiZDdjYzdlM2Q2ZjhmMzcxNGM4YzFmYzk0NmU4NDY1Nzc4YWZmY2NjOTAwZjU3MmNmMzE0M2Y4ZDE3ZTZiN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNDRiNjJmOGZiOGI1YjkwN2E2NGI4NDdjZTk0ZTc3YWQyZjlmMGM4YzNkZDE4Zjc3YTA4MTkyZmQxYjY5YTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhZDI0M2QyMmVhNzcxNmUwMTNlYTQzM2I2ZDI0NDU0ZTRlZjg3NDg0ZjM0OTA0NGM1YjNmMjliZTAwZGI3ZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3MGEyOTY5MGFlY2FkMTVkZTQ1ZTM2ZTJhYWI0MTZmZTEyZWIyM2E2NzI0YjNiYTRjMTc2NWMwMzQ3YzdmMWIifQ"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_human_only_handoffs.py#L62-L72",
+          "version": "repo-lines-v1:sha256:f0da09c78b8c98b5585bcbf472d88c670eb040da077abfccc73e87ab80dab0d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5Yzc2YTZmZmY1OTljYjYyYjE0MmJiMDBiMmNiZThmZTg5NTA4YmU1YmU1M2M5ZGY0OTZkM2ViNWU3NGMzN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyYTYyODUzNjhhNDk5M2Q5YTE3ZDBjNDQ1MjZmYjg0NzMyYTQ2ZGI1NzM4YjAwNGY5ZDk5NWIwOWQ3OTU2ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4YTcwODg0YjdkNjM5MjYwNTNlYjI4OGM5MDZkMjFkMzI5NmZkMWZhYmFmYTI2MDU5N2M4OTgwZGU4NWQ5ZTcifQ"
         }
       ]
     },
@@ -228,21 +232,21 @@
     },
     {
       "id": "claim_9f1c76d74f364358ae7bd3876f50464e",
-      "statement": "Server-side capability rules are guarded separately: test_agent_capabilities checks that every GUI API operation has an agent capability, and test_human_only_handoffs checks the handoff machinery, so a CLI change that depends on a new or altered capability row must also run those suites.",
+      "statement": "Server-side capability rules are guarded separately: test_agent_capabilities checks that every GUI API operation has an agent capability, and test_human_only_handoffs checks the token-caller handoff behavior, so a CLI change that depends on a new or altered capability row must also run those suites.",
       "evidence": [
         {
           "resource": "repo://apps/api/tests/test_agent_capabilities.py#L164-L171",
           "version": "repo-lines-v1:sha256:82e8e071e9f23b85ba9bca004fcd7fe02da19d7757db3726b26fd9d6aecfc7f8:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTU5Zjk2NGZjYTU1MThlMDIwODBhNGZjNzQ4MTE2ZTEzNWY4M2E5OTE3ZjdlYTA5YWRjYmE4YWI2Zjk5MzkzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmMyMzhjMzc3NWU5NGM0MzEzZWI3NGM1YzhhZGIzNWRlN2NiZGNmNzhkNGEwNTMzZjFjN2QzZTE0NzllZjYxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjI3MDUxMDZkMTk0MmQ2Y2Y1NzIwZTFhMTcyMGFmOGUzMTNhYWFjOTY3MGU1ZmI3MzkwNDVhYWZmY2ZiYTdlMSJ9"
         },
         {
-          "resource": "repo://apps/api/tests/test_human_only_handoffs.py#L1-L20",
-          "version": "repo-lines-v1:sha256:7af91d0e8b7d5662d429bd2fa17a2c0a7e438e0c62af6c4fab89dd27b5b253f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiMjcwZTM0ZGUzOGQ5OWYwMzY0MDQzY2ExODA4OTgzZjQ5OGE5ZTM5NDMxMzMwNzE5MzE2NTczNDBiNWJjOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiMzUwZjEzMjkzMTEzYWVjNGNmNjM5YTY1NTAzY2FiY2MyNjgyY2QxOWEwNzRiMTExYmM3NTEzMjRkN2RmZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0NjE2N2ExNjY0NDQzY2JkYjY4MDhkMmE3ZDY1ZTE5MDQ4ZDA2NDI2NjIxMGJkMmZhM2Q3YTU4Yzg1MTFiYWMifQ"
+          "resource": "repo://apps/api/tests/test_human_only_handoffs.py#L11-L46",
+          "version": "repo-lines-v1:sha256:e08f01acdd66fe2719080e05d46a753b887215241aa3f612e934e335136cce8a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NWM4NzNjY2Q3NzIzOWU2N2I3MTljMWQ2MTAzN2QyOGJhMDBiYjg2ZmVmM2UyYTJiYjk5Zjk3Yzg3ZTA4YTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwYmVkMzQxYmQwN2NlNzJlYWMzNzc5YWM1ODg5YTdhOGZmYzZhZTZjMjQ0MzBmODFjODU0ZWMyOTBjMGZlNWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkYmJhMjRmZmVlZDM3NGIzYzYwZjM0M2Y0OTJkNTkzZjQzZWZhMGYzODJkOThkZTYzMzYwMWMxYTljYWM0MmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjODk4N2MzYmM1ZmVjMjFjNWZiNDIyZWYyNDg3M2UyM2Y5MjVjZWMzZjY2ODhlNDM3MWFmZDllM2ZlZGUxM2QifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }

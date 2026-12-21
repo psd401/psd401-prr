@@ -5,7 +5,7 @@ description: Core domain model and lifecycle of a PSD401 Public Records Act requ
 tags: [domain, requests, lifecycle, data-model, merges]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-e73f4e4fd07287b2307be245
     resource: repo://apps/api/resources/requests.py
@@ -17,6 +17,8 @@ sources:
     resource: repo://apps/records/migrations/0011_recorditem_withholding_exemption_and_more.py
   - id: openwiki-source-1bb0c066521eb2fdc84b9e6d
     resource: repo://apps/records/migrations/0013_redaction_records_redaction_page_number_positive.py
+  - id: openwiki-source-6fee38d65456e57a251bbf56
+    resource: repo://apps/records/migrations/0046_matter_kinds.py
   - id: openwiki-source-852c95854b1a353a4176cbe4
     resource: repo://apps/records/models.py
   - id: openwiki-source-1d7dc8aea2105047a2b3f09c
@@ -25,7 +27,7 @@ sources:
     resource: repo://apps/records/services.py
   - id: openwiki-source-abdcb9e909ccb61c9e33bfe2
     resource: repo://apps/records/stages.py
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # Public Records Requests
@@ -36,7 +38,9 @@ append-only `StatusEvent`, applies clarification tolling, recomputes the
 deadline, and writes the audit row. Inside `services.py`, `reopen_request()` is
 the one other function that assigns `status`, because `transition()` refuses to
 leave a closed status and reopening is a separate, officer-only act. Code outside
-`services.py` never assigns `status` directly. The matter kind that governs a
+`services.py` never assigns `status` directly. These invariants, and the append-only status history
+they protect, are AGENTS.md rules 2, 4, and 9 (see
+[compliance rules](../../docs/compliance-rules.md)). The matter kind that governs a
 case is described in [matter-kinds.md](matter-kinds.md).
 
 The staff stage rail in `apps/records/stages.py` (Intake, Scope, Collect, Review,
@@ -124,8 +128,8 @@ requires a current Records Officer and refuses:
 
 - `closed_non_request` (use the dedicated email closure),
 - `closed_duplicate` (use the merge workflow), and
-- acknowledgment, clarification, and denial targets, which exist only after a
-  requester message has confirmed delivery.
+- acknowledgment, clarification, denial, and no-records closure targets, which exist only
+  after a requester message has confirmed delivery (`CORRESPONDENCE_DRIVEN_STATUSES`).
 
 While a request is in `clarification`, `transition_manually()` only allows the
 cancelling closures (`closed_withdrawn`, `closed_abandoned`, `closed_non_request`,
@@ -288,15 +292,30 @@ basename `staff-request`) and are scoped by case role.
 | Endpoint | Purpose |
 |---|---|
 | `GET /api/staff/requests/` | List requests with filters and sorting |
+| `POST /api/staff/requests/intake/` | Log a phone, mail, or in-person request through `submit_intake()`; idempotent per acting user and key (see below); `intake_clerk` or Records Officer |
 | `GET /api/staff/requests/<number>/` | Detail and timeline |
 | `GET /api/staff/requests/<number>/workspace-summary/` | Case workspace read model |
 | `GET /api/staff/requests/<number>/closure-readiness/` | Closure checks |
 | `POST /api/staff/requests/<number>/transition/` | Administrative status transition (`transition_manually()`); Records Officer, refuses the closures and correspondence-driven statuses listed above |
 | `POST /api/staff/requests/<number>/close/` | Close as withdrawn or abandoned with a reason (`close_case()`); any workflow staff member |
-| `POST /api/staff/requests/<number>/merge/` | Merge a duplicate case; a human-only handoff for token callers, see [merges](#immutability-and-merges) |
-| `POST /api/staff/requests/<number>/reopen/` | Reopen a closed case |
+| `POST /api/staff/requests/<number>/close-non-request/` | Close an email-created case as not a records request (`close_email_non_request()`); Records Officer, a human-only handoff for token callers |
+| `POST /api/staff/requests/<number>/merge/` | Merge this duplicate into a `target_number` case of record with a reason (`merge_requests()`); Records Officer, a human-only handoff for token callers, see [merges](#immutability-and-merges) |
+| `POST /api/staff/requests/<number>/reopen/` | Reopen a closed case to an active working status with a named Records Officer and a reason (`reopen_request()`), see [reopen](#reopen) |
+| `POST /api/staff/requests/<number>/external-initial-response/` | Record a first response sent outside this system (`record_external_initial_response()`); Records Officer, human-only |
+| `POST /api/staff/requests/<number>/ferpa-identity-verification/` | Record that a named Records Officer verified a FERPA requester's identity (34 CFR 99.10); human-only, discloses nothing |
+| `POST /api/staff/requests/<number>/inbox-handled/` | Mark every open requester-email Inbox row on the case handled by the acting Records Officer |
+| `GET` and `POST /api/staff/requests/<number>/notes/` | Read or append internal case notes (`add_case_note()`); every workflow role, never sent to the requester |
 | `PATCH /api/staff/requests/<number>/` | Assign or clear the case owner (`assigned_officer`); see [accountability corrections](#accountability-corrections) |
 | `POST /api/staff/requests/<number>/correct-requester/` | Correct the requester identity of a forwarded submission; see [accountability corrections](#accountability-corrections) |
+
+`POST /api/staff/requests/intake/` (`RequestsViewSet.intake`) is the staff channel for
+phone, mail, and in-person requests. It runs the same `submit_intake()` pipeline with the
+officer's chosen `matter_kind`, so this staff route is where a `litigation_discovery` or
+`ferpa_parent` matter is opened (`submit_intake()` refuses those kinds from the portal and
+email channels). Its `StaffIntakeSubmission` receipt is keyed by acting user and
+idempotency key and stores a digest of the canonical payload, so a replay returns the same
+`200` number, a changed payload returns `409`, and a crashed or failed intake returns `503`
+without retrying the legal write.
 
 Estimate revisions are drafted through
 `POST /api/staff/correspondence/drafts/estimate-revision/`. Only a confirmed
@@ -318,7 +337,10 @@ layers:
 - Migration `0011_recorditem_withholding_exemption_and_more` installs the database
   trigger `records_prevent_request_description_rewrite` on PostgreSQL and SQLite,
   so the rule holds even when the ORM is bypassed.
-- `matter_kind` is likewise fixed at intake; a miscategorised case is closed with a
+- `matter_kind` is likewise fixed at intake. Migration `0046_matter_kinds` adds the
+  `records_prevent_request_matter_kind_rewrite` database trigger next to the description
+  trigger, which it re-arms because the SQLite table rebuild drops triggers. A
+  miscategorised case is closed with a
   reason and a new case of the correct kind is opened.
 
 Clarifications are recorded as new `StatusEvent` rows. `StatusEvent` is append-only

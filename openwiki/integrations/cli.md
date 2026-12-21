@@ -16,10 +16,12 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_cli_client --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-7186cedf8dd9a024723fe541
     resource: repo://apps/api/capabilities.py
+  - id: openwiki-source-a85bceea45fffe15ec230f0b
+    resource: repo://apps/api/handoffs.py
   - id: openwiki-source-e73f4e4fd07287b2307be245
     resource: repo://apps/api/resources/requests.py
   - id: openwiki-source-98da614756cb2d54679c495f
@@ -34,7 +36,7 @@ sources:
     resource: repo://integrations/cli/prr.py
   - id: openwiki-source-7e605b79e48da9e7d7c5f467
     resource: repo://integrations/cli/README.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # Staff Command-Line Client
@@ -62,7 +64,7 @@ sequenceDiagram
     participant Svc as Domain services
     User->>CLI: requests transition PRR-... denied
     CLI->>API: POST lifecycle transition (personal token)
-    API->>API: human_only_handoff before any state change
+    API->>API: human_only_handoff for token callers, before any state change
     API-->>CLI: human_approval_required payload
     CLI-->>User: capability id, action, required role, staff UI route (exit 2)
     User->>CLI: time log / tasks update / correspondence draft
@@ -97,9 +99,12 @@ command path to registered capability id. It covers:
   Drafts can be created but never approved, queued, or sent; those human-only
   operations have no command.
 
-`requests transition … denied` cannot deny a request. The server returns the handoff
-before changing state, and the CLI exits with status 2. Other expected failures
-raise `CLIError` and exit with status 1.
+`requests transition … denied` cannot deny a request. For a personal-token caller,
+the server returns the handoff before the closed-status check or any state change,
+and the CLI exits with status 2. The check applies only to token authentication;
+a staff session is not handed off by it and performs the denial in the staff
+application under its own role. Other expected failures raise `CLIError` and exit
+with status 1.
 
 ## Handoffs and exit status
 

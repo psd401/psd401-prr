@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f29c2426de2e4b33a6087a9199a229868037cc3789fb4e9a7a7412fda6860fe1",
+  "pageVersion": "sha256:939550ebd5ffd25a7d53c68e3052ec913c4052e29631c240620e745ce10d0138",
   "claims": [
     {
       "id": "claim_a147b57972dc4fb8936b91ef351c83ee",
@@ -35,7 +35,7 @@
       "statement": "The CDK release commands do not invoke check_nextrequest_cutover, so the deployment pipeline does not enforce the NextRequest cutover gate; it runs only import_environment_settings and verify_settings_secrets.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1210-L1222",
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1240-L1252",
           "version": "repo-lines-v1:sha256:7670d4f27bb9704f792016f1aa229fe572f30f9be4fa02ce1aacad87155594c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyMjFkODYwNzA5NDYwNGYxNGI3ZjhjMDYyNTRjYWYxOGEwNzc2Nzg4NjNhODU5Mzc0YWIwM2U2ZDZlODhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzMzk2ODI4MDJmMzAyNmU1MWFiN2I1YjM1Y2E0OTc4ZjFkMWRmNDVlZDhmZDgyOTEwNzQyYzlhZjNiNGE2ZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNzY4NTJjMDJmODg3NDA1NTExMTgzNDEzOWU5NWNjNDIwYjhhMzc5YjAwZjhlZTJjYmE2YWY4ZGViZjIzOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0MDFiY2NkYjU1OTZhYTFkYzU1Mjg0MzRhYmZkYTNmYzZlZDhkY2Y1MTY5NmIwZTMwNjRhYWRmYmYzN2E0MTMifQ"
         }
       ]
@@ -130,15 +130,11 @@
     },
     {
       "id": "claim_45ecf9ad74674604bc34efb3210148ea",
-      "statement": "backfill_vault_custodians and fold_duplicate_record_copies are human-only operations that write only custody or duplicate-folding facts: custodians are written only for staff accounts in the configured domains, copies with a human review decision are skipped, and each fold re-reads the copy and survivor under a row lock. Neither is meant to be invoked by a background task.",
+      "statement": "fold_duplicate_record_copies is a human-only operation: it folds a per-mailbox copy into its surviving record only when the copy has no human review decision and no active redaction or installment, requires a Records Officer or reviewer as the named decision-maker, re-reads the copy and survivor under a row lock before each fold, and its docstring forbids any background task from invoking it.",
       "evidence": [
         {
-          "resource": "repo://apps/records/management/commands/backfill_vault_custodians.py",
-          "version": "repo-file-v1:sha256:abde6927758793998ccf1a7881c9dc62f2d3605984bdb70f8188e7e9fdaca8e5"
-        },
-        {
           "resource": "repo://apps/records/management/commands/fold_duplicate_record_copies.py",
-          "version": "repo-file-v1:sha256:6c9fcbaecab2895fccb02847a14b60892fabdf913839841f49f8bd7872602fd4"
+          "version": "repo-file-v1:sha256:83eb25ff03f36283721a47d17791f3f41d702253b9704a24afddfa29d79d3a01"
         }
       ]
     },
@@ -193,7 +189,7 @@
           "version": "repo-lines-v1:sha256:614ba9e51eb3f201ddc44259b4fb29e09d9125f585e346db3b617f2083455ac3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NDdkYzIzYTkyYWEwMDU0Y2U4ZGVhMDk3ZDcyZjRlNTY1N2Y5ZmE3MjU1YWNkNDI3NDE4ODE4M2VjZDBjMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkNzAxNDAxNTM0NTAwNTQ4ZWYxZmFiMGE3NzM3ZjExYTIxOGI0N2ZkYzhmZjkwYzliNzBmYjgzYWZkM2RmYWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0NDk5NzJiNDdlNDE4MDdjZGFhZDc5NWZkY2QyMWE5MzE4YTRiMjM3ZmI1MzBiMjhmYTkyMjJjNWZjNWU1ZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhYTUwNzA2NGVhMjJjMzBjZTkyNWZjMWNhNDRiOGU5M2QwNjQ3M2NiZmQzMWE5ZTczYTAzNjcwODQwMzhmMGQifQ"
         },
         {
-          "resource": "repo://apps/configuration/tests/test_settings_store.py#L396-L470",
+          "resource": "repo://apps/configuration/tests/test_settings_store.py#L404-L478",
           "version": "repo-lines-v1:sha256:68ba01d350100e70bab18c253b363c99ac75ae9a73978591562f5904d5fa22b2:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2NTBiNzhmYzMwZTdmZmE1Y2Q3ZjE4ZGY1MjJkZWYwOTk0YTcwY2VlNDgxYTMzZTQ1NTMzYTg3MjNlMTI1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxZTIyMzVkNTE4OWJiNjUxM2Q2ZDhkNDFkMGU0YjU2OWVlZDViOGZhZDIwMmE0YWU3OWE3OWUxOTU0ZDU3MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkMzRiZGRmM2UwMDczM2ZiNTEzOGU4YjUxNzZmZjllZDJhZGVkMjgzZmE1ZTIyNGM1YWE5MjFiMTAwZDRiODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmZTRiMDkzNGI1MDliY2NiNTQ5NDI0ZTUwN2RkN2Y0MDNmZDM2ODM3N2ExMGRiZjhkMjI0YTlmOGM5OGQxMzEifQ"
         }
       ]
@@ -220,11 +216,11 @@
     },
     {
       "id": "claim_2c42ce650d2d449ba959c39912000473",
-      "statement": "seed_exemptions upserts the RCW, FERPA, and HIPAA exemption citation taxonomy by citation on every run, overwriting short_name, requires_second_review, and active for those citations, and it prints a reminder that district counsel must review the set before production use.",
+      "statement": "seed_exemptions upserts the exemption citation taxonomy by citation on every run, overwriting short_name and active for those citations; it does not set requires_second_review, and it prints a reminder that district counsel must review the set before production use.",
       "evidence": [
         {
           "resource": "repo://apps/records/management/commands/seed_exemptions.py",
-          "version": "repo-file-v1:sha256:9c36985a1cd9e8a8e19bce6bf1c1151f3ed66c060645d1b499bc54e6944b3a2b"
+          "version": "repo-file-v1:sha256:dc1b9a467a6243a735af8bb4f58875e4abbc377ed7ccb4cd38d5c0c2a96e9836"
         }
       ]
     },
@@ -234,11 +230,11 @@
       "evidence": [
         {
           "resource": "repo://apps/records/management/commands/seed_systems.py",
-          "version": "repo-file-v1:sha256:c483d1ca3786f888fa219e175b684f1e8f296f91b66fa2cc2c431adb00909b48"
+          "version": "repo-file-v1:sha256:898ebf5679e9f212e391878cae226ee405f274611edf2b6805a1114870be7ed6"
         },
         {
           "resource": "repo://apps/records/tests/test_systems.py",
-          "version": "repo-file-v1:sha256:35fe47611c8315dc8e0c9b132fa1df7db71afbc6223d74a8ccfe9a6ee1e4370e"
+          "version": "repo-file-v1:sha256:cad0fc695bb3bfb328faf449ab3152bfe3b6f8884b73357d0db93454c32df188"
         }
       ]
     },
@@ -251,16 +247,16 @@
           "version": "repo-lines-v1:sha256:26514f25528dbb0e6881060c75bdd4e1d29111f8cd815abde2d9950162298fe3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjZTkxNDY2ZjYwOTc1MzgxZjRlZTY0ZjJlN2ExMjExMWI3NzU1OTc5NDRlMDVlYzE2ODZhZTJkNmJmZDBiNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhZTZhMWEzNmRlMGE0YmYwN2RjNTQ4ODI5YmExZmQ5OGYyNWY4OTY2MmU5NzM0MzU4MDYwMTI4NDE5M2MwN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0YmZlMWQ5ZmMzZWJkMTkyZTY1MTI0ZTdhMjIxNjBkZjYyNzRmMjI5NDE1ZTU4N2M3YTgwZDMzMzRiNTRhMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkMzE0OWQ1M2Q3ZmZkNjA5NmMxNzNjZDNjZGJkZDZlYjk0MjYyYmNkN2RmY2NlNWM4M2FkZjM1MDFhZjAwNzkifQ"
         },
         {
-          "resource": "repo://apps/correspondence/management/commands/seed_casework_test_fixture.py#L3176-L3182",
-          "version": "repo-lines-v1:sha256:2f63ff368408c7e905003412e6af4072918ebc9946ac0ef267b10a54be187fa9:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODkyNmNlMGRkZGUzOTUyOTA3M2ExNDE4Y2UxMDQzNjgxNmM4MTBkZTgwNjdlMTQ3Y2NmMjRhOGI2YjljMTI4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDlkMmZhNzJlOWUwNGQzNzJhODU0MTlkN2VlZGM3OWUwM2NiNDIxZjU4Zjg2ZDFmMjMxZGVkNGZmYmRiZjU1MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGQyYzZiNmJiMGNjYmQ1YmQ3MTljM2I4MmVlNDJkZDE5NTk3NmNjNTg0NjM3NDQwNTgwZTkzNzUyZDljZTIxMSJ9"
+          "resource": "repo://apps/correspondence/management/commands/seed_casework_test_fixture.py#L3181-L3184",
+          "version": "repo-lines-v1:sha256:1e6b5912d5c41e6f5ea767e2278797906efd1fd954ad88b5f505017a5f0b4b12:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDg1NDgzNWU4OWM5NTczODFmZGJlYWQ4NzlmNzZkZDE1NTI0MTBhOWQyMzYxZmRhN2U2M2VjMjJjODNiOWZjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDlkMmZhNzJlOWUwNGQzNzJhODU0MTlkN2VlZGM3OWUwM2NiNDIxZjU4Zjg2ZDFmMjMxZGVkNGZmYmRiZjU1MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjk5MmU2MzYzNTg3ZGRjMDczNzI0YmMwNGFhMjZhNThhNmFkNGYzZjdkMGQ1MTYyNzA1ZjJmMTk3NmJkZGY4ZCJ9"
         },
         {
           "resource": "repo://config/e2e_settings.py#L20-L30",
           "version": "repo-lines-v1:sha256:e91ac9f4e45a9ebd84c445d25d3ab4aa391a24190b27dcf0c0b6ae7fabef7aa5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0OGI3MTJmNGZiZWRlODY4ZjI3ODhkM2JjNTc4ZTZjOTJkOGIyMmFmMGI4YzQ4N2U3ZmE4ZTVkNjZhOTI5NDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyMDFhMGI4Y2VkNzUyNTg4NDNkNTk1Y2Y0NzkwNWZlYzczNDI5NGY5NDQzMDRkNWE2MTE1ZTdjYzc4Y2I3ZjYifQ"
         },
         {
-          "resource": "repo://config/settings.py#L380-L386",
-          "version": "repo-lines-v1:sha256:7d201d51b0f78c4800ee43bf4c9ed0ad92fa77484b13c1c3a275b80eb72e03aa:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQyMTVkMDgyZDhjNDUyZjZkMDhhNjJhYTAxYTI1ZTUzZjgzNzUwMGVhOGFjYzYyMmMwYTg1YWJlYzdhZjI1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjgxZDVjNzMwYTRlOTI0ZmI5MTkyMTFkYzY4NmUxOTZkYTUzYzFhODMxMTQxZGRhZGE3OWU2NTU2YTI1MDEzOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDdmZjJlNzRhOWI5Zjk2NzY3OTk1NzRmMjg3Y2VmZTczYzIwMGM2ZDZhY2RjYzg1M2Q1NzYyNDYwZjhlOWIyYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjUxM2Y2ZGRhOTM5OGFiNGU3Mjk0ODVhNGE3ZTE4NGYzYzU3ZDI4MmNiZmZlOGZmNDI0MGU5N2UxYTY2MGNjZCJ9"
+          "resource": "repo://config/settings.py#L388-L391",
+          "version": "repo-lines-v1:sha256:3969746b862fb8816eb17c3aae18c177a267fdccc4a3855840d3c2ad9c0c055b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWFlZjkyZjBkMzM3NmZmYWI1NjlhNWU3NTVjOTBhZTdlZWYzYzQ5NWJmOGFlNzExODIzZDRiZTM5OGZlNTllNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWFjNzMzYWM4ZTNjZGM1MzQ4MDYwMzdmNzkzZjgyNzc1NDk4NGRhYWQ4N2VlNDkxMDRiNjA3NTI0YTZkZTMwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDI5Y2FmNDFkMDU5MzQxMTFjYmNiNDY1ZTRhZjIyYjhkZWI5MTc0MDFmMmU4ZGQ1MGQzZmUyNmNhMGQyZmNlMyJ9"
         }
       ]
     },
@@ -288,7 +284,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/management/commands/provision_mcp_readonly.py",
-          "version": "repo-file-v1:sha256:75fa5e951d36fbf8c9b473a2a54063ddc038007f28df85049f6d99218d75f09b"
+          "version": "repo-file-v1:sha256:cb6ea7d6e8ea01a36e70b48f345205a950a4b73ef02a378ed1c3cc24ad0efc99"
         }
       ]
     },
@@ -298,7 +294,7 @@
       "evidence": [
         {
           "resource": "repo://apps/audit/management/commands/export_audit_log.py",
-          "version": "repo-file-v1:sha256:fc2f03f1f6dc491c5b57df89057e96b5876e2bb5585dcd24b9d78f80618b2f46"
+          "version": "repo-file-v1:sha256:c495aa453d07ea9210919c3878d1adcd97a48bc5870cd2e54dbb7ce68058303c"
         },
         {
           "resource": "repo://apps/records/management/commands/audit_migrated_case_status.py",
@@ -325,14 +321,58 @@
           "version": "repo-lines-v1:sha256:d26e7164caf83a5257769c4f9fb40352bd3d220abc541b4e20950bc78eb26837:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlY2ExYmRjYmU5ZGM4NzBiZTNiOGMzNGQ2N2U0NTZjYmUxYzk5ZDVkODVjYzZkMTEwMWMyMmIyNjliZTg3N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMTc4ZTA3NTYwZDI3OWFiZGVmMDk4MWVmOWRhNDBmNzRkMjViZjZjYzczOTgzZDcyMWM1N2M4ZmM0NGEyZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhYmMzMjk1ZGMzYzUxYzM2YzgzNTRiN2FiZDAxODA1MDQ2NjVjY2UwY2E3ZDE2NTlkOTE5YTc3NTk2YTEwZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmYWZlNzI5MGEwOTU4NmQ1OTIyNGMwZGZmZGJjNWVlNzFlMTQzYTc3YTNhZjcxMTFkMTlhOTYxNGE3MWVmMzEifQ"
         },
         {
-          "resource": "repo://apps/configuration/services.py#L480-L500",
+          "resource": "repo://apps/configuration/services.py#L485-L505",
           "version": "repo-lines-v1:sha256:acf88a7bc823eae7705ddfdb11eff672cd967f208d698cd4fd9ce717c8d3eec7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmZmEwZGVmNzAxMTA4MGJjMDdiM2Y4NDc2YWI1Njc0ZDYyZTliNDQ5NDJmZmNjZGVlODM2NGU4MjM0OGFhMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyY2UyMTg0ZTM4YWRiZDVjZjIyMjUxODI2MzFiODVlODY4YjNlNTdmMmViMzdkZDQ2YjEzMDY4NWFlMzliMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0NGJiYjA5ZTM5NWI1ZTI3YTY1MDVlNDU4MjcwNzU5NTM1NzBjNzE5Zjg4OGJkYWQwMWYxMDZkNjJhZTA3NGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ef36877279974d0f99968bb11dd64c1a",
+      "statement": "backfill_vault_custodians is a human-only operation that attaches custodians only for accounts in the configured PRR_CUSTODIAN_ACCOUNT_DOMAINS, counts and never writes out-of-domain accounts, skips records marked duplicate, changes no review state, and releases, denies, and communicates nothing.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/management/commands/backfill_vault_custodians.py#L1-L60",
+          "version": "repo-lines-v1:sha256:f9287dc7e2e0333135f6f8bd27e704c2219ec1af25f69affa2b78a4a438bba5a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkNTExZmUwYmIxNTRhOTg0NjA5NDE3ZDJmYWU0NTBjMTFkMTBiNmJlNjJkYzlkYzZiMWYwYWQ3NGJlZjBiN2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5YzQ5MzlkMDM0MzcwNzM2NzE5ZWVkOTlmYmFmOWViNjcxM2IzYjQ1ZDA5NGM4Zjc5YzM0NmUxYjhhYTExOWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwNDc5ZDdlZjEzZTU0OTk0ODg5NGNiODRlYWE5ZTMwODA3NjZiYTZjOTg0OTIwNzM5MzhjOGMxMjFiMTViNDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3731171f2c5f4814b283351c1c378153",
+      "statement": "recover_sign_in_setting changes exactly one sign-in setting from the host through the same services path as the Settings page, so it writes the same history and audit rows and applies the same authority and lockout checks; it refuses any key outside the sign-in set, requires a named active staff user as --operator and a --reason, and reads a secret from stdin.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/management/commands/recover_sign_in_setting.py",
+          "version": "repo-file-v1:sha256:83e272f996b9513be3918c9feb3c28bc55ba486c6326c053b4210d8b4150213c"
+        },
+        {
+          "resource": "repo://apps/configuration/services.py#L126-L150",
+          "version": "repo-lines-v1:sha256:c03b717d57d9f9c79694155e9af19a73ea4195d2187c30bcc013a937f4c61558:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ZTFhYjhmYjM5YzlkZGY3ZWUxNWM3NzkzZWRhZGZlZjYwNDA0MDA5ZjU5YzNjNGNiYjU5NzBiMjg3NDBmZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0ZjkzOGJkZGQ5OTJjM2MyZTUwM2I0Nzc4NTE3OTIyOTFlNzYxYjVmNmU4ODRhY2QyMTliZjc5MDY2NmFjOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0Mzc4ZWNmYzJiMGZmYmIxYTcxYzVlZjRhY2ZjZTI2MDQ4MDA4OGQyYjQ2YTM2MzgyZDI5MjAwOGQ1ZjU1ZmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4548df8218a944c8b5b7f009165e4172",
+      "statement": "provision_integration_identity refuses to repurpose an existing account that is staff, superuser, has a usable password, belongs to a group, or holds extra permissions; without rotate it refuses an account that already has a token, and with rotate it deletes the existing token before issuing a replacement.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/service_identities.py#L174-L260",
+          "version": "repo-lines-v1:sha256:86700d5fe3f8268711aa7ed451f9dfac050011aae149b51f7321cf48c7d902c7:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxMzVkMmIyNTgzMjFiMDFjNDYyNDFlMzFiYzlmYjc4M2MwYzVhNzQ1ZGY2YjYxMTAxZWFiNjk0ZDJiYzgzNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczZDgyZjdiNTY1ZjVhMDY3YzNkYjA3NTNlM2RlYjFmZDIyNWJmOGVjODQxNGYzYWMzOGE4MzI0NjZkMGM5ZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxYTA4OWE3MTQ2MjhmYzMyNDZmNzY5YTg2YzRkMjlhMGJjYWY0ZWM1ZjllOGQ4M2YzMmYxMmU0M2JmYjk0ZGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ddf040f5e1ba4ac8bf705845b4fcbe5a",
+      "statement": "export_audit_log --settle-seconds stops before any row stamped after the settle cutoff and, on PostgreSQL, before the oldest open write transaction minus a margin, so a streaming cursor does not step over an in-flight row; the held-back lag is reported on stderr.",
+      "evidence": [
+        {
+          "resource": "repo://apps/audit/management/commands/export_audit_log.py",
+          "version": "repo-file-v1:sha256:c495aa453d07ea9210919c3878d1adcd97a48bc5870cd2e54dbb7ce68058303c"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:21:12.744Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }

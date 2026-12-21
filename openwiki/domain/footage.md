@@ -1,25 +1,25 @@
 ---
 type: Domain
 title: Footage Preservation
-description: Camera footage preservation for PSD401 public records requests. Covers footage detection at intake, automatic per-camera Aware bookmark holds, scope notices, Records Officer widening and camera exclusion, automatic release after closing, and the failure path that degrades to urgent manual facilities instructions. Auto-hold always, never auto-deny.
+description: Camera footage preservation for PSD401 public records requests. Covers footage detection at intake, automatic per-camera Aware bookmark holds, scope notices, Records Officer widening, camera exclusion and hand-made bookmark recording, automatic release after closing, and the failure path that degrades to urgent manual facilities instructions. Auto-hold always, never auto-deny.
 tags: [domain, footage, cameras, avigilon, preservation, legal-hold]
 openwiki:
   roles: [domain, integration]
   change_kinds: [footage-hold, camera-exclusion, camera-widening, footage-release, retention-window]
   source_paths: [apps/records/triage.py, apps/records/tasks.py, apps/records/footage_sites.py, apps/records/intake.py, apps/records/services.py, apps/records/models.py, apps/integrations/avigilon/client.py, apps/api/resources/preservations.py, apps/records/notifications.py, config/celery.py, docs/custodian-gap-analysis.md]
-  symbols: [FOOTAGE_KEYWORDS, triage_footage, execute_footage_hold, sweep_stalled_footage_holds, widen_preservation, exclude_camera, release_preservation, release_due_footage_preservations, PRA_SUIT_WINDOW, FootagePreservation, CameraHold, PreservationViewSet, create_bookmark_hold, delete_bookmark]
+  symbols: [FOOTAGE_KEYWORDS, triage_footage, execute_footage_hold, sweep_stalled_footage_holds, widen_preservation, exclude_camera, record_bookmark, release_preservation, release_due_footage_preservations, PRA_SUIT_WINDOW, FootagePreservation, CameraHold, PreservationViewSet, create_bookmark_hold, delete_bookmark]
   test_paths: [apps/records/tests/test_footage.py, apps/records/tests/test_footage_sites.py, apps/records/tests/test_feature_audit_regressions.py, apps/records/tests/test_compliance.py, apps/api/tests/test_preservations.py, apps/api/tests/test_human_only_handoffs.py, apps/integrations/avigilon/tests/test_bookmarks.py]
   invariants:
     - "Footage that may still exist is held automatically; no code path denies footage automatically. Outcomes with no footage route to human adequate-search review, never to a denial."
     - "A camera counts as held only when Aware confirms stored footage covering at least 95 percent of the requested window on every head; anything less is a gap that a human reviews."
-    - "Only a current Records Officer may exclude a camera or widen a hold, each with a substantive reason. No background task calls exclude_camera."
+    - "Only a current Records Officer may exclude a camera, record a hand-made bookmark, or widen a hold, each with a substantive reason. No background task calls exclude_camera."
     - "Release is automatic and runs only through tasks.release_due_footage_preservations, the sole automated caller of triage.release_preservation."
     - "One FootagePreservation exists per request, so intake retries never enqueue a second broad hold."
     - "A hold run never leaves its preservation PENDING: a finally clause and a 15-minute heartbeat sweeper move a stalled run to MANUAL with an urgent notice."
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_footage apps.api.tests.test_preservations --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -55,17 +55,22 @@ sources:
     resource: repo://config/celery.py
   - id: openwiki-source-a1a0bba855f0eb10f58fa4ed
     resource: repo://docs/custodian-gap-analysis.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # Footage Preservation
 
-Camera footage requests get preservation-first handling: **automatic hold, never
-automatic denial.** Rule 7 in [`AGENTS.md`](../../AGENTS.md) is the authoritative
-text: auto-hold always, auto-deny never. No auto-denial path may be added.
-Widening is a direct action through `triage.widen_preservation()`. Camera exclusion
-is human-only with a reason, through `triage.exclude_camera()`. Release is automatic
-and runs only through `tasks.release_due_footage_preservations`.
+Camera footage requests get preservation-first handling. The guard is
+**auto-hold always, auto-deny never**, as stated in rule 7 of
+[`AGENTS.md`](../../AGENTS.md). A footage request is held automatically. No code path
+denies footage automatically, and none may be added. When a hold cannot be placed,
+or is narrower than the request, a person is told at once.
+
+Three decisions stay with people. Widening is a direct action by a Records Officer
+through `triage.widen_preservation()`. Camera exclusion and recording a hand-made
+bookmark are human-only, with a reason, through `triage.exclude_camera()` and
+`triage.record_bookmark()`. Release is automatic and runs only through
+`tasks.release_due_footage_preservations`.
 
 The policy and decision table live in the module docstring of
 [`apps/records/triage.py`](../../apps/records/triage.py). Execution lives in
@@ -77,15 +82,22 @@ background job layer is described in [background jobs](../architecture/backgroun
 ## Core principle
 
 A late hold destroys evidence, and an automatic denial performs no search. So the
-system holds first and leaves every decision about the response to a person. Holds
-are automatic, and a denial is never automatic. The design-review record in
-[`docs/custodian-gap-analysis.md`](../../docs/custodian-gap-analysis.md) lists
-"auto-denial of any kind" among the things the district deliberately did not build.
+system holds first and leaves every decision about the response to a person. The
+design rationale in the `triage.py` docstring ties this to RCW 42.56.100, which
+requires records responsive to a pending request to be preserved, and to the
+Neighborhood Alliance adequacy standard, which an automatic denial would fail.
+
+The custodian gap analysis in
+[`docs/custodian-gap-analysis.md`](../../docs/custodian-gap-analysis.md) is a
+coverage design record. It places Avigilon Alta, like Google Vault, among the
+automated connectors, and every other vendor system among registry-routed manual
+tasks. It does not set hold or denial rules.
 
 ## Detection and intake
 
-`intake.py` calls `triage_footage(prr)` before it calls `route_to_systems(prr)`.
-The comment there says the footage hold happens before anything else.
+`intake.py` calls `triage_footage(prr)` before it calls `route_to_systems(prr)` and
+before attachments are persisted. The comment there says the footage hold happens
+before anything else.
 
 - `is_footage_request()` matches `FOOTAGE_KEYWORDS` in the request description as
   whole words, case-insensitively. The keywords are footage, video, camera, cctv,
@@ -101,30 +113,30 @@ The comment there says the footage hold happens before anything else.
 - If no date parses, the window is the full retention period through now. The
   detected-dates note says a human must refine it.
 
-The `route_to_systems()` step in the same module is separate from footage holds.
-It opens a manual `CollectionTask` for each matching registry system and writes a
-routing note. Urgent-hold systems get an URGENT note and a collection-task notice.
-Neither step creates an Aware bookmark. The routing scope is described in
+`route_to_systems()` in the same module is separate from footage holds. A registry
+system flagged `urgent_hold` gets a manual `CollectionTask` at once, with an
+immediate preservation notice. Every other matching system becomes a
+`CollectionSuggestion` that a Records Officer approves or dismisses. Neither path
+creates an Aware bookmark. The routing scope is described in
 [collection and Vault](collection-and-vault.md).
 
 ## Scope: sites and cameras
 
 Aware has no site field on a camera. Each camera belongs to a device group, and
 `footage_sites.py` maps the building names and short forms people write in a request
-to those group codes. The table is the single source for this mapping. It keeps
-elementary, middle, and high schools, the district program and office groups, and
-two non-school Aware groups. Each code carries a citable source. Abbreviations match
-only when written in capitals, and common acronyms are left out on purpose.
-A region or city name never resolves to a site. A false match would hold the wrong
-building, so the table errs toward the missed match. When a request names no site at
-all, a missed match therefore falls back to a district-wide hold. When it names
-another site, only the recognized site is held, and a human must widen the hold.
+to those group codes. The table is the single source for this mapping, and each code
+carries a citable source. Abbreviations match only when written in capitals, and
+common acronyms are left out on purpose. A region or city name never resolves to a
+site. A false match would hold the wrong building, so the table errs toward the
+missed match. When a request names no site at all, a missed match therefore falls
+back to a district-wide hold. When it names another site, only the recognized site
+is held, and a human must widen the hold.
 
 - **Named sites.** When the description names one or more sites, the hold covers the
   cameras in those Aware groups only. `site_codes` records them. The request
-  description is never edited after intake, so the resolution can be reproduced from it.
-  Naming the Educational Service Center holds both its own group and the Technology
-  Services group, because that camera sits in the same building.
+  description is never edited after intake, so the resolution can be reproduced from
+  it. A site whose camera sits in the same building as a second group resolves to
+  both groups.
 - **No site named.** The hold covers every camera district-wide.
 - **Narrowed scope is announced.** A named-site hold, or one whose span was clipped,
   is narrower than the request. `record_scope_narrowed()` writes a `HOLD SCOPE`
@@ -149,25 +161,29 @@ an uncommitted row. `execute_footage_hold` always ends with `_never_leave_pendin
 
 `_run_footage_hold` does the work in this order:
 
-1. Read the Aware camera list and, when sites are named, the device groups.
-   A read failure degrades the hold (see below).
-2. Resolve scope. A named site with no Aware group is reported as missing. A named
-   site with a group but no cameras is reported as empty.
-3. For each in-scope camera, serially, `get_or_create` the `CameraHold` row. The
-   camera is claimed with a conditional update before any Aware call, so two runs
-   never bookmark one camera. A camera that already has a bookmark id is skipped.
-4. `_hold_one_camera()` starts the bookmark at the later of the window start and that
-   camera's oldest retained footage (`pruned_to`). Retention is per camera, not one
-   setting. If the oldest retained footage is at or after the window end, the camera
-   is `NOT_RETAINED` and no bookmark is created.
+1. Read the Aware camera list and, when sites are named, the device groups. A read
+   failure degrades the hold (see the failure path below).
+2. Resolve scope. A named site with no Aware device group is reported as missing. A
+   named site with a group but no cameras is reported as empty.
+3. For each in-scope camera, serially, `get_or_create` the `CameraHold` row. A camera
+   that already has a bookmark id, or is excluded, is skipped. Otherwise the camera is
+   claimed with a conditional update before any Aware call, so two runs never
+   bookmark one camera.
+4. `_hold_one_camera()` handles the camera. A device that Aware reports as recording
+   no video is recorded `NO_VIDEO` with no bookmark (see below). Otherwise the
+   bookmark starts at the later of the window start and that camera's oldest retained
+   footage (`pruned_to`). Retention is per camera, not one setting. If the oldest
+   retained footage is at or after the window end, the camera is `NOT_RETAINED` and no
+   bookmark is created.
 5. `create_bookmark_hold()` makes one Aware bookmark for the camera with no expiry.
    The bookmark has one entry per active head and is view-only. The bookmark id is
-   saved before anything else can fail, so a later rerun never creates a second one
+   saved before anything else can fail, so a later rerun never creates a second one,
    and a release can still delete it.
 6. Coverage is read back from Aware's store timeline for each head. The camera is
    `HELD` only when every head is verified and at least 95 percent of the window is
-   stored. Otherwise it is `GAP`. A failed create is `FAILED`. A create that may have
-   landed is also marked, and staff are told to check Aware for it.
+   stored. Otherwise it is `GAP`. A head that reports no stream is an uncovered head,
+   so the camera is a gap. A failed create is `FAILED`. A create that may have landed
+   is also marked, and staff are told to check Aware for it.
 7. The roll-up sets the preservation state, and the run writes the timeline note and
    the notices described below.
 
@@ -181,30 +197,15 @@ happen after the sweeper has cleared that run's marker, the run stops after the
 current camera. It marks that camera's bookmark `RELEASE_FAILED` so the next release
 deletes it (`_released_during_run`).
 
-## Outcome states
+### Roll-up
 
-The preservation roll-up has these outcomes:
-
-| State | When | What the system sends or records |
-|---|---|---|
-| `HELD` | Every in-scope camera is held, no named site is missing or empty | Completion timeline entry and notice |
-| `PARTIAL` | At least one camera is bookmarked (held or gap), and some camera is a gap, failed, or pending, or a named site is missing or empty | URGENT notice naming each short camera |
-| `NO_CAMERAS` | A named site has no cameras in Aware and nothing else is in scope | Adequate-search review and URGENT notice. Never described as held |
-| `EXPIRED` | No in-scope camera retains the window, with no failure and no missing group | Adequate-search review checklist. No requester response is drafted or queued |
-| `MANUAL` | Aware cannot be read, returns zero cameras, every camera fails, a named site has no Aware device group and nothing else is in scope, a run stalls, or a run stops before finishing | URGENT facilities instructions, with the reason and error |
-
-Two notes keep the outcomes honest. An EXPIRED outcome is decided after Aware reports
-each camera's retention, never before. A window that predates the retention setting
-does not become EXPIRED on a failed camera read. The notice says that some cameras
-may keep footage longer and must be checked in Aware.
-
-If some cameras are not retained, `record_not_retained_review()` queues the
-adequate-search checklist for those cameras, and the preservation keeps its state.
-
-The `preservation_confirmation_text()` helper writes one sentence describing what
-Aware confirmed. It is built only for `HELD` and `PARTIAL` preservations and is
-read-only. A person chooses whether to copy it into correspondence, and it is never sent
-automatically.
+The preservation is `HELD` only when every non-excluded camera other than
+`NO_VIDEO` is `HELD`, and no named site is missing or empty. A `NO_VIDEO` camera does
+not make a hold partial by itself. If at least one camera is bookmarked (`HELD` or
+`GAP`) but the hold is not complete, the state is `PARTIAL`. Gaps, failures, pending
+cameras, `NOT_RETAINED` cameras, and missing or empty named sites all count as not
+complete. If nothing is bookmarked, the outcome is `EXPIRED` or `MANUAL` as described
+in the next section.
 
 ```mermaid
 flowchart TD
@@ -212,43 +213,86 @@ flowchart TD
     B --> C["On commit, execute_footage_hold is queued"]
     C --> D{"Aware camera list readable and not empty?"}
     D -- "no" --> E["MANUAL and URGENT facilities notice"]
-    D -- "yes" --> F{"Named sites with cameras?"}
-    F -- "named site has no cameras" --> G["NO_CAMERAS and adequate-search review"]
-    F -- "in scope" --> H["Per camera: claim, bookmark, read back coverage"]
+    D -- "yes" --> F{"Any camera in scope?"}
+    F -- "no, a named site has no device group" --> E
+    F -- "no, named sites have no cameras" --> G["NO_CAMERAS and adequate-search review"]
+    F -- "yes" --> H["Per camera: claim, bookmark, read back coverage"]
     H --> I{"Roll-up across in-scope cameras"}
-    I -- "every camera held" --> J["HELD"]
-    I -- "some short or failed" --> K["PARTIAL and URGENT notice naming each short camera"]
-    I -- "no camera retains window" --> L["EXPIRED and adequate-search review, no response drafted"]
+    I -- "every camera held and no site missing" --> J["HELD"]
+    I -- "something bookmarked and anything short or failed" --> K["PARTIAL and URGENT notice naming each short camera"]
+    I -- "nothing bookmarked and no failure" --> L["EXPIRED and adequate-search review, no response drafted"]
+    I -- "nothing bookmarked and some camera failed" --> E
 ```
 
-Caption: the first-run decision path in `_run_footage_hold`. Widening and the
-sweeper use the same roll-up and notices.
+Caption: the first-run decision path in `_run_footage_hold`. Widening and the sweeper
+use the same roll-up and notices.
+
+## Outcome states
+
+| State | When | What the system sends or records |
+|---|---|---|
+| `HELD` | Every in-scope camera other than `NO_VIDEO` is held, and no named site is missing or empty | Completion timeline entry and notice |
+| `PARTIAL` | At least one camera is bookmarked (held or gap), and the hold is not complete | URGENT notice naming each short camera |
+| `NO_CAMERAS` | Every named site has no Aware cameras, nothing else is in scope, and no site lacks a device group | Adequate-search review and URGENT notice. Never described as held |
+| `EXPIRED` | No camera is bookmarked, no camera failed, and no named site lacks a device group. Each camera reports no retained footage for the window, or no video | Adequate-search review checklist. No requester response is drafted or queued |
+| `MANUAL` | Aware cannot be read, returns zero cameras, no camera is bookmarked and some camera failed, a named site has no Aware device group and nothing else is in scope, a run stalls, or a run stops before finishing | URGENT facilities instructions, with the reason and error |
+
+Two notes keep the outcomes honest. An EXPIRED outcome is decided after Aware reports
+each camera's retention, never before. A window that predates the retention setting
+does not become EXPIRED on a failed camera read. The notice says that some cameras
+may keep footage longer and must be checked in Aware.
+
+A named site with no Aware cameras, when other cameras are also in scope, gets the
+same adequate-search review and URGENT notice. The preservation then cannot be `HELD`.
+
+If some cameras are not retained, `record_not_retained_review()` queues the
+adequate-search checklist for those cameras, and the preservation keeps its state.
+The checklist tells staff to check other users' bookmarks on those devices, since
+they may still hold older footage.
+
+The `preservation_confirmation_text()` helper writes one sentence describing what
+Aware confirmed. It is built only for `HELD` and `PARTIAL` preservations, counts only
+cameras with a confirmed bookmark, and is read-only. A person chooses whether to copy
+it into correspondence, and it is never sent automatically.
+
+### Cameras without video
+
+A device that Aware reports as recording no video, and as not placed, keeps a
+`NO_VIDEO` row. It has no bookmark and gets no URGENT notice. The row stays on the
+Preservations page and in the status note until a person checks Aware and excludes it
+with a reason. A device flagged as recording no video but reported as placed is still
+held as usual. Both signals must agree before a camera is treated as having nothing to
+bookmark. This rule was set by a Records Officer decision recorded in
+[`AGENTS.md`](../../AGENTS.md), rule 7.
 
 ## Lifecycle states
 
-The preservation and camera states are summarized below. Widening and exclusion do
-not add preservation states. A widen re-runs the roll-up and keeps the state it
-started from until the run finishes. A release moves the preservation to `RELEASED`.
+The preservation states are summarized below. Widening and exclusion do not add
+preservation states. A widen re-runs the roll-up and keeps the state it started from
+until the run finishes. A hand-made bookmark recorded on a `MANUAL` hold moves it to
+`PARTIAL`. A release moves the preservation to `RELEASED`.
 
 ```mermaid
 stateDiagram-v2
     [*] --> PENDING: intake queues the hold
     PENDING --> HELD: every camera held
     PENDING --> PARTIAL: some camera short or failed
-    PENDING --> NO_CAMERAS: named site has no cameras
+    PENDING --> NO_CAMERAS: named sites have no cameras
     PENDING --> EXPIRED: no camera retains the window
     PENDING --> MANUAL: Aware unavailable or run stalled
     HELD --> PARTIAL: widen adds a short camera
+    MANUAL --> PARTIAL: hand-made bookmark recorded
     HELD --> RELEASED: request closed and wait is over
     PARTIAL --> RELEASED: request closed and wait is over
     RELEASED --> [*]
 ```
 
 Caption: the preservation states in `FootagePreservation.State`. Only `HELD` and
-`PARTIAL` are releasable. `MANUAL`, `NO_CAMERAS`, and `EXPIRED` are not picked up by
-the automatic release. A human owns those states.
+`PARTIAL` are releasable automatically. `MANUAL`, `NO_CAMERAS`, and `EXPIRED` have no
+automatic exit, and a human owns them.
 
-Each camera has its own state, which exclusion and release change:
+Each camera has its own state, which exclusion, hand-made bookmark recording, and
+release change:
 
 ```mermaid
 stateDiagram-v2
@@ -256,12 +300,17 @@ stateDiagram-v2
     PENDING --> HELD: bookmark with full verified coverage
     PENDING --> GAP: bookmark with short or unverified coverage
     PENDING --> NOT_RETAINED: no footage for the window, no bookmark
+    PENDING --> NO_VIDEO: device records no video, no bookmark
     PENDING --> FAILED: create refused or uncertain
+    FAILED --> HELD: hand-made bookmark read back in full
+    FAILED --> GAP: hand-made bookmark read back short
     HELD --> RELEASE_FAILED: exclusion or release starts delete
     GAP --> RELEASE_FAILED: exclusion or release starts delete
-    RELEASE_FAILED --> RELEASED: Aware confirms delete
-    PENDING --> RELEASED: excluded with no bookmark id
     FAILED --> RELEASE_FAILED: release deletes a crashed bookmark
+    RELEASE_FAILED --> RELEASED: Aware confirms delete
+    NOT_RETAINED --> RELEASED: excluded, no bookmark id
+    NO_VIDEO --> RELEASED: excluded, no bookmark id
+    PENDING --> RELEASED: excluded, no bookmark id
     RELEASED --> [*]
 ```
 
@@ -282,27 +331,49 @@ It is refused in three cases:
 - when it already covers every camera district-wide.
 
 On success, `site_codes` is cleared, the `footage.hold_widened` audit row is written,
-a timeline entry records the widening and its reason, and `execute_footage_hold`
-is queued with `only_new=True`. The run bookmarks only cameras that have no hold row
-yet. A camera already tried keeps its outcome, and a failed create that may have
-landed is never repeated.
+a timeline entry records the widening and its reason, and `execute_footage_hold` is
+queued with `only_new=True`. The run bookmarks only cameras that have no hold row yet.
+A camera already tried keeps its outcome, and a failed create that may have landed is
+never repeated.
 
 If a widen cannot run because Aware cannot be listed, the hold keeps its state and its
 held cameras. It sends the URGENT district-wide notice and restores the scope to the
 sites it actually held, so the confirmation does not claim district-wide cameras. A
 widen whose run raises is reported at once with an URGENT widen-stopped notice. A
 widen that stops without raising is reported by the sweeper, which sends the same
-notice and keeps the state. A widen's completion report covers only the cameras it added.
+notice and keeps the state. A widen's completion report covers only the cameras it
+added.
 
 The staff endpoint is `POST /api/staff/preservations/<id>/widen/`. Its capability is
 `preservations.widen`. It uses the default `direct` execution, not `human_only`, and
 its constraints are `records_officer_authority`, `substantive_reason`, and
 `append_only_audit`.
 
+## Hand-made bookmarks (human-only)
+
+When an automatic hold failed or stopped short, a person may make the bookmark in Aware
+and record it as one camera's hold. `triage.record_bookmark()` does this. Its staff
+endpoint is `POST /api/staff/preservations/<id>/record-bookmark/`, under capability
+`preservations.record_bookmark`, which is registered as `human_only`.
+
+The call needs current Records Officer authority and a reason of 10 to 300 characters.
+It first reads the bookmark back from Aware and refuses one that cannot serve as this
+camera's hold. The read-back is the only thing that makes a hand-made bookmark count.
+
+- It is accepted only on a hold that finished `PARTIAL` or `MANUAL`.
+- It is accepted only for a camera with no bookmark of its own, in state `FAILED` or
+  `PENDING`, and not claimed by a live run.
+- A bookmark id already recorded on any non-released camera hold is refused. Releasing
+  or excluding one hold must never delete another hold's footage.
+- The camera becomes `HELD` or `GAP` from the read-back coverage, and the coverage note
+  names the person who recorded it.
+- A `MANUAL` hold becomes `PARTIAL`, so the automatic release deletes the hand-made
+  bookmark with the rest.
+
 ## Camera exclusion (human only)
 
-`exclude_camera(camera_hold, reason, *, actor=None)` in `triage.py` is the only way
-to release one camera from a hold. It is `@transaction.atomic`, and it:
+`exclude_camera(camera_hold, reason, *, actor=None)` in `triage.py` is the only way to
+release one camera from a hold. It is `@transaction.atomic`, and it:
 
 1. requires current Records Officer authority (`_require_current_records_officer`);
 2. strips the reason and requires at least 10 characters, and at most the
@@ -348,9 +419,8 @@ does not stop the rest.
 `release_preservation()` locks the preservation and its request, so a reopen cannot
 commit between the status check and the deletes. It marks the bookmarks as
 `RELEASE_FAILED` and deletes them only after the commit. A bookmark becomes `RELEASED`
-only when Aware confirms the delete. `delete_bookmark` treats a NOT_FOUND response as
-already deleted. A delete that fails stays `RELEASE_FAILED` and is retried by every
-later release run.
+only when Aware confirms the delete. A NOT_FOUND response counts as already deleted.
+A delete that fails stays `RELEASE_FAILED` and is retried by every later release run.
 
 A request reopened after its hold was released gets a timeline entry saying the hold
 was released and the footage must be preserved again by hand. A request with no
@@ -366,6 +436,9 @@ degrades to silence, and never to EXPIRED. The implementation has these layers:
   carries the reason and a redacted error. The error never contains a URL, hostname,
   or device id.
 - **Zero cameras.** The run is `MANUAL`, and a human must confirm where footage lives.
+- **No device group for a named site.** When nothing else is in scope, the run is
+  `MANUAL`. When other cameras are in scope, the other cameras are held and the missing
+  site gets its own URGENT notice.
 - **Per-camera failure.** It is isolated. The remaining cameras still run.
 - **Stalled or crashed run.** `sweep_stalled_footage_holds` runs every 5 minutes
   (`config/celery.py`). A `PENDING` preservation whose heartbeat is older than 15 minutes
@@ -388,7 +461,9 @@ code.
   and one entry per active head. Footage inside a bookmark is exempt from Aware's
   pruning until the bookmark is deleted.
 - **Ambiguous creates.** A timeout or 5xx on create raises `AltaWriteUncertain`. The
-  message tells staff a bookmark may exist and must be checked before any retry.
+  camera is recorded as failed with a note that a bookmark may exist. The note tells
+  staff to check Aware before any retry, and release names that bookmark on the
+  timeline so a person can find and delete it.
 - **Session.** One session cookie is shared through the Django cache under a lock,
   and it is stored sealed. A cache error fails closed rather than signing in per
   process. Redirects are refused, and neither the password nor the cookie appears in
@@ -406,10 +481,11 @@ before relying on automatic holds.
 ## Staff API and parity
 
 `PreservationViewSet` in `apps/api/resources/preservations.py` is read-only for list
-and retrieve, which Records Officers and admins may use. Its two actions are
-`exclude-camera` and `widen`. No create, update, destroy, or release route exists,
-because release is automatic. The staff UI and agents reach these outcomes through
-the registered capabilities (rule 10 in `AGENTS.md`).
+and retrieve, which Records Officers and admins may use. Its three actions are
+`exclude-camera` (human-only), `record-bookmark` (human-only), and `widen` (direct).
+No create, update, destroy, or release route exists, because release is automatic.
+The staff UI and agents reach these outcomes through the registered capabilities
+(rule 10 in `AGENTS.md`).
 
 ## Guards and tests
 
@@ -442,6 +518,8 @@ The following guards keep the automation boundary intact:
   `footage_sites.py`, and each new code needs a citable source.
 - Changes to Aware calls go in `apps/integrations/avigilon/client.py`. Keep the
   `AltaError` and `AltaWriteUncertain` handling that drives the manual fallback.
+- Any path that records a bookmark must read it back from Aware first, and must refuse
+  an id that another live hold already uses.
 - Focused checks: `apps.records.tests.test_footage`, `apps.records.tests.test_footage_sites`,
   and `apps.api.tests.test_preservations`. Add `apps.records.tests.test_feature_audit_regressions`
   when you touch the expired-window language, and `apps.records.tests.test_compliance`

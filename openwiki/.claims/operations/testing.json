@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:135a11f5009a43e80f2958c717397fb2c72c788aee5c1fee0e407afa3f41b9ea",
+  "pageVersion": "sha256:0f7a4f14f1ce21b029ae5c83c7244c6374a147d53d9c558219d6445c292f795f",
   "claims": [
     {
       "id": "claim_9e380b67d9904dcb865dd4cbb70a0085",
@@ -28,7 +28,7 @@
       "evidence": [
         {
           "resource": "repo://config/test_settings.py",
-          "version": "repo-file-v1:sha256:4813d2afeb7db016ba8dff2e908c038f741038900a3591e6ed4ca24bfecad41e"
+          "version": "repo-file-v1:sha256:192b94bfd35318f5f36d7901113951571f92d40e0350092a11e1b326550d3a77"
         },
         {
           "resource": "repo://scripts/verify-fast.sh",
@@ -60,7 +60,7 @@
       "evidence": [
         {
           "resource": "repo://pyright-baseline.json",
-          "version": "repo-file-v1:sha256:bd413718a8a8ba0555b4ff837a17e1f8f1f8c1d7d4828040f672aff519cb746e"
+          "version": "repo-file-v1:sha256:2a854b9c418565c0d9da223b43f1909c106d0ff4dc86bb978c4b5e5f43624b4f"
         },
         {
           "resource": "repo://scripts/pyright_baseline.py",
@@ -74,7 +74,7 @@
       "evidence": [
         {
           "resource": "repo://pyproject.toml",
-          "version": "repo-file-v1:sha256:d8690c9d69b00cc4199673bff5f9bb6e9b181da3161782ad8046dcb6cef1f71c"
+          "version": "repo-file-v1:sha256:57dbb2b45097db3bbfd87600e0637b333a027caf1b0ad56ec23fe3f964969f20"
         }
       ]
     },
@@ -83,7 +83,7 @@
       "statement": "Patch coverage is the only coverage gate: scripts/patch_coverage.py intersects lines added by the git diff with executable lines in coverage.py JSON and Istanbul reports and requires at least 80% of added lines covered, with no project-wide coverage floor.",
       "evidence": [
         {
-          "resource": "repo://pyproject.toml#L62-L85",
+          "resource": "repo://pyproject.toml#L63-L86",
           "version": "repo-lines-v1:sha256:9989dfffc23b2e41dfdbba84348baa93b6f4ec5a01e968694ee81ea8f7c4431f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZjNjZDk5YzJmZTNhYWQ2MDU1MTljYmU1NDQ0YmY2YjlmMmQwZTRiYmFmMDNlYjJhNTI3MGEzZjJhMTIwODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYjc4OWQ4ODE4ZWUzMzEyMGE5ZmUyOGJlMGY5NmUxYWE2Y2ZhMDI2NTRiOWVkMjdjYzNiNTE4NzQ2ODM0NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4NWRjZDQ5MjcxZDY5MzQwMDNhZmFjZjE3MjA0YjMwMWVkYTE5ZGY0ZmQ5NTQ2NTA1YWIyYWNlNDVlZDkzMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2ZWNmYjNiODI5M2M0ZGQ4ZTMyODkzMGRiMjUzNDQ1MGRmMzIyMDdmNDA3NTg5ZjJjOTllYjJkYzY0ZmFiYmYifQ"
         },
         {
@@ -115,7 +115,7 @@
           "version": "repo-lines-v1:sha256:b3e3cbc912e8c1a3ae2c2b3ed108dc19007ed4926143b8579853e38f6d48e4c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5MDEyOTM3MDhkZGNhZDJlOWJhYjM0ODQ5YjgwZjg4MmU4ZTIyNzQyNjEyZTg4ODBhMDU2NWViZjc0N2Q5MTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNWU2NTk1NWE4MGFkMDNmM2NjMDI0NzEwZWM1Njk0YzcyMWE1M2Y2MTRhZGZhNTJmMTIyODViNWFiYWU3NWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiMzY2YzY4OWZkODkwYWFhMTNkOTRiNDdkODhhMzY4OTkzNDIzZjNhMmQ0ODg3MDcyNGIxZTZhYjRhMDFkMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzZGM3MDliYjYwNWYwNmVjZjVjNzAxNDY3ZDE2YzRhMzFkNDI5MGFhYWNjNjFkMDY0MjM4NTZjMjhkNTU4YjkifQ"
         },
         {
-          "resource": "repo://pyproject.toml#L62-L85",
+          "resource": "repo://pyproject.toml#L63-L86",
           "version": "repo-lines-v1:sha256:9989dfffc23b2e41dfdbba84348baa93b6f4ec5a01e968694ee81ea8f7c4431f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZjNjZDk5YzJmZTNhYWQ2MDU1MTljYmU1NDQ0YmY2YjlmMmQwZTRiYmFmMDNlYjJhNTI3MGEzZjJhMTIwODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYjc4OWQ4ODE4ZWUzMzEyMGE5ZmUyOGJlMGY5NmUxYWE2Y2ZhMDI2NTRiOWVkMjdjYzNiNTE4NzQ2ODM0NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4NWRjZDQ5MjcxZDY5MzQwMDNhZmFjZjE3MjA0YjMwMWVkYTE5ZGY0ZmQ5NTQ2NTA1YWIyYWNlNDVlZDkzMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2ZWNmYjNiODI5M2M0ZGQ4ZTMyODkzMGRiMjUzNDQ1MGRmMzIyMDdmNDA3NTg5ZjJjOTllYjJkYzY0ZmFiYmYifQ"
         }
       ]
@@ -143,7 +143,7 @@
           "version": "repo-lines-v1:sha256:545d0910703c7eeffd6b680f5e01dee877a53a3b2b7edfaacd0436756d55784a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwN2IzNmMzMGFlMTBiMDQ5NWRhMzk5MTU5ODY1Yjk2NjRiNzkwZjM2NjFiZTViYjgxMDg1NDExYjc0MzU1OTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MWJkMGZhNjMzYzY0ZDQwNTA1ZmQ0ZTI5NDg0YzNiYjE4NDRhNTczYjZjYjJhODEzOGRiZjM4MGYzZDA4YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhNGM3NDY0YWI4MDVkNjc4NDkwNzMxMWRiZmI5NzNhOGMyMTJjYzRkY2Y4ZGNlMmFjYWRjZDU0YWE0NzBmMTIifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci.yml#L687-L715",
+          "resource": "repo://.github/workflows/ci.yml#L693-L721",
           "version": "repo-lines-v1:sha256:02dcd510ab2def466c2bb32811d043687fc6de34f9e0132bfdb0c6e7c2ffd42f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1OGMxY2UwMjRjOGIxNGIyM2JhNzg0ZGE4ZjRmNTViMTUxN2U1OWI0NDYxOTk4ZDE2MzNmMjJiNmQzMWMzYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5ZGVlYTQ5YmRlOGM4OTRiOWU0YzM0ODgyOWI3NDgzM2UzZjU5ZWQxMjIxNWNjYTI5YTAzYWI5YzExNzk2ODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjYThkMDY0OTg0ZGY5ZTA3MWFiMWMzOGE5MThlOTQ3NDRhNmFjMDliNGRkMzMwZGMxN2E0NjQxMDg1MTk4MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -174,7 +174,7 @@
       "evidence": [
         {
           "resource": "repo://scripts/run-postgres-contract-tests.sh",
-          "version": "repo-file-v1:sha256:27722e60e1809b28f2f5ca85d844b97203a8f1d767563fe19206ee44d9f166e7"
+          "version": "repo-file-v1:sha256:d13c909fb0a515f53bedddf99d2da24d45da6044111b918de9970a964e8bf32c"
         }
       ]
     },
@@ -278,7 +278,7 @@
         },
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
         }
       ]
     },
@@ -287,11 +287,11 @@
       "statement": "The ci.yml infrastructure job runs CDK tests and a credential-free cdk synth, then runs Checkov over the synthesized templates at the version pinned in PRR_CHECKOV_VERSION, while the terraform job runs fmt, validate, tflint, and Checkov before any remote plan.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L440-L470",
+          "resource": "repo://.github/workflows/ci.yml#L446-L476",
           "version": "repo-lines-v1:sha256:170c12dc8f056f3bbfc1f1618f595fe8cbeca88cdb8aebe06a7302087e2c423f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiMzJiOTg3MjYzZGYyMTYzZTcyNmQ0OGI5MmY2Zjk2NTE0OGNiNmI2ZDI4MzE3OTE1MTRjOTM5ZjgzN2ExNDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwZmZlNzYxZTMzZDY4NDYyYTBiODhjMmE5MzIxNTQ1YTU2ZjRhNzkyZTY0NTEwMzVjZDJlNTVmYzhmNDMzZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4ZDA0M2I5MjZiMzNjMjRiYzAzMmMwYjM2NDBlN2U0ZTQ4MjgyYmNiYTk0MmY0NWIwMDI0MjRlMWQzYWEwNTAifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci.yml#L490-L560",
+          "resource": "repo://.github/workflows/ci.yml#L496-L566",
           "version": "repo-lines-v1:sha256:667a09a93ea2d20115d06f4c05da43b7c70d1fc2ace23d21e094519c25f05fc5:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OTk5MTEwM2Y2YmE4ODhlM2RlNzY1MWM1YTMwNWM3N2U1NTQ3Njc3M2FiYTgzOTU5MWVjYzViZDBmMmFiMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxYWM3NjE3ZmU2YTNkYzZjMDUzY2VjNWVhMTBjYjIwMTI0ZmNhMWUwN2M3YmI5MWRmZTBhMzk2NDQ1NDFjNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkMTcxZDZiZWJjYmMzODZhMjNiNDYxMWI2Y2M0ODMxNTEwZTAzZGM5NDI2Mjk2Mjc2MTEwNTkxMDk0YWQ5MmEifQ"
         }
       ]
@@ -315,10 +315,56 @@
           "version": "repo-file-v1:sha256:f0fed5b5eebc8261cd3a86eb1e1b7710ce2a7e66d91a20c6eb19ece15eaab4d7"
         }
       ]
+    },
+    {
+      "id": "claim_0ac235909cdd4c9391711ae23cc26512",
+      "statement": "The Django test lanes run on SQLite in-memory via config/test_settings.py (default database ENGINE sqlite3 with NAME :memory:), while the production and local runtime uses Postgres 16; database-semantic behavior therefore needs the separate Postgres contract lane (config.postgres_test_settings), not the SQLite suite alone.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+        },
+        {
+          "resource": "repo://config/postgres_test_settings.py",
+          "version": "repo-file-v1:sha256:c6aeb1decdb6cfae3761b0b1b4cb680b08379342546cd15e39ca417b5ce0ddb6"
+        },
+        {
+          "resource": "repo://config/test_settings.py",
+          "version": "repo-file-v1:sha256:192b94bfd35318f5f36d7901113951571f92d40e0350092a11e1b326550d3a77"
+        },
+        {
+          "resource": "repo://scripts/run-postgres-contract-tests.sh",
+          "version": "repo-file-v1:sha256:d13c909fb0a515f53bedddf99d2da24d45da6044111b918de9970a964e8bf32c"
+        }
+      ]
+    },
+    {
+      "id": "claim_0eeef6768ade49bf86b6f4f734fdf0e8",
+      "statement": "The Playwright spec frontend/e2e/reviewer-keyboard-flight.spec.ts is not listed in SMOKE_SPECS, so it runs only in the full acceptance run (no-argument run-casework-acceptance.sh, used by --full and nightly) and not in the merge-gating --smoke run; it writes screenshots to .verification/.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/e2e/reviewer-keyboard-flight.spec.ts",
+          "version": "repo-file-v1:sha256:5271f9f697952765a4371c4b080b2881b8a91bcc07c379a65de2e945c6eda3e1"
+        },
+        {
+          "resource": "repo://scripts/run-casework-acceptance.sh",
+          "version": "repo-file-v1:sha256:9d89742dceb5ec5fbda4c2f88ffe5b9d3daea0bb6e6329bdccc0088218a9f39b"
+        }
+      ]
+    },
+    {
+      "id": "claim_82cd674209734800899c0846c7d38db4",
+      "statement": "The infra/cdk/test/app.test.ts suite synthesizes the real CDK app with deliberately unacknowledged probe constructs (an unlogged bucket and a public-IP subnet) and asserts that synthesis throws, proving the cdk-nag and Control Tower Guard rule packs are registered and gating; it also asserts the six psd: district tag keys on resources and that each suppression names its pack and gives a reason longer than 80 characters.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/test/app.test.ts",
+          "version": "repo-file-v1:sha256:2b44a153b6281ffebfc2655f9bed377c154e9f08a10315d9fda8d078d6b057fc"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:21:12.744Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }

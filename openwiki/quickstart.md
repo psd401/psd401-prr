@@ -1,24 +1,36 @@
 ---
 type: Overview
-title: PSD401 Public Records Request System
-description: Entrypoint and task router for the PSD401 PRR knowledge base. Gives setup, test, and deploy commands, a routing table from common change tasks to the owning pages (request lifecycle, compliance rules, matter kinds, work queue, Vault collection, correspondence, configuration, identity, agent parity, MCP, and operations), and the list of every architecture, domain, integration, and operations page.
-tags: [overview, psd401, public-records, compliance, routing, entrypoint]
+title: Quickstart
+description: Entry point for the PSD401 public-records wiki. Summarizes what the Public Records Request system is, the legal constraints (RCW 42.56, FERPA, compliance rules 1-13) that shape code, the update-safe reading order, local setup and test commands, and a task-routing map into architecture, domain, workflows, integrations, and operations pages.
+tags: [overview, quickstart, psd401, public-records, compliance, routing, entrypoint]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
   - id: openwiki-source-e73f4e4fd07287b2307be245
     resource: repo://apps/api/resources/requests.py
+  - id: openwiki-source-5548c90c5fde3e1724d5e3ea
+    resource: repo://apps/append_only.py
+  - id: openwiki-source-291c91095c57c25514d2dacd
+    resource: repo://apps/audit/models.py
+  - id: openwiki-source-285b068f9a0b0da471e35a9c
+    resource: repo://apps/configuration/signin.py
   - id: openwiki-source-3e39676975e3cadac586b48c
     resource: repo://apps/records/installments.py
   - id: openwiki-source-852c95854b1a353a4176cbe4
     resource: repo://apps/records/models.py
+  - id: openwiki-source-6b8c3ba108225314f8e7be98
+    resource: repo://apps/records/release_package.py
+  - id: openwiki-source-1eb289ef94aee5ab87d552bc
+    resource: repo://apps/records/requester_downloads.py
   - id: openwiki-source-523e968c38ffb7bfe320c53c
     resource: repo://apps/records/services.py
   - id: openwiki-source-e199e2170ae23cac761c9ee6
     resource: repo://config/celery.py
+  - id: openwiki-source-9c5fc04f7e107f028c450dc9
+    resource: repo://config/settings.py
   - id: openwiki-source-4118108a3dc3b6a1f7b979ce
     resource: repo://config/test_settings.py
   - id: openwiki-source-b79fbbd921df689b4bbdc82f
@@ -31,184 +43,259 @@ sources:
     resource: repo://infra/cdk/lib/app.ts
   - id: openwiki-source-048f50fce1853a39ad1f301b
     resource: repo://scripts/verify-fast.sh
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
-# PSD401 Public Records Request System
+# Quickstart
 
-Custom-built Public Records Act request management for Peninsula School District
-No. 401 (WA). Governing law: **RCW 42.56** and **FERPA**. Compliance is the product:
-deadline math, exemption handling, and the audit trail are legal artifacts, enforced
-at the database level and by focused tests. Start with the
-[architecture overview](architecture/overview.md) for the system map and ownership
-boundaries.
+This page is the entry point for the PSD401 Public Records Request (PRR) system. It
+tells you what the system is, which legal rules constrain code changes, how to set up
+and test locally, and where to go next for a given task. It deliberately stays short:
+each detail lives on the page that owns it.
 
-## Current status
+## What the system is
 
-Phase 2 workflows are implemented in the repository. What remains is operational
-(district credentials, approvals, rehearsals, and cutover), tracked in a handoff
-document outside this wiki. [`docs/project-status.md`](../docs/project-status.md) is a
-dated ledger, not a current status page. The current validation gate is
-`bash scripts/verify-fast.sh --full`; see [testing and quality gates](operations/testing.md).
+The PRR system is custom-built request management for Peninsula School District No. 401
+(WA). It tracks public records requests from intake through search, review, estimate,
+release, and closure. Governing law is **RCW 42.56** (the Washington Public Records Act)
+and **FERPA** (student records). Deadline math, exemption handling, and the audit trail
+are legal artifacts. They are enforced in the database and by focused tests, not only
+described in policy text.
 
-## Quick start
+The repository is a Django core (compliance, request state, exemptions, redactions,
+intake, Gmail transport, and the audit trail), a React staff workspace, a public intake
+front door, Celery workers for scheduled and asynchronous work, and Postgres, Redis, and
+object storage behind them. Integrations with Google Workspace and the Avigilon Aware
+camera system sit at the edges. The system map:
 
-These commands are taken from [`AGENTS.md`](../AGENTS.md) and
-[`docs/development.md`](../docs/development.md).
-
-```bash
-docker compose up -d db redis minio          # backing services (add clamav for intake scanning)
-uv sync --locked                             # Python deps from uv.lock
-PYTHON_DOTENV_DISABLED=1 uv run python manage.py test apps --settings=config.test_settings
-uv run ruff check . && uv run python scripts/pyright_baseline.py   # lint and typecheck ratchet
-uv run celery -A config worker -l info       # separate terminal, for async work
-uv run celery -A config beat -l info         # exactly one beat process per database
-bash scripts/verify-fast.sh                  # backend and frontend gates together
+```mermaid
+flowchart LR
+  Staff["Staff React app"] --> Django["Django core and DRF API"]
+  Public["Public intake form"] --> Django
+  Django --> PG[("Postgres 16")]
+  Django --> Redis[("Redis")]
+  Redis --> Worker["Celery worker and beat"]
+  Worker --> PG
+  Django --> Store[("Object storage with ClamAV scan")]
+  Django --> Google["Google Workspace OIDC, Gmail, Vault"]
+  Django --> Aware["Avigilon Aware cameras"]
 ```
 
-- Create local configuration from `.env.example` yourself. Coding agents must never
-  read, write, or commit `.env`.
-- Local development needs no Google or AWS access. Local setup, host overrides, and
-  local sign-in are in [development](../docs/development.md) and
-  [deployment](operations/deployment.md).
-- `verify-fast.sh` runs the backend shards and the frontend by default, `--backend-only`
-  skips the frontend, `--full` adds Postgres and browser suites, and `--patch-coverage`
-  enforces the 80% patch-coverage gate. See [testing and quality gates](operations/testing.md).
+Caption: the main runtime components and their external integrations. The architecture
+pages own the detail.
+
+## Legal constraints that shape code
+
+The full text of the rules is in [`docs/compliance-rules.md`](../docs/compliance-rules.md),
+and [`AGENTS.md`](../AGENTS.md) carries the one-line index. Rule numbers are stable and are
+cited from code, tests, and ADRs, so do not renumber them. The rules exist to keep the
+system's legal effects accountable to a named person: deadlines and exemptions must be
+traceable, requester-facing statements must be approved by a person where the law
+requires one, and personal information must be minimized. Read the rule before changing
+any code path it covers:
+
+- **Rule 1:** Django owns compliance and its own transport edges. No external automation
+  platform sits in a request or correspondence path.
+- **Rule 2:** Status changes go through `apps/records/services.transition()`.
+- **Rules 3 and 4:** Every redaction or withholding cites an exemption citation, and the
+  audit log and status events are append-only.
+- **Rule 5:** Requester personal information is minimized; do not add required intake fields.
+- **Rule 6:** Only two requester-facing messages are automated (the day-5 safety-net
+  acknowledgment and a non-statutory receipt). Estimate revisions and external-response
+  attestations are human-only. System-drafted letters are sent only by a person.
+- **Rule 7:** Camera footage is auto-held, never auto-denied. Exclusion and denial stay
+  human decisions with a stated reason.
+- **Rule 8:** The system registry routes collection. Assignments wait for a person's approval.
+- **Rule 9:** `request.description` is never edited after intake.
+- **Rule 10:** Every staff-UI outcome has a registered atomic REST primitive, and parity
+  never weakens rules 6 or 7.
+- **Rule 11:** Every integration fails closed and uses least privilege.
+- **Rule 12:** Google group authorization stays keyless and read-only.
+- **Rule 13:** A case's matter kind is fixed at intake and decides which law it answers to.
+
+The human-only handoffs exist because an estimate, a denial, or a camera exclusion is a
+legal position with a named owner, and the statutory clocks depend on it. An automated
+path that makes one of those moves would be a compliance defect even if the code worked.
+
+## Update-safe reading order
+
+Read these in order when you start. Later pages assume the earlier ones.
+
+1. This page, for the map and the rules.
+2. [`AGENTS.md`](../AGENTS.md), the rule index, layout notes, and commands.
+3. [`docs/compliance-rules.md`](../docs/compliance-rules.md), the full text of rules 1-13.
+4. [System architecture overview](architecture/overview.md), for ownership boundaries.
+5. [Public records requests](domain/requests.md) and [compliance](domain/compliance.md),
+   for the request model and the guards.
+6. [Request lifecycle end to end](workflows/request-lifecycle.md), for where automation
+   stops and a person acts.
+7. The page for your task, from the routing map below.
+
+Configuration has one split to keep in mind. `config/` holds bootstrap settings only:
+credentials, identity, infrastructure addresses, and the bootstrap switches. District-tunable
+values live in `apps/configuration/` and are read through `runtime.get()`, not
+`settings.PRR_*`, and written through `services.set_value()`. See
+[configuration](architecture/configuration.md).
+
+## Local setup and test commands
+
+These commands come from [`AGENTS.md`](../AGENTS.md) and
+[`docs/development.md`](../docs/development.md). Prerequisites are Docker, `uv` (0.13.1 or
+newer), and Bun.
+
+```bash
+uv sync --locked                              # Python deps from uv.lock
+docker compose up -d db redis minio           # backing services (add clamav for intake scanning)
+PYTHON_DOTENV_DISABLED=1 uv run python manage.py test apps --settings=config.test_settings
+uv run ruff check . && uv run python scripts/pyright_baseline.py   # lint and typecheck ratchet
+uv run celery -A config worker -l info        # separate terminal, for asynchronous work
+uv run celery -A config beat -l info          # exactly one beat process per database
+bash scripts/verify-fast.sh                   # backend and frontend gates together
+```
+
+- Create local configuration from `.env.example` yourself. Coding agents must never read,
+  write, or commit `.env`; secrets live there.
+- Local development needs no Google or AWS access. `DJANGO_DEBUG=true` selects local
+  Django-user sign-in, and production rejects that mode at startup. Host-run overrides,
+  the MinIO bucket, and local mail behavior are in [development](../docs/development.md).
+- Tests run on SQLite in memory through `config.test_settings`; the runtime database is
+  Postgres 16 and deadline math depends on the America/Los_Angeles timezone.
+- `verify-fast.sh` runs the backend shards and the frontend by default. `--backend-only`
+  skips the frontend, `--full` adds the Postgres and browser suites, and
+  `--patch-coverage` enforces the 80% patch-coverage gate on added lines. See
+  [testing and quality gates](operations/testing.md).
+- Pass dotted module labels to `manage.py test` while iterating; run the whole `apps`
+  suite when a change crosses modules or touches a shared symbol such as
+  `services.transition()`, `runtime.get()`, or the capability registry.
 
 ## Deployment
 
-Production is the only deployed environment (`prr.psd401.net`); there is no dev
-environment. After a change merges to `main`, the single CDK command documented in
-[AWS production deployment](operations/aws-deployment.md) is the whole release path:
+Production is the only deployed environment, hosted at `prr.psd401.net`. There is no dev
+environment. After a change merges to `main`, the single CDK command is the whole release
+path:
 
 ```bash
 cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile <production profile>
 ```
 
-Do not add steps between merge and that command, and do not treat local or CI test
-runs as deploy prerequisites. Container and Compose layering are described in
-[deployment](operations/deployment.md).
+Do not add steps between merge and that command, and do not treat local or CI test runs as
+deploy prerequisites. CDK remains the only AWS provisioning path until the Terraform
+cutover described in [ADR 0005](../docs/decisions/0005-terraform-migration.md). Container
+and Compose layering are in [deployment](operations/deployment.md), and the stack is in
+[AWS production deployment](operations/aws-deployment.md).
 
 ## Task routing
 
-Find the change you are making, open the owning page first, then the entry points.
-Each page names its own focused tests. The most-used tests are labelled with their
-module path. Pass dotted module labels to `manage.py test`, not the whole `apps`
-suite, unless the change crosses modules.
+Open the owning page first, then the entry points in code. Each page names its focused
+tests.
 
-| Change area or intent | Read first | Start in code | Focused test |
-|---|---|---|---|
-| Request status, transitions, closure, reopen, merge | [requests](domain/requests.md), [compliance](domain/compliance.md) | `apps/records/services.py` (`transition`), `apps/api/resources/requests.py` | `apps/records/tests/test_services.py`, `apps/api/tests/test_requests.py` |
-| Statutory clock, holidays, tolling | [compliance](domain/compliance.md) | `apps/records/deadlines.py`, `apps/records/tasks.py` | `apps/records/tests/test_deadlines.py` (real WA dates) |
-| Initial-response plan and day-5 safety net | [initial response](domain/initial-response.md) | `apps/api/resources/requests.py`, `apps/records/tasks.py` | `apps/api/tests/test_requests.py` |
-| Matter kinds and FERPA intake rules | [matter kinds](domain/matter-kinds.md) | `apps/records/models.py` (`MatterKind`), `apps/records/intake.py` | `apps/records/tests/test_matter_kinds.py` |
-| Public intake, form tokens, rate limits | [requests](domain/requests.md) | `apps/records/public_views.py`, `apps/records/throttles.py` | `apps/records/tests/test_public_intake.py` |
-| Work queue and Inbox ownership | [work queue](domain/work-queue.md) | `apps/work_queue/services.py`, `apps/api/resources/work_items.py` | `apps/work_queue/tests/test_domain.py` |
-| Case screen, stage rail, notes, time entries | [case workspace](domain/case-workspace.md) | `apps/records/stages.py`, `frontend/src/case/CaseWorkspace.tsx` | `apps/records/tests/test_case_stages.py` |
-| Record review, redaction, handling paths | [record review and handling](domain/record-review-and-handling.md) | `apps/records/review.py`, `apps/records/handling.py` | `apps/records/tests/test_record_review.py` |
-| Record email facts and review tags | [record facts and tags](domain/record-facts-and-tags.md) | `apps/records/email_metadata.py`, `apps/records/record_tags.py` | `apps/records/tests/test_review_throughput.py` |
-| Decision batches (agent proposal, person approves) | [decision batches](domain/decision-batches.md) | `apps/records/decision_batches.py` | `apps/records/tests/test_decision_batches.py` |
-| Trust ladder: sampled batch approval, automatic intake closure | [trust ladder](domain/trust-ladder.md) | `apps/records/review_batches.py`, `apps/records/intake_trust.py` | `apps/records/tests/test_review_batches.py` |
-| Advisory AI proposals and first-pass review | [advisory AI](domain/advisory-ai.md) | `apps/records/advisory_ai.py` | `apps/records/tests/test_advisory_ai.py` |
-| Advisory model scoring | [advisory evaluation](domain/advisory-evaluation.md) | `apps/records/evaluation.py` | `apps/records/tests/test_evaluation.py` |
-| District knowledge pack | [knowledge pack](domain/knowledge-pack.md) | `apps/api/resources/knowledge.py` | `apps/api/tests/test_knowledge_pack.py` |
-| Collection, Vault counts, holds, exports | [collection and Vault](domain/collection-and-vault.md) | `apps/records/vault_counts.py`, `apps/records/vault_collections.py` | `apps/records/tests/test_vault_counts.py` |
-| Footage holds, widening, exclusion, release | [footage](domain/footage.md) | `apps/records/triage.py`, `apps/api/resources/preservations.py` | `apps/api/tests/test_preservations.py` |
-| Estimates and the interpretation letter | [estimates](domain/estimates.md) | `apps/records/estimates.py` | `apps/records/tests/test_estimates.py` |
-| Fees, deposits, unpaid-fee watchdog | [fees and deposits](domain/fees-and-deposits.md) | `apps/records/fees.py` | `apps/records/tests/test_fees.py` |
-| Installments, package build, release, exemption log | [installments and release](domain/installments-and-release.md) | `apps/records/installments.py`, `apps/records/release_package.py` | `apps/records/tests/test_installment_lifecycle.py` |
-| Requester correspondence, Gmail transport, delivery | [correspondence](domain/correspondence.md) | `apps/correspondence/services.py`, `apps/correspondence/gmail_sync.py` | `apps/correspondence/tests/test_services.py`, `apps/correspondence/tests/test_internal_gmail_poller.py` |
-| Versioned requester message templates | [message templates](domain/message-templates.md) | `apps/correspondence/automatic_templates.py`, `templates/correspondence/` | `apps/correspondence/tests/test_automatic_message_templates.py` |
-| Exemption citations | [compliance](domain/compliance.md) | `apps/api/resources/exemptions.py`, `apps/records/models.py` (`ExemptionCitation`) | `apps/api/tests/test_exemptions.py` |
-| Audit log | [compliance](domain/compliance.md) | `apps/audit/models.py`, `apps/api/resources/audit.py` | `apps/api/tests/test_audit.py` |
-| JLARC annual worksheet | [JLARC reporting](domain/jlarc-reporting.md) | `apps/records/jlarc.py` | `apps/records/tests/test_jlarc.py` |
-| NextRequest import and cutover | [NextRequest migration](domain/nextrequest-migration.md) | `apps/records/nextrequest_migration.py` | `apps/records/tests/test_nextrequest_migration.py` |
-| District settings and switches | [configuration](architecture/configuration.md) | `apps/configuration/registry.py`, `runtime.py`, `services.py` | `apps/configuration/tests/test_settings_store.py` |
-| Google sign-in, group roles, role revalidation | [Google identity](architecture/google-identity.md) | `apps/api/oidc.py`, `apps/api/identity.py` | `apps/api/tests/test_staff_identity.py` |
-| Service identities and integration principals | [integration identities](architecture/integration-identities.md) | `apps/records/service_identities.py` | `apps/api/tests/test_integration_identities.py` |
-| Personal access tokens | [personal access tokens](architecture/personal-access-tokens.md) | `apps/api/access_tokens.py`, `apps/api/authentication.py` | `apps/api/tests/test_personal_api_tokens.py` |
-| GUI and agent parity, capability catalog | [agent parity](architecture/agent-parity.md) | `apps/api/capabilities.py`, `apps/api/handoffs.py` | `apps/api/tests/test_agent_capabilities.py` |
-| Staff screens, routes, navigation, API client | [staff frontend](architecture/staff-frontend.md) | `frontend/src/App.tsx`, `frontend/src/nav.ts`, `frontend/src/api/client.ts` | `frontend/src/nav.test.ts` |
-| Hosted and stdio MCP tools | [MCP](integrations/mcp.md) | `integrations/mcp/tools.py`, `integrations/mcp/hosted.py` | `apps/api/tests/test_mcp_client.py`, `apps/api/tests/test_mcp_tool_contract.py` |
-| Staff command-line client | [staff CLI](integrations/cli.md) | `integrations/cli/prr.py` | `apps/api/tests/test_cli_client.py` |
-| Object storage, quarantine, malware scan | [object storage and scanning](architecture/object-storage-and-scanning.md) | `apps/secure_files.py`, `apps/records/storage.py` | `apps/records/tests/test_record_storage.py` |
-| Celery beat schedule, watchdogs, staff alerts | [background jobs](architecture/background-jobs.md) | `config/celery.py`, `apps/records/tasks.py` | `apps/correspondence/tests/test_internal_gmail_poller.py` |
-| Compose files, container startup, TLS front end | [deployment](operations/deployment.md) | `docker-compose.yml`, `docker/entrypoint.sh` | `apps/api/tests/test_deployment_settings.py` |
-| Production CDK stack and release | [AWS production deployment](operations/aws-deployment.md) | `infra/cdk/bin/prr.ts`, `infra/cdk/lib/prr-hosting-stack.ts` | `cd infra/cdk && bun test test/prr-hosting-stack.test.ts` |
-| Backups and restore | [backups](operations/backups.md) | `infra/aws/run-app-backup.sh` | `apps/api/tests/test_backup_system.py` |
-| Operator management commands | [operator commands](operations/operator-commands.md) | `apps/*/management/commands/` | `apps/correspondence/tests/test_operations.py`, `apps/records/tests/test_systems.py` |
-| Test lanes, CI gates, quality rules | [testing and quality gates](operations/testing.md) | `scripts/verify-fast.sh`, `.github/workflows/ci.yml` | `apps/api/tests/test_quality_gates.py` |
+| Change or intent | Read first | Start in code |
+|---|---|---|
+| Request status, transitions, closure, merge | [requests](domain/requests.md), [compliance](domain/compliance.md) | `apps/records/services.py` (`transition`) |
+| Statutory clock, holidays, day-5 safety net | [compliance](domain/compliance.md), [background jobs](architecture/background-jobs.md) | `apps/records/deadlines.py`, `apps/records/tasks.py` |
+| Matter kinds and FERPA intake | [matter kinds](domain/matter-kinds.md) | `apps/records/intake.py`, `apps/records/models.py` |
+| Work queue and Inbox | [work queue](domain/work-queue.md) | `apps/work_queue/services.py` |
+| Case screen and stage rail | [case workspace](domain/case-workspace.md) | `frontend/src/case/CaseWorkspace.tsx` |
+| Record review, redaction, batches | [record review and handling](domain/record-review-and-handling.md) | `apps/records/review.py`, `apps/records/redaction_batches.py` |
+| Decision batches and trust ladder | [decision batches](domain/decision-batches.md), [trust ladder](domain/trust-ladder.md) | `apps/records/decision_batches.py`, `apps/records/review_batches.py` |
+| Advisory AI and its evaluation | [advisory AI](domain/advisory-ai.md), [advisory evaluation](domain/advisory-evaluation.md) | `apps/records/advisory_ai.py`, `apps/records/evaluation.py` |
+| Collection, Vault counts, systems registry | [collection and Vault](domain/collection-and-vault.md) | `apps/records/vault_counts.py`, `apps/records/vault_collections.py` |
+| Footage holds, widening, exclusion, release | [footage](domain/footage.md) | `apps/records/triage.py` |
+| Estimates and fees | [estimates](domain/estimates.md), [fees and deposits](domain/fees-and-deposits.md) | `apps/records/estimates.py`, `apps/records/fees.py` |
+| Installments and release packages | [installments and release](domain/installments-and-release.md) | `apps/records/installments.py`, `apps/records/release_package.py` |
+| Requester correspondence and Gmail transport | [correspondence](domain/correspondence.md), [message templates](domain/message-templates.md) | `apps/correspondence/services.py`, `apps/correspondence/gmail_sync.py` |
+| Configuration and district switches | [configuration](architecture/configuration.md) | `apps/configuration/registry.py`, `apps/configuration/runtime.py` |
+| Staff sign-in and group roles | [Google identity](architecture/google-identity.md) | `apps/api/oidc.py`, `apps/api/identity.py` |
+| Service identities and personal tokens | [integration identities](architecture/integration-identities.md), [personal access tokens](architecture/personal-access-tokens.md) | `apps/records/service_identities.py`, `apps/api/access_tokens.py` |
+| GUI and agent parity | [agent parity](architecture/agent-parity.md) | `apps/api/capabilities.py`, `apps/api/handoffs.py` |
+| Staff screens and API client | [staff frontend](architecture/staff-frontend.md) | `frontend/src/App.tsx`, `frontend/src/nav.ts` |
+| Uploads, quarantine, malware scan | [object storage and scanning](architecture/object-storage-and-scanning.md) | `apps/records/storage.py` |
+| Celery schedule and watchdogs | [background jobs](architecture/background-jobs.md) | `config/celery.py` |
+| MCP tools | [MCP](integrations/mcp.md) | `integrations/mcp/tools.py`, `integrations/mcp/hosted.py` |
+| Staff command-line client | [CLI](integrations/cli.md) | `integrations/cli/` |
+| Compose, container startup | [deployment](operations/deployment.md) | `docker-compose.yml`, `docker/entrypoint.sh` |
+| Production CDK stack and release | [AWS production deployment](operations/aws-deployment.md) | `infra/cdk/bin/prr.ts`, `infra/cdk/lib/prr-hosting-stack.ts` |
+| Backups and restore | [backups](operations/backups.md) | `infra/aws/run-app-backup.sh` |
+| Operator management commands | [operator commands](operations/operator-commands.md) | `apps/*/management/commands/` |
+| Test lanes and quality gates | [testing and quality gates](operations/testing.md) | `scripts/verify-fast.sh`, `.github/workflows/ci.yml` |
+| Adding a new staff outcome | [adding a staff outcome](workflows/adding-a-staff-capability.md) | `apps/api/capabilities.py` |
 
-Broad checks are conditional. The full Django suite is needed when a change crosses
-modules or touches a shared symbol such as `services.transition()`, `runtime.get()`, or
-the capability registry. The lane choices are in [testing and quality gates](operations/testing.md).
+## Map of the wiki
 
-## Verification gaps
-
-Unresolved items are recorded on their owning pages, not here. Check the owner before
-relying on them:
-
-- FERPA disclosure gate for `ferpa_parent` matters: [matter kinds](domain/matter-kinds.md).
-- Meaning of the Gmail activation overlay on the AWS host: [deployment](operations/deployment.md).
-- Restore-drill gate before migration-bearing releases: [backups](operations/backups.md).
-
-## Page index
-
-Every page in the architecture, domain, integrations, and operations sections.
+Routes by section. Start with the architecture overview, then go to the section that owns
+your change.
 
 **Architecture**
 
-- [Architecture overview](architecture/overview.md): system map, owned-system boundaries.
-- [Staff frontend](architecture/staff-frontend.md): React and Vite workspace, routes, role guards.
-- [Configuration](architecture/configuration.md): bootstrap config versus district-tunable settings.
-- [GUI and agent parity](architecture/agent-parity.md): capability catalog and human-only handoffs.
-- [Google identity](architecture/google-identity.md): staff OIDC sign-in and keyless group lookup.
-- [Integration identities](architecture/integration-identities.md): service principals and least privilege.
-- [Personal access tokens](architecture/personal-access-tokens.md): attributed staff API tokens.
-- [Object storage and scanning](architecture/object-storage-and-scanning.md): scan-gated files and verified reads.
-- [Background jobs](architecture/background-jobs.md): beat schedule, watchdogs, recovery loops, staff alerts.
+- [System architecture overview](architecture/overview.md): the Django core, staff app,
+  intake, workers, storage, and integrations, and their boundaries.
+- [Staff web application](architecture/staff-frontend.md): React routes, pages, and API calls.
+- [Staff UI and agent capability parity](architecture/agent-parity.md): why each outcome
+  needs a registered REST primitive.
+- [Background jobs and scheduling](architecture/background-jobs.md): Celery queues, beat
+  schedule, leases, and heartbeats.
+- [Configuration and runtime settings](architecture/configuration.md): bootstrap settings
+  versus district-tunable values.
+- [Google Workspace identity](architecture/google-identity.md): staff OIDC and keyless group lookup.
+- [Integration identities](architecture/integration-identities.md): least-privilege service identities.
+- [Personal and service API tokens](architecture/personal-access-tokens.md): attributed tokens.
+- [Object storage, uploads, and scanning](architecture/object-storage-and-scanning.md):
+  scan-gated files and downloads.
 
 **Domain**
 
-- [Requests](domain/requests.md): request model, lifecycle, single transition gate.
-- [Compliance](domain/compliance.md): the thirteen rules and how code and tests enforce them.
-- [Matter kinds](domain/matter-kinds.md): which law a case answers to.
-- [Initial response](domain/initial-response.md): RCW 42.56.520 initial-response plan.
-- [Case workspace](domain/case-workspace.md): per-request screen and stage rail.
-- [Work queue](domain/work-queue.md): ownership projection and Inbox.
-- [Record review and handling](domain/record-review-and-handling.md): review, redaction, media.
-- [Record facts and tags](domain/record-facts-and-tags.md): email facts and review tags.
-- [Trust ladder](domain/trust-ladder.md): sampled batch approval and intake closure.
-- [Decision batches](domain/decision-batches.md): agent proposals and human approval.
-- [Advisory AI](domain/advisory-ai.md): proposal-only AI assistance.
-- [Advisory evaluation](domain/advisory-evaluation.md): candidate model scoring.
-- [Knowledge pack](domain/knowledge-pack.md): district role accounts and search notes.
-- [Collection and Vault](domain/collection-and-vault.md): record-system routing and Google Vault.
-- [Footage](domain/footage.md): camera preservation, auto-hold, never auto-deny.
-- [Estimates](domain/estimates.md): fee and time estimates and the estimate letter.
-- [Fees and deposits](domain/fees-and-deposits.md): fee schedules and deposit gates.
-- [Installments and release](domain/installments-and-release.md): packaging, release, exemption log.
-- [Correspondence](domain/correspondence.md): requester mail, Gmail transport, drafts.
-- [Message templates](domain/message-templates.md): governed requester wording.
-- [JLARC reporting](domain/jlarc-reporting.md): annual metrics worksheet.
-- [NextRequest migration](domain/nextrequest-migration.md): legacy import and cutover.
+- [Public records requests](domain/requests.md): the request aggregate, status model, and merge rules.
+- [Compliance rules and legal guards](domain/compliance.md): the rule set and where the guards live.
+- [Matter kinds](domain/matter-kinds.md): why a case's kind decides its law.
+- [Case workspace](domain/case-workspace.md) and [work queue](domain/work-queue.md): the
+  per-request screen and the ownership projection.
+- [Record review and handling](domain/record-review-and-handling.md),
+  [record facts and tags](domain/record-facts-and-tags.md), and
+  [decision batches](domain/decision-batches.md): review, redaction, and human approval.
+- [Trust ladder](domain/trust-ladder.md), [advisory AI](domain/advisory-ai.md),
+  [advisory evaluation](domain/advisory-evaluation.md), and
+  [knowledge pack](domain/knowledge-pack.md): bounded automation and its context.
+- [Collection and Vault counts](domain/collection-and-vault.md) and
+  [footage](domain/footage.md): collection routing and camera preservation.
+- [Estimates](domain/estimates.md), [fees and deposits](domain/fees-and-deposits.md),
+  and [installments and release](domain/installments-and-release.md): time, money, and release.
+- [Requester correspondence](domain/correspondence.md) and
+  [message templates](domain/message-templates.md): requester mail and governed wording.
+
+**Workflows**
+
+- [Request lifecycle end to end](workflows/request-lifecycle.md): intake to closure, with
+  the human stops.
+- [Adding a staff outcome safely](workflows/adding-a-staff-capability.md): the change path
+  for new staff-UI outcomes.
 
 **Integrations**
 
-- [MCP](integrations/mcp.md): stdio read client and hosted attributed tools.
-- [Staff CLI](integrations/cli.md): token-authenticated command-line client.
+- [MCP integration](integrations/mcp.md): the read-only stdio server and the hosted tools.
+- [Command-line client](integrations/cli.md): the token-authenticated `prr` client.
 
 **Operations**
 
-- [AWS production deployment](operations/aws-deployment.md): the single CDK release path.
-- [Deployment and Compose overlays](operations/deployment.md): images, Compose layering, runtime config.
-- [Operator commands](operations/operator-commands.md): management commands and their guards.
-- [Backups](operations/backups.md): recovery layers and restore verifier.
-- [Testing and quality gates](operations/testing.md): test lanes, CI gates, quarantine, mutation testing.
+- [AWS production deployment](operations/aws-deployment.md): the CDK-managed stack and its release path.
+- [Container deployment and Compose](operations/deployment.md): images, overlays, and the Caddy front.
+- [Backups and restore](operations/backups.md): recovery layers and restore checks.
+- [Operator management commands](operations/operator-commands.md): seeding, provisioning, and recovery commands.
+- [Testing and quality gates](operations/testing.md): test lanes, CI gates, and quarantine.
 
-## Related sources
+## Current status and verification gaps
 
-- [`AGENTS.md`](../AGENTS.md): the rule index and repository map; `CLAUDE.md` imports it.
-- [`docs/development.md`](../docs/development.md): local setup and quality gates.
-- [`docs/compliance-rules.md`](../docs/compliance-rules.md): full text of the compliance rules.
-- [`docs/architecture.md`](../docs/architecture.md): original architecture spec, partly superseded by this wiki.
+Phase 2 application workflows are implemented in the repository. The repository being
+complete does not make the system production-ready: district credentials, counsel and
+records-officer approvals, representative-data rehearsals, backup and restore validation,
+and cutover remain governed operational handoffs documented in
+<!-- openwiki: broken internal link [../docs/phase-2-production-handoffs.md] file "../docs/phase-2-production-handoffs.md" does not exist. Fix the href or restore the target, then delete this comment. -->
+[`docs/phase-2-production-handoffs.md`](../docs/phase-2-production-handoffs.md).
+[`docs/project-status.md`](../docs/project-status.md) is a dated ledger, not a current
+status page.
+
+Open gap to check before relying on the FERPA path: the identity verification record for a
+`ferpa_parent` matter is written and exposed through the request API, but the installment,
+release package, and requester download code does not read it yet. Treat the
+`ferpa_parent` disclosure gate as not enforced there. See
+[matter kinds](domain/matter-kinds.md) and
+[installments and release](domain/installments-and-release.md).

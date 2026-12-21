@@ -5,7 +5,7 @@ description: How a PRR case's responsive records are grouped into requester inst
 tags: [domain, public-records, release, installments, requester-delivery, staff-ui]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-7186cedf8dd9a024723fe541
     resource: repo://apps/api/capabilities.py
@@ -17,6 +17,8 @@ sources:
     resource: repo://apps/records/exemption_logs.py
   - id: openwiki-source-3e39676975e3cadac586b48c
     resource: repo://apps/records/installments.py
+  - id: openwiki-source-852c95854b1a353a4176cbe4
+    resource: repo://apps/records/models.py
   - id: openwiki-source-9b93360d133b764caeadad6b
     resource: repo://apps/records/production.py
   - id: openwiki-source-6b8c3ba108225314f8e7be98
@@ -31,7 +33,7 @@ sources:
     resource: repo://frontend/src/pages/Installments.test.tsx
   - id: openwiki-source-baa78f487919eaae389b7149
     resource: repo://frontend/src/pages/Installments.tsx
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # Installments and Release
@@ -73,10 +75,11 @@ installment never returns to Released.
   while no package has been prepared and the installment is unreleased. Revoking an
   installment frees its records so they can be packaged into a replacement.
 - **What may be selected.** Only release-ready items qualify. An item must be reviewed by a
-  named reviewer, must have its second review when a heightened-review citation requires
-  one, and any active redaction must have a rendered redacted artifact. The SQL filter in
+  named reviewer and be in a responsive or withheld state, and any active redaction must
+  have a rendered redacted artifact. No second review is required: the second-review
+  requirement was retired on 2026-12-15 and nothing gates on it any longer. The SQL filter in
   `release_ready_record_items` mirrors the packaging rules in `production.py`. Those rules
-  are the authority. Record bytes reach that set only through the scanned path: a file is
+  are the authority. Only scanned, reviewed items are releasable: record bytes reach that set only through the scanned path, where a file is
   written to quarantine, ClamAV gives a verdict on the exact bytes, and only a clean file is
   copied to an immutable `records/` key before its row exists (`apps/records/scanned_records.py`;
   see [object storage and scanning](../architecture/object-storage-and-scanning.md)).
@@ -257,6 +260,10 @@ A token that is malformed, unknown, unreleased, or unpaid is treated as missing 
 same response. A revoked or expired installment gets an explicit unavailable page. Before the
 package is streamed, the bytes are read back and checked against the stored size and SHA-256.
 A failed check is audited as `installment.download_blocked` and nothing is served.
+Delivery is also bounded. Each link has a small number of concurrent download slots, and a request over that limit
+gets HTTP 429 with a retry hint and no audit entry. A download is refused with HTTP 503 when the scratch disk lacks
+room for the verified copy or when the stored object cannot be read; those refusals are audited as
+`installment.download_blocked`.
 
 When an access code is set, the package view reads it from a POST only. A plain GET gets the
 form with HTTP 403 and records no rejection. A wrong code is audited as
@@ -324,9 +331,9 @@ contract is in [agent parity](../architecture/agent-parity.md).
   undo the release.
 - Every release, revocation, access-code change, and download attempt on a resolved installment
   is audited. An unknown token and a plain GET on a code-protected page are not.
-- Nothing here reads the FERPA identity verification row. See the open item in the
-<!-- openwiki: broken internal link [../quickstart.md#open-verification-items] heading anchor "open-verification-items" does not exist in "../quickstart.md". Fix the href or restore the target, then delete this comment. -->
-  [quickstart](../quickstart.md#open-verification-items).
+- Nothing here reads the FERPA identity verification row. See the open item under
+<!-- openwiki: broken internal link [../quickstart.md#verification-gaps] heading anchor "verification-gaps" does not exist in "../quickstart.md". Fix the href or restore the target, then delete this comment. -->
+  [verification gaps](../quickstart.md#verification-gaps) in the quickstart.
 
 ## Change guidance
 
