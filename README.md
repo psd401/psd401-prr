@@ -247,11 +247,12 @@ cloud, production identity groups, or production secrets.
 ## Production deployment
 
 Production is `prr.psd401.net`. Merging to `main` deploys it: the `Deploy`
-workflow plans and applies `infra/terraform/prod` when it changed, then sends
-the host the merged commit's source archive, and the host's release script
-builds the application image, creates an application backup, applies Django
-migrations, replaces the application containers, and automatically restores
-the previous image if replacement fails. A reviewer approves the `prod`
+workflow (`.github/workflows/deploy.yml`) plans and applies
+`infra/terraform/prod` when it changed, then sends the host the merged
+commit's source archive, and the host's release script builds the
+application image, creates an application backup, applies Django migrations,
+replaces the application containers, and automatically restores the previous
+image if replacement fails. A reviewer approves the `prod`
 environment for each step. The host's private `.env` and `.env.app` files
 remain in place; the archive holds tracked files only.
 

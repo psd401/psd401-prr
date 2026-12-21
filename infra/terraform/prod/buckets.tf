@@ -160,8 +160,10 @@ resource "aws_s3_bucket_lifecycle_configuration" "releases" {
 # records and their access logs, matching the one-year PRA suit window
 # (RCW 42.56.550(6)), and 35 days for backups, past their 30-day object
 # lock. Only versions that were overwritten or deleted expire; every current
-# object stays until the app removes it. S3 never expires a version under
-# object lock retention or a legal hold.
+# object stays until the app removes it. Only the backups bucket has object
+# lock, so only its versions can carry a retention period or legal hold that
+# S3 honors; records and access logs have neither, and a noncurrent version
+# there expires on schedule whatever case it belongs to.
 resource "aws_s3_bucket_lifecycle_configuration" "kept" {
   # Named bucket by bucket, as aws_s3_bucket_logging.logged is: Checkov's
   # plan scan links a bucket's other settings through these references.

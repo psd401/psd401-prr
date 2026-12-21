@@ -50,7 +50,7 @@ they do now (ADR 0002, `docs/aws-deploy.md`).
 | SSM association `psd401-prr-prod-application` (the deploy script) | replaced by the Run Command document `psd401-prr-prod-release` and `deploy/release.sh` | The deploy workflow uploads `git archive` of the merged commit to a new `psd401-prr-releases-prod` bucket and sends the document, which checks the archive's SHA-256, unpacks it and runs that commit's `deploy/release.sh`: CDK's script, unchanged but for where the release comes from. The association is Retain, so a person deletes it after the stack. Needs `ssm` support in the module. |
 | Bedrock grants on system inference profiles | application inference profiles tagged `psd:repo = psd401-prr` | The module's instance boundary allows Bedrock only through the app's own application inference profiles; the advisory model list moves to their ARNs. |
 | `CDKMetadata`, outputs, CDK bootstrap asset | dropped | Not imported (standard 08). |
-| Stack `psd401-prr-terraform-state` (bucket `psd401-prr-terraform-state-338414773271`) | `infra/terraform/google-identity` state moves to `psd-tfstate-psd401-us-west-2`; the bucket is retired after | Separate, later step. |
+| Stack `psd401-prr-terraform-state` (bucket `psd401-prr-terraform-state-<account-id>`) | `infra/terraform/google-identity` state moves to `psd-tfstate-psd401-us-west-2`; the bucket is retired after | Separate, later step. |
 
 ## Recovery point
 
