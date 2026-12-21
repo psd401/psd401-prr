@@ -64,6 +64,13 @@ updates:
       # kombu 5.6.2 (celery's redis transport) requires redis<6.5.
       - dependency-name: "redis"
         versions: [">=6.5"]
+      # mutmut 3 dropped `--runner` and drives only pytest; this suite runs
+      # under the Django test runner, and mutation-testing.yml and
+      # scripts/mutation_score.py depend on the 2.x CLI. pyproject.toml pins
+      # mutmut<3 for that reason (see the comment there). The CIO chose on
+      # 2026-12-21 to keep the pin and close #190 rather than migrate.
+      - dependency-name: "mutmut"
+        versions: [">=3"]
 
   - package-ecosystem: "npm"
     directory: "/frontend"
