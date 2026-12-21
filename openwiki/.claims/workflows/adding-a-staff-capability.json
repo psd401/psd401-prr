@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:13cf2070df95d303af1afc1a85b41dfea8034451cf4812501e95dc3d0489e669",
+  "claims": [
+    {
+      "id": "claim_2e443d97d6d24825986c65ff137b6462",
+      "statement": "A new staff-UI outcome must have its atomic REST primitive registered as a row in the capability catalog in the same change; the parity test compares every quoted /api/staff/ operation in non-test frontend/src source files against the registered (method, path) rows and fails on drift in either direction.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+        },
+        {
+          "resource": "repo://apps/api/capabilities.py",
+          "version": "repo-file-v1:sha256:ad9c7426e1f56772f4498a013126aac6bd7cd1610080480f11250c8db2737a0d"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L164-L170",
+          "version": "repo-lines-v1:sha256:805701bf63c8a98c4b04fc2080caed77ee065aa4d5d6e62c24a62d9b7894cd30:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTU5Zjk2NGZjYTU1MThlMDIwODBhNGZjNzQ4MTE2ZTEzNWY4M2E5OTE3ZjdlYTA5YWRjYmE4YWI2Zjk5MzkzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGRmYmFmZmQ2YWE0MmY4ZTE1MTgxNDNjMjk5ZDY5NmZkZDdlMzk3MDdlNDViMTUyZDY3ZGEyNmQ2M2NlZDc5MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmMyMzhjMzc3NWU5NGM0MzEzZWI3NGM1YzhhZGIzNWRlN2NiZGNmNzhkNGEwNTMzZjFjN2QzZTE0NzllZjYxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWNhZmUwOTY1NWNmYTJiMTFiNDY3MGQyNmVlOTJhNTgxNWRkZDllYzFjYmZmMWU2MmY5Mjk5MzU0YWRhMjdhYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_478b494a80c045d6ba0e6d35e6750761",
+      "statement": "The frontend operation scanner reads each /api/staff/ literal on its own line and takes the HTTP method from a method option on that line or the following five lines, defaulting to GET, so a mutation written further away is recorded as a GET and fails parity.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py",
+          "version": "repo-file-v1:sha256:8808c526478596ed7031b5f719f74fd806cfd06114ce889d01893eb34751e3b6"
+        }
+      ]
+    },
+    {
+      "id": "claim_eee03b568f30400fbcce1295c78d962b",
+      "statement": "Every advertised ui_routes value must match a path declared in frontend/src/App.tsx, and case routes must name one of the seven stages, messages, or activity; both are enforced by tests.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py",
+          "version": "repo-file-v1:sha256:8808c526478596ed7031b5f719f74fd806cfd06114ce889d01893eb34751e3b6"
+        },
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:ad710e95345481a73de56e073aca6624b6f6ea608d7fa26f9be54d22219ce0c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_a29b10ffd8b14ba48695dcc7c597353d",
+      "statement": "Every constraint name used by a capability row must be defined in AGENT_CONSTRAINT_DEFINITIONS, and the catalog served to consumers includes those definitions.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/capabilities.py",
+          "version": "repo-file-v1:sha256:ad9c7426e1f56772f4498a013126aac6bd7cd1610080480f11250c8db2737a0d"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py",
+          "version": "repo-file-v1:sha256:8808c526478596ed7031b5f719f74fd806cfd06114ce889d01893eb34751e3b6"
+        }
+      ]
+    },
+    {
+      "id": "claim_9608f6223e1a4d72b1b89757c145c4b7",
+      "statement": "A row with no UI route is allowed only for authentication paths, anonymous public intake, or capabilities named in AGENT_ONLY_CAPABILITIES; each AGENT_ONLY_CAPABILITIES entry must still be registered with no UI route and names a screen that was removed rather than one never built.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py",
+          "version": "repo-file-v1:sha256:8808c526478596ed7031b5f719f74fd806cfd06114ce889d01893eb34751e3b6"
+        }
+      ]
+    },
+    {
+      "id": "claim_c31cdeda576c439b8dba3adefc15f80c",
+      "statement": "The execution policy of a capability row is one of anonymous, direct, human_confirmation, or human_only; direct is the default, and the catalog reports agent_transport as rest on every row, with mcp_tool as discovery metadata rather than a parity promise.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/capabilities.py",
+          "version": "repo-file-v1:sha256:ad9c7426e1f56772f4498a013126aac6bd7cd1610080480f11250c8db2737a0d"
+        }
+      ]
+    },
+    {
+      "id": "claim_112968d728e5425fba8af47f08e34193",
+      "statement": "The statutory human-only boundary is pinned by tests: no requests.revise_estimate or preservations.release row exists, and correspondence.approve, clarifications.resolve, and inbound_correspondence.match are human_only.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py",
+          "version": "repo-file-v1:sha256:8808c526478596ed7031b5f719f74fd806cfd06114ce889d01893eb34751e3b6"
+        }
+      ]
+    },
+    {
+      "id": "claim_345122a177514d85b26d10d9558d4d23",
+      "statement": "human_only_handoff returns an HTTP 403 with code human_approval_required and a handoff object for any TokenAuthentication caller and returns None for staff sessions, so a human-only action runs only for an accountable person in the staff application.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/handoffs.py",
+          "version": "repo-file-v1:sha256:d761947697e7120b242c6dd27d7c6fc81bfcca6e01a027abd3e450430be0ce6c"
+        },
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
+        }
+      ]
+    },
+    {
+      "id": "claim_e3a4ded12ac14625b69add1040f8ad03",
+      "statement": "Human-only view actions such as requests.close_non_request call human_only_handoff before any state change, and tests for token callers assert the 403 handoff and that the stored record is unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_human_only_handoffs.py",
+          "version": "repo-file-v1:sha256:213aa3925c1987e3e66f37304ec19a250e7495ef192114f9e357f1fc9496efb4"
+        }
+      ]
+    },
+    {
+      "id": "claim_56e96534ebc84e1eabbd1f4448eab756",
+      "statement": "The frontend api() helper sends the X-CSRFToken header on every non-GET request and normalizes non-success responses into an ApiError, so new screens should call the server through that helper.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/api/client.ts",
+          "version": "repo-file-v1:sha256:40747cdd378db5e0c4929539c88e1bf996b72d6e16b93656e72b0c79eedf5967"
+        }
+      ]
+    },
+    {
+      "id": "claim_81faf95af5e94dae9fa9c6023335b8cf",
+      "statement": "Staff screens are mounted in App.tsx inside guard(...), and routeIsAuthorized in nav.ts denies any route missing from the role table; the frontend guard only hides screens while the server-side permission check remains the real control.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:ad710e95345481a73de56e073aca6624b6f6ea608d7fa26f9be54d22219ce0c6"
+        },
+        {
+          "resource": "repo://frontend/src/nav.ts#L212-L220",
+          "version": "repo-lines-v1:sha256:ef4e6b2cbeca5cc43653e1e6cf95e60a90122abd812bb02aaecc0e3d674301f9:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQ2OWNkOGIwYmRhZWY2MDYzNWRkNmYxOGQzZTgwY2Q2ZDYwYWIxNjA5M2QxYzlmZDQwMzc1NmJkMTE0ZGQ0MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM3ZDkzYTc4MWQyNTg0ZDUzYWVlYzM0YzJiNWFhMmRmMDg2ZmU3NTIxMDUwMGQ3YWQ1NjcwYjc5YjJiMzg0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGJkZTY0OGFjNGE5MzI2MjU3Nzk0NDdkOThkMzVlZjYyMWUwY2Y1Y2ExZTg1ZTkzOWNhZGYxNjgzMmNiOWI1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjBjYWYwNTQwYmJjM2Y0ZTEzZDdmZjljMGFjNzc3ODIzMDg3ZTdlZWVlMWRjYWRlNTlkMGVjMzVlMDRmYTQ4NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a4af9fa7f75240a4948c5a45a8c4cc1e",
+      "statement": "The required verification for a staff-outcome change is a failing test first, then the minimal code; the focused parity suite runs with uv run python manage.py test apps.api.tests.test_agent_capabilities --settings=config.test_settings and the full backend suite with apps as the label.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+        },
+        {
+          "resource": "repo://docs/development.md",
+          "version": "repo-file-v1:sha256:42554a9281236c71849ef45fa88981da5b5156f059e7446ac5116f9b3c3c85c2"
+        }
+      ]
+    },
+    {
+      "id": "claim_407cd938e7794fff957d359b166eb87c",
+      "statement": "The Playwright smoke acceptance lane runs six flows on SQLite with deterministic fixture seeding through config/e2e_settings.py, so it does not by itself verify PostgreSQL behavior; the Postgres contract lane is a separate step in verify-fast --full.",
+      "evidence": [
+        {
+          "resource": "repo://config/e2e_settings.py",
+          "version": "repo-file-v1:sha256:18aea9567b6b10dff088b036178072be59eac2063c71cc91c370c4544b3b0758"
+        },
+        {
+          "resource": "repo://scripts/run-casework-acceptance.sh",
+          "version": "repo-file-v1:sha256:9d89742dceb5ec5fbda4c2f88ffe5b9d3daea0bb6e6329bdccc0088218a9f39b"
+        },
+        {
+          "resource": "repo://scripts/verify-fast.sh",
+          "version": "repo-file-v1:sha256:02ee4545779ed3d94ba9af373422e92447473d2f01f67d24be35850483d4b637"
+        }
+      ]
+    },
+    {
+      "id": "claim_5a632696ad824cf58a076def044ac4af",
+      "statement": "AGENTS.md requires clicking a staff-UI change through in a browser against production-like data (Postgres and real roles) before calling it done, and passing tests alone are not evidence that a screen works.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+        }
+      ]
+    },
+    {
+      "id": "claim_6403ba105132459e9fc02a9f99c71fe7",
+      "statement": "The patch-coverage gate requires 80% of lines added against origin/main by default, measured across backend and frontend reports, and no project-wide coverage floor exists; a change confined to code no report instruments is skipped rather than counted.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+        },
+        {
+          "resource": "repo://docs/development.md",
+          "version": "repo-file-v1:sha256:42554a9281236c71849ef45fa88981da5b5156f059e7446ac5116f9b3c3c85c2"
+        },
+        {
+          "resource": "repo://scripts/verify-fast.sh",
+          "version": "repo-file-v1:sha256:02ee4545779ed3d94ba9af373422e92447473d2f01f67d24be35850483d4b637"
+        }
+      ]
+    },
+    {
+      "id": "claim_fd9dc5afdd374493a8a1bc4501140801",
+      "statement": "A flaky test is quarantined rather than skipped: Playwright titles carry @quarantine, Django tests carry the quarantine tag, gating lanes exclude both, and the FLAKY.md register requires an owner, issue, expiry no more than four weeks out, and two same-commit CI run links, enforced by test_flaky_register.",
+      "evidence": [
+        {
+          "resource": "repo://FLAKY.md",
+          "version": "repo-file-v1:sha256:96e02eecc0478f5832b3b6623acd8c8672d106e08d7728449ec9d32b00500837"
+        },
+        {
+          "resource": "repo://docs/development.md",
+          "version": "repo-file-v1:sha256:42554a9281236c71849ef45fa88981da5b5156f059e7446ac5116f9b3c3c85c2"
+        }
+      ]
+    },
+    {
+      "id": "claim_e5918e14998b4fe8af6d170157f4446c",
+      "statement": "Local identity mode gives any staff user without explicit prr-role groups the development roles from PRR_LOCAL_IMPLICIT_STAFF_ROLES, so a role-sensitive browser check must sign in as an account whose roles come from a real mapping or grant to exercise the denial path.",
+      "evidence": [
+        {
+          "resource": "repo://docs/development.md",
+          "version": "repo-file-v1:sha256:42554a9281236c71849ef45fa88981da5b5156f059e7446ac5116f9b3c3c85c2"
+        }
+      ]
+    },
+    {
+      "id": "claim_f46f450b0dc04269a27ab5c020167fce",
+      "statement": "The pull request template requires confirmation that a failing test was written first, that each new staff GUI outcome is registered in apps/api/capabilities.py, and that each capability's execution policy and human handoff were reviewed.",
+      "evidence": [
+        {
+          "resource": "repo://.github/pull_request_template.md",
+          "version": "repo-file-v1:sha256:8a9f1de8ba7ac4cb89594784f36246bb0fe156ef44ba96fd61f85c7bd2931864"
+        }
+      ]
+    },
+    {
+      "id": "claim_f2054839e35a48dfbc5c84dcfd247383",
+      "statement": "Request status changes go through apps/records/services.transition() and never a direct write to PublicRecordsRequest.status, so a new outcome that changes status must route through the service.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-21T08:16:58.523Z"
+  }
+}

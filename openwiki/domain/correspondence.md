@@ -5,7 +5,7 @@ description: Requester correspondence for PSD401 PRR - immutable outbound and in
 tags: [domain, correspondence, legal-records, transport, mime, held-messages]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-179ff31663751d20e9b0a917
     resource: repo://apps/correspondence/denial_basis.py
@@ -37,7 +37,7 @@ sources:
     resource: repo://config/settings.py
   - id: openwiki-source-6cccc7f79693d07e3f3f67b7
     resource: repo://docs/gmail-transport.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # Requester Correspondence
@@ -72,6 +72,34 @@ Source: [`apps/correspondence/`](../../apps/correspondence/),
 
 `PublicRecordsRequest` remains the legal case record. `StatusEvent` and
 `AuditLog` remain the append-only legal histories.
+
+## Ownership boundary
+
+Three records own three different things, and they change at different moments:
+
+- **Message.** The `Correspondence` row owns what the requester is told. Its approved
+  content, recipient snapshot, and Message-ID are frozen at approval. Its recipient-visible
+  status (`draft`, `approved`, `queued`, `sent`, `failed`, `cancelled`) describes the letter,
+  not the transport.
+- **Delivery job.** The `CorrespondenceDelivery` row and its `CorrespondenceDeliveryAttempt`
+  rows own transport state: lease, send, reconciliation, and retry. A retry reuses the same
+  delivery row. A job never edits the message content.
+- **Request status.** The `PublicRecordsRequest` row, its `StatusEvent` history, and its
+  estimate own the legal case state. Only a confirmed delivery result can change them.
+
+The transition rule sits in `apps/correspondence/services.py`. `report_delivery_result()`
+records a categorized result. A `sent` or `reconciled` outcome goes to
+`_record_successful_result()`, which marks the message and job `sent` and then calls
+`apply_successful_delivery_effects()` in its own savepoint. That function is the only
+production caller. It applies the kind-specific effect: the acknowledgment records
+acknowledgment, the clarification request and clarification-form scope letter move the
+request to `clarification`, and an estimate revision updates the estimated completion date.
+A failed or unknown result changes no request status. If the effect is refused, the delivery
+evidence still commits and the refusal is surfaced to a Records Officer as an unapplied effect.
+
+**Confirmed delivery is the only trigger for request-status changes from correspondence.**
+Approval, queueing, cancellation, and a claimed or in-flight send do not change request
+status.
 
 ## Lifecycles
 
@@ -521,10 +549,11 @@ and reconciliation run in [`apps/correspondence/gmail_sync.py`](../../apps/corre
   failure becomes a `CommandError` that carries the remediation text.
 - **Triage alerts**: Inbound items that wait too long for triage produce one daily
   `[INBOX TRIAGE]` alert (`apps/work_queue/triage_alerts.py`).
-- **Mail channel guard**: Gmail is the only application mail path. In production
-  `EMAIL_BACKEND` is `config.mail_backends.ProductionDenyEmailBackend`, which raises
-  on any generic Django send instead of discarding it. Development uses Django's
-  console backend. The rule is pinned by `test_production_has_no_parallel_django_smtp_transport`
+- **Mail channel guard**: Gmail is the only application mail path. `EMAIL_BACKEND` is
+  `config.mail_backends.ProductionDenyEmailBackend` in every deployment mode except
+  `development` (`PRR_DEPLOYMENT_MODE` accepts only `development` or `production`), so in
+  production it raises on any generic Django send instead of discarding it. Development uses
+  Django's console backend. The rule is pinned by `test_production_has_no_parallel_django_smtp_transport`
   and `test_application_code_cannot_bypass_gmail_with_django_mail` in
   `apps/api/tests/test_security_boundaries.py`.
 - **Authoritative fields**: Gmail `message.id`, `threadId`, and `internalDate`

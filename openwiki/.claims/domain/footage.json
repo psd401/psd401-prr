@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:520b1b01173e5bc24a16d36f737c0b8bea20fecaa8c775532f1afa1a2a8ed00e",
+  "pageVersion": "sha256:94affd1b36d81c47696a411f1ab234706d451d37b4fc60413ac46f09e8afbc78",
   "claims": [
     {
       "id": "claim_8b279a8161f94fe686fe972fd16f3878",
@@ -16,7 +16,7 @@
         },
         {
           "resource": "repo://apps/records/triage.py",
-          "version": "repo-file-v1:sha256:35619bb24689bffa9f8888afb1d40704be9c7fa20650d5e2dda49d7c7640e593"
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
         }
       ]
     },
@@ -36,7 +36,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/triage.py",
-          "version": "repo-file-v1:sha256:35619bb24689bffa9f8888afb1d40704be9c7fa20650d5e2dda49d7c7640e593"
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
         }
       ]
     },
@@ -46,11 +46,11 @@
       "evidence": [
         {
           "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
         },
         {
           "resource": "repo://apps/records/triage.py",
-          "version": "repo-file-v1:sha256:35619bb24689bffa9f8888afb1d40704be9c7fa20650d5e2dda49d7c7640e593"
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
         }
       ]
     },
@@ -60,7 +60,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/triage.py",
-          "version": "repo-file-v1:sha256:35619bb24689bffa9f8888afb1d40704be9c7fa20650d5e2dda49d7c7640e593"
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
         }
       ]
     },
@@ -74,7 +74,7 @@
         },
         {
           "resource": "repo://apps/records/triage.py",
-          "version": "repo-file-v1:sha256:35619bb24689bffa9f8888afb1d40704be9c7fa20650d5e2dda49d7c7640e593"
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
         }
       ]
     },
@@ -94,7 +94,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/triage.py",
-          "version": "repo-file-v1:sha256:35619bb24689bffa9f8888afb1d40704be9c7fa20650d5e2dda49d7c7640e593"
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
         }
       ]
     },
@@ -104,11 +104,11 @@
       "evidence": [
         {
           "resource": "repo://apps/records/notifications.py",
-          "version": "repo-file-v1:sha256:ed2f5928cd10a4d0798948ea38a09710a054952620e82219051c2142a0f8d349"
+          "version": "repo-file-v1:sha256:4c9a4cb1e222ab4947ace3deaa845e608f927e9cf14f8aba038746426d5a5356"
         },
         {
           "resource": "repo://apps/records/triage.py",
-          "version": "repo-file-v1:sha256:35619bb24689bffa9f8888afb1d40704be9c7fa20650d5e2dda49d7c7640e593"
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
         }
       ]
     },
@@ -117,12 +117,12 @@
       "statement": "Each camera is held by one Aware bookmark with no expiry, starting at the later of the requested window start and that camera's oldest retained footage (pruned_to); retention is decided per camera, not by the flat CAMERA_RETENTION_DAYS setting.",
       "evidence": [
         {
-          "resource": "repo://apps/integrations/avigilon/client.py#L861-L888",
+          "resource": "repo://apps/integrations/avigilon/client.py#L876-L903",
           "version": "repo-lines-v1:sha256:6ffbeafb6147baa5d4fca3108bf2b25af4d3db056c45ba47fbb7e31a153e1a5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkYmNhOTVjYTE1YzlmYjZjMzBjM2FmY2M2ZTQ1MTJjN2EzOGE4ODc1NzNmN2M0NjBlNzI3Yjc1ODUzNzQ4ZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxMjMwYTE4MzVmZGQ4NGJhOWUzZGZiNzJiZmVmZjgxYjNkNDllMmVmY2IyYTljZTdlNWMwMGY4Mjc4YWFjYjgifQ"
         },
         {
-          "resource": "repo://apps/records/tasks.py#L1168-L1265",
-          "version": "repo-lines-v1:sha256:919f9088aa60d28e8d6e737f74d516ceee2dd4dd660ef317d5fed900583cfdae:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3MmYyODUxMGNlZGE3ZmMwYjA2ZTAxNzg0NGIzZjUyYWEwNDVmMzI3MzQ0M2E2Yjg5OWE1OTZjNTA3NjRiMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1MTA1MzNjZTI0NjdkNTA5M2M2ODNhYmJkOThkNmU4YmM0MDQ3YjczNjY5ODIxZDU0NTcwMGU5OGYyMzdjYWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlNDkzMWEzOTQ0MWNhOTYzODQ0ZGViYmNkNTk4NDNhZWMwMDVlMzc1ZTBhYzE3N2Q0MWQzM2Q2MDc1MDVmODIifQ"
+          "resource": "repo://apps/records/tasks.py#L1212-L1361",
+          "version": "repo-lines-v1:sha256:a65ae6c2dfb9db5b3960bdbc199f1a6cfcdc222b5d4611e11f3adaffacc4dfd4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjNzJmMjg1MTBjZWRhN2ZjMGIwNmUwMTc4NDRiM2Y1MmFhMDQ1ZjMyNzM0NDNhNmI4OTlhNTk2YzUwNzY0YjI5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNTEwNTMzY2UyNDY3ZDUwOTNjNjgzYWJiZDk4ZDZlOGJjNDA0N2I3MzY2OTgyMWQ1NDU3MDBlOThmMjM3Y2FjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2ZTQ5MzFhMzk0NDFjYTk2Mzg0NGRlYmJjZDU5ODQzYWVjMDA1ZTM3NWUwYWMxNzdkNDFkMzNkNjA3NTA1ZjgyIn0"
         }
       ]
     },
@@ -131,12 +131,12 @@
       "statement": "A camera whose oldest retained footage is at or after the window end is recorded NOT_RETAINED with no bookmark created, and its case gets an adequate-search review that tells staff to check other users' bookmarks.",
       "evidence": [
         {
-          "resource": "repo://apps/records/tasks.py#L1168-L1265",
-          "version": "repo-lines-v1:sha256:919f9088aa60d28e8d6e737f74d516ceee2dd4dd660ef317d5fed900583cfdae:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3MmYyODUxMGNlZGE3ZmMwYjA2ZTAxNzg0NGIzZjUyYWEwNDVmMzI3MzQ0M2E2Yjg5OWE1OTZjNTA3NjRiMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1MTA1MzNjZTI0NjdkNTA5M2M2ODNhYmJkOThkNmU4YmM0MDQ3YjczNjY5ODIxZDU0NTcwMGU5OGYyMzdjYWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlNDkzMWEzOTQ0MWNhOTYzODQ0ZGViYmNkNTk4NDNhZWMwMDVlMzc1ZTBhYzE3N2Q0MWQzM2Q2MDc1MDVmODIifQ"
+          "resource": "repo://apps/records/tasks.py#L1212-L1361",
+          "version": "repo-lines-v1:sha256:a65ae6c2dfb9db5b3960bdbc199f1a6cfcdc222b5d4611e11f3adaffacc4dfd4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjNzJmMjg1MTBjZWRhN2ZjMGIwNmUwMTc4NDRiM2Y1MmFhMDQ1ZjMyNzM0NDNhNmI4OTlhNTk2YzUwNzY0YjI5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNTEwNTMzY2UyNDY3ZDUwOTNjNjgzYWJiZDk4ZDZlOGJjNDA0N2I3MzY2OTgyMWQ1NDU3MDBlOThmMjM3Y2FjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2ZTQ5MzFhMzk0NDFjYTk2Mzg0NGRlYmJjZDU5ODQzYWVjMDA1ZTM3NWUwYWMxNzdkNDFkMzNkNjA3NTA1ZjgyIn0"
         },
         {
           "resource": "repo://apps/records/triage.py",
-          "version": "repo-file-v1:sha256:35619bb24689bffa9f8888afb1d40704be9c7fa20650d5e2dda49d7c7640e593"
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
         }
       ]
     },
@@ -145,12 +145,12 @@
       "statement": "Each camera is claimed by a conditional update before any Aware call, and hold runs process cameras serially, so two runs never bookmark the same camera and a camera that already has a bookmark id is never bookmarked again.",
       "evidence": [
         {
-          "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+          "resource": "repo://apps/records/models.py#L2820-L2850",
+          "version": "repo-lines-v1:sha256:cdb2ac6f1550d38f73cfa9f987be4d19978228affe1dfd722f3add1b88ddfce3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0NTRlMDg4NWFhMTdmYmRjNjc2N2E5ZDEwNTViM2ZlYWFkODQ5ZDI0ZjA5YzM0MTQ1MGU4ZGE2MDMwNzE2NWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODUzNjU2NjcwZDAzNGVlODY2NGE5ZjVkZmI2ZDYxZGQyNzJlNWRiMmU3ZDIwM2Y5YjE1Y2NlNzNhODVmZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4N2QxYmFkMTU3OWM1ZjlmOTRmOTIwYWVhOWY3YjQxZjFjOGJhM2M3N2E3NWZmOTczOWRhYjIwZWNjNWM1NDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjYjFlZWM2NmU1OGJkNzkxZDI4NmZmYzI0OWUyNDBmZmNjYjQxYTAxM2Y1MDI2YmVmODI1NTMzZmMyNDc2MDcifQ"
         },
         {
-          "resource": "repo://apps/records/tasks.py#L1474-L1703",
-          "version": "repo-lines-v1:sha256:d5df4d497a5cd571212c079961da9d7f43c1d49e2bfebc56157d9688991c6979:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZjcxNTI4Yzg0MDE0MThlNDhmMjUzMWI3NzY5NWVmNmE2ZjNkMGQ3ZjIzYzNiOWZmMWQzNTg1NTE3ZTNjNWZjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjBkODYzMzQ4NzhmZjM2YzRiNThiZDJkYjI0OWE5MzY4NDNkZDkzNmEzMzFkZjQ4M2VlMjE5Y2FjMTE3YTZlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkZTc1NzVjM2I3Nzc2Y2YyZjljMmJmYmNhNDRmMjE0ODEzYTc4MjdlYWE5YzM4NDU0YzcwM2I2ODlhNzQ0Mzg2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NTNiYmMwNWM3YjBhNGVlYTM1MjdiOTBlYjVjM2U4ZjdjYzNhNWQ0M2FjMjQ0OWFiNGI2ZmRlODQwNmY1MGYwIn0"
+          "resource": "repo://apps/records/tasks.py#L1570-L1816",
+          "version": "repo-lines-v1:sha256:95832cfb14217ca63c9236d28df381058abf2e128d1fb71f88f42d83c9036f94:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZjcxNTI4Yzg0MDE0MThlNDhmMjUzMWI3NzY5NWVmNmE2ZjNkMGQ3ZjIzYzNiOWZmMWQzNTg1NTE3ZTNjNWZjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjBkODYzMzQ4NzhmZjM2YzRiNThiZDJkYjI0OWE5MzY4NDNkZDkzNmEzMzFkZjQ4M2VlMjE5Y2FjMTE3YTZlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkZTc1NzVjM2I3Nzc2Y2YyZjljMmJmYmNhNDRmMjE0ODEzYTc4MjdlYWE5YzM4NDU0YzcwM2I2ODlhNzQ0Mzg2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NTNiYmMwNWM3YjBhNGVlYTM1MjdiOTBlYjVjM2U4ZjdjYzNhNWQ0M2FjMjQ0OWFiNGI2ZmRlODQwNmY1MGYwIn0"
         }
       ]
     },
@@ -160,71 +160,75 @@
       "evidence": [
         {
           "resource": "repo://apps/integrations/avigilon/client.py#L835-L860",
-          "version": "repo-lines-v1:sha256:c950793aca46298445180c3083eda4a35d6ec50192f2762084436838e22c231b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZDk4ODQwMTBmZDBjODNjMzE3YTNjNDU0ODE4YWVhYzBiZGVhZDc3NmZlMjA0YmQ4YmNlOTJkOTc3YzZjM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiMGNhZjM1ZmQxZTU3N2FiZTViMzMwODY3OTIzZjY3ZjNjOGE5ZDFmNjc2ODUxMjNlYzM0ZWU3MTAwMzU1YzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3ODJmOWQzZDdlODllOWY0ZWNmODhkNDMwY2NiMTE4YTkzZDdiY2E3MzdiZTMwZmMzOWYyZWNlODA2MjE5ZmUifQ"
+          "version": "repo-lines-v1:sha256:a09f689e1c1181fee5f96406534a875ce8a2ba3547721eeaddfa4b9a2ec7d79b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZjZmZTNkNzc4MjAzNjdjMWM2OThjN2E2NTA1ZDA0YjI1YjUzOGVmYjljOGEwY2NiNDZlNmU5YzA1YjUyYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiMmJmODRkNjUwYzk1ODk5MTI5ZTU5YjAxYzg1NGNkZDUyYTIyOWQ0ZGFkM2Q3ZGYyZTVmNmNiNDUwOWExOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5MDFiYzg1MDA2NDFmMDFjMjBkY2FiYzA0Y2NkYTdmMmM4OGNlNTljNjI3NjA3OGNmYWIxMmRiNTU0ODJiYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwYTY2MTI4MjU5OGIxNjJkYjU5MWE3YzAyYzk0MGM3ZTY2NDI3Yjg1NDI1ZjkyNmVmMmQ5ZDI4MmI5YjM3ZjkifQ"
         },
         {
-          "resource": "repo://apps/records/tasks.py#L1168-L1265",
-          "version": "repo-lines-v1:sha256:919f9088aa60d28e8d6e737f74d516ceee2dd4dd660ef317d5fed900583cfdae:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3MmYyODUxMGNlZGE3ZmMwYjA2ZTAxNzg0NGIzZjUyYWEwNDVmMzI3MzQ0M2E2Yjg5OWE1OTZjNTA3NjRiMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1MTA1MzNjZTI0NjdkNTA5M2M2ODNhYmJkOThkNmU4YmM0MDQ3YjczNjY5ODIxZDU0NTcwMGU5OGYyMzdjYWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlNDkzMWEzOTQ0MWNhOTYzODQ0ZGViYmNkNTk4NDNhZWMwMDVlMzc1ZTBhYzE3N2Q0MWQzM2Q2MDc1MDVmODIifQ"
+          "resource": "repo://apps/records/tasks.py#L1178-L1211",
+          "version": "repo-lines-v1:sha256:bf745c7750c541335574db8cc3e38679226d7569ab8847f9a1cd851b6545ee2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzMjI4OGE3ZjdhZWQ0NmQ0YzUwNWFkOTQ2M2ZlYjU4NGU2ZTQxMmM1MDEzNTM3MjkwYjc1ZDAwZjZiYzhkN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhNjMwOTQzZjc0ZjkxODUyMDIzNmViN2M0ODc3ODdjNzVjZGMyOWE4MzY4NjczNjdlZjZhMmIxNDEwYmQ1OTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0YmUwOTQ0MTljYTRmN2NmNjEyYzYyOTIzMTAxZjhhNWViN2Q5NWM2ODFhZDE0NzYxYzVlMDI0MjZjNTUxZmEifQ"
         },
         {
-          "resource": "repo://apps/records/tasks.py#L916-L917",
-          "version": "repo-lines-v1:sha256:f5ddb4f5f9279b1dbd4d8858374daefe8e64c6cbc58cd54763675890a24e0f52:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJiYmVmNDliMDVjNmQzMTExMWM5NTM4MmE4ZGVlM2M3MWJlMzU1ZjJmOTZlYjFlODIyN2EyN2FhODNjZGUyNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTA3YzUwMzg4Y2VhYjBkMjExYTMyODNiNzg5OGU1N2IxOWU5M2U0YzUxNDM2NGJjMzNhNjMxYjAxYjMzOWZlZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjNkZjJhY2YwNmU4YzNmMDNjNzEzNWM2ZThhYzVhOWNhNTQzMmFiZTA2YTc0YWNhMGZkZDlhNTNhMDA4Zjk4NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjhjYmZiYzM2M2NhMTNmMzkyOGExN2RjMDg3MTg0NDE3NzU4OTgxY2FjZjNjMjc1ZDEzZTVmMDRjM2M3NzQ4ZCJ9"
+          "resource": "repo://apps/records/tasks.py#L933-L935",
+          "version": "repo-lines-v1:sha256:1c941c61b7c3e7d183bf0242cc027c46b1c7468cabedd0ccfdad58112829e8be:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJiYmVmNDliMDVjNmQzMTExMWM5NTM4MmE4ZGVlM2M3MWJlMzU1ZjJmOTZlYjFlODIyN2EyN2FhODNjZGUyNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTM3NmVlOWI1NzdiNjgyNjQ1NGRiMmJhNzIwMzFiYTU4NTJhM2NlYjUxODdlZmVkOTU3YmVkODU1NWMxZDkwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjNkZjJhY2YwNmU4YzNmMDNjNzEzNWM2ZThhYzVhOWNhNTQzMmFiZTA2YTc0YWNhMGZkZDlhNTNhMDA4Zjk4NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODM3ZDhiMzdlNzc1ZTlhMzQ2ZTk4MDQ5NWRlOGQ0NjBlMTFlNDY1MjJlOTY3MWIyYzI4NjgxOGYzZjc0MjI2MyJ9"
         }
       ]
     },
     {
       "id": "claim_a88052b130fe4b6c905c01c6b8c31d8a",
-      "statement": "Preservation states HELD and PARTIAL are roll-ups: HELD only when every in-scope camera is held with no missing group or empty named site, PARTIAL when something is bookmarked but anything is short, failed, or unscoped.",
+      "statement": "Preservation HELD is a roll-up that requires every non-excluded camera other than NO_VIDEO to be HELD, with no missing or empty named site. PARTIAL is set when at least one camera is bookmarked (HELD or GAP) but the hold is not complete, counting gaps, failures, pending or not-retained cameras, and missing or empty named sites.",
       "evidence": [
         {
-          "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+          "resource": "repo://apps/records/models.py#L2754-L2790",
+          "version": "repo-lines-v1:sha256:65cb6792e5de454aed491698a2aed91e3e5ac403d9de02f26674e01c4167f78b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMGM2NTJjN2UzNzJlNDU3ODZlZGY5YjlkNjVkMTJiNzQwOWRjMjc0OGI4NGYzMmQyOGJjYzg3YjQyYTE2MGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjMGYyNGJmZTY5OTk0OGI4NmU5NjI3NjJlNjFiYTdkYWE3Zjg2MzYyMzA3M2EwYWExNzk0MmYxNzNjYzc4NDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0OTE1MGYxNDI2OTQ3MWQ2OGM2ZjYxNzYzOGJkOTJlY2IzZWQ3ZjVmODc0YzY2MGE0YjA5NTY3NTZmNzk0YjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1NjllZTI3NGU2ZWRkYTEwNzdmMDVjNTQ5ODQ1ZTNiOTA2YjNkYjk4YzAwN2IwOTlmNDAwNzI1NGE5ZjMzOTkifQ"
         },
         {
-          "resource": "repo://apps/records/tasks.py#L1474-L1703",
-          "version": "repo-lines-v1:sha256:d5df4d497a5cd571212c079961da9d7f43c1d49e2bfebc56157d9688991c6979:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZjcxNTI4Yzg0MDE0MThlNDhmMjUzMWI3NzY5NWVmNmE2ZjNkMGQ3ZjIzYzNiOWZmMWQzNTg1NTE3ZTNjNWZjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjBkODYzMzQ4NzhmZjM2YzRiNThiZDJkYjI0OWE5MzY4NDNkZDkzNmEzMzFkZjQ4M2VlMjE5Y2FjMTE3YTZlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkZTc1NzVjM2I3Nzc2Y2YyZjljMmJmYmNhNDRmMjE0ODEzYTc4MjdlYWE5YzM4NDU0YzcwM2I2ODlhNzQ0Mzg2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NTNiYmMwNWM3YjBhNGVlYTM1MjdiOTBlYjVjM2U4ZjdjYzNhNWQ0M2FjMjQ0OWFiNGI2ZmRlODQwNmY1MGYwIn0"
+          "resource": "repo://apps/records/tasks.py#L1570-L1816",
+          "version": "repo-lines-v1:sha256:95832cfb14217ca63c9236d28df381058abf2e128d1fb71f88f42d83c9036f94:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZjcxNTI4Yzg0MDE0MThlNDhmMjUzMWI3NzY5NWVmNmE2ZjNkMGQ3ZjIzYzNiOWZmMWQzNTg1NTE3ZTNjNWZjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjBkODYzMzQ4NzhmZjM2YzRiNThiZDJkYjI0OWE5MzY4NDNkZDkzNmEzMzFkZjQ4M2VlMjE5Y2FjMTE3YTZlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkZTc1NzVjM2I3Nzc2Y2YyZjljMmJmYmNhNDRmMjE0ODEzYTc4MjdlYWE5YzM4NDU0YzcwM2I2ODlhNzQ0Mzg2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NTNiYmMwNWM3YjBhNGVlYTM1MjdiOTBlYjVjM2U4ZjdjYzNhNWQ0M2FjMjQ0OWFiNGI2ZmRlODQwNmY1MGYwIn0"
         }
       ]
     },
     {
       "id": "claim_8d2c9eced2aa460889ea3dca7d5e19bc",
-      "statement": "EXPIRED is an adequate-search review state, not a denial: it is set only after Aware reports no camera in scope retains the window and no camera failed, and it sends no requester response.",
+      "statement": "EXPIRED is an adequate-search review state, not a denial: it is set only when no camera is bookmarked, no camera failed, and no named site lacks a device group, so each in-scope camera reports no retained footage for the window or no video. It sends no requester response.",
       "evidence": [
         {
-          "resource": "repo://apps/records/tasks.py#L1474-L1703",
-          "version": "repo-lines-v1:sha256:d5df4d497a5cd571212c079961da9d7f43c1d49e2bfebc56157d9688991c6979:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZjcxNTI4Yzg0MDE0MThlNDhmMjUzMWI3NzY5NWVmNmE2ZjNkMGQ3ZjIzYzNiOWZmMWQzNTg1NTE3ZTNjNWZjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjBkODYzMzQ4NzhmZjM2YzRiNThiZDJkYjI0OWE5MzY4NDNkZDkzNmEzMzFkZjQ4M2VlMjE5Y2FjMTE3YTZlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkZTc1NzVjM2I3Nzc2Y2YyZjljMmJmYmNhNDRmMjE0ODEzYTc4MjdlYWE5YzM4NDU0YzcwM2I2ODlhNzQ0Mzg2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NTNiYmMwNWM3YjBhNGVlYTM1MjdiOTBlYjVjM2U4ZjdjYzNhNWQ0M2FjMjQ0OWFiNGI2ZmRlODQwNmY1MGYwIn0"
+          "resource": "repo://apps/records/tasks.py#L1570-L1816",
+          "version": "repo-lines-v1:sha256:95832cfb14217ca63c9236d28df381058abf2e128d1fb71f88f42d83c9036f94:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZjcxNTI4Yzg0MDE0MThlNDhmMjUzMWI3NzY5NWVmNmE2ZjNkMGQ3ZjIzYzNiOWZmMWQzNTg1NTE3ZTNjNWZjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjBkODYzMzQ4NzhmZjM2YzRiNThiZDJkYjI0OWE5MzY4NDNkZDkzNmEzMzFkZjQ4M2VlMjE5Y2FjMTE3YTZlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkZTc1NzVjM2I3Nzc2Y2YyZjljMmJmYmNhNDRmMjE0ODEzYTc4MjdlYWE5YzM4NDU0YzcwM2I2ODlhNzQ0Mzg2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NTNiYmMwNWM3YjBhNGVlYTM1MjdiOTBlYjVjM2U4ZjdjYzNhNWQ0M2FjMjQ0OWFiNGI2ZmRlODQwNmY1MGYwIn0"
         },
         {
-          "resource": "repo://apps/records/triage.py",
-          "version": "repo-file-v1:sha256:35619bb24689bffa9f8888afb1d40704be9c7fa20650d5e2dda49d7c7640e593"
+          "resource": "repo://apps/records/triage.py#L262-L281",
+          "version": "repo-lines-v1:sha256:0d1fe8479a4cdbf11606cdf13530e7104e3ee2b17355c8af7c108da4395581a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5ZDg5YmVlYzA1M2JlMWNkNWJkNmMwODdkMjRhYjM2MjhmODA3YTFmMjIxY2FjYTFjZjMzY2MwZjc0YmUxMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxZmYxNDhiODllODE0NTQ1YTQwZmU4ODVkODAwNjJlNDNhNWJjNmQ3YzNiOGIxNmU0M2MyNzhlM2Y1ZDY5MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwZGEyNTkzNjk2Y2M3NDQxYjMxZDI5ZTg4YjMyZDI4ZGFiNzIzYTNjNDA5OTY0ZTFmNjUwZGEyNTM2Nzk0OTcifQ"
         }
       ]
     },
     {
       "id": "claim_4d04652d85f54225b2e11b88af89a76f",
-      "statement": "An Aware failure that prevents holding (camera list error, zero cameras, every bookmark failed, or no device group for a named site) degrades the preservation to MANUAL and sends an URGENT manual-hold notice to facilities; it never leaves the state silent and never sets EXPIRED.",
+      "statement": "An Aware failure that prevents holding (camera list error, zero cameras, or no camera bookmarked while some camera failed) degrades the preservation to MANUAL and sends an URGENT manual-hold notice to facilities. A named site with no device group does so only when nothing else is in scope. It never leaves the state silent and never sets EXPIRED on a failed read.",
       "evidence": [
         {
-          "resource": "repo://apps/records/tasks.py#L1053-L1081",
-          "version": "repo-lines-v1:sha256:7832bb21e68ef5ad9b9ac67be65b7f51b4595faa05a35e4fdac9b614d26657c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1OTY0Y2M2NGU0YzkxZTA5MzBhYTBjZjMxM2JhMjEyMDYzYjBhNWMxMmExYjVkYzRmYjdiOTAzZmUwMGQ5MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxMjEwZWVmM2JmZmY1MmRiMDQ4OWMzZWE3ZWFlMDc0MTBlM2U5Y2QzYzMzMmRiNzM3MDMxZTQzZTQ3N2E1N2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2MDRiNDRhYTYzOGQ5MzhjYmJiNDBhNmYwNmM4ZDc5Y2Q0NGI2Y2FlNzVjNWI3Y2FiYzc4MzQzNDgwMzEwOWQifQ"
+          "resource": "repo://apps/records/tasks.py#L1070-L1114",
+          "version": "repo-lines-v1:sha256:b18dea2a53b72fb50bb1b8800fe130af3109495e4a593e7e04913930e3768aab:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1OTY0Y2M2NGU0YzkxZTA5MzBhYTBjZjMxM2JhMjEyMDYzYjBhNWMxMmExYjVkYzRmYjdiOTAzZmUwMGQ5MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxMjEwZWVmM2JmZmY1MmRiMDQ4OWMzZWE3ZWFlMDc0MTBlM2U5Y2QzYzMzMmRiNzM3MDMxZTQzZTQ3N2E1N2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyMzhiZTQ3NDA0N2ZhMmU3YjYwNWIxYmQxMjlhMmU3MTliZjFhZGNmMDAzYmVjZjQ2NTU5NGQ1NzlkZWY4OTAifQ"
         },
         {
-          "resource": "repo://apps/records/tasks.py#L1474-L1703",
-          "version": "repo-lines-v1:sha256:d5df4d497a5cd571212c079961da9d7f43c1d49e2bfebc56157d9688991c6979:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZjcxNTI4Yzg0MDE0MThlNDhmMjUzMWI3NzY5NWVmNmE2ZjNkMGQ3ZjIzYzNiOWZmMWQzNTg1NTE3ZTNjNWZjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjBkODYzMzQ4NzhmZjM2YzRiNThiZDJkYjI0OWE5MzY4NDNkZDkzNmEzMzFkZjQ4M2VlMjE5Y2FjMTE3YTZlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkZTc1NzVjM2I3Nzc2Y2YyZjljMmJmYmNhNDRmMjE0ODEzYTc4MjdlYWE5YzM4NDU0YzcwM2I2ODlhNzQ0Mzg2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NTNiYmMwNWM3YjBhNGVlYTM1MjdiOTBlYjVjM2U4ZjdjYzNhNWQ0M2FjMjQ0OWFiNGI2ZmRlODQwNmY1MGYwIn0"
+          "resource": "repo://apps/records/tasks.py#L1570-L1816",
+          "version": "repo-lines-v1:sha256:95832cfb14217ca63c9236d28df381058abf2e128d1fb71f88f42d83c9036f94:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZjcxNTI4Yzg0MDE0MThlNDhmMjUzMWI3NzY5NWVmNmE2ZjNkMGQ3ZjIzYzNiOWZmMWQzNTg1NTE3ZTNjNWZjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjBkODYzMzQ4NzhmZjM2YzRiNThiZDJkYjI0OWE5MzY4NDNkZDkzNmEzMzFkZjQ4M2VlMjE5Y2FjMTE3YTZlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkZTc1NzVjM2I3Nzc2Y2YyZjljMmJmYmNhNDRmMjE0ODEzYTc4MjdlYWE5YzM4NDU0YzcwM2I2ODlhNzQ0Mzg2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NTNiYmMwNWM3YjBhNGVlYTM1MjdiOTBlYjVjM2U4ZjdjYzNhNWQ0M2FjMjQ0OWFiNGI2ZmRlODQwNmY1MGYwIn0"
         }
       ]
     },
     {
       "id": "claim_2140c87e5a8b416883ba58bfe2e80202",
-      "statement": "Named sites with no Aware cameras produce the NO_CAMERAS state with an adequate-search review and an URGENT notice; the state is never reported as held.",
+      "statement": "Named sites with no Aware cameras and nothing else in scope produce the NO_CAMERAS state, with an adequate-search review and an URGENT notice; that state is never reported as held. When other cameras are in scope, the empty site gets the same review and notice, but the preservation cannot be HELD.",
       "evidence": [
         {
-          "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+          "resource": "repo://apps/records/models.py#L2754-L2790",
+          "version": "repo-lines-v1:sha256:65cb6792e5de454aed491698a2aed91e3e5ac403d9de02f26674e01c4167f78b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMGM2NTJjN2UzNzJlNDU3ODZlZGY5YjlkNjVkMTJiNzQwOWRjMjc0OGI4NGYzMmQyOGJjYzg3YjQyYTE2MGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjMGYyNGJmZTY5OTk0OGI4NmU5NjI3NjJlNjFiYTdkYWE3Zjg2MzYyMzA3M2EwYWExNzk0MmYxNzNjYzc4NDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0OTE1MGYxNDI2OTQ3MWQ2OGM2ZjYxNzYzOGJkOTJlY2IzZWQ3ZjVmODc0YzY2MGE0YjA5NTY3NTZmNzk0YjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1NjllZTI3NGU2ZWRkYTEwNzdmMDVjNTQ5ODQ1ZTNiOTA2YjNkYjk4YzAwN2IwOTlmNDAwNzI1NGE5ZjMzOTkifQ"
         },
         {
-          "resource": "repo://apps/records/tasks.py#L1110-L1129",
+          "resource": "repo://apps/records/tasks.py#L1154-L1173",
           "version": "repo-lines-v1:sha256:9d577afcac7c5d5d3ca9d9cc618025b29d88d842b27857ef60e4f2643c42d731:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwZWFhMmZiMGQ4MzAyZGFiNGVmYjk3MWZiN2U4MzgxYzFlNDZkYzAzNjAyMGYzMDNiMmJhZGEzNGNlNGRiNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4N2M2NTg3N2FiYWVlOGM5NGFlMzQ0NTk5NDA0Y2RiMmE2MzAwZDZlNDdlNmZjZWJhYzFkOWJiMzllNjNjMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0NjdiNGNiZWNkMWFjOTAyMmM3YjZlZjViNGMzYTA4NmI5MWMyY2IyYTg3YzNhNmY2MzJhNTRjMWU3YmQ4ZDQifQ"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py#L1570-L1816",
+          "version": "repo-lines-v1:sha256:95832cfb14217ca63c9236d28df381058abf2e128d1fb71f88f42d83c9036f94:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZjcxNTI4Yzg0MDE0MThlNDhmMjUzMWI3NzY5NWVmNmE2ZjNkMGQ3ZjIzYzNiOWZmMWQzNTg1NTE3ZTNjNWZjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjBkODYzMzQ4NzhmZjM2YzRiNThiZDJkYjI0OWE5MzY4NDNkZDkzNmEzMzFkZjQ4M2VlMjE5Y2FjMTE3YTZlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkZTc1NzVjM2I3Nzc2Y2YyZjljMmJmYmNhNDRmMjE0ODEzYTc4MjdlYWE5YzM4NDU0YzcwM2I2ODlhNzQ0Mzg2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NTNiYmMwNWM3YjBhNGVlYTM1MjdiOTBlYjVjM2U4ZjdjYzNhNWQ0M2FjMjQ0OWFiNGI2ZmRlODQwNmY1MGYwIn0"
         }
       ]
     },
@@ -233,15 +237,15 @@
       "statement": "A hold stuck in PENDING with a heartbeat older than 15 minutes is moved to MANUAL by the footage-hold stall sweeper, which runs every 5 minutes; a hold run that raises also moves itself off PENDING in a finally block.",
       "evidence": [
         {
-          "resource": "repo://apps/records/tasks.py#L1324-L1350",
+          "resource": "repo://apps/records/tasks.py#L1420-L1446",
           "version": "repo-lines-v1:sha256:8684e11aa53f50b0cbc1e56c1ea892794348bebe3a3eaeed494d62d32107362d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhMDZjOGIzMjE5NzdmZDgxNjY2NDE5YmViZDMyNWQ4MjlhOTA0MzlhNmRlM2IwMGEyMDQ3YTNjMjE4NDU2ZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNzJjMDc5Yjc2YzRlYTc5MzY5NmM0MzM3ZGFiNDFhODMzMWE2NzkzN2Y5YWY2NmVlYTExYjkxZmYxNmY4OTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlZmE4MDM3NGEyODQ0YTIxN2U2NjQzNDkyOGUwMzE0MzExODJkNTgyMWM0ZmYyZmEwMzYzYzhlNDJlOWQ4MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyOTUwM2Y3ODYxMzc0NjI4YzA5YjQ2M2M0NGRiOTcyNzQzNjZhYWIwNzUxZjY1ZjkyMDZmMzZkMDkyZWEzMDAifQ"
         },
         {
-          "resource": "repo://apps/records/tasks.py#L1351-L1393",
+          "resource": "repo://apps/records/tasks.py#L1447-L1489",
           "version": "repo-lines-v1:sha256:b58190dcbb02249418120a58dff98e116f856a1d0a4678e84e8025b514684cbe:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ODJkOWJkMzBhNjViODdmNTQyN2U3N2E1YjI2ODNiMGUyZWYxYjllNGQ3YzA5NTVmMGE4Mzk0MzY2MjFjOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlZmE4MDM3NGEyODQ0YTIxN2U2NjQzNDkyOGUwMzE0MzExODJkNTgyMWM0ZmYyZmEwMzYzYzhlNDJlOWQ4MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxYjFkMjg5NDU2Yzc0NDg0Yzg1ODAwZGQyZmI0Mzg5NDk5NmU5NzZkMzc0MzEyNWFlYjUyNDk3ZmZlMzY4YTgifQ"
         },
         {
-          "resource": "repo://config/celery.py#L113-L116",
+          "resource": "repo://config/celery.py#L133-L136",
           "version": "repo-lines-v1:sha256:d7fafcc9a86c8d94a6742c6959abd5912e35aa0d0462f9d4b62fa692609eb0dd:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2I4ZGIyMjJkZWQyM2JlODE3YjZkYjdlMGJlMTY5NjdkMDRiMTRiZDQ4YWY5MTA5NTIyZGU5OGEzYzJlNDVlNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDk3MTVjZmY3NDM4ZTcyNDc3NTE5MTc5MGRhOTE3ODgwN2ExOTkyYTg2MGEyMGFmY2RlYTk4ZGQ1NDMxNTMxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWM1N2ZjN2MwOGZkMGIxYjM2MDE1NjljYWI0MjRmNzBmN2MwNmFiY2MyZTRiMWVjZTZjYmI0M2QwYmZhMzNlYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTdmYjhmNmVjODg5ZDVmNDAyNjM3OGM1MDJjNTUwZjc3YTNkOTA1NDg2OTgwN2U5MDA1YjA2ZGIwNTQ5ZTVmMSJ9"
         }
       ]
@@ -251,7 +255,7 @@
       "statement": "A run's final result is written only if the hold state and run marker are unchanged, so a run the sweeper already reported never overwrites the MANUAL it set.",
       "evidence": [
         {
-          "resource": "repo://apps/records/tasks.py#L985-L1005",
+          "resource": "repo://apps/records/tasks.py#L1002-L1022",
           "version": "repo-lines-v1:sha256:26c930c6bf0330e6d5e71bd349f30c373e88d85304ef4d754fd793f59d0db662:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3MjQ5YmQwMDk2MWM1YjBiYjZkOWUyNmNkOTg2ZThiNmRjMGRmNTVkYzg1M2VmYTMwOGEzNjllM2QyMmE4MGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3YWUwOWViY2ZhMGU4Nzk1MTdkZDkxYzQyMGFlZDI1NmFhYzJiYTllZDAyZjUzYmJjODIxNGNjYjMxMmE0MmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4NDQzMmU1YzYwOWE1NjRkNzI4OGQxMDQ0MDg0Y2VmODYxNWQwNTJlMTM4NTFmZjljYmQ2NmMyYzc3Mjc4YTMifQ"
         }
       ]
@@ -262,15 +266,15 @@
       "evidence": [
         {
           "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:856877dcc744958176144033b44a49171602bdd06142a2cd97890f4bd2ff1b75"
+          "version": "repo-file-v1:sha256:ad9c7426e1f56772f4498a013126aac6bd7cd1610080480f11250c8db2737a0d"
         },
         {
           "resource": "repo://apps/api/resources/preservations.py",
-          "version": "repo-file-v1:sha256:f673c0238d07d50fc57e47bcda74e7bf011780d6f6cbb8e9918a39299083cbe3"
+          "version": "repo-file-v1:sha256:6a8d9dc6136b8f5b54743c311ec96cf38068767d28cfd0a034821716ea3e82e8"
         },
         {
           "resource": "repo://apps/records/triage.py",
-          "version": "repo-file-v1:sha256:35619bb24689bffa9f8888afb1d40704be9c7fa20650d5e2dda49d7c7640e593"
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
         }
       ]
     },
@@ -279,12 +283,12 @@
       "statement": "Widening is refused while the first hold run is PENDING, after release, or when the hold already covers every camera district-wide; a widen bookmarks only cameras that have no hold row yet, so a camera already tried is never repeated.",
       "evidence": [
         {
-          "resource": "repo://apps/records/tasks.py#L1474-L1703",
-          "version": "repo-lines-v1:sha256:d5df4d497a5cd571212c079961da9d7f43c1d49e2bfebc56157d9688991c6979:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZjcxNTI4Yzg0MDE0MThlNDhmMjUzMWI3NzY5NWVmNmE2ZjNkMGQ3ZjIzYzNiOWZmMWQzNTg1NTE3ZTNjNWZjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjBkODYzMzQ4NzhmZjM2YzRiNThiZDJkYjI0OWE5MzY4NDNkZDkzNmEzMzFkZjQ4M2VlMjE5Y2FjMTE3YTZlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkZTc1NzVjM2I3Nzc2Y2YyZjljMmJmYmNhNDRmMjE0ODEzYTc4MjdlYWE5YzM4NDU0YzcwM2I2ODlhNzQ0Mzg2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NTNiYmMwNWM3YjBhNGVlYTM1MjdiOTBlYjVjM2U4ZjdjYzNhNWQ0M2FjMjQ0OWFiNGI2ZmRlODQwNmY1MGYwIn0"
+          "resource": "repo://apps/records/tasks.py#L1570-L1816",
+          "version": "repo-lines-v1:sha256:95832cfb14217ca63c9236d28df381058abf2e128d1fb71f88f42d83c9036f94:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZjcxNTI4Yzg0MDE0MThlNDhmMjUzMWI3NzY5NWVmNmE2ZjNkMGQ3ZjIzYzNiOWZmMWQzNTg1NTE3ZTNjNWZjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjBkODYzMzQ4NzhmZjM2YzRiNThiZDJkYjI0OWE5MzY4NDNkZDkzNmEzMzFkZjQ4M2VlMjE5Y2FjMTE3YTZlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkZTc1NzVjM2I3Nzc2Y2YyZjljMmJmYmNhNDRmMjE0ODEzYTc4MjdlYWE5YzM4NDU0YzcwM2I2ODlhNzQ0Mzg2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NTNiYmMwNWM3YjBhNGVlYTM1MjdiOTBlYjVjM2U4ZjdjYzNhNWQ0M2FjMjQ0OWFiNGI2ZmRlODQwNmY1MGYwIn0"
         },
         {
-          "resource": "repo://apps/records/triage.py",
-          "version": "repo-file-v1:sha256:35619bb24689bffa9f8888afb1d40704be9c7fa20650d5e2dda49d7c7640e593"
+          "resource": "repo://apps/records/triage.py#L643-L735",
+          "version": "repo-lines-v1:sha256:57b602bdf5a0d5e1718b5d331d14c4ce62eb90088ae099c02c32087c71a5b385:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MmZhMDUyOTkxYzBkMzM4ZDQ4ZDU3NDQ0YzA3YTQ1YjA4NzA5NmJmM2VkMGI2ZDcyOGMzODVjZDcxZjRjY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2YTRhNWFhYWI2MjdlYTM0OTVhNzViMDQ4ZDhkYmE1YmU0MzRkNjA3OTA2NDg0MDMyMmM1MGZmYTk1NzU2ZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxMGU4NzFiZDk5YmVlMmUyYTQ1YWQ2YjgyMjc1NmQ2MmEzYWM5MTAwZTk2YzZkYmI2MjYwOTQzZTJiYjM2MzQifQ"
         }
       ]
     },
@@ -293,11 +297,11 @@
       "statement": "If a widen cannot list Aware cameras, the hold keeps its state and held cameras, the scope is restored to the sites actually held, and an URGENT district-wide notice is sent; a widen that stops mid-run sends a widen-stopped notice and keeps the state.",
       "evidence": [
         {
-          "resource": "repo://apps/records/tasks.py#L1006-L1042",
+          "resource": "repo://apps/records/tasks.py#L1023-L1059",
           "version": "repo-lines-v1:sha256:7824bc5773f529828ce706b7190560e518bb3fd07aeacecc49da2ed513009494:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkMzk0YTI5MjZkMmYwOWE4MjlkMzJhNTExZGExMWQwZTJhMmQxODE4NzQ2MmViYjFlNWM4OTY3MzM1ZTZkMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwYjIxYmY4OTVmYWUyZDczOTIwZDkzMTc4Y2ZkNTg0MWNkZjhmOTUyNDUxNmM4YTU2NTg0MzZhNGFjNDhmM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2MzEwMjZhMjliNDcxYmNiZTAwZGZiZGU0MWQwNzNlMTI4YjY3ZWRjNTQ5YWFjOTMwMWQwMjAwMWRiZGJlYWQifQ"
         },
         {
-          "resource": "repo://apps/records/tasks.py#L1301-L1323",
+          "resource": "repo://apps/records/tasks.py#L1397-L1419",
           "version": "repo-lines-v1:sha256:9e84652e22e95a4947535f90e7774e64e8ddd6747ac73c04016b4c086a172d93:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyZmVhMzE5YTg3MjdiYzA0ZWQ3NGQwYzRkMDFkYTRkNTU5YTY5YTI2YjJlYjAyYmY4NGZmYmYwOGZkYzRiNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNzJjMDc5Yjc2YzRlYTc5MzY5NmM0MzM3ZGFiNDFhODMzMWE2NzkzN2Y5YWY2NmVlYTExYjkxZmYxNmY4OTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlNzU3NWMzYjc3NzZjZjJmOWMyYmZiY2E0NGYyMTQ4MTNhNzgyN2VhYTljMzg0NTRjNzAzYjY4OWE3NDQzODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhZGFiMzI2YjU5YzIyNjMxYjA1ZDNlNDMxNmFjY2ZmNGM5ZDgzYmYyZWYzN2FhYzgyMGJkMzNhYzQzOTU5ZTkifQ"
         }
       ]
@@ -308,11 +312,11 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/preservations.py",
-          "version": "repo-file-v1:sha256:f673c0238d07d50fc57e47bcda74e7bf011780d6f6cbb8e9918a39299083cbe3"
+          "version": "repo-file-v1:sha256:6a8d9dc6136b8f5b54743c311ec96cf38068767d28cfd0a034821716ea3e82e8"
         },
         {
           "resource": "repo://apps/records/triage.py",
-          "version": "repo-file-v1:sha256:35619bb24689bffa9f8888afb1d40704be9c7fa20650d5e2dda49d7c7640e593"
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
         }
       ]
     },
@@ -335,11 +339,11 @@
           "version": "repo-lines-v1:sha256:893c0721433efaec9a8ea094bf26eb7bbfe5c39bebc3c43d7982968a43b5bdb0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzNTkyNGQ3OTMyNTU5MmE5ZjA3NGRiMGQ5OTk0MDg1YWNjNjg0ZTRhYzY4ODlmN2RkOWFmNjlkNTQzMTJkOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5NmE4OTYyZTQ5ZDM4NTJjN2ViMmM1MDcwMjBhYjY2YTczZTYxMWVhZDE4ZTgwYzFjYWUwYzlhZTcwYmI2YzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5MzY1YzBmYTg5MWQzZWNiYmQ3ZTAxMjVmOWE5NTEwMWQwZDZiMzM2NTIyMTAyYzA0ZGJjNTE2MGEyN2QxZmMifQ"
         },
         {
-          "resource": "repo://apps/records/tasks.py#L1761-L1795",
+          "resource": "repo://apps/records/tasks.py#L1874-L1908",
           "version": "repo-lines-v1:sha256:e366cb70267ed47b9b22c76b47288cf0727940f7cfcdb3d5b04e53bd277b7498:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxOGZmMzU4YmNhMDVjY2MyY2FhY2VkOGJkZGI4ZmNhMzg1ODc2ZDQ2MTQxYzUzMDQ4ZDE5OGYzYmUwNjA1ZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmOGE0ZGZiMmZjNmM4MDRjY2E5MGUxZDc3YjAyOTllZTYzMjcxYmJkMzE5Y2FkMDRlNmJhOTc0ZDRiNzMwNzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlZmE4MDM3NGEyODQ0YTIxN2U2NjQzNDkyOGUwMzE0MzExODJkNTgyMWM0ZmYyZmEwMzYzYzhlNDJlOWQ4MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxMTlhYzFhNWMyZGQ1YWY1MmQxMDZkOGJkOGE1ZTEzZjBkOGU2MTg0MDNhYTdkOGJlNGRiYmVjMzc5NGVkY2UifQ"
         },
         {
-          "resource": "repo://config/celery.py#L40-L44",
+          "resource": "repo://config/celery.py#L60-L64",
           "version": "repo-lines-v1:sha256:927f850672c58b25c0a8f2469071f42d86fa5cc66365e00e4d7fe6027b83024a:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2ZjNTg2YjJiNGM3ZmI2NTZhMThjZDU4Y2FiMjgzNTI5ZTQ3ZDUyMzYxYzY0NGEyMjY3NjA1YzQyMmNkZWU5ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2FkZmM3ZDQ3NTNhNjIyNDhhZjc5ZjA3OTlhZjdkODFiYzNiNDkxNjBlYTA3MGM4MGUxZTRmYjU1OTdhODcyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjRjYzliNGJkNjIwMWZjNjZlZWM4YjZlOWRjNjYzMWE1YjNlNTI4ZGZhNDQ0YTdiMDBjYmFkMjljMzA2MmJmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWY4N2FmZDk1NzQxZjY5YzJiYzk3MjBmMjA3ODBjMGRjNDg4MTBjN2RmYmU5NjEzYmExMjUxNDAxNDhiNDk0OSJ9"
         }
       ]
@@ -354,7 +358,7 @@
         },
         {
           "resource": "repo://apps/records/triage.py",
-          "version": "repo-file-v1:sha256:35619bb24689bffa9f8888afb1d40704be9c7fa20650d5e2dda49d7c7640e593"
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
         }
       ]
     },
@@ -364,7 +368,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/triage.py",
-          "version": "repo-file-v1:sha256:35619bb24689bffa9f8888afb1d40704be9c7fa20650d5e2dda49d7c7640e593"
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
         }
       ]
     },
@@ -373,12 +377,12 @@
       "statement": "Release marks each bookmark RELEASE_FAILED until Aware confirms its deletion; NOT_FOUND counts as deleted, failures are audited and retried on every release run, and a failed delete never undoes the release or exclusion.",
       "evidence": [
         {
-          "resource": "repo://apps/integrations/avigilon/client.py#L912-L924",
-          "version": "repo-lines-v1:sha256:9346f22b740266fadd4b8cbdfc8ffee66e0789717c93a54beea7adedb234a5f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2ZTU3NzM2N2I4YWE2Yzk4NWUyODViNDY3MGZkYzRiMzRkYTVkYjI1YjE4ODJkYmUzNzIwZmY0NzYxMDUxMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwMjZlY2UwNmVmMmJlOTRiOWMwNGY0MDdjMzQ3NTU5MjgwNGQ1NzJiOTRkZGY4ZTdiMjZiYzU4YzZlYmNhYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlNWNhYjJlYTEzODVkMTFmYzg5N2NjYmViODY3NTMwOWE3ZGUwNzgzNDczNTRmMzEyYmQyNDc3YWQ4NTMwYTAifQ"
+          "resource": "repo://apps/integrations/avigilon/client.py#L927-L991",
+          "version": "repo-lines-v1:sha256:d0b12b22efddb235b7a58cb42073a4851b23df3a2fea5b5249f14c1b3d37e9b6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2ZTU3NzM2N2I4YWE2Yzk4NWUyODViNDY3MGZkYzRiMzRkYTVkYjI1YjE4ODJkYmUzNzIwZmY0NzYxMDUxMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwMjZlY2UwNmVmMmJlOTRiOWMwNGY0MDdjMzQ3NTU5MjgwNGQ1NzJiOTRkZGY4ZTdiMjZiYzU4YzZlYmNhYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlNWNhYjJlYTEzODVkMTFmYzg5N2NjYmViODY3NTMwOWE3ZGUwNzgzNDczNTRmMzEyYmQyNDc3YWQ4NTMwYTAifQ"
         },
         {
           "resource": "repo://apps/records/triage.py",
-          "version": "repo-file-v1:sha256:35619bb24689bffa9f8888afb1d40704be9c7fa20650d5e2dda49d7c7640e593"
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
         }
       ]
     },
@@ -394,15 +398,15 @@
     },
     {
       "id": "claim_0aba41b71647464b8e6e4223e6ff1cd0",
-      "statement": "The staff preservation API is read-only for list and retrieve, offers exclude-camera (human-only handoff for token callers) and widen actions, and has no release route.",
+      "statement": "The staff preservation API is read-only for list and retrieve. It offers exclude-camera and record-bookmark, both human-only with a handoff for token callers, and widen, which is direct. It has no release route, because release is automatic.",
       "evidence": [
         {
-          "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:856877dcc744958176144033b44a49171602bdd06142a2cd97890f4bd2ff1b75"
+          "resource": "repo://apps/api/capabilities.py#L995-L1044",
+          "version": "repo-lines-v1:sha256:afb04486786be16dd287860ec219624bd86272f985ca13c7865db84acde03491:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1NGI1MGViOTE2NjJkYjJhZWFmMjIxZDU5OGFiM2M4MTRlMDk1MDZhMTEzNWUzMWQ3ZDhkYjA3YTEwNmJhZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NjM0YTEwNjhkZTMxMmY1YzYwYTJmOTVlMWMyMTAyYWY3NzI5ZTZhZmViNWUwMWZjYzg4YTE2ZTE2YmZhYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0YTJmMjY1NzY0MGY0MjA1ZWM4ZTNlOTkxMWRkOTVmZDU5ODE0MDMxMDQ3Y2NmNGRjMmIwZGU3ODhmYTNjMTkifQ"
         },
         {
           "resource": "repo://apps/api/resources/preservations.py",
-          "version": "repo-file-v1:sha256:f673c0238d07d50fc57e47bcda74e7bf011780d6f6cbb8e9918a39299083cbe3"
+          "version": "repo-file-v1:sha256:6a8d9dc6136b8f5b54743c311ec96cf38068767d28cfd0a034821716ea3e82e8"
         }
       ]
     },
@@ -412,7 +416,7 @@
       "evidence": [
         {
           "resource": "repo://apps/integrations/avigilon/client.py",
-          "version": "repo-file-v1:sha256:91935a79678609ac4d4df40da80953582af47bc72b6625945f49214dc5a2eeb5"
+          "version": "repo-file-v1:sha256:8b53d84d8bab672d7179a4109d2613c2415da0f38ebbf8eea6f0bbe9e1986851"
         },
         {
           "resource": "repo://apps/integrations/avigilon/tests/test_client_security.py",
@@ -426,15 +430,19 @@
     },
     {
       "id": "claim_983acf2112764b0899c81703f6ccd80e",
-      "statement": "A create whose outcome is uncertain (timeout or 5xx) is recorded as possibly-existing bookmark, and the release or staff follow-up checks for that bookmark by hand before any retry.",
+      "statement": "A create whose outcome is uncertain (a timeout, a 5xx, or an accepted create with no id) is recorded on that camera as FAILED with a note that a bookmark may already exist. Staff must check Aware before any retry, and a release names that bookmark on the timeline so a person can find and delete it.",
       "evidence": [
         {
           "resource": "repo://apps/integrations/avigilon/client.py#L690-L741",
-          "version": "repo-lines-v1:sha256:f701f3223d931834c32f57281b8a6019d9102116c6c1c612ec7e26a21be49809:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3MWFkMjk2NzgwNTgwNmUyNDUyNGQ1YmRmZmZmNjE1ZDZlZTY1YWRlMDk1NmFmNmYyNjY5N2JhYjRhOWZlNWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhOTM4YWQ2MDAzMTU0YTI0ZjhhNGU2ZDY5ODRmNDYxZjY0MjhjYjFkMjMyN2RhYTA5NzBiZTRjZGQ1ZTRkMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmNWNkYTE3Nzg1ODA5YzhjNDg2MTAwZDNjNTkwNTkyZTdjNzQyNDY1ZTNmYTQzOWY5N2RlZjhkNTMwNmJmMjkifQ"
+          "version": "repo-lines-v1:sha256:a447c87e189f11cbd8d3fdaedb988e785fe2d7a969f3c6c24d9cec0f00e148e7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZjNkZDI0NmVkYzQyNzkxNjUyN2U0OTZlMDUxMmRiY2MxMTM1M2UzNDRhNzJkOWFjNzU5MGQ1ZDI2MzE1YWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxZGZiNTQ4OTBkZWM5NWNkMGM1YjI5ZThmMjMyY2QwMjlkZTQ0M2MwNWQ3NDhiMTZlYTdlNGU4ZWFlNTAwYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5MTgzYzg5MjhhNjRjMTJmZGIxZTg5NjE4YjYyOGIyOGY5OTMxMDMwNzc3NDRhZDVlZTIyYjZkMjFjMjI4ZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyYWFjZmM2N2YxOTI0MmZjMDZmNjQyOTgzZTQ5YTgwZDEzZTY4MWIwZjQ3YWVhY2Q3ODQ4YzUzZGM4YjBlY2QifQ"
         },
         {
-          "resource": "repo://apps/records/triage.py",
-          "version": "repo-file-v1:sha256:35619bb24689bffa9f8888afb1d40704be9c7fa20650d5e2dda49d7c7640e593"
+          "resource": "repo://apps/records/tasks.py#L1115-L1138",
+          "version": "repo-lines-v1:sha256:4e2758910e3b7189f2a69795ef579d193ac1f3e676e1b0454354dcd47c505037:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZDM4YWIyYjFhOGI1ZjZjMWU2MGZjNTY1ZDRlMWI2ZGQ3YjcxZjQ0ZjE2MzQzN2MyZWVmMzE1OGMyOTU5MDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiNjU4ODJiMjE2NjI0ZmY2Mzk4ZmVhZWIwN2FjODZlMmI3MGY3MDYwMTFlNDdmNDBlZWEzZjBhNWNhNjg0OWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4MjZiOWNlNjYzNjhlNjA0M2JhNDFmZThhMzdkODUyNzRkNjg5OTVhMDUzYzllZWEwMmNmNDI5ZGRlNTNhOWQifQ"
+        },
+        {
+          "resource": "repo://apps/records/triage.py#L824-L925",
+          "version": "repo-lines-v1:sha256:054694e7c6fdf65ce38facce3dfd5435861ddabe8a31b5a5a36acd636fe16c35:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2NTgzNTUyMTcwMjYzN2Q3YTY4NWY3N2JlNzY4NzkyNzk0YjE0YTc3ZmEyZjEwZTZiNDljZTQ4OGRmZTNiMTI4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjOWY5MDZhZGNiZDNjOTA2NWNhOGY0Mjg2NmM5NzQ5YWFjOTlkM2YxNjQzYmJhY2NlZjNjNmI1YmEzZGFjMTQ5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkZjQyZDBmYWQ5MWYwNmQ1NDdkMmU4NzUzYjdkYjUyNTRiMmU5YjE2ZWZhMThlOWVmY2I2N2Q5ZmE0NDQ5ZTI0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2NTY0MmRkMTEzMjA5N2NjOWY5NDNlMzFlZjM1NDhmOTQ2NjIzYzE4ZWZhMjE4MjhmY2QwNjMwOTE5MDEzMTljIn0"
         }
       ]
     },
@@ -444,7 +452,7 @@
       "evidence": [
         {
           "resource": "repo://apps/integrations/avigilon/client.py",
-          "version": "repo-file-v1:sha256:91935a79678609ac4d4df40da80953582af47bc72b6625945f49214dc5a2eeb5"
+          "version": "repo-file-v1:sha256:8b53d84d8bab672d7179a4109d2613c2415da0f38ebbf8eea6f0bbe9e1986851"
         },
         {
           "resource": "repo://apps/records/management/commands/verify_alta.py",
@@ -458,25 +466,11 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/preservations.py",
-          "version": "repo-file-v1:sha256:f673c0238d07d50fc57e47bcda74e7bf011780d6f6cbb8e9918a39299083cbe3"
+          "version": "repo-file-v1:sha256:6a8d9dc6136b8f5b54743c311ec96cf38068767d28cfd0a034821716ea3e82e8"
         },
         {
           "resource": "repo://apps/records/triage.py",
-          "version": "repo-file-v1:sha256:35619bb24689bffa9f8888afb1d40704be9c7fa20650d5e2dda49d7c7640e593"
-        }
-      ]
-    },
-    {
-      "id": "claim_9dec3f13cb304121847ecb49a4a7bb90",
-      "statement": "The custodian gap analysis deliberately excludes auto-denial of any kind, and footage holds sit alongside registry-routed manual collection tasks that do not create Aware bookmarks.",
-      "evidence": [
-        {
-          "resource": "repo://apps/records/triage.py#L828-L878",
-          "version": "repo-lines-v1:sha256:5271b61a963dc7772159736059a6044565807043ae244a5f06b8192d4ab0658f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyMjY0MmQ1ZGE4N2YzNDg0NDdkYTM0NGI3YWE5MDEyMDcyNTg3Y2Q5ODA0NmU5NjEyNWU4MzZiNDc4Y2FhOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViMmY0YzA5MzU0NTBlYzcyMmFiMTBiMmQ3ZjdiOWM3ZGFiMDcxMzA5YWIxMjVlNmM4YWQyMGE0MjdjMzA3ZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1MjE1M2QzYzFiY2Q3YjM1NDI2YzM3ZjRmMmExMDRjYzdiNThhOWIyZTkyZmM1MDExM2MxOTc5NTBkMmExMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0MjQ0YTgyODA5NzBkYWQ2ZjM5NWNiZWQxZTg5ZGJmNTAyYWYyNjZlYTQwMzM4MDVmZDlkZGU3NmI4MDQxNzYifQ"
-        },
-        {
-          "resource": "repo://docs/custodian-gap-analysis.md",
-          "version": "repo-file-v1:sha256:d54a1efbd51823a7e78f25ae6d3855c8bc788b4f53162239616fc40526273775"
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
         }
       ]
     },
@@ -485,7 +479,7 @@
       "statement": "The stored hold window is the requested window: from midnight of the first requested date through midnight after the last, in district time. A request with no parseable date holds from the retention floor through now. Only the span cap changes the stored window.",
       "evidence": [
         {
-          "resource": "repo://apps/records/triage.py#L321-L418",
+          "resource": "repo://apps/records/triage.py#L324-L421",
           "version": "repo-lines-v1:sha256:4e77aed2f6a0d798757495fed8993077eac014238aa1fc275c81c1dffb0d48ef:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZGQ3ZDQ2ZGY0ZTBiMGUwYzZmZGM2ZDRkZTk3MDBjN2U0YjMwZGI4MTBkODVmMzVkZTk5YmM2NjY3MmM2YjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MmZhMDUyOTkxYzBkMzM4ZDQ4ZDU3NDQ0YzA3YTQ1YjA4NzA5NmJmM2VkMGI2ZDcyOGMzODVjZDcxZjRjY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkZDNiMmE0MTczMGI5NWNlNmEyNjE5ZTFlNjZiZDEyMzA5OTgyMzJlNGM3N2NjZjJiNjg3OGMzYTQ4N2EzY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyNjI2NjEzYzc5ZGY2M2Y3MGFkODg4YjE3NmJiYjNjMjAyYjE5MTFjNmEzNDU4MTQzNzc1YWQ4OTAzNzdiNjEifQ"
         }
       ]
@@ -495,7 +489,7 @@
       "statement": "When a requested span exceeds CAMERA_HOLD_MAX_SPAN_DAYS, the held days are the oldest retained days if the retained part alone reaches the cap; otherwise the cap's most recent days ending at the last requested date are held.",
       "evidence": [
         {
-          "resource": "repo://apps/records/triage.py#L321-L418",
+          "resource": "repo://apps/records/triage.py#L324-L421",
           "version": "repo-lines-v1:sha256:4e77aed2f6a0d798757495fed8993077eac014238aa1fc275c81c1dffb0d48ef:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZGQ3ZDQ2ZGY0ZTBiMGUwYzZmZGM2ZDRkZTk3MDBjN2U0YjMwZGI4MTBkODVmMzVkZTk5YmM2NjY3MmM2YjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MmZhMDUyOTkxYzBkMzM4ZDQ4ZDU3NDQ0YzA3YTQ1YjA4NzA5NmJmM2VkMGI2ZDcyOGMzODVjZDcxZjRjY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkZDNiMmE0MTczMGI5NWNlNmEyNjE5ZTFlNjZiZDEyMzA5OTgyMzJlNGM3N2NjZjJiNjg3OGMzYTQ4N2EzY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyNjI2NjEzYzc5ZGY2M2Y3MGFkODg4YjE3NmJiYjNjMjAyYjE5MTFjNmEzNDU4MTQzNzc1YWQ4OTAzNzdiNjEifQ"
         }
       ]
@@ -505,11 +499,11 @@
       "statement": "A released preservation whose bookmark delete Aware never confirmed stays eligible for release after the request's status changes: release_eligible_at returns its release time while any camera is RELEASE_FAILED, and the release task retries only those bookmarks.",
       "evidence": [
         {
-          "resource": "repo://apps/records/tasks.py#L1761-L1795",
+          "resource": "repo://apps/records/tasks.py#L1874-L1908",
           "version": "repo-lines-v1:sha256:e366cb70267ed47b9b22c76b47288cf0727940f7cfcdb3d5b04e53bd277b7498:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxOGZmMzU4YmNhMDVjY2MyY2FhY2VkOGJkZGI4ZmNhMzg1ODc2ZDQ2MTQxYzUzMDQ4ZDE5OGYzYmUwNjA1ZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmOGE0ZGZiMmZjNmM4MDRjY2E5MGUxZDc3YjAyOTllZTYzMjcxYmJkMzE5Y2FkMDRlNmJhOTc0ZDRiNzMwNzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlZmE4MDM3NGEyODQ0YTIxN2U2NjQzNDkyOGUwMzE0MzExODJkNTgyMWM0ZmYyZmEwMzYzYzhlNDJlOWQ4MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxMTlhYzFhNWMyZGQ1YWY1MmQxMDZkOGJkOGE1ZTEzZjBkOGU2MTg0MDNhYTdkOGJlNGRiYmVjMzc5NGVkY2UifQ"
         },
         {
-          "resource": "repo://apps/records/triage.py#L640-L661",
+          "resource": "repo://apps/records/triage.py#L774-L795",
           "version": "repo-lines-v1:sha256:a8d81d766ba13b397eaeac8912c748fb53b47b5d348d04eb1833e7481230fca6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwZWM2M2VhZDI0NGYwY2FmZmZhYWM2ZjMyMDQzOGQ5YTY5NGIzOWQzNzMyYjk4YTE0MDZkNDQxZWY2MDg2ODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3YjcwOTk1YWFhNTgwYTZjOTA1YTcyNmEzZmQxNTE4NTI2ZDczMTI2YzE2Zjk3MDljMzZjMDI2MjVlYjE1ZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzM2E0YmNhMzcwNGJlODkxYjgxYTI2ODcxZTJiNjljMjZmN2FjMTZmNjU1Mzg3NjJmODBjYjUyN2VlZGIxZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmZjFkZTQzNTJmNGEzOTc0NWQyNGZiYWJmYzlmODJhOWIxYzk3ODc4Yzc3YzBlMzJhOWRmNWE5YzlkNWY2ZWQifQ"
         }
       ]
@@ -519,7 +513,7 @@
       "statement": "For a merged duplicate, release is due at the later of its own closing and its case of record's closing. If the case of record is still open or has no closing time, the duplicate's hold is not released.",
       "evidence": [
         {
-          "resource": "repo://apps/records/triage.py#L602-L638",
+          "resource": "repo://apps/records/triage.py#L736-L772",
           "version": "repo-lines-v1:sha256:3558b2bc36eea747d48d88069623b5cda25798238c478563594980709263b2d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjZDBmOGYyMTU1YzA0NTdlYjhhZWE4Mzg4NmM2YTMxMzU5YTA0ZDI3YWQ5MjFmOGM5NTdkZTJjOWU3MmU0MTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmN2UxNzNkYjM0MzY2NmE4ZTg3OGUzMWVmNGMwNGQ0ZjI1ZjZmMTRjNjk5ZDYzMDg5ZjE0NjU4MmIyZGE5YzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5YTA0YWZkMWYxZDAyNDlhYWExZjc2Nzk0OWU1YzQ0YWVkNDkzOWM3Mzc5NGFhNDhjM2M2N2QxOTkxY2U0YzAifQ"
         }
       ]
@@ -529,8 +523,12 @@
       "statement": "A failure on one camera's bookmark, or a coverage read that fails after the bookmark exists, is recorded on that camera alone. The remaining in-scope cameras still run.",
       "evidence": [
         {
-          "resource": "repo://apps/records/tasks.py#L1168-L1265",
-          "version": "repo-lines-v1:sha256:919f9088aa60d28e8d6e737f74d516ceee2dd4dd660ef317d5fed900583cfdae:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3MmYyODUxMGNlZGE3ZmMwYjA2ZTAxNzg0NGIzZjUyYWEwNDVmMzI3MzQ0M2E2Yjg5OWE1OTZjNTA3NjRiMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1MTA1MzNjZTI0NjdkNTA5M2M2ODNhYmJkOThkNmU4YmM0MDQ3YjczNjY5ODIxZDU0NTcwMGU5OGYyMzdjYWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlNDkzMWEzOTQ0MWNhOTYzODQ0ZGViYmNkNTk4NDNhZWMwMDVlMzc1ZTBhYzE3N2Q0MWQzM2Q2MDc1MDVmODIifQ"
+          "resource": "repo://apps/records/tasks.py#L1212-L1331",
+          "version": "repo-lines-v1:sha256:d1a1e5651ffc3ebbdc7f70d0d9915c5d80f43f9c588f00aea5b5e0d12372b8ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjNzJmMjg1MTBjZWRhN2ZjMGIwNmUwMTc4NDRiM2Y1MmFhMDQ1ZjMyNzM0NDNhNmI4OTlhNTk2YzUwNzY0YjI5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNTEwNTMzY2UyNDY3ZDUwOTNjNjgzYWJiZDk4ZDZlOGJjNDA0N2I3MzY2OTgyMWQ1NDU3MDBlOThmMjM3Y2FjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2ODdiYzY4N2NkY2RlYjEyNmRkZGRiOWZmNzU5YTU3NGUxNTc5ZmEzYTliMDU4Yjc3NGYzYTNkOTYxNDIyMDYxIn0"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py#L1570-L1816",
+          "version": "repo-lines-v1:sha256:95832cfb14217ca63c9236d28df381058abf2e128d1fb71f88f42d83c9036f94:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZjcxNTI4Yzg0MDE0MThlNDhmMjUzMWI3NzY5NWVmNmE2ZjNkMGQ3ZjIzYzNiOWZmMWQzNTg1NTE3ZTNjNWZjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjBkODYzMzQ4NzhmZjM2YzRiNThiZDJkYjI0OWE5MzY4NDNkZDkzNmEzMzFkZjQ4M2VlMjE5Y2FjMTE3YTZlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkZTc1NzVjM2I3Nzc2Y2YyZjljMmJmYmNhNDRmMjE0ODEzYTc4MjdlYWE5YzM4NDU0YzcwM2I2ODlhNzQ0Mzg2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NTNiYmMwNWM3YjBhNGVlYTM1MjdiOTBlYjVjM2U4ZjdjYzNhNWQ0M2FjMjQ0OWFiNGI2ZmRlODQwNmY1MGYwIn0"
         }
       ]
     },
@@ -539,7 +537,7 @@
       "statement": "If a preservation is released while a hold run is still bookmarking, the run stops after the current camera and marks that camera's bookmark RELEASE_FAILED so the next release deletes it. A create Aware never confirmed has no id, so its bookmark name goes on the timeline for a human to find.",
       "evidence": [
         {
-          "resource": "repo://apps/records/tasks.py#L1424-L1472",
+          "resource": "repo://apps/records/tasks.py#L1520-L1568",
           "version": "repo-lines-v1:sha256:33c180e46e53046f8b5a360dfad884360ee78e1f30516122b68383238ede5557:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyY2M0YTg5NWU1MTdkZWM2M2ZhY2Q5OTE1NzRlM2JmZTg0ZThkOGVkN2ZhZGQ2NGY3MTE1MTdlNjc1YmEyMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkOWE2YzYxMDhhZDA3MzA4YzUyZTRiODNmZTk1NGQ0MDk2NjY5ZmFjNmY3MmNkNmE1NjU5NzhjYjcwMjZhOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjZTQwZDAzNGFmNTBiMWIyOGQzYTFiNzEzNzY3NmIzNzFmNmE1MjE2MWM0MGFmYWQwYTAxNzA5YzgwYTA0NDIifQ"
         }
       ]
@@ -549,7 +547,7 @@
       "statement": "Excluding a camera marks it RELEASE_FAILED when it has a bookmark id and RELEASED when it has none. The Aware delete runs only after the exclusion commits, and a delete failure is audited while the camera stays RELEASE_FAILED.",
       "evidence": [
         {
-          "resource": "repo://apps/records/triage.py#L419-L494",
+          "resource": "repo://apps/records/triage.py#L422-L497",
           "version": "repo-lines-v1:sha256:8436df783dff4b56c72e2f6be44bc68ce2a8f725c98ff37c331b627814f046bf:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5NTQ0NWIwMGI5YmU3ZjM2MWI1NGEzZjA2ZGVlZGE1ODA1MTVkZjIzN2Q1OWVmZGQwYjVlNTcyNDc1OGYwYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0YTVkODBjNDBhYmM0ZTRiYmYzNTI5MWZmOTgxNDkyOTdkNzZmMDUxZjNiMTk2NzQ1ZTdlNTgzZGRjMjZhNjEifQ"
         }
       ]
@@ -559,7 +557,7 @@
       "statement": "Every hold bookmark is created with expiry_time null, able_to_download and allow_audio false, and one device_infos entry per active head. The footage is kept until the bookmark is deleted, and the bookmark itself does not allow download.",
       "evidence": [
         {
-          "resource": "repo://apps/integrations/avigilon/client.py#L690-L741",
+          "resource": "repo://apps/integrations/avigilon/client.py#L705-L756",
           "version": "repo-lines-v1:sha256:f701f3223d931834c32f57281b8a6019d9102116c6c1c612ec7e26a21be49809:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3MWFkMjk2NzgwNTgwNmUyNDUyNGQ1YmRmZmZmNjE1ZDZlZTY1YWRlMDk1NmFmNmYyNjY5N2JhYjRhOWZlNWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhOTM4YWQ2MDAzMTU0YTI0ZjhhNGU2ZDY5ODRmNDYxZjY0MjhjYjFkMjMyN2RhYTA5NzBiZTRjZGQ1ZTRkMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmNWNkYTE3Nzg1ODA5YzhjNDg2MTAwZDNjNTkwNTkyZTdjNzQyNDY1ZTNmYTQzOWY5N2RlZjhkNTMwNmJmMjkifQ"
         }
       ]
@@ -569,28 +567,100 @@
       "statement": "Manual-hold notices are deduplicated by a condition key that includes the window and a digest of the camera or site instructions, so new instructions are not suppressed as duplicates. An identical alert that is suppressed is recorded on the timeline.",
       "evidence": [
         {
-          "resource": "repo://apps/records/notifications.py#L560-L611",
+          "resource": "repo://apps/records/notifications.py#L607-L658",
           "version": "repo-lines-v1:sha256:0523c8a25d4744d3a4b947b47e33d0b93d83962bc068b3652ea8120f0c6c4f59:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ZGNlNWVmNGI4ZmQ1ODc3ZmM5MmU3MzNkZjY2YTRmZDk0N2UzYmY0YTY4YzM5ZTVkY2Q2NmVjMGE1ZWViYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5YjljODAzNzc0YWExODQ2NzU0NjkzYTM0Mjg1MDBmOGUzYzI2Y2NjNmFkZWU4YmZkNWIxMWMzNmEyYzE5ZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxZjVhOTFhZDFmM2VlNzM3Y2M5NjhmYzZlZjkyNDRkZDBiMjZmMWExM2JjMTE0ODA1ODhjMTFjYWM1Y2ExZGEifQ"
         },
         {
-          "resource": "repo://apps/records/tasks.py#L921-L961",
+          "resource": "repo://apps/records/tasks.py#L938-L978",
           "version": "repo-lines-v1:sha256:98a5b11fdfda3eb83fb58b0b847016f7758f7ce86133fa7dd1f04d3067fd48ab:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZmNmMmJhY2JkZWM0MGY1NGNhZWM0YjRiZWRjNDA3MTEwNjQ4MDBmNTQ4YTk0YzBjYWU0MjhiYTU1NTYxZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4Y2JmYmMzNjNjYTEzZjM5MjhhMTdkYzA4NzE4NDQxNzc1ODk4MWNhY2YzYzI3NWQxM2U1ZjA0YzNjNzc0OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljNWQ2Yzk5MjU3YTc3N2Y1MTQ3MjkwNzBhNWRmY2VhOGIwYzUwMDc5YzQwM2Q0Y2U3MjA1YzQ2YzIyMGIzMWQifQ"
         }
       ]
     },
     {
       "id": "claim_fa289422fe5f4522b8dc98b0d5e321d8",
-      "statement": "Naming the Educational Service Center resolves two Aware groups, its own ESC group and the Technology Services (TSD) group, because that camera sits in the same building.",
+      "statement": "A site whose camera sits in the same building as a second group resolves to both groups, so the hold covers both.",
       "evidence": [
         {
           "resource": "repo://apps/records/footage_sites.py",
           "version": "repo-file-v1:sha256:74cebae3ffa9bc700dc1446f8f467688cbda7e97a0b25058fbf28e4673e0c5f1"
         }
       ]
+    },
+    {
+      "id": "claim_45d14215e94b41b5aadb6a79b90f7658",
+      "statement": "The triage design rationale is that a late hold destroys responsive records under RCW 42.56.100, and an automatic denial performs no search and fails the adequacy standard, so holds are automatic and denials are never automatic.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/triage.py#L1-L45",
+          "version": "repo-lines-v1:sha256:54d95d3b68ace30b066070d42fcc01f8ff21df25a0065e0fd52a660d34334606:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMDNlY2RkNGE0ZDEwZjE5YzczZmQ0MmZkMTI0MzdmZDMzNTRhODI2ODE2MDVkYTUyNTVhOTdhMzkwNjhkYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzODRiZmRiMmRmMzgwYjY1NTdjYzdhNzFkMTY4OTE0MTViY2NhYTg3Njk5NDA2ZTIzNmY3NTJjNjQxNTM4OWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5MDVlYTBmNzgzYWQ0MWQxZTNiYTc5YzUxNGQ3MGVmMzhjNTc5ZGQ5ZDNiMjUyNDllZWM2Mjc5MWZmMzg5ZGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8ed4d1f422d24c9b8f741a84f7d35691",
+      "statement": "The custodian gap analysis classifies Avigilon Alta with Google Vault as an automated connector and other vendor systems as registry-routed manual tasks. It is a coverage design record and sets no hold or denial rule.",
+      "evidence": [
+        {
+          "resource": "repo://docs/custodian-gap-analysis.md#L10-L22",
+          "version": "repo-lines-v1:sha256:93de8a8c3d33f066a0b03b5d24f0ea1b49398e246b5bd258f8bfac94a091b93c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NjgyYTM5ODkxMDk2NjM3MTgyODY5MzZiYjM2ZTA2NjlhODU0NzQxM2M1MTg3YWQ0ZjE0YmMxMGY3ZmE5MjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMzQ4MTI5NTRlZTk2MTgzOGM1NDBiNjhhYTYxMTBkMjYzMmZhZWNjYzc4NGZkYTg4MTk1Mzg2ODBiMTFhOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1MjNlNDU0NGMzZDQzMjY2NDhjMmNjMjdlMjNmYjk3ZDE0ZTZmYTFhYzgwNTk4YTY3M2EzZGU3NzI0ODY1MDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkZTVhZTA5YjhmN2EyMGYxOWU2YWQ5NDY0YmNlYjY3MmE0NGU2ZmY3MDc1MjU2MTUwNjhmMTFhY2U0NWQyYjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a70a34ef557a49209c74a4d2d1a7a0ba",
+      "statement": "route_to_systems opens a manual CollectionTask at once, with a preservation notice, only for registry systems flagged urgent_hold. Every other matching system becomes a CollectionSuggestion that a Records Officer approves or dismisses. Neither path creates an Aware bookmark.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/triage.py#L962-L1022",
+          "version": "repo-lines-v1:sha256:8707df98b9881c87f51ffc0ecf12db5ef56ed2e8808f23739a6a37a0e42df329:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyMjY0MmQ1ZGE4N2YzNDg0NDdkYTM0NGI3YWE5MDEyMDcyNTg3Y2Q5ODA0NmU5NjEyNWU4MzZiNDc4Y2FhOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MjQ0YTgyODA5NzBkYWQ2ZjM5NWNiZWQxZTg5ZGJmNTAyYWYyNjZlYTQwMzM4MDVmZDlkZGU3NmI4MDQxNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1MjE1M2QzYzFiY2Q3YjM1NDI2YzM3ZjRmMmExMDRjYzdiNThhOWIyZTkyZmM1MDExM2MxOTc5NTBkMmExMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_619cec96f51a473d855c8939ed3e04b6",
+      "statement": "A device that Aware reports as recording no video and as not placed is recorded NO_VIDEO with no bookmark and no URGENT notice, and it does not make a hold partial by itself. A device flagged as recording no video but reported as placed is still held. The row stays until a person checks Aware and excludes it with a reason.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L2820-L2850",
+          "version": "repo-lines-v1:sha256:cdb2ac6f1550d38f73cfa9f987be4d19978228affe1dfd722f3add1b88ddfce3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0NTRlMDg4NWFhMTdmYmRjNjc2N2E5ZDEwNTViM2ZlYWFkODQ5ZDI0ZjA5YzM0MTQ1MGU4ZGE2MDMwNzE2NWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODUzNjU2NjcwZDAzNGVlODY2NGE5ZjVkZmI2ZDYxZGQyNzJlNWRiMmU3ZDIwM2Y5YjE1Y2NlNzNhODVmZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4N2QxYmFkMTU3OWM1ZjlmOTRmOTIwYWVhOWY3YjQxZjFjOGJhM2M3N2E3NWZmOTczOWRhYjIwZWNjNWM1NDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjYjFlZWM2NmU1OGJkNzkxZDI4NmZmYzI0OWUyNDBmZmNjYjQxYTAxM2Y1MDI2YmVmODI1NTMzZmMyNDc2MDcifQ"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py#L1212-L1331",
+          "version": "repo-lines-v1:sha256:d1a1e5651ffc3ebbdc7f70d0d9915c5d80f43f9c588f00aea5b5e0d12372b8ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjNzJmMjg1MTBjZWRhN2ZjMGIwNmUwMTc4NDRiM2Y1MmFhMDQ1ZjMyNzM0NDNhNmI4OTlhNTk2YzUwNzY0YjI5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNTEwNTMzY2UyNDY3ZDUwOTNjNjgzYWJiZDk4ZDZlOGJjNDA0N2I3MzY2OTgyMWQ1NDU3MDBlOThmMjM3Y2FjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2ODdiYzY4N2NkY2RlYjEyNmRkZGRiOWZmNzU5YTU3NGUxNTc5ZmEzYTliMDU4Yjc3NGYzYTNkOTYxNDIyMDYxIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_0c9f5bfefaca45a6ba1747bea88cf0c6",
+      "statement": "triage.record_bookmark lets a Records Officer record a bookmark that a person made in Aware as one camera's hold. It reads the bookmark back from Aware first, requires a reason of 10 to 300 characters, and is accepted only on a PARTIAL or MANUAL hold for a camera with no bookmark of its own. An id already recorded on any non-released camera hold is refused, and a MANUAL hold becomes PARTIAL so the automatic release later deletes it.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/preservations.py",
+          "version": "repo-file-v1:sha256:6a8d9dc6136b8f5b54743c311ec96cf38068767d28cfd0a034821716ea3e82e8"
+        },
+        {
+          "resource": "repo://apps/records/triage.py#L509-L629",
+          "version": "repo-lines-v1:sha256:688a38bca4166df27022013f879e58bbd2fcdd4ba72d142d781e1fffae7048b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NDJkOGVhOGQ1ZTYzNzQ1NTM5YWU1NWQyNWEyMmQ0NGY3MmZhZWRiZWFkZmYwY2E0MWM5YzY4MGNiZmQ1YTFkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhOThiMDYzZDliNDdlNjUzNzk2MjU1NzJjY2UxOTc2NjlkNTc2N2UxMmMxOGJlMDc1NjUyYjhjZDk4MWNlOGQ1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2NDhkNzUyYjQ5ZDYzNzljYTZhMGFlNTYzODJkYmQ5NDI2MTY5MGEyZDMzMTc5M2FlN2ViYTUxYWI3ZjA2YmI2In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_be613a3db31e45dbb2d2b8727598c8f0",
+      "statement": "release_preservation locks the preservation and its request, skipping rows another transaction holds, before checking eligibility and deleting bookmarks. A request reopen therefore cannot commit between the status check and the deletes, and Aware deletes run only after the commit.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/triage.py#L823-L860",
+          "version": "repo-lines-v1:sha256:af8bc85bcd48a198563f464e19885b7f7bc7f8db364853bd1930e306d41e038a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhNTFhMzkzNzAyMDEyZTBkMWFlYzE3NzI1ODNjMDY5NDA0ODYyZWFmYmI5ZmYyZGQzYzdhOTI4YmQ2OTUwOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlMTg1OTlhYTQ3NTJjMTU3MDgzODU4NTI0MTY3NmNlYzU0NGE4N2FlZGY4MjliMjA2MWU1OWI2NTE3YTVkMGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjMTE4OTYxNjAwNjYyOWE3YmM4ZmQ4YWM4MDMxZmU2N2ZjOTNkMmYwMzA0MjI5MWJkNThmNTU2ZWE4ODAzYzIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:21:12.744Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }

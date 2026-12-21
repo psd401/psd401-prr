@@ -1,12 +1,12 @@
 ---
 type: Domain
-title: Knowledge Pack
-description: The Records Officer's knowledge pack that the request-intent advisory reads - role-account mappings with dates, noise senders, and per-system search notes. Covers the three models, the audited staff API, how the advisory input is built and cut to budget, how the pack is fingerprinted, the Knowledge screen, and what the pack may never change. Read before editing the pack, its API, or the intent advisory input.
+title: Knowledge Pack for Advisory Context
+description: The Records Officer's knowledge pack that gives the request-intent advisory its district context - role-account mappings with dates, noise senders, and per-system search notes. Covers the three models, the audited staff API, how the advisory input is built and cut to budget, how the pack is fingerprinted, the Knowledge screen, and the advisory-only limit on what the pack may influence. Read before editing the pack, its API, or the intent advisory input.
 tags: [domain, knowledge-pack, advisory-ai, records-officer, audit, configuration]
 openwiki:
   roles: [domain, integration, architecture]
   change_kinds: [knowledge-pack, advisory-input, staff-api, audit]
-  source_paths: [apps/records/models.py, apps/records/migrations/0051_knowledge_pack.py, apps/api/resources/knowledge.py, apps/records/advisory_ai.py, apps/records/scoping.py, apps/api/capabilities.py, apps/api/urls.py, frontend/src/pages/Knowledge.tsx, frontend/src/nav.ts]
+  source_paths: [apps/records/models.py, apps/records/migrations/0051_knowledge_pack.py, apps/api/resources/knowledge.py, apps/records/advisory_ai.py, apps/records/scoping.py, apps/records/directory.py, apps/api/capabilities.py, apps/api/urls.py, frontend/src/pages/Knowledge.tsx, frontend/src/nav.ts]
   symbols: [KnowledgeRoleAccount, KnowledgeNoiseSender, KnowledgeSystemNote, KnowledgeRoleAccountSerializer, KnowledgeNoiseSenderSerializer, KnowledgeSystemNoteSerializer, _AuditedKnowledgeViewSet, _unique_race_as_validation, _request_intent_context, _build_advisory_input, advisory_input_sha256]
   test_paths: [apps/api/tests/test_knowledge_pack.py, apps/records/tests/test_advisory_knowledge.py, frontend/src/pages/Knowledge.test.tsx]
   invariants:
@@ -19,16 +19,20 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_knowledge_pack apps.records.tests.test_advisory_knowledge --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-7186cedf8dd9a024723fe541
     resource: repo://apps/api/capabilities.py
+  - id: openwiki-source-30681c2b5e980e313434f901
+    resource: repo://apps/api/permissions.py
   - id: openwiki-source-0bd23b64b1e1e9045834e2a1
     resource: repo://apps/api/resources/knowledge.py
   - id: openwiki-source-0715316febd1afbb0b9ad176
     resource: repo://apps/api/tests/test_knowledge_pack.py
   - id: openwiki-source-a076f7a2a2aa9cd04138bd1d
     resource: repo://apps/records/advisory_ai.py
+  - id: openwiki-source-adc0903d23427593b8028f67
+    resource: repo://apps/records/directory.py
   - id: openwiki-source-6f43a274fe7cc9d633a5e738
     resource: repo://apps/records/exemption_logs.py
   - id: openwiki-source-f0166d583e06c086abaf00a1
@@ -39,6 +43,8 @@ sources:
     resource: repo://apps/records/scoping.py
   - id: openwiki-source-dc1639a763c7bb8f7a32d7b4
     resource: repo://apps/records/tests/test_advisory_knowledge.py
+  - id: openwiki-source-4801112b78d2b1b84bbc5e38
+    resource: repo://apps/records/vault_counts.py
   - id: openwiki-source-b29acd87238b24577ade73bb
     resource: repo://docs/advisory-ai.md
   - id: openwiki-source-dcaf88e74f4edde4b525f0b9
@@ -49,7 +55,7 @@ sources:
     resource: repo://frontend/src/nav.ts
   - id: openwiki-source-f2e21e96283bbe4a8204caaf
     resource: repo://frontend/src/pages/Knowledge.test.tsx
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # Knowledge Pack
@@ -57,11 +63,13 @@ generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
 The knowledge pack is what a Records Officer knows and the intent advisory cannot
 work out from a request alone: who held a role and when, which senders are district
 mass mail, and how each record system is actually searched. The request-intent
-advisory reads it to scope a search the way the officer would. The pack is advisory
-input only. It never routes a request, places a hold, starts a collection, or
-reaches a requester ([compliance](compliance.md), [advisory AI](advisory-ai.md)).
-Rule 11 of the compliance rules keeps every advisory output non-applying, and rule 6
-limits requester-facing automation to two paths, neither of which reads the pack
+advisory reads it to scope a search the way the officer would.
+
+The pack informs suggestions only. It never decides an outcome. It never routes a
+request, places a hold, starts a collection, changes status, or reaches a requester.
+The advisory boundary in [advisory AI](advisory-ai.md) keeps every model output
+non-applying until a person acts, [compliance](compliance.md) rule 6 limits
+requester-facing automation to two paths, and neither of those paths reads the pack
 ([compliance rules](../../docs/compliance-rules.md)).
 
 The pack holds no statute or rule citations of its own. Its entries are operational
@@ -104,14 +112,17 @@ account address is a field the officer enters; the code does not derive it.
 ## Staff API and audit
 
 `apps/api/resources/knowledge.py` registers three viewsets under `/api/staff/knowledge/`
-(`role-accounts/`, `noise-senders/`, `system-notes/`). `apps/api/urls.py` imports
-the module and calls its `register()` like every other resource module.
+(`role-accounts/`, `noise-senders/`, `system-notes/`). `apps/api/urls.py` auto-discovers
+every resource module and calls its `register()`, so this module needs no hand-written
+route.
 
 - **Access.** `allowed_roles` is `RECORDS_OFFICER` only, and `allow_readonly_agent`
   is `False`. The pack names staff accounts, and editing it steers what the advisory
-  proposes, so neither direction is open to a read-only identity. Every endpoint
-  refuses other roles, and the read-only agent token is refused on all three
-  endpoints while it can read an ordinary staff resource
+  proposes, so neither direction is open to a read-only identity. The permission check
+  otherwise lets the read-only agent identity make safe-method requests, and this flag
+  is what removes that access here. Admin and liaison users are refused on both GET and
+  POST for all three endpoints. The read-only agent token is refused on GET for all three
+  endpoints, while the same token reads an ordinary staff resource
   (`test_every_endpoint_refuses_anyone_but_a_records_officer`,
   `test_the_read_only_agent_identity_cannot_read_the_pack`).
 - **Writes.** `_AuditedKnowledgeViewSet` runs each create, update, and delete in one
@@ -140,8 +151,8 @@ primitive ([agent parity](../architecture/agent-parity.md)).
 
 `_build_advisory_input` in [`apps/records/advisory_ai.py`](../../apps/records/advisory_ai.py)
 builds the request-intent payload. For that kind it calls `_request_intent_context`
-with the character budget left after the request description. The payload is schema
-version 7 (`_REQUEST_INTENT_SCHEMA_VERSION`).
+with the character budget left after the request description and the case messages.
+The payload is schema version 10 (`_REQUEST_INTENT_SCHEMA_VERSION`).
 
 - **Systems first, always kept.** Every active record system contributes its `slug`,
   `name`, and `triage_keywords`. Those are the only vocabulary `record_system_slugs`
@@ -165,7 +176,8 @@ version 7 (`_REQUEST_INTENT_SCHEMA_VERSION`).
   that changes what is sent therefore changes the fingerprint; an edit that falls
   outside the budget does not. When the worker runs, a changed digest or a changed
   `truncated` value fails the run as `source_changed` instead of proposing from stale
-  context.
+  context. The worker checks this both before the model call and again before it
+  applies the proposal.
 
 Two data flows follow from this design. The custodian contact, the role-account
 addresses, the noise-sender values, and the search notes are part of what is sent to
@@ -176,11 +188,12 @@ officer's own knowledge, and it still does not authorize any action
 
 The noise senders have a second consumer. The iterative-scoping refinement payload
 (`_refinement_payload` in `apps/records/scoping.py`) sends up to 200 active noise
-senders to the scope-refinement call. The intent proposal's `exclude_senders` field
-is typically filled from them, and `vault_query_from_intent` turns those senders into
-Gmail exclusion syntax (`-from:x`) in the Vault query. Only the query is then counted;
-<!-- openwiki: broken internal link [advisory-ai.md#iterative-scoping] heading anchor "iterative-scoping" does not exist in "advisory-ai.md". Fix the href or restore the target, then delete this comment. -->
-no hold, export, or collection starts from the pack ([advisory AI](advisory-ai.md#iterative-scoping)).
+senders, ordered by kind and value, to the scope-refinement call. The request-intent
+instruction tells the model to fill `exclude_senders` from those senders, and
+`vault_query_from_intent` in `apps/records/vault_counts.py` turns them into Gmail
+exclusion terms (`-from:`) in the Vault query. Only that query is then counted; no
+hold, export, or collection starts from the pack
+([iterative scoping](collection-and-vault.md#iterative-scoping-from-intake-intent)).
 
 ## Relationship to other records
 
@@ -188,6 +201,9 @@ no hold, export, or collection starts from the pack ([advisory AI](advisory-ai.m
   the custodian data on `RecordSystem`. Re-seeding preserves district-entered custodian
   and retention edits (compliance rule 8), and the search notes are a separate row
   that re-seeding does not touch.
+- **District directory.** `apps/records/directory.py` reads role accounts as known
+  people when it syncs the district directory, so a role-account edit can change a
+  directory entry. This is a directory fact only; it does not alter advisory routing.
 - **Exemption log.** `apps/records/exemption_logs.py` generates the RCW 42.56.210(3)
   exemption and withholding log from `Installment`, `RecordItem`, and their exemption
   citations. It does not import or read the knowledge models, so pack edits cannot
@@ -209,7 +225,7 @@ sections. The server still enforces the role; the client check is only a conveni
   must include the new field, or its audit row will not show the change.
 - **Keep the advisory-only rule.** A new use of the pack must not reach a status,
   hold, collection, or correspondence. Add a test that the output cannot apply.
-  Compliance rule 11 and the advisory boundary require this.
+  The advisory boundary in [advisory AI](advisory-ai.md#boundary) requires this.
 - **Keep the input budget.** A new field in the payload counts against the budget
   in `_request_intent_context`. Test the truncation path
   (`test_the_context_stays_under_the_input_ceiling_and_reports_truncation`). Any new
@@ -224,8 +240,9 @@ sections. The server still enforces the role; the client check is only a conveni
 - **Escalate** to the advisory boundary rules in [advisory AI](advisory-ai.md) if a
   change would let model output write the pack.
 - **Documentation drift.** [`docs/advisory-ai.md`](../../docs/advisory-ai.md) describes
-  the request-intent input as schema version 6, but the code sets version 7. Use the code
-  value.
+  the request-intent input as schema version 6 in one section and version 8 in another,
+  but the code sets version 10. Use the code value, and correct the docs when that
+  section is next revised.
 
 Focused checks: `apps/api/tests/test_knowledge_pack.py` for access, the read-only agent
 refusal, audit, validation, and races, and

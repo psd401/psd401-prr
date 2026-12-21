@@ -6,7 +6,7 @@ tags: [deployment, docker-compose, container-image, aws, caddy, release, product
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -16,6 +16,8 @@ sources:
     resource: repo://apps/api/checks.py
   - id: openwiki-source-220547d1b732a50b4bc680dd
     resource: repo://apps/api/tests/test_security_boundaries.py
+  - id: openwiki-source-7fe3f481f62153e0e38f80ce
+    resource: repo://apps/api/tests/test_security_hardening.py
   - id: openwiki-source-9c5fc04f7e107f028c450dc9
     resource: repo://config/settings.py
   - id: openwiki-source-690ec5460510dac28caa1b35
@@ -28,6 +30,8 @@ sources:
     resource: repo://docker-compose.yml
   - id: openwiki-source-fa2e837a5477ab72cfdd8bf3
     resource: repo://docker/Caddyfile
+  - id: openwiki-source-4e0aae95aff9f6a8a57595dc
+    resource: repo://docker/converter/server.py
   - id: openwiki-source-b39c2a237ec6484b934d931f
     resource: repo://docker/entrypoint.sh
   - id: openwiki-source-bb1ebe868e35e9e500714501
@@ -38,7 +42,7 @@ sources:
     resource: repo://infra/aws/prr-compose.sh
   - id: openwiki-source-ecdf6298a0cb124ebc44967d
     resource: repo://infra/cdk/lib/prr-hosting-stack.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 
@@ -52,8 +56,9 @@ only deployed target. Local development is not a deployment target.
 ## Deployment model at a glance
 
 - **One image.** The [`Dockerfile`](../../Dockerfile) builds a single release image
-  that every long-running service runs: `web`, `worker`, `beat`, and the one-shot
-  `migrate` service.
+  that every application service runs: `web`, `worker`, `beat`, the one-shot
+  `migrate` service, and the `converter` sandbox, which runs the same image with a
+  different entrypoint.
 - **Two Compose files form the production stack.** `docker-compose.deploy.yml` is the
   base stack and `docker-compose.aws.yml` is its AWS overlay. The other two root
   Compose files are for local development and CI validation only.
@@ -79,7 +84,7 @@ The image is built from the [`Dockerfile`](../../Dockerfile) in two stages:
 
 - A `frontend-build` stage on `oven/bun:1` installs the frontend from its lockfile
   and builds `frontend/dist`.
-- The runtime stage on `python:3.12-slim` installs the document, OCR, and media
+- The runtime stage on `python:3.12-slim-trixie` installs the document, OCR, and media
   tools the record pipeline needs: `ghostscript`, `qpdf`, `tesseract-ocr`,
   `libreoffice-core`, `libreoffice-writer`, `libreoffice-calc`,
   `libreoffice-impress`, `fonts-liberation`, and `ffmpeg`. The LibreOffice components
@@ -91,6 +96,12 @@ The image is built from the [`Dockerfile`](../../Dockerfile) in two stages:
   digest, and `UV_PYTHON_DOWNLOADS=never` makes a base-image Python change fail the
   build rather than silently fetching another interpreter. The virtual environment
   lives at `/opt/venv`, outside the `COPY . .` layer.
+- The image creates two unprivileged identities: `prr` (uid 10001) for the application
+  services and `converter` (uid 10002) for the sandbox, whose `/work` scratch directory
+  only that uid owns. Production runs each service under its user with every capability
+  dropped. The base image is Debian 13 (trixie), which ships OpenSSL 3.5 or later and
+  so the hybrid post-quantum key exchange on outbound TLS; the `post_quantum_tls_checks`
+  warning (`api.W021`) fires in production if a base-image change drops it.
 - The build requires `PRR_RELEASE_SHA` to be a 40-character lowercase hexadecimal
   commit identifier, and it writes that value to the
   `org.opencontainers.image.revision` label. A build without a valid SHA exits with
@@ -109,7 +120,7 @@ a deployment stack, and CDK still owns the release.
 | File | Role |
 |---|---|
 | `docker-compose.yml` | Local developer dependency stack: Postgres, Redis, MinIO, ClamAV, and `web`, `worker`, and `beat` built from the repo with bind mounts of the source tree. Its header says not to deploy it. Backing-service ports bind to loopback. |
-| `docker-compose.deploy.yml` | Base production stack: `db`, `redis`, `db-role-init`, `clamav`, `migrate`, `web`, `worker`, and `beat`, all from the one `PRR_RELEASE_IMAGE`. Database and Redis publish no host ports, and the web port binds to loopback behind a TLS proxy. It carries no object-store variable. |
+| `docker-compose.deploy.yml` | Base production stack: `db`, `redis`, `db-role-init`, `clamav`, `converter`, `migrate`, `web`, `worker`, and `beat`, all from the one `PRR_RELEASE_IMAGE`. Database and Redis publish no host ports, and the web port binds to loopback behind a TLS proxy. It carries no object-store variable. |
 | `docker-compose.aws.yml` | Overlay for the CDK-provisioned host. It points object storage at the environment's S3 bucket through the instance role, adds the `caddy` TLS front end, and adds restart policy, log caps, and the secrets mount. |
 | `docker-compose.minio.yml` | Object-store overlay for CI configuration validation and storage-policy tests. Its header says it is not a runnable local stack or a deployment destination. |
 
@@ -131,13 +142,15 @@ flowchart LR
   worker --> redis
   beat --> redis
   worker --> clamav["clamav: scanner on TCP 3310"]
+  web -->|"converter network only"| converter["converter: sandbox, no egress"]
+  worker -->|"converter network only"| converter
   web -->|"AWS overlay: instance role"| s3["S3 records bucket"]
   worker -->|"AWS overlay: instance role"| s3
 ```
 
 Caption: the production service topology with the AWS overlay. The base file defines
-`db`, `redis`, `clamav`, the one-shot `db-role-init` and `migrate`, and `web`, `worker`,
-and `beat`. The overlay adds `caddy` and the S3 object store.
+`db`, `redis`, `clamav`, the `converter` sandbox, the one-shot `db-role-init` and `migrate`,
+and `web`, `worker`, and `beat`. The overlay adds `caddy` and the S3 object store.
 
 Several details of the base file matter when changing it:
 
@@ -147,7 +160,20 @@ Several details of the base file matter when changing it:
 - `PRR_RELEASE_IMAGE` is required, so Compose refuses to render without an exact
   release tag. The base file also sets `PRR_DEPLOYMENT_MODE` to `production` and
   `DJANGO_DEBUG` to `false` on `migrate`, `web`, `worker`, and `beat`, and it defaults
-  `RUN_MIGRATIONS` and `AUTO_SEED` to `false`.
+  `RUN_MIGRATIONS` and `AUTO_SEED` to `false` through the `PRR_RUN_MIGRATIONS` and
+  `PRR_AUTO_SEED` variables.
+- The `converter` service runs the Office, media, and OCR tools on untrusted uploaded
+  files, so it is isolated from the application. It joins only the `converter` network,
+  which is `internal: true` and has no route out, no metadata service, and no AWS or
+  Google identity. It has no env file or secrets mount, a read-only root filesystem,
+  every capability dropped, a 3 GiB memory limit, and 256 processes at most. The sandbox
+  server allows one job at a time (`CONVERTER_MAX_JOBS: "1"`) because every job runs as
+  the same uid. `web`, `worker`, and `beat` join both networks and receive
+  `PRR_CONVERTER_SANDBOX_URL=http://converter:8100`. The server and its protocol are in
+  [`docker/converter/server.py`](../../docker/converter/server.py); the client is
+  `apps/records/converter_sandbox.py`. The focused tests are
+  `ConverterSandboxDeploymentTests` and `ConverterRunsOneJobAtATimeTests` in
+  `apps/api/tests/test_security_hardening.py`.
 - Role separation is part of the stack. `db-role-init` is a one-shot that re-runs the
   idempotent role and grant bootstrap for both new and existing database volumes. The
   owner and application passwords are used only in that one-shot and in the connection
@@ -185,15 +211,25 @@ defines one site for the environment's public hostname, obtains its certificate
 automatically, and reverse-proxies to `web:8000`. Port 80 exists so the ACME HTTP-01
 challenge can complete and plain HTTP can redirect; it carries no application traffic.
 
+The Caddyfile also hardens the edge. It accepts TLS 1.3 only, prefers the hybrid
+`x25519mlkem768` group and then classical `x25519` and `secp256r1`, and speaks HTTP/1.1
+and HTTP/2 only. Clients get 15 seconds for request headers and two minutes of idle
+keep-alive, and headers are capped at 32 KB. Request bodies have no whole-body deadline,
+so large uploads can finish over slow links, but they are size-capped before reaching
+`web`: 60 MB on the public intake paths (`/api/public/requests`) and 2200 MB elsewhere.
+
 Caddy overwrites `X-Forwarded-Proto` rather than forwarding the client's value. Django
 honors that header only when `DJANGO_TRUST_X_FORWARDED_PROTO` is `true`, which the AWS
 overlay sets on the `web` service alone. `config/settings.py` attaches
 `SECURE_PROXY_SSL_HEADER` only under that switch. The trust is safe only because Caddy is
 the single route into `web`; the base file binds the web port to loopback. The `caddydata`
 volume holds certificates and account keys, and losing it forces re-issuance against
-Let's Encrypt rate limits. No Django test asserts the Caddy header or the trust switch, so
-the narrow check is the overlay parse in [Compose files](#compose-files) (`config -q`), plus a
-review of `docker/Caddyfile` and the `web` environment in `docker-compose.aws.yml` together.
+Let's Encrypt rate limits. `CaddyEdgeTests` in `apps/api/tests/test_security_hardening.py`
+asserts the Caddyfile's TLS, timeout, body-size, and `header_up X-Forwarded-Proto https`
+settings as text. No test ties the `DJANGO_TRUST_X_FORWARDED_PROTO` switch to that header,
+so the narrow check is the overlay parse in [Compose files](#compose-files) (`config -q`),
+plus a review of `docker/Caddyfile` and the `web` environment in `docker-compose.aws.yml`
+together.
 
 ## Container startup
 
@@ -209,7 +245,8 @@ and it runs the schema and settings work through explicit one-shot commands inst
    [`apps/api/checks.py`](../../apps/api/checks.py). That project check runs only when
    `PRR_DEPLOYMENT_MODE` is `production`. It refuses `DEBUG`, a placeholder or short
    `SECRET_KEY`, and any missing `SECURE_SSL_REDIRECT`, `SESSION_COOKIE_SECURE`, or
-   `CSRF_COOKIE_SECURE`, and it refuses a `*` entry in `ALLOWED_HOSTS`. It checks static
+   `CSRF_COOKIE_SECURE`, and it refuses a `*` entry in `ALLOWED_HOSTS`. It also refuses
+   production without `PRR_CONVERTER_SANDBOX_URL` (`api.E020`). It checks static
    settings only. Sign-in and other saved switches are enforced on the save path, as
    described in the [configuration write path](../architecture/configuration.md#write-path).
    The focused test is `ProductionSecurityCheckTests` in
@@ -275,12 +312,16 @@ the repository as an immutable asset and the host deploy script unpacks it into
 - runs `migrate --noinput` in the `migrate` service, then `import_environment_settings`
   in the `worker` service, then `verify_settings_secrets`, all with first-start behavior
   off;
-- replaces `clamav` only when its configuration changed, then replaces `web`, then
-  `beat` and `worker`, and recreates `caddy`. It then runs the post-deploy checks,
-  including a Gmail poll continuity proof when the settings store has inbound polling
-  enabled;
-- probes the public `/request` form over HTTPS and points `/srv/prr/cdk-current` at the
-  new release;
+- replaces `clamav` only when its configuration changed, starts `converter` and waits
+  for it to report healthy, then replaces `web` and waits for it to be healthy or
+  running. It then recreates `beat`, `worker`, and `caddy`; in the Gmail-enabled path
+  `beat` is recreated first, and `worker` and `caddy` follow the scheduled-poll proof;
+  `verify_runtime_switches` then checks each replacement's Gmail mode. A Gmail poll continuity proof runs only when the
+  settings store has both `PRR_GMAIL_ENABLED` and `PRR_GMAIL_INBOUND_POLL_ENABLED`
+  enabled, and it fails the deploy if the poll does not advance;
+- probes the public `/request` form over HTTPS, requires its signed-form bootstrap cookies,
+  and fetches the built JavaScript asset it references, without submitting anything; then
+  points `/srv/prr/cdk-current` at the new release;
 - installs `prr-compose` and the backup and disk-usage units on the host;
 - runs an `ERR` and signal rollback trap that restores the previous image and runtime
   when a warm deploy fails after mutation.
@@ -317,7 +358,9 @@ commands are in [`docs/aws-deploy.md`](../../docs/aws-deploy.md#running-compose-
 overlay's presence as the enabled state for Gmail inbound polling, and `prr-compose`
 includes the overlay whenever the file exists. The release script's continuity proof
 reads the settings store for `PRR_GMAIL_ENABLED` and `PRR_GMAIL_INBOUND_POLL_ENABLED`,
-and its comments say the store now decides whether polling is on. `docs/aws-deploy.md`
+and its comments say the store now decides whether polling is on. The release script
+also derives its `gmail_inbound_mode` from overlay presence to choose the Compose files
+it passes, so the script itself uses both signals. `docs/aws-deploy.md`
 agrees with the store and says the overlay no longer decides anything. The overlay file
 still selects which Compose files a container is started with. The application switch
 that gates polling is `PRR_GMAIL_INBOUND_POLL_ENABLED`

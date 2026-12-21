@@ -1,6 +1,6 @@
 ---
 type: Domain
-title: Case Workspace and Stage Rail
+title: Case Workspace
 description: The per-request staff workspace at /requests/<number>/<tab> - the case header and next step, the seven-stage rail (Intake, Scope, Collect, Review, Redact, Release, Close), the Messages and Activity views, the stage-by-stage actions and the role that may open each, and the case surfaces built on it (internal notes, record uploads, next due, staff intake, closure readiness, time entries, the running log).
 tags: [domain, casework, case-workspace, stage-rail, case-tabs, activity-feed, case-notes, record-uploads, next-due, staff-intake, time-entries]
 openwiki:
@@ -20,7 +20,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_case_notes apps.records.tests.test_next_response_due apps.api.tests.test_case_activity --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-d5814ad4a444eed6cd1a97d1
     resource: repo://apps/api/case_scope.py
@@ -40,6 +40,8 @@ sources:
     resource: repo://apps/records/response_due.py
   - id: openwiki-source-6e5cc5c998d16614ca557fc4
     resource: repo://apps/records/scanned_records.py
+  - id: openwiki-source-68353ffeab71f6d15faf0577
+    resource: repo://apps/records/scoping.py
   - id: openwiki-source-523e968c38ffb7bfe320c53c
     resource: repo://apps/records/services.py
   - id: openwiki-source-abdcb9e909ccb61c9e33bfe2
@@ -64,10 +66,10 @@ sources:
     resource: repo://frontend/src/pages/Today.tsx
   - id: openwiki-source-eb9e1e5675ed46649d213ddb
     resource: repo://frontend/src/today.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
-# Case Workspace and Stage Rail
+# Case Workspace
 
 The case workspace is the staff screen for one PRR request. It opens at
 `/requests/<number>/<tab>`, where `<tab>` is one of the seven stage ids or one of
@@ -87,7 +89,10 @@ uses, and every stage reads its own counts from the server.
 loads one summary per case from `GET /api/staff/requests/<number>/workspace-summary/`
 (`RequestsViewSet.workspace_summary` in
 [`apps/api/resources/requests.py`](../../apps/api/resources/requests.py)). The summary is
-cached for five minutes and is the only query the header and the rail need.
+the only query the header and the rail need. The page keeps it in the query cache across tab
+changes, so moving between stages does not refetch it, and it refetches the summary every 15
+seconds while the case is on screen, so work that finishes in the background (an AI reading,
+a count, an export) appears without a reload.
 
 The header, labelled "Case summary", shows, in this order:
 
@@ -98,8 +103,9 @@ The header, labelled "Case summary", shows, in this order:
   Officer, or the opening of the request text for everyone else. The requester is shown
   only to Records Officers; everyone else reads "Restricted". The owner (the assigned
   officer) appears when one is set.
-- **About two lines on what was asked.** Records Officers see the latest intent summary;
-  everyone else sees a preview of the request text.
+- **About two lines on what was asked.** Records Officers see the latest completed
+  request-intent summary when one exists; everyone else sees a preview of the request text,
+  and so does an officer when no such summary exists.
 - **One next-step button.** It comes from `nextStep()` in
   [`frontend/src/today.ts`](../../frontend/src/today.ts), the same function that
   [Today](work-queue.md) uses, so the button label matches what Today showed. If the user
@@ -281,7 +287,9 @@ action, and a merged duplicate cannot be reopened at all; see
   guarded `PATCH` (`services.assign_request_owner`) and is the only owner change path.
 - **Scope.** Records Officers only. The scoping inputs sit in a "Scope" disclosure that is
   open while no collection exists and folds once one does; the scoping trail, which holds
-  Re-scope, stays open either way.
+  Re-scope, stays open either way. The trail is driven by `apps/records/scoping.py`, which is
+  count-only: `start_scoping` counts the request-intent proposal, and each refinement is a
+  further count. Nothing in that loop holds, collects, writes a status, or reaches a requester.
 - **Collect.** Collection cards come first. Below them, the request's collection detail,
   the Tasks list, Preservations (Records Officer and Admin), and `RecordUploadPanel`, which
   only Records Officers see. An Admin sees the stage without the upload button.
@@ -308,8 +316,10 @@ Adding or reordering a stage changes `STAGES` and `STAGE_IDS` in `stages.py`, th
 `_open_work` table, `STAGE_ROLES` in `frontend/src/nav.ts`, the `STAGE_DECISIONS` and
 `TabContent` branches in `frontend/src/case/CaseWorkspace.tsx`, and the agent capability
 `ui_routes` in `apps/api/capabilities.py`. Then run
-`test_case_ui_routes_name_a_stage_of_the_rail` in `apps/api/tests/test_agent_capabilities.py`,
-which fails if a capability names a stage the frontend does not authorize.
+`test_case_ui_routes_name_a_stage_of_the_rail` in `apps/api/tests/test_agent_capabilities.py`.
+That test parses the `STAGE_ROLES` block of `nav.ts` and compares it with the case-route
+segments the capability `ui_routes` advertise, in both directions: it fails if a capability
+names a stage the frontend does not authorize, and if a stage has no capability route at all.
 
 Focused validation: `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_case_stages apps.api.tests.test_case_workspace --settings=config.test_settings`.
 Frontend: `cd frontend && bun run test -- src/case/CaseWorkspace.test.tsx`.

@@ -18,12 +18,16 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_matter_kinds --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
   - id: openwiki-source-7186cedf8dd9a024723fe541
     resource: repo://apps/api/capabilities.py
   - id: openwiki-source-e73f4e4fd07287b2307be245
     resource: repo://apps/api/resources/requests.py
+  - id: openwiki-source-ff97d3f942968b14f2960ee5
+    resource: repo://apps/correspondence/inbound.py
   - id: openwiki-source-682f11d617421566e93c2aa0
     resource: repo://apps/correspondence/services.py
   - id: openwiki-source-c08913ca729e871b9e0eaccb
@@ -64,14 +68,17 @@ sources:
     resource: repo://apps/records/tests/test_request_numbering.py
   - id: openwiki-source-2de1487258186702b47b5302
     resource: repo://docs/decisions/0004-matter-kinds.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+  - id: openwiki-source-4dfffceb48cab543949ebbd4
+    resource: repo://integrations/mcp/client.py
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # Matter Kinds
 
-A case has a **matter kind** that decides which law answers it. The governing
-decision is [ADR 0004](../../docs/decisions/0004-matter-kinds.md), and AGENTS.md
-rule 13 repeats it as an architecture rule. Collection, the system registry,
+A case has a **matter kind** that decides which law answers it. The kind is
+fixed at intake and immutable. The governing decision is
+[ADR 0004](../../docs/decisions/0004-matter-kinds.md), and AGENTS.md rule 13
+repeats it as an architecture rule. Collection, the system registry,
 triage, review, redaction, production, the [work queue](work-queue.md), and the
 audit trail are shared by every kind. The *statutory* machinery is not.
 
@@ -85,9 +92,9 @@ audit trail are shared by every kind. The *statutory* machinery is not.
 
 The enum is `MatterKind` in [`apps/records/models.py`](../../apps/records/models.py).
 `MATTER_KIND_NUMBER_PREFIXES` maps each kind to its prefix, and
-`PublicRecordsRequest._next_number` runs an independent sequence per prefix, so a
-number is never confused with a public records request in mail, an export, or a
-court filing.
+`PublicRecordsRequest._next_number` runs an independent sequence per prefix for
+each calendar year, so a number is never confused with a public records request
+in mail, an export, or a court filing.
 
 ```mermaid
 flowchart LR
@@ -121,9 +128,10 @@ is described under the immutability section below.
   due date for it. `_create_draft` in
   [`apps/correspondence/services.py`](../../apps/correspondence/services.py)
   refuses every letter for the matter, so it sends no requester correspondence.
-  Production reaches counsel through the release path, which is a records
-  transfer rather than correspondence. The matter is excluded from the safety net,
-  from deadline escalation, and from [JLARC reporting](jlarc-reporting.md).
+  ADR 0004 describes production to counsel as a release (a records transfer)
+  rather than correspondence; the code enforces only the correspondence refusal.
+  The matter is excluded from the day-5 safety net, from the deadline watchdog
+  query in `apps/records/tasks.py`, and from [JLARC reporting](jlarc-reporting.md).
 - **FERPA parent.** `deadlines.ferpa_access_due()` computes 45 calendar days. It
   shares none of the business-day engine's holiday, rollover, or tolling logic.
   Intake stores the date in its own field, `ferpa_access_due`, inside the same
@@ -195,16 +203,14 @@ likewise approved by a person ([correspondence](correspondence.md#scope-conversa
 
 ## Enforcement status
 
-Recording a FERPA verification is implemented and tested. I did not find a
-production, installment, or release check that refuses to disclose a
-`ferpa_parent` matter until that verification row exists. Searching `apps/` for
-`ferpa_identity_verification` finds the model, the migration, the service, the
-API serializer and view, the display field, and tests. The only other hit is
-the `matter-kind-ast-guard` in `test_compliance`, which guards against tasks
-calling the service and does not check disclosure. No test asserts that refusal.
-ADR 0004 and AGENTS.md state the rule, so treat the release gate as an open
-<!-- openwiki: broken internal link [../quickstart.md#backlog] heading anchor "backlog" does not exist in "../quickstart.md". Fix the href or restore the target, then delete this comment. -->
-verification item (also listed in [the quickstart backlog](../quickstart.md#backlog)).
+Recording a FERPA verification is implemented and tested. No release,
+installment, or disclosure code reads the `FerpaIdentityVerification` row. Its
+readers are the model, the migration, the service, the API serializer and view,
+and the tests. The `matter-kind-ast-guard` in `test_compliance` checks only that
+no task records a verification; it does not check disclosure. So the release
+gate that [ADR 0004](../../docs/decisions/0004-matter-kinds.md) requires before a
+`ferpa_parent` matter is disclosed is an open verification item, and the
+[Quickstart](../quickstart.md) also lists the FERPA disclosure gate as open.
 
 ## Where kinds show up
 

@@ -1,0 +1,466 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:20bc198317e9e4499df31d0b74fc969ad90b78f24c0663ff8440884d4d3f564a",
+  "claims": [
+    {
+      "id": "claim_9c41cef5934644c69e177b5d4cfdcfb2",
+      "statement": "The public intake endpoint POST /api/public/requests/ is the sole anonymous write operation: it requires a CSRF cookie and a signed form token, rejects submissions that fill a hidden honeypot, is rate-limited per IP, per network, and globally, and returns only the request number on success.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+        },
+        {
+          "resource": "repo://apps/records/public_views.py",
+          "version": "repo-file-v1:sha256:a018192e0b842f3a7d9a894ddccd1397ae1529a4dbe20e2645c5c335c75b1862"
+        },
+        {
+          "resource": "repo://apps/records/throttles.py",
+          "version": "repo-file-v1:sha256:999c998f4035866b7876c00d56e5bb6ee49e085398bc47684adca92ad13beb12"
+        }
+      ]
+    },
+    {
+      "id": "claim_2f2fe2fcee50430c9fe3215ad835f7fd",
+      "statement": "Public intake is idempotent: the form token digest keys a receipt row, so an identical retry returns the original request number, a retry with different content returns a conflict, and a retry while the original is still processing returns a conflict with a retry hint.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/public_views.py",
+          "version": "repo-file-v1:sha256:a018192e0b842f3a7d9a894ddccd1397ae1529a4dbe20e2645c5c335c75b1862"
+        }
+      ]
+    },
+    {
+      "id": "claim_b702b94be2aa4494869fe960ca1900f7",
+      "statement": "If public intake fails after its receipt is written, the receipt is marked FAILED with a staff-safe error code and the response is a 503 that includes the request number when one was created.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/public_views.py",
+          "version": "repo-file-v1:sha256:a018192e0b842f3a7d9a894ddccd1397ae1529a4dbe20e2645c5c335c75b1862"
+        }
+      ]
+    },
+    {
+      "id": "claim_3a422282ab6d4fdd99ee29059837423a",
+      "statement": "submit_intake is the single compliance intake pipeline shared by the public form, the intake mailbox, and staff-opened intake; it creates a fresh requester snapshot and the PublicRecordsRequest in one transaction and writes the request.created audit row before any asynchronous or external side effect.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/requests.py",
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
+        },
+        {
+          "resource": "repo://apps/records/email_intake.py",
+          "version": "repo-file-v1:sha256:23c532435ade13e5abddd754baec89bfd7c022d35546e6b0ab74e223ac720329"
+        },
+        {
+          "resource": "repo://apps/records/intake.py",
+          "version": "repo-file-v1:sha256:7632bcf6003be7b66519e4d7911ae7256943e48791ba8de10aa3d9327fb35822"
+        }
+      ]
+    },
+    {
+      "id": "claim_a651af0f38964399864e8477f09e6c87",
+      "statement": "Requester-originated channels (public form and intake mailbox) can open only a public_records matter; litigation pulls and FERPA requests are opened by named staff on staff channels, and the matter kind is fixed at intake.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+        },
+        {
+          "resource": "repo://apps/records/intake.py",
+          "version": "repo-file-v1:sha256:7632bcf6003be7b66519e4d7911ae7256943e48791ba8de10aa3d9327fb35822"
+        },
+        {
+          "resource": "repo://apps/records/models.py",
+          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
+        }
+      ]
+    },
+    {
+      "id": "claim_142dfcab51e448c68b65eb634221ca6c",
+      "statement": "At intake the RCW 42.56.520 statutory due date is computed by an asynchronous task only for public_records requests, whereas a FERPA parent request has its 45-calendar-day access date committed synchronously with the request because it has no business-day clock.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/deadlines.py",
+          "version": "repo-file-v1:sha256:d2230b8005b236943e8921f3e7ca5f55e6ed450100e4711a799a666a034b4047"
+        },
+        {
+          "resource": "repo://apps/records/intake.py",
+          "version": "repo-file-v1:sha256:7632bcf6003be7b66519e4d7911ae7256943e48791ba8de10aa3d9327fb35822"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+        }
+      ]
+    },
+    {
+      "id": "claim_c9205f0e0cf944ffb8b4cb032deea847",
+      "statement": "Intake runs footage triage before collection routing and attachment persistence, so a footage hold is placed by the automatic intake pipeline and is idempotent per request through a one-to-one preservation row.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/intake.py",
+          "version": "repo-file-v1:sha256:7632bcf6003be7b66519e4d7911ae7256943e48791ba8de10aa3d9327fb35822"
+        },
+        {
+          "resource": "repo://apps/records/triage.py",
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_0feb53e256a0448993068f9629d50dfc",
+      "statement": "Footage is auto-held and never auto-denied: intake holds every camera at each named site or district-wide when no site is named, and no code path denies footage automatically (AGENTS rule 7).",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+        },
+        {
+          "resource": "repo://apps/records/triage.py",
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md",
+          "version": "repo-file-v1:sha256:6311cd140487425ca3626fb40dab6bbd95d84f1ceff5441bca57aae4f988cb52"
+        }
+      ]
+    },
+    {
+      "id": "claim_e333de1d16dc46e0bed2b668c5576e7a",
+      "statement": "Footage release is automatic and centralized: the release task is the only caller of triage.release_preservation, releasing holds at closing for fulfilled, withdrawn, duplicate, and non-request closures and one year after a denial, no-records, or abandoned closure, and closing a case triggers an immediate release run after commit.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+        },
+        {
+          "resource": "repo://apps/records/triage.py",
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md",
+          "version": "repo-file-v1:sha256:6311cd140487425ca3626fb40dab6bbd95d84f1ceff5441bca57aae4f988cb52"
+        }
+      ]
+    },
+    {
+      "id": "claim_e0b55f8a4ce64b00984be24240bdcbdb",
+      "statement": "Collection routing opens a manual CollectionTask immediately only for systems flagged urgent_hold, while every other matching system becomes a CollectionSuggestion that nothing assigns until a Records Officer approves it, choosing the assignee and due date, or dismisses it with a reason.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+        },
+        {
+          "resource": "repo://apps/records/collection_suggestions.py",
+          "version": "repo-file-v1:sha256:c7644686b34ab12ea8efc710916fcff163679f2808d870c9d0fed5bb009b8d45"
+        },
+        {
+          "resource": "repo://apps/records/triage.py",
+          "version": "repo-file-v1:sha256:98d4d74dc56d4fc168dcee7207002eb7f62cfd69d2ad0df85ee4e5b0b380c6f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_180739e4572340ab86ff5a57d41c86fa",
+      "statement": "The non-statutory submission receipt is queued automatically for portal and email requests and is designed never to change status or satisfy the deadline; a disabled outbound transport does not fail an accepted intake.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/services.py",
+          "version": "repo-file-v1:sha256:1f7365b14fdadc3acf6b88975851162e291f20cb9a2de6df0cf3125df5ec63e2"
+        },
+        {
+          "resource": "repo://apps/records/intake.py",
+          "version": "repo-file-v1:sha256:7632bcf6003be7b66519e4d7911ae7256943e48791ba8de10aa3d9327fb35822"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md",
+          "version": "repo-file-v1:sha256:6311cd140487425ca3626fb40dab6bbd95d84f1ceff5441bca57aae4f988cb52"
+        }
+      ]
+    },
+    {
+      "id": "claim_c3b1361be6784cd6802581833bbedd91",
+      "statement": "Intake-time AI title, classification, and intent advisories are deferred background runs that prepare proposals for staff and do not apply any legal outcome or reach the requester.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/intake.py",
+          "version": "repo-file-v1:sha256:7632bcf6003be7b66519e4d7911ae7256943e48791ba8de10aa3d9327fb35822"
+        },
+        {
+          "resource": "repo://apps/records/intake_trust.py",
+          "version": "repo-file-v1:sha256:9ea34479ab4fd5ac3f4b99b84b54c1b19060a8f6175522cc20492d524276e661"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+        }
+      ]
+    },
+    {
+      "id": "claim_209117974c3143e7b51ab49b8082d28c",
+      "statement": "The hourly deadline watchdog only escalates internal notices (warning, urgent, overdue) to officers and supervisors for public_records requests still awaiting a first response, and it changes no request status.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+        }
+      ]
+    },
+    {
+      "id": "claim_aaccc78059ec4c09adc2d55e1896241d",
+      "statement": "On the last day of the RCW 42.56.520 window, the hourly safety-net task auto_acknowledge_safety_net queues a durable acknowledgment for a public_records request with no delivered response; queueing is not delivery, the request's status does not change until the provider confirms delivery, and the task is gated by the in-app AUTO_ACK_SAFETY_NET switch.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/services.py",
+          "version": "repo-file-v1:sha256:1f7365b14fdadc3acf6b88975851162e291f20cb9a2de6df0cf3125df5ec63e2"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md",
+          "version": "repo-file-v1:sha256:6311cd140487425ca3626fb40dab6bbd95d84f1ceff5441bca57aae4f988cb52"
+        }
+      ]
+    },
+    {
+      "id": "claim_f4671c79fbbd4587893100b4b29e1874",
+      "statement": "Automated requester-facing correspondence is limited to the day-5 safety-net acknowledgment and the non-statutory submission receipt; estimate revisions, denials, and external-response attestations are human-only, and a test fails if any task calls a human-only entry point.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py",
+          "version": "repo-file-v1:sha256:23135f7a29dba4044fa4ee0c5567bb234a34549fc4fb21029cf8d4cc5169a490"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md",
+          "version": "repo-file-v1:sha256:6311cd140487425ca3626fb40dab6bbd95d84f1ceff5441bca57aae4f988cb52"
+        }
+      ]
+    },
+    {
+      "id": "claim_cc47b5583a864d3f85d0d4f3c3a2877d",
+      "statement": "Every request status change goes through services.transition(), which locks the request row, writes an append-only StatusEvent and audit row, refuses to leave a closed status, applies clarification tolling when leaving CLARIFICATION, and recomputes the statutory due date.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+        },
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md",
+          "version": "repo-file-v1:sha256:6311cd140487425ca3626fb40dab6bbd95d84f1ceff5441bca57aae4f988cb52"
+        }
+      ]
+    },
+    {
+      "id": "claim_c1832dc9941b4ce8a066dcc9f290ae29",
+      "statement": "The correspondence-driven statuses ACKNOWLEDGED, CLARIFICATION, DENIED, and CLOSED_NO_RECORDS can be set only after a confirmed delivery of the matching correspondence kind; manual administrative transitions refuse them.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/services.py",
+          "version": "repo-file-v1:sha256:1f7365b14fdadc3acf6b88975851162e291f20cb9a2de6df0cf3125df5ec63e2"
+        },
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb4e9ea8b915493ab9664255f41c9eff",
+      "statement": "Administrative transitions to working statuses (gathering, review, installment) are restricted to a current Records Officer through transition_manually, which also routes CLARIFICATION exits through the clarification workflows and refuses direct non-request and duplicate closures.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_a5b62b11b6bc45be950b2b449028e7fb",
+      "statement": "Closure authority is tiered: withdrawn and abandoned closures may be recorded by any workflow staff role with a substantive reason via close_case, while fulfilment, denial, no-responsive-records, and non-request closures require Records Officer authority.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_83d10a6057b24a18afc65e79920a1212",
+      "statement": "A fulfilled closure occurs when a completion-closure correspondence is delivered, and the resulting FULFILLED transition carries the delivered production summary as its requester-visible note.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/services.py",
+          "version": "repo-file-v1:sha256:1f7365b14fdadc3acf6b88975851162e291f20cb9a2de6df0cf3125df5ec63e2"
+        }
+      ]
+    },
+    {
+      "id": "claim_d486cbf93c5c4c6a9d1cfb2ea5b17588",
+      "statement": "A case closes as a non-request either through the email non-request closure, which verifies retained intake evidence, or automatically only when an intake label of spam or non_request is in auto trust mode, and such an automatic closure is undoable through reopen_request.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/intake_trust.py",
+          "version": "repo-file-v1:sha256:9ea34479ab4fd5ac3f4b99b84b54c1b19060a8f6175522cc20492d524276e661"
+        },
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_28ee545910224d5489a01f2665fa62fd",
+      "statement": "A closed request can leave its closed status only through reopen_request, which requires a named Records Officer and a written reason and may land only on RECEIVED, GATHERING, REVIEW, or INSTALLMENT, never on a correspondence-driven status, because reopening sends nothing.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_435f9e591d854cadb3e6add8a46171b8",
+      "statement": "Duplicate cases close only through services.merge_requests, which moves matched correspondence to the case of record first; a merged duplicate cannot be reopened.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/services.py",
+          "version": "repo-file-v1:sha256:3cfe11ec379ab448a6ef635c6d0a90055a55fb3654fa78894326a730026fadd0"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md",
+          "version": "repo-file-v1:sha256:6311cd140487425ca3626fb40dab6bbd95d84f1ceff5441bca57aae4f988cb52"
+        }
+      ]
+    },
+    {
+      "id": "claim_b4297a79cd4f4755a2f51cd23c76c7dc",
+      "statement": "The estimate engine computes and stores a RecordsEstimate with every input behind it for public_records requests only; it changes no request state and reaches no requester, and any estimate revision requires a current human staff identity and a substantive reason through letters.revise_estimate.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/estimates.py",
+          "version": "repo-file-v1:sha256:ee19340ff254599ef4aace9c7b54f6eadf02e1fdd5e722cae5410217b0191c7e"
+        },
+        {
+          "resource": "repo://apps/records/letters.py",
+          "version": "repo-file-v1:sha256:c303b7209cf15ac7a9f48990b24d7132d10f537e3a2ba0f78cf713f50e6db7f7"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md",
+          "version": "repo-file-v1:sha256:6311cd140487425ca3626fb40dab6bbd95d84f1ceff5441bca57aae4f988cb52"
+        }
+      ]
+    },
+    {
+      "id": "claim_21f1a93210cc4b95b8f5731299709a9a",
+      "statement": "The interpretation-and-estimate letter may be drafted by the system but is never approved, queued, or sent by the system; a Records Officer approves and sends it, and its delivery records the stated date as an EstimateRevision.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/estimate_letters.py",
+          "version": "repo-file-v1:sha256:2369775914aab0988f9bc0e2b369b4a3a47bdc73289557537a87f35e45ca4b7d"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_compliance.py",
+          "version": "repo-file-v1:sha256:23135f7a29dba4044fa4ee0c5567bb234a34549fc4fb21029cf8d4cc5169a490"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md",
+          "version": "repo-file-v1:sha256:6311cd140487425ca3626fb40dab6bbd95d84f1ceff5441bca57aae4f988cb52"
+        }
+      ]
+    },
+    {
+      "id": "claim_96b817f0712a42eb9aaf85ad86e6d1b2",
+      "statement": "Each redaction or withholding requires an ExemptionCitation foreign key at the database level, and every human review decision (responsive, non-responsive, duplicate, withheld) requires a reviewer or Records Officer role; AI advisories never record a review outcome.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/review.py",
+          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md",
+          "version": "repo-file-v1:sha256:6311cd140487425ca3626fb40dab6bbd95d84f1ceff5441bca57aae4f988cb52"
+        }
+      ]
+    },
+    {
+      "id": "claim_d3d4d41bcace46a58d78c497070172c6",
+      "statement": "Building a release package is automatic preparation: it opens one installment from release-ready records, generates the exemption log when needed, and prepares the immutable package, but it sends nothing and releases nothing.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/production.py",
+          "version": "repo-file-v1:sha256:cee830b4b5362507363eaaa487afdce2835df20a9c99d5dbee4b12d0393da967"
+        },
+        {
+          "resource": "repo://apps/records/release_package.py",
+          "version": "repo-file-v1:sha256:98a778c38eda9c955da9af0530e19bc7efb25dc8b39e4b11230304adcdf80d07"
+        }
+      ]
+    },
+    {
+      "id": "claim_0c3cb756946d4fd2814f22c643f185b2",
+      "statement": "Releasing an installment is a human-only act that requires a current Records Officer, an open case (or renewal of an expired link on a fulfilled case), a verified prepared package snapshot rebuilt and compared before release, and a paid approved fee; a deposit gate for production must be clear for a first release.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/fees.py",
+          "version": "repo-file-v1:sha256:8cea15b609a29480bd2c83d30623471d7e0c1fbe22cd389b680c2ec5958efda1"
+        },
+        {
+          "resource": "repo://apps/records/production.py",
+          "version": "repo-file-v1:sha256:cee830b4b5362507363eaaa487afdce2835df20a9c99d5dbee4b12d0393da967"
+        }
+      ]
+    },
+    {
+      "id": "claim_364a11a940694bfeac17340d85982c5f",
+      "statement": "The release notice is drafted in the same transaction as the release and then approved and sent by a named person; if sending fails the release stands and an installment.release_notice_unsent audit entry records that the notice did not go out.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/installments.py",
+          "version": "repo-file-v1:sha256:3053ba241d45d0c79ba3436b473884158c003e747a02488ff3527ccf7fa18044"
+        }
+      ]
+    },
+    {
+      "id": "claim_f22b1627037941878e275a879ad6ddb2",
+      "statement": "Vault counting for intake intent runs unattended only as count-only exports for Gmail, Drive, and Chat and never holds, collects, changes status, or reaches the requester; a Vault export is queued only by a person, or automatically only in the trust scope auto mode for a finished automatic scoping session's final count.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+        },
+        {
+          "resource": "repo://apps/records/vault_collections.py",
+          "version": "repo-file-v1:sha256:da8718de9f83433763186e7aad085c6bcea6b037a3965b5bee65590d4df7c923"
+        },
+        {
+          "resource": "repo://apps/records/vault_counts.py",
+          "version": "repo-file-v1:sha256:bb6e98d787209ac5fa50aa9ca62fba5678ff6192698ebd4e74958bfc4b947506"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-21T08:16:58.523Z"
+  }
+}

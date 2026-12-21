@@ -17,7 +17,7 @@ openwiki:
   validation_commands: ["bash scripts/verify-fast.sh --backend-only"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-1fe463fcf07912e5cdbb5a91
     resource: repo://.claude/settings.json
@@ -41,12 +41,18 @@ sources:
     resource: repo://apps/records/tests/test_compliance.py
   - id: openwiki-source-3393990aa94241495aba679b
     resource: repo://apps/records/tests/test_deadlines_properties.py
+  - id: openwiki-source-bf9bac7e12a1563c1167efb6
+    resource: repo://config/postgres_test_settings.py
   - id: openwiki-source-4118108a3dc3b6a1f7b979ce
     resource: repo://config/test_settings.py
   - id: openwiki-source-2fd821e726e3b6f54b24dffc
     resource: repo://FLAKY.md
+  - id: openwiki-source-80492d2e578a266342300bee
+    resource: repo://frontend/e2e/reviewer-keyboard-flight.spec.ts
   - id: openwiki-source-2090dca405aa9c3acd6c7ff8
     resource: repo://frontend/playwright.config.ts
+  - id: openwiki-source-94282d70dd6eb5295805c25f
+    resource: repo://infra/cdk/test/app.test.ts
   - id: openwiki-source-05ccef8d4cf1698187f20464
     resource: repo://pyproject.toml
   - id: openwiki-source-d3ee2dee220ae4c44b26c3de
@@ -63,7 +69,7 @@ sources:
     resource: repo://scripts/run-postgres-contract-tests.sh
   - id: openwiki-source-048f50fce1853a39ad1f301b
     resource: repo://scripts/verify-fast.sh
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # Testing and Quality Gates
@@ -153,6 +159,20 @@ environment cannot reach either one:
 
 Focused command: `PYTHON_DOTENV_DISABLED=1 uv run python manage.py test apps.records.tests.test_vault_e2e_stand_in apps.records.tests.test_filesystem_object_store --settings=config.test_settings`.
 
+Browser flows that are not in the smoke list run only in the full acceptance lane. For example,
+`frontend/e2e/reviewer-keyboard-flight.spec.ts` drives the records-review screen with the keyboard
+alone: it checks that the AI suggestion is inline, that a decision applies without a modal, that
+`u` undoes it, and that the command palette reaches the same decision. It writes screenshots to
+`.verification/`. Because `SMOKE_SPECS` in `run-casework-acceptance.sh` does not list it, it gates
+only the full `run-casework-acceptance.sh` run (used by `--full` and nightly), not the merge-gating
+`--smoke` run.
+
+The CDK suite, `infra/cdk/test/app.test.ts`, proves more than stack output. Its cdk-nag and Guard
+tests synthesize the real app with two deliberately unacknowledged probe constructs, an unlogged
+bucket and a public-IP subnet, and assert that synthesis throws. They fail if the rule packs stop
+being registered. The same file asserts that every resource carries the six `psd:` district tag keys
+and that every suppression names its rule pack and gives a reason longer than 80 characters.
+
 ## Compliance guards are tests
 
 The statutory rules in [`AGENTS.md`](../../AGENTS.md) are enforced by tests that read source, not
@@ -180,6 +200,11 @@ and do not weaken an AST check to make a new code path pass.
 
 ## Why the lanes are shaped this way
 
+- **Tests run on SQLite, runtime runs on Postgres 16.** The Django lanes use
+  `config/test_settings.py`, which points the default database at SQLite `:memory:`, so the
+  suite needs no services. Production and local runtime use Postgres 16. Behavior that depends
+  on database semantics, such as row locks and uniqueness races, must therefore also be checked
+  in the separate Postgres contract lane described below, not only in the SQLite suite.
 - **Sharding is by app label.** `config/test_settings.py` uses SQLite `:memory:`, so each
   process has a private database. The script does not use `manage.py test --parallel`, which
   the script notes fails with a pickling error and names no test.

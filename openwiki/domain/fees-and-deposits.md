@@ -18,7 +18,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_fees --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-7186cedf8dd9a024723fe541
     resource: repo://apps/api/capabilities.py
@@ -46,7 +46,7 @@ sources:
     resource: repo://apps/work_queue/source_reconciliation.py
   - id: openwiki-source-e199e2170ae23cac761c9ee6
     resource: repo://config/celery.py
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # Fee Schedules, Waiver Floors, and Deposit Gates
@@ -79,15 +79,17 @@ are not surfaced for unpaid fees; case status rules are in [requests](requests.m
 
 ## Where the rates live
 
-Fee rates are not stored in `apps/configuration`; the configuration registry has no fee
-or deposit settings. The operative rates are the columns of an adopted `FeeSchedule` row.
-`activate_fee_schedule` is the only path that writes one, and it takes the per-page,
-per-file, electronic, and flat-fee amounts as arguments. The rate arguments and the
-`STATUTORY_CAPS` table in `fees.py` are code, used for validation. They are not a
-statement of what the District currently charges. The adopted values are the ones recorded
-on the schedule row together with its counsel and adoption references, so verify a rate
-there and in the adopting record, not in the source. Changing a rate is a schedule
-adoption, not a setting change. For how runtime settings work in general, see
+The District configures its fee rates as adopted schedule values, not as runtime settings.
+The operative rates are the columns of an adopted `FeeSchedule` row, and that row is the
+district-configured source for every fee calculation. `activate_fee_schedule` is the only
+path that writes one, and it takes the per-page, per-file, electronic, and flat-fee amounts
+as arguments. The configuration registry in `apps/configuration` has no fee or deposit
+entries, so no runtime setting can change a rate. Changing a rate means adopting a new
+schedule through the Records Officer path. The rate arguments and the `STATUTORY_CAPS`
+table in `fees.py` are code, used for validation. They are not a statement of what the
+District currently charges. The adopted values are the ones recorded on the schedule row
+together with its counsel and adoption references, so verify a rate there and in the
+adopting record, not in the source. For how runtime settings work in general, see
 [configuration](../architecture/configuration.md).
 
 ## District fee schedule by category

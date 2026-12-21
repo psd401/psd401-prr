@@ -1,12 +1,18 @@
 ---
 type: Integration
 title: MCP Server
-description: MCP access to the PSD401 PRR staff API for LLM clients. Standalone stdio server exposes eight read-only tools; the hosted /mcp endpoint adds attributed reads of one request's records, clusters, AI advisories, and decision batches, plus five personal-token draft and proposal tools that never approve, send, decide, or change legal state.
+description: MCP access to the PSD401 PRR staff API for LLM clients. The standalone stdio server exposes eight read-only tools under the shared read identity. The hosted /mcp endpoint exposes 17 tools, the same eight reads plus four attributed reads and five personal-token draft and proposal tools that never approve, send, decide, or change legal state.
 tags: [integration, mcp, agent, llm, read-only]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
+  - id: openwiki-source-164e2da859b5277df81c7d94
+    resource: repo://.github/workflows/ci.yml
+  - id: openwiki-source-2c4237a2283ef4fcfdf7e3ec
+    resource: repo://.github/workflows/mcp-scan.yml
+  - id: openwiki-source-6cbcfee02a6ba9d04c62e810
+    resource: repo://apps/api/tests/test_hosted_mcp.py
   - id: openwiki-source-c96dbeec456f2fbed400ccb0
     resource: repo://apps/api/tests/test_integration_identities.py
   - id: openwiki-source-6c6d6f982741dd842b445e9d
@@ -15,8 +21,12 @@ sources:
     resource: repo://apps/api/tests/test_mcp_tool_contract.py
   - id: openwiki-source-8b1ac56b51a52ff96459d415
     resource: repo://apps/api/tests/test_mcp_write_tools.py
+  - id: openwiki-source-ab81fa5784f18c3bc6afc20a
+    resource: repo://apps/records/management/commands/provision_mcp_readonly.py
   - id: openwiki-source-4a32d55d851a78c30f32bffc
     resource: repo://apps/records/service_identities.py
+  - id: openwiki-source-291fd91742723172388ccd08
+    resource: repo://config/asgi.py
   - id: openwiki-source-20713fce194f995d2ab37bac
     resource: repo://docs/agentic-integration.md
   - id: openwiki-source-dcaf88e74f4edde4b525f0b9
@@ -33,7 +43,7 @@ sources:
     resource: repo://integrations/mcp/tools.py
   - id: openwiki-source-1dc440f1c32e4b1aa3404861
     resource: repo://server.json
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # MCP Server
@@ -42,12 +52,18 @@ MCP access to the PSD401 PRR staff API for LLM clients such as Claude Code and
 Claude Desktop. There are two transports, and they differ in what they can do:
 
 - **Standalone stdio** (`integrations/mcp/server.py`): read-only, for local and
-  server-side automation under the shared nonstaff read identity.
+  server-side automation under the shared read identity. It registers the eight
+  shared reads and nothing else.
 - **Hosted streamable HTTP** at `/mcp` (`integrations/mcp/hosted.py`, mounted in
-  `config/asgi.py`): the same eight reads, plus four attributed reads of records,
-  clusters, advisories, and decision batches, and five gated tools. Those five create
-  drafts, return proposals, or propose a [decision batch](../domain/decision-batches.md)
-  for a person to approve. Every gated tool refuses the shared read identity.
+  `config/asgi.py`): 17 tools in total. These are the same eight reads, four
+  attributed reads of one request's records, clusters, advisories, and decision
+  batches, and five gated tools. The five gated tools create drafts, return
+  proposals, or propose a [decision batch](../domain/decision-batches.md) for a
+  person to approve. Every gated tool refuses the shared read identity.
+
+The shared identity holds read-only scope: its only direct permission is
+`records.read_staff_api`. The gated tools require an attributed personal token
+(`prr_pat_…`).
 
 Both transports are facades over the staff REST API. No MCP tool holds a rule
 of its own: the REST API stays the only authorization and serialization boundary.
@@ -56,9 +72,9 @@ The capability contract that maps these tools to REST primitives is in
 
 ## Architecture
 
-The stdio server and the hosted route share one tool registry in `tools.py`. Only the
-hosted route registers the write-capable set, and each transport supplies its own
-`PRRClient`.
+The stdio server and the hosted route share one tool registry in `tools.py`. Only
+the hosted route passes `include_write_tools=True`, which adds the four hosted-only
+reads and the five gated tools. Each transport supplies its own `PRRClient`.
 
 ```mermaid
 sequenceDiagram
@@ -99,6 +115,9 @@ caller's own personal token, and the shared read identity is refused before any 
   does not open a loopback HTTP request. It calls Django's WSGI application in process,
   so the caller's `Authorization` header passes through Django's own URL, middleware, and
   token-authentication stack.
+- **`config/asgi.py`**: imports `create_hosted_mcp()` and `create_hosted_http_app()`,
+  delegates both `/mcp` and `/mcp/` to the MCP app without an auth-header redirect, and
+  runs the MCP session manager.
 
 Source: [`integrations/mcp/`](../../integrations/mcp/)
 
@@ -111,8 +130,9 @@ Identities are described by role only.
 
 - **Shared read identity**: a dedicated nonstaff service account with an unusable password,
   no group membership, and exactly one direct permission, `records.read_staff_api`. An
-  exact-scope check enforces this. It is provisioned with `manage.py provision_mcp_readonly`
-  and is never a staff credential.
+  exact-scope check enforces this. It is provisioned with
+  `manage.py provision_mcp_readonly <username>`, which prints the token once; `--rotate`
+  revokes the current token and prints a replacement. It is never a staff credential.
 - **Attributed personal token**: a staff member's personal access token (`prr_pat_…`,
   issued from the staff application). Its actions are attributed to that person in the
   audit trail, and it is the only identity the gated tools accept.
@@ -151,8 +171,9 @@ stdio server registers no other tools. Wire names are namespaced: every tool nam
 starts with `TOOL_NAMESPACE` (`psd_prr_`) and is defined once as a constant in
 `integrations/mcp/tools.py`. The `PRRClient` method behind each name is a separate
 vocabulary, mapped in `TOOL_CLIENT_METHODS`. Build guidance asks for about fifteen tools per
-server, but `tools.py` states that this is reviewed per change, not enforced by a count gate. The
-contract gate in `apps/api/tests/test_mcp_tool_contract.py` pins one SHA-256 digest over the tool
+server. `tools.py` records that this is reviewed per change rather than enforced by a count
+gate, and no test in the contract suite counts the tools. The hosted server serves 17, which is
+above that guidance. The contract gate in `apps/api/tests/test_mcp_tool_contract.py` pins one SHA-256 digest over the tool
 definitions (`test_tool_definitions_match_the_pinned_digest`), so a change to a name, title,
 description, or annotation fails until the pin is regenerated on purpose.
 
@@ -211,7 +232,7 @@ psd_prr_clarification_letter_draft(request_number="PRR-2026-0012", clarification
 
 The standalone stdio server is **read-only by construction**. It registers only
 the eight shared read tools, and every method it reaches is a GET on `PRRClient`.
-Hosted `/mcp` adds the four hosted reads and the five gated tools. The
+Hosted `/mcp` adds the four hosted reads and the five gated tools, for 17 in total. The
 draft tools POST to the staff draft endpoints. The proposal tools only read and return a
 proposal, except `psd_prr_decision_batch_propose`, which stores a proposal row for a person
 to decide. The five gated tools require an attributed personal token. The hosted reads of
@@ -243,12 +264,10 @@ can run on multiple workers.
 
 Source: [`integrations/mcp/client.py`](../../integrations/mcp/client.py)
 
-This aligns with architecture rules 6 and 7:
-
-> 6. Estimate revisions require a human and a substantive reason
-> 7. Footage: auto-hold always, auto-deny never
-
-Agents must not be able to perform statutory actions programmatically.
+This aligns with the estimate-revision and footage rules in the
+[compliance rules](../../docs/compliance-rules.md): estimate revisions still require a human
+and a substantive reason, and footage is auto-hold always, auto-deny never. Agents must not be
+able to perform statutory actions programmatically.
 
 ## Authentication
 
@@ -266,17 +285,18 @@ Agents must not be able to perform statutory actions programmatically.
   [agent-parity.md](../architecture/agent-parity.md#tokens-and-identities)
 
 Gated tools with a personal token are attributed to that person. The hosted client
-also forwards the caller's `Authorization` header to the staff API and never logs it.
+also forwards the caller's `Authorization` header to the staff API. Hosted authentication
+logs rejections and unavailability at status level without the presented token.
 
 ## Testing
 
 Client and tool tests run against a Django test server:
 
 - [`apps/api/tests/test_mcp_client.py`](../../apps/api/tests/test_mcp_client.py): shared read tools and transport validation
-- [`apps/api/tests/test_hosted_mcp.py`](../../apps/api/tests/test_hosted_mcp.py): hosted `/mcp` route, token authentication, and the gated tools
+- [`apps/api/tests/test_hosted_mcp.py`](../../apps/api/tests/test_hosted_mcp.py): hosted `/mcp` route, token authentication, and the gated tools. It also pins the live split: stdio exposes exactly the eight shared reads, hosted exposes those eight plus the four hosted reads and five gated tools, and `PRRClient` and `DjangoPRRClient` invoke only `post` as a write verb
 - [`apps/api/tests/test_mcp_write_tools.py`](../../apps/api/tests/test_mcp_write_tools.py): the five hosted draft and proposal tools, the shared read-only identity rejection, and the absence of approval or legal-effect tools; [`apps/api/tests/test_mcp_decision_batch_tools.py`](../../apps/api/tests/test_mcp_decision_batch_tools.py): the decision-batch read and proposal tools and their filename redaction
 - [`apps/api/tests/test_mcp_client_security.py`](../../apps/api/tests/test_mcp_client_security.py): plaintext-URL refusal before a session is created, loopback-only HTTP, and no redirect following
-- [`apps/api/tests/test_mcp_tool_contract.py`](../../apps/api/tests/test_mcp_tool_contract.py): a static gate on the tool list itself. It checks the tool-name namespace, the tool ceiling, that read and write registries do not overlap, that every tool maps to a real `PRRClient` method, the read-only and destructive hints, and the pinned tool-definition digest and `server.json` inventory (`server.json` at the repository root). A change to a tool name, annotation, or description fails here until the manifest and pin are updated. Tool descriptions are prompts that connected agents follow, so a wording change alters agent behavior even when no code changes. When wording changes on purpose, the failure message prints the new digest, and the `TOOL_DEFINITION_DIGEST` constant in `apps/api/tests/test_mcp_tool_contract.py` is updated in the same commit so review sees the wording diff beside it ([package README](../../integrations/mcp/README.md#tool-contract-and-the-definition-pin)).
+- [`apps/api/tests/test_mcp_tool_contract.py`](../../apps/api/tests/test_mcp_tool_contract.py): a static gate on the tool list itself. It checks the tool-name namespace, that read and write registries do not overlap, that every tool maps to a real `PRRClient` method, the read-only and destructive hints, and the pinned tool-definition digest and `server.json` inventory (`server.json` at the repository root). A change to a tool name, annotation, or description fails here until the manifest and pin are updated. Tool descriptions are prompts that connected agents follow, so a wording change alters agent behavior even when no code changes. When wording changes on purpose, the failure message prints the new digest, and the `TOOL_DEFINITION_DIGEST` constant in `apps/api/tests/test_mcp_tool_contract.py` is updated in the same commit so review sees the wording diff beside it ([package README](../../integrations/mcp/README.md#tool-contract-and-the-definition-pin)).
 - [`apps/api/tests/test_mcp_evals.py`](../../apps/api/tests/test_mcp_evals.py): runs every case in `integrations/mcp/evals.py` over a real hosted MCP session with an attributed personal token, rather than calling `PRRClient` directly. A case fails when the wire contract breaks, for example a renamed tool, a dropped annotation, a changed argument name, or a serializer that stops returning a field an agent is told to read. The suite requires that every shared read tool has an eval case.
 
 Eval scope: the cases cover the eight shared reads and three hosted write paths, the acknowledgment draft (including its date-format error), the clarification draft, and the collection-task instruction proposal. They do not cover the four hosted-only reads, the exemption-citation suggestion, or the decision-batch proposal. Those are pinned by the unit suites listed above, and the eval suite does not prove their guardrails.
@@ -294,12 +314,12 @@ name constant in `tools.py`, and the eval case in `integrations/mcp/evals.py`.
 Keep these in step with the [agent parity](../architecture/agent-parity.md) catalog
 that `list_capabilities` returns.
 
-Two CI lanes also read the MCP surface. `psd-ci-jobs.yml` enumerates the tools through
-Snyk Agent Scan without a token, and the separate `mcp-scan.yml` workflow runs the
-authenticated analysis for prompt-injection and toxic-flow findings. That workflow runs
-on pushes to `main` and weekly, not on pull requests, and it is skipped until the
-analysis secret is provisioned. [Testing and quality gates](../operations/testing.md#ci-workflows)
-has the workflow table.
+Two CI lanes also read the MCP surface. `ci.yml` enumerates the tools through the token-free
+`inspect` step of Snyk Agent Scan, so pull requests are checked without a secret. The separate
+`mcp-scan.yml` workflow runs the authenticated analysis for prompt-injection and toxic-flow
+findings. It runs on pushes to `main` that touch the MCP paths and on a weekly schedule, not on
+pull requests, and it is skipped until the analysis secret is provisioned.
+[Testing and quality gates](../operations/testing.md#ci-workflows) has the workflow table.
 
 Tests verify:
 
@@ -316,4 +336,3 @@ Tests verify:
 - [../architecture/agent-parity.md](../architecture/agent-parity.md): Capability catalog that maps each MCP tool to its REST primitive
 - [../architecture/integration-identities.md](../architecture/integration-identities.md): Provisioning and exact scope for the shared read identity
 - [../architecture/personal-access-tokens.md](../architecture/personal-access-tokens.md): Personal token issuance, rotation, and attribution
-</content>

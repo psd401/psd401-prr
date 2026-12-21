@@ -5,8 +5,10 @@ description: How the estimate engine computes a responsive range, fee, and compl
 tags: [domain, estimates, rcw-42-56, correspondence, scope-letter]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
+  - id: openwiki-source-7186cedf8dd9a024723fe541
+    resource: repo://apps/api/capabilities.py
   - id: openwiki-source-e73f4e4fd07287b2307be245
     resource: repo://apps/api/resources/requests.py
   - id: openwiki-source-e64a6fa5c900a6dc9bacea2b
@@ -33,7 +35,7 @@ sources:
     resource: repo://templates/correspondence/interpretation_estimate/v1.txt
   - id: openwiki-source-037f6728a47aab9110e6ee94
     resource: repo://templates/correspondence/scope_clarification/v1.txt
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # Estimates and the Interpretation Letter
@@ -206,7 +208,9 @@ intent summary exists, or when another interpretation letter is still draft, app
 or queued.
 
 The Records Officer reads the waiting letter through the case-header card, which calls
-`GET /api/staff/requests/{number}/estimate-letter/`. The card sends it with the ordinary
+`GET /api/staff/requests/{number}/estimate-letter/`. That read is restricted to the
+Records Officer role, and it returns only a letter still in `DRAFT` status with its
+stored estimate, so it changes nothing. The card sends the letter with the ordinary
 `correspondence` approve-and-send primitive. Only a confirmed delivery applies the date:
 it creates an `EstimateRevision`, not automated, whose reason names the
 `RecordsEstimate` id. That revision moves `estimated_completion` and adds a

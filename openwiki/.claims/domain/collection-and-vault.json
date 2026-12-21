@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3d27e513d485d24517a6facad2fe656de5d32112c76624b5b01f86dcdcc6f473",
+  "pageVersion": "sha256:67ae5375f4c44de3a8c504d97bafdae56614efe8a36a275bdef0c52634de59cf",
   "claims": [
     {
       "id": "claim_42515a3a0b0b4893890606de791fd56b",
@@ -11,22 +11,26 @@
           "version": "repo-lines-v1:sha256:8a414723e20da077da7e08f14c4f90105edb485da6d7ebcfd2b4d97824dac6bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5ZDA5Mzg5Y2M2ZDg3YTNhNzdiMThmMDg2ZTE4ODgzMzUyYmRkZjkxNWY1NmM1NDY4NmRiMDI1MTg3M2I3ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlYWJkNGRmNTViNjM0ZTNmNDQ4NTg3MjAyMjk4OTcwMWE1N2E2NDk0OTJkNmE0MzY3ZmU1NWE0MThmMmIwOWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1MzIwNDk5YmIzNmM5OGY0MzkwYjhjMTBjZmQ2Njg5MjM2NDUxMTM1Njg4ZTNiZmQ5MmNkM2Y3YTY2MDlkNjMifQ"
         },
         {
-          "resource": "repo://apps/records/management/commands/seed_systems.py#L420-L430",
+          "resource": "repo://apps/records/management/commands/seed_systems.py#L417-L427",
           "version": "repo-lines-v1:sha256:259baac94721c5276a2a1277481e04dfc414217cd5d7384a01dc603a2d3e60d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNGE3NDFkNzczYWIwZDNhMjVkZjczOWM4ZTQ4Nzc3MGYzM2VkZTQwNjdmMTkwYjIyNGMyNzY4NGZmYTJjYmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ZDdmY2E4YWQwNDk5MTVjZDVmZjVlMzU4NzExOTdiZmRkN2E3OTBkNjg0ZjVhMGE3OTUxZDQ2ZDZhOTFmYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkZjcyYTllNThhOGZkNmIxMGEzZWJlZDc5MDBiNTIzN2U1MjlhYjAzY2U5MGY2MTk5NTdiNzcyZjYzOGQzY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0ODAxODk2NjVkNDk1YzZmZTUyODhlMDI2OWY4ZDJlZDlmM2Q5M2FiMjM0MTk5YTM2YjdhZjNmZjc4YmQxM2QifQ"
         }
       ]
     },
     {
       "id": "claim_db513621fe2f45ac830fa1849be18d18",
-      "statement": "triage.route_to_systems creates one manual CollectionTask per active system whose triage keywords match the request, idempotently per request and system; an urgent_hold system gets a one-business-day due date and an immediate URGENT notice to its custodian or the Records Officers with the supervisor copied.",
+      "statement": "triage.route_to_systems opens a manual CollectionTask at once only for active urgent_hold systems whose triage keywords match the request, idempotently per request and system, due one business day out and paired with a TRIAGE status event and a triage.system_matched audit row; every other active keyword match becomes one CollectionSuggestion per request and system, and no task is opened or notified until a Records Officer decides it.",
       "evidence": [
         {
-          "resource": "repo://apps/records/notifications.py#L758-L790",
-          "version": "repo-lines-v1:sha256:51bc03dd08cbc4fd3bd714f01a9060f93569737351b577fef30a3e44ebf320c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4NzM1Yjc5YTkzZjg3ZmMzNzI1ZjY3M2U4ODkxMzg4MWU3NzAyODRkMTIwNmE3MmQxOTdkMDg2OWQwYTAwOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkOWQzNDVkZjQ1ZGYwMWJhOTkyZmY5ZjQwMjUyMjUzMzBhOWY5ZmE4NWNjODZiYmNiMWZlYmQ0MWY3M2FmY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlNWU1NWVhYjY3YzJmMTQ2MjBiMTBjOTFkMDM0ZThmNTY5YjkwMDA5NzUxY2E5MzhjNjIzNjliMjgzNzhjNDIifQ"
+          "resource": "repo://apps/records/collection_suggestions.py#L1-L17",
+          "version": "repo-lines-v1:sha256:226316790e1d84f5a5889035ff0328517e88ae69a3de9110240e133da4a674e6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNzk4MjQ3ZWJiNzhjZmY3ODI1MTdkYjk5OTI3OTY4ZWIxZjRmMDMzM2EyZWRjZWM1YzQwYmI5YmExMjY3MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxYWNjOTk5MTg1NmQwNjVjOGY2MTM5NjU1ZDFmY2I0ZWRhODljZjBiZDQ4MGFhZjA3MjU5NjM4OGFkYzg2OWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiNDMzNWM4MzNkM2E3ODgzODQzMDRhMmM3Y2YwYTg5MWRhYTA0NmNiZjJhNjc3ZTAxMjM2MGMzYmVkY2MxMTYifQ"
         },
         {
-          "resource": "repo://apps/records/triage.py#L828-L879",
-          "version": "repo-lines-v1:sha256:b01e111c8e1d7999ed9125c278a74db377d3e3db1c3d215800ed6c412428935f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyMjY0MmQ1ZGE4N2YzNDg0NDdkYTM0NGI3YWE5MDEyMDcyNTg3Y2Q5ODA0NmU5NjEyNWU4MzZiNDc4Y2FhOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MjQ0YTgyODA5NzBkYWQ2ZjM5NWNiZWQxZTg5ZGJmNTAyYWYyNjZlYTQwMzM4MDVmZDlkZGU3NmI4MDQxNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1MjE1M2QzYzFiY2Q3YjM1NDI2YzM3ZjRmMmExMDRjYzdiNThhOWIyZTkyZmM1MDExM2MxOTc5NTBkMmExMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://apps/records/collection_suggestions.py#L60-L101",
+          "version": "repo-lines-v1:sha256:337041e48e402a145e51c9190a7bb9e35986af605e2a5fc16c74b3d39f2d7951:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhOWE1Zjk3OWJkODM4YTgzNjkwOGJmNzljNTFhZTQwYThmYmU5NzdhYWMwN2RhNzE0MzFjYmIzMTEwNGM3YmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyZDY4ZDMwM2FlOGYwNWVhZTczYTA3YWExODg4ZmE1MTY3ZDY2YjJhNGQwOTRkMTlmYmIzNWM1MTE5ZmQ1OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5M2MyZjgwY2NjOGFhOTZiYjJiM2EyZDc2ZDhkMWQ4NGE2NTkwYzJmYWNkODVjODQxN2EzZmE5OTg3ZTZlZjEifQ"
+        },
+        {
+          "resource": "repo://apps/records/triage.py#L962-L1022",
+          "version": "repo-lines-v1:sha256:8707df98b9881c87f51ffc0ecf12db5ef56ed2e8808f23739a6a37a0e42df329:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyMjY0MmQ1ZGE4N2YzNDg0NDdkYTM0NGI3YWE5MDEyMDcyNTg3Y2Q5ODA0NmU5NjEyNWU4MzZiNDc4Y2FhOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MjQ0YTgyODA5NzBkYWQ2ZjM5NWNiZWQxZTg5ZGJmNTAyYWYyNjZlYTQwMzM4MDVmZDlkZGU3NmI4MDQxNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1MjE1M2QzYzFiY2Q3YjM1NDI2YzM3ZjRmMmExMDRjYzdiNThhOWIyZTkyZmM1MDExM2MxOTc5NTBkMmExMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -35,7 +39,7 @@
       "statement": "A CollectionTask has kind vault_mail, vault_drive, vault_chat, or manual, a trigger of manual or automatic, and a database constraint permits at most one Vault task per VaultCountRun and source.",
       "evidence": [
         {
-          "resource": "repo://apps/records/models.py#L677-L746",
+          "resource": "repo://apps/records/models.py#L682-L751",
           "version": "repo-lines-v1:sha256:5d1c55934eeb94d8a1e4ac9978e2230de934c7bf51bf55a5313b3ef85dddc4f4:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjOGIzYTU0MjczNjAwODc1ZjM1NzY5YTgxYjkxMjIzNjU3YjQ3NDNmNDY1M2MzMDA2NThiNzAxY2NlODI0OTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0YzRmMDY5MzMzM2EwMWQ2MmM3ZjkxNTBhYzBlZDIxMmMxMTE3MzY4MGQ0YWY5NjQ3ZmRiN2FmNTA3ZWVkYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlM2NhNGM0MDExZDFkMmY5MDYyNjIzYzQwOWVkNTRlNDllOTFjYTQ2MzgyN2RlNjBiMjE3YTkyYTk4OTBiYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxMTIxYjNhNzJlMjUwMmUyZjBjZTU1MjFlYjJlMGNlNzhjMjEwYWExNTkxMzIxYTEyZWVlZTRjOWM0OGI4MzYifQ"
         }
       ]
@@ -49,7 +53,7 @@
           "version": "repo-lines-v1:sha256:449059cb8632c0079a2c9cad8928763fe9e39569cf5ad966b2e4fe0ab9c24c7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlZjJlMGZhODBlNTdmMThmM2Y2ODRiNDQwZmNiNTgxY2I1Njc0MDkxY2MxNjVlM2JmNThhODQxYTM3NDhlNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5OGVlOWY2ZTAyMGI3N2U5NDEwNzJhZDgwYTRmOGQ0ZWU1OTc0ZWUzNzkyZWFmNTU0NmYxZGVjZmJmZTIxZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNTFlMTM0NjUzMDgwNTc0YjBkN2FmMTNmNmIxZTNiODZkNTg4MTRhMzQ3YjU2YjU4ZTVjOGMyMWM0NTEyZGEifQ"
         },
         {
-          "resource": "repo://apps/records/vault_counts.py#L267-L300",
+          "resource": "repo://apps/records/vault_counts.py#L269-L302",
           "version": "repo-lines-v1:sha256:5bc2e5f57ea0dccf79105ba31e7b9b8b09a2fee8036b5c6517d1932fae4581cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1ZjNmNzkwMTYyYzc2ZTY3NTQ2NmQxZjhiMjFiMzI0NzU4NTNmNzAwMGIzYmQzNzQxZDJkYjQxZjE5YjVhNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzNWY0ZTIwMzI1YTM1NjVmZTg5ZDk3MmZiZmI4NWUzODMzYTc2MDlhYWNlYzFhZjQ0YmJiYThlMjg4YWJhNWQifQ"
         }
       ]
@@ -63,26 +67,26 @@
           "version": "repo-lines-v1:sha256:595194759c65aa2b19c87720c0b3b9fa62feee10aabad51006fab89236261565:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczYjZiOTE5YTIzYmNkODBhNDcyMTY5MjExZWMzOTQzMmYyZGFhOTdkNDVhMjM2ODhiNmUyOGJhOTU5YjViMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzYWM1Njc2ODc3YzJhMWU3ZmIwMGNhYWE2YWUwNjUyYzY3MGE3MjYyNjE5YzAyMTFiNDBlNmMxZTUwZjU1YTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzZDU3YWM3YzBlYmM0OWM0YWQ4OTQzODIxMzE2ZmQ4YzIzNTc5YjRjYzJjMDczMGFlM2Y1OTQyZmU2NTJlOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkNjM0MDI0MDY2NjJmMDM5ZGM3MTVlOTlkMjBjZmUyYWVmYzZiNWE0YWIyNjQ5NGE0Y2U4YjI5N2Q5ZWM0MjUifQ"
         },
         {
-          "resource": "repo://apps/records/tests/test_compliance.py#L950-L1003",
-          "version": "repo-lines-v1:sha256:c201e2321af69c40e48671c0cff7153d6c3019f2d5a0f58fe2b7f8b3825906e9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMTQ3MmNkNDBiZWJkMGNhNDdhZjMxMWEzOGJhNDdmMWQxMDgyN2ZkZWRmNzk4ZjBlMDFmZDc0MmMxYmU5ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyYmIyOWY5NmE3ZmMyZjVhYmJjYjhhM2RhNTU5MzZlYTIyMGQyZjk4MWI4YWRkNjA1ZTAwZjVjZjYxYTE0NmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5MGMzMTdiNjMzZWFmMGE3YmJhNTdlOGNlYmRmZDNiYzg1NjkxYzEzZmI1YTU2M2EwZWY0Y2M5YzkxZmE5ZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2Y2E1MThjOWYwYjM3YzEwYmMzN2I4NGQ4MjBmOWMxMjlkN2FkZGExMzY0ZGRjMWFiOWVjYzMwNGJlZTNiMzEifQ"
+          "resource": "repo://apps/records/tests/test_compliance.py#L929-L1003",
+          "version": "repo-lines-v1:sha256:ed3b2c7332eba7f272670a628b7031f1342ac2a876c7b6395c90e6afd6c32278:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwOTIwYmQyYjkxNWI2NTY4YzZlMTkwNzQzMTcyYzU2ZDQ4OTZmMTIxMWQ2YWI4MDM1ZDEyOTRiZGFlNGUyOGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyYmIyOWY5NmE3ZmMyZjVhYmJjYjhhM2RhNTU5MzZlYTIyMGQyZjk4MWI4YWRkNjA1ZTAwZjVjZjYxYTE0NmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjNTc5ZmJmNDQ1NGJmYzIzMjg5M2E2ZWZmYjVlMTE1MjE0OWEyZjQ1MDdkOGVkNzY0NDdiMDA1NjE3ZWVmZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2Y2E1MThjOWYwYjM3YzEwYmMzN2I4NGQ4MjBmOWMxMjlkN2FkZGExMzY0ZGRjMWFiOWVjYzMwNGJlZTNiMzEifQ"
         },
         {
           "resource": "repo://apps/records/vault_counts.py#L36-L60",
-          "version": "repo-lines-v1:sha256:128a84478e8271929a52a4708eef6614b81f3d3cda140d26e91c7a716df58265:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4YThkMzY0YWNkZWU0ZmNhNmNmMjdmMmRjN2M5ZmQyZjAzNmRkODVhYzY0MjY4OTY2MTJiMjVmN2Q0M2E4ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2MTAzM2U2MGI3NGIxODdkZTI4M2Q5Mjg2NmYxMmYyMjAwMTU3MDlhM2VlMzQ1YjhlMDc0Y2MzNDMyNTQ4OGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5ODMwYmQ3Y2YxNGI5YzRmMGRlNWU5NDY2MzRiYTg5N2EyMWRkOGM4NGRmNWRhM2I2YmIxZjlhY2M3OGZjMTYifQ"
+          "version": "repo-lines-v1:sha256:7b18e2cdca217e5c134132b5ed551df84a9679e5cc0f8baa11a8cc7b29ac3776:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4YThkMzY0YWNkZWU0ZmNhNmNmMjdmMmRjN2M5ZmQyZjAzNmRkODVhYzY0MjY4OTY2MTJiMjVmN2Q0M2E4ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlNzRhOTgzNDgyNTI1YzlhOWQ1ODE2NDMxY2NkNTc2MDVjMzkyZjYxNzA4ZGMwM2Q5ZTIzZjkzNDhjNGE3OTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2MTAzM2U2MGI3NGIxODdkZTI4M2Q5Mjg2NmYxMmYyMjAwMTU3MDlhM2VlMzQ1YjhlMDc0Y2MzNDMyNTQ4OGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMjQ4M2VkZWIwZDgxZjFjOWNjOGFmZDE2ZDcwMzE0NTIwZmQ3OTVlYjkxZWM5M2Y5ZjQ4YTY5ZjI3NWMzZjcifQ"
         }
       ]
     },
     {
       "id": "claim_a9caf2d143c24f0eae4f9815c7f1b56c",
-      "statement": "Each count source has its own state (counting, counted, or unavailable); a count-only export still running after four hours is reported unavailable, a failed export keeps its reported total marked as Google's total, and the run completes once every source is settled, storing the sum of counted sources as total_count.",
+      "statement": "Each count source has its own state (counting, counted, or unavailable); a count-only export still running after four hours is reported unavailable, a failed export whose reported total is non-zero keeps that total marked as Google's reported total, and the run completes once every source is settled, storing the sum of counted sources as total_count.",
       "evidence": [
         {
-          "resource": "repo://apps/records/vault_counts.py#L59-L60",
-          "version": "repo-lines-v1:sha256:4dcfabc3b8666d6dc79274e99c56e8ea8c8828249e4c7f931c074e47242e30cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTFiMmNkZWYzZWU1Y2FlMTUwMTY4N2EyMGY3MzNhYTYwNGNhNTNjYjIxMDM5ODc1ZTEwY2NlNmRlYTU2ZDljMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjIzNDE1ZGU2N2MyMGE0NzUyNjIzOGM0MTkyZjg0MDEzYTljMjZlZDc0ODBkNDYzOTI0N2ZiYzhlNGUwMzlkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTk4MzBiZDdjZjE0YjljNGYwZGU1ZTk0NjYzNGJhODk3YTIxZGQ4Yzg0ZGY1ZGEzYjZiYjFmOWFjYzc4ZmMxNiJ9"
+          "resource": "repo://apps/records/vault_counts.py#L36-L60",
+          "version": "repo-lines-v1:sha256:7b18e2cdca217e5c134132b5ed551df84a9679e5cc0f8baa11a8cc7b29ac3776:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4YThkMzY0YWNkZWU0ZmNhNmNmMjdmMmRjN2M5ZmQyZjAzNmRkODVhYzY0MjY4OTY2MTJiMjVmN2Q0M2E4ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlNzRhOTgzNDgyNTI1YzlhOWQ1ODE2NDMxY2NkNTc2MDVjMzkyZjYxNzA4ZGMwM2Q5ZTIzZjkzNDhjNGE3OTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2MTAzM2U2MGI3NGIxODdkZTI4M2Q5Mjg2NmYxMmYyMjAwMTU3MDlhM2VlMzQ1YjhlMDc0Y2MzNDMyNTQ4OGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMjQ4M2VkZWIwZDgxZjFjOWNjOGFmZDE2ZDcwMzE0NTIwZmQ3OTVlYjkxZWM5M2Y5ZjQ4YTY5ZjI3NWMzZjcifQ"
         },
         {
-          "resource": "repo://apps/records/vault_counts.py#L645-L745",
-          "version": "repo-lines-v1:sha256:376715f61967073f229920e7644dea1615ddf048fa593750bba68a29ee15c7db:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjg3MjA1NTQyNGM3YzM0OTA2OGNiNjIwNTExNWMxN2Y0NDk1NzdmYWE4M2E2NDk5MWQwZTY5ZjQ2ZmU3YzRmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0OTA3MjExYzMzNGEzYzA5YTY4NGJlNTI0NTU1OTFkYmQ3YjYyOGViY2E1MGYzMzNmZWMyN2QxNjVkNmI0OTRmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhOTQ0ZTJlY2YwMGJmYmM3ZDBmOTdjMmU3MWQ1MDQ5NjY1MjA4ZmIzNmMxYzk2OTNiZTM5ZDZmYmYwOWY1ZWZiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkZTc1NzVjM2I3Nzc2Y2YyZjljMmJmYmNhNDRmMjE0ODEzYTc4MjdlYWE5YzM4NDU0YzcwM2I2ODlhNzQ0Mzg2In0"
+          "resource": "repo://apps/records/vault_counts.py#L677-L780",
+          "version": "repo-lines-v1:sha256:c46357dbb78b2063818acc9714158d927d6f2794ea30b9573c04c12a0cdb93c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjg3MjA1NTQyNGM3YzM0OTA2OGNiNjIwNTExNWMxN2Y0NDk1NzdmYWE4M2E2NDk5MWQwZTY5ZjQ2ZmU3YzRmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhOTQ0ZTJlY2YwMGJmYmM3ZDBmOTdjMmU3MWQ1MDQ5NjY1MjA4ZmIzNmMxYzk2OTNiZTM5ZDZmYmYwOWY1ZWZiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyYmIwMWYzZWJjMjhjNjgyMDBjZjI0MzhmZDU5ODEyZDcwODc1ZmVmZTBhOWZjN2YwYmRmNDQ2NTAxMWEzYjE0In0"
         }
       ]
     },
@@ -101,7 +105,7 @@
       "statement": "collectable_sources drops a source that counted exactly zero and drops Drive or Chat on a district-wide count without a staff organizational unit, while unavailable or still-counting sources are kept for collection.",
       "evidence": [
         {
-          "resource": "repo://apps/records/vault_counts.py#L786-L800",
+          "resource": "repo://apps/records/vault_counts.py#L818-L832",
           "version": "repo-lines-v1:sha256:e2a911a52c31713c6f4edc9e129b7a979212a1ef3264d88b9e1f8371dbab3e80:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MGZhNzhjZWM2ZDkwZjQ3YmU1NmVkMWU1MGJkN2UwNmFhNGE3ZDZkMDk1MjU5YjA2ZjBiOTdmYjdjNmFkMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDI0NDU4MmI2ZmIwM2QyM2I4NDE1YWJlY2QzNDZiMGM5ZjQ2NmI2Zjc1MmIwNjgxODljZTdlOWEyZGMzNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlNGQ1YTY2MTVmMzczNGRjOGI5OTk5OWI3NGI2ODIyMmQxZWE4MWUwN2FhMTUxNWVlNTNkOGJlNDExNGI4YTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzZTBhZjJlMTA3OGMzZTJiYjgyMGE5MmExODAzMGJiMzQ0NDg2YzYzNzM3YTJkZWY0YjBkNTA2NTYyNmE4MDgifQ"
         }
       ]
@@ -121,12 +125,12 @@
       "statement": "The poll_vault_exports beat task runs every 10 minutes: a COMPLETED export moves its task to ingesting and enqueues ingest unless a collection deposit gate is open, a FAILED export moves its task to failed with a staff status event, and it also advances Drive and Chat counts.",
       "evidence": [
         {
-          "resource": "repo://apps/records/tasks.py#L539-L611",
-          "version": "repo-lines-v1:sha256:8c61940de530d2ba5eae8393a7600708f84d8edec82eb8edc8ea503007443b55:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkOTBjYWMzZjQ2MmNjOGM4NmMxNGIzZTQzZTU3Mzg5NmIwN2IwOThhMjllZTYwM2YwMTdhZjllMDM5ZDkxMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlZmE4MDM3NGEyODQ0YTIxN2U2NjQzNDkyOGUwMzE0MzExODJkNTgyMWM0ZmYyZmEwMzYzYzhlNDJlOWQ4MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxMjQ5MjM2OGE5ZmQ3ODQyNjc3ZTllOTYzZjE4NTJjNmZlMDc3YzYwZjI4MjY2M2FlNTQ0OGNmZmNhZGI1OTgifQ"
+          "resource": "repo://apps/records/tasks.py#L555-L611",
+          "version": "repo-lines-v1:sha256:23f55da7291dafcd4a16cdd6685d4c2eb11baa18705c0dd9f5dcebd44d76ebbb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNzJjMDc5Yjc2YzRlYTc5MzY5NmM0MzM3ZGFiNDFhODMzMWE2NzkzN2Y5YWY2NmVlYTExYjkxZmYxNmY4OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyNzE0Nzc3MzdkODFmODQwZDBjYjVjOWJiYjU0Yjg0NjA4MzJkOGNiMmM0N2RkMDgzNzZjNjQzYzdlZjcwNmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmNjgyNWMyMjJkM2YzMzcwMGFjYzgwZjVlYTRkM2E5OWNkYzFiMTYyM2I3ZWViYTFhMjA2YmE5N2NhMWU2ZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxODMxMDQ2MGQxNjIyYzQ4MDc3OTBkNTBkOGRkMWQ5ZDBjZTFmYmM2NGVmNTZjZjU3OWFiNzQ3ZGJjZGNkOGYifQ"
         },
         {
-          "resource": "repo://config/celery.py#L1-L20",
-          "version": "repo-lines-v1:sha256:63218fe31d5f3f432fabb87dacc78be0b7010d5b215319ba0835d535d81c7184:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3MjdhZGZmNTI0ZTA2MTYwMjJlYWRkOGY0YWYyMWEwNzc4YjI5ZmM0Yzc3YmRmZWZkMWFmY2UyY2JmNWU0YjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjM2ViOTFkNGE4ZjBlNjlkMzkxYTRhNTBjODdiMjI2YjA4ZThkZTRkMzY4YWIzODZhZDljZWQ3NzhiZjI5N2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliZjA1NGFjZjliYjk2NjU4MTFjZmFhOWY1NDU5YTRiMjJkYjViNzcyOWNlMWQ4ZDkyOTMzZmVjMTMzNmY4NGYifQ"
+          "resource": "repo://config/celery.py#L36-L40",
+          "version": "repo-lines-v1:sha256:e836da8ae42c10e2e62caf1249fafcf5f0bb1f05d0df8e7f172ac34965615095:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjMzYmJkMmM0ODJkZWVhNDkyZjc2YzU2NTY4OGVlNTEwYzljZjgzMjkwZjRkNDFhZDllZjliNmUxOThlODFmYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGMzZWI5MWQ0YThmMGU2OWQzOTFhNGE1MGM4N2IyMjZiMDhlOGRlNGQzNjhhYjM4NmFkOWNlZDc3OGJmMjk3ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjUyMGRlOWRlOTYzODI4N2FlMmMzYTJiM2I3M2IxYWE5YTdmMTc0OWFlMTFiZmYzNTYwMTdkOTQ0YjAxYzE0MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWJmMDU0YWNmOWJiOTY2NTgxMWNmYWE5ZjU0NTlhNGIyMmRiNWI3NzI5Y2UxZDhkOTI5MzNmZWMxMzM2Zjg0ZiJ9"
         }
       ]
     },
@@ -135,7 +139,7 @@
       "statement": "Each Vault message is written as a quarantined object, scanned for malware, and only then retained as an immutable raw object before any PDF conversion or OCR creates a RecordItem.",
       "evidence": [
         {
-          "resource": "repo://apps/records/vault_ingest.py#L632-L720",
+          "resource": "repo://apps/records/vault_ingest.py#L660-L748",
           "version": "repo-lines-v1:sha256:d704724d92ec4b64e19b053233e75dca241ebcb8a499bb79b953b83dcc4043bc:eyJzZWxlY3RlZExpbmVDb3VudCI6ODksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3MmFmOWNhMjNjYzVhY2Q0NDk1YmVlNzBlYjE0NjNmNjRhNjdkNjhiYWI2MmEyYWVmMTIxZTg3ZWQzYTc5NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhOTZhZDE2YzgzMzBkYzE4YTc3Zjg5N2YxNWU0MjMyMzYxMGFhOGViOWIxNTQ3MjkzODg5MDk1NzM2MDZkMDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzYjFjMmEyZGZiOTNmZmE3NmE2MjJkYTI1Mzc0ZjU2OTc5MDYxMTlmNjAwMGY2MzMwM2I5ODcxODgyNjBlNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhZjRmNDg1ODVjNTcwZTYyOTQxOGIyOTc3OGY2OWI2YjIyMmEwMTQyNjdkZGI3NzQ2NzU3Yzc3Nzg5MjZhZTEifQ"
         }
       ]
@@ -169,7 +173,7 @@
           "version": "repo-lines-v1:sha256:ee2a31b8145ebecd6d938619737be97d853d2d85075ca57c8d3bc90da062ff4b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiZWNiODM4Y2VjZmRhOTZjNGJjNTY1MDI4MDAxOGRlOTIzMTIwMDE2MGY5NmZmYzc5MDc4MTVjZGYwZjhlZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1NzNjYzljZDUyNGM3ZTVhZDk5MTBlYmE3NTA0N2M2ZGFhZTU3NjJhMjVjMGI5ZjExNTg4ZDZjZDJmNWE3ZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjMjM1NmJlYzRkMmM2ZTczN2ZkYTFhYjRkMDk1YzcyOGMyMGFjNGNkYmY2ZmMzZmQzY2E3Nzg2YzlhYjM4OTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://apps/records/vault_ingest.py#L883-L905",
+          "resource": "repo://apps/records/vault_ingest.py#L911-L933",
           "version": "repo-lines-v1:sha256:71b2aa9437449cd8ec64eb2add930a3225a34784f526566a04b95d5b6739dda0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhNWQ2M2ViODZkMmIyNGJjZWZmODU1ZDhmN2EwNGZiYjg4YmVmZDY4OGRjYzQ3Njc4ZjUyODUxMmI4NDM5MzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ZTMzOTkxNjM0MGUzYjIzMjJjNDUyMTQ4NDVmZmFmMTYyZmYxZDUyOTZlZjY2ZmRmZGMyYjdjNGFhMTc0ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjYzQ4ODhmZjE2NDZlYTFlMTk2Y2ZhZWEzMDY2Y2VkNTBlM2M4ZmUxNWY4ZmQ3YWM0NmZiNWFhZTNjMTlmNDQifQ"
         }
       ]
@@ -179,16 +183,16 @@
       "statement": "Iterative scoping counts an intake intent proposal (iteration 1, trigger automatic when no actor), then lets the advisory model stop or propose a tighter query; it stops on a model stop, the PRR_INTENT_MAX_COUNT_ITERATIONS limit, an unusable or repeated refinement, an unavailable model, or a failed count, and the last completed count is the proposed scope.",
       "evidence": [
         {
-          "resource": "repo://apps/records/scoping.py#L1-L30",
-          "version": "repo-lines-v1:sha256:bbc18094ef1e8754d7b343f17566a3c0b79550b3420a206f44e217b1c56284e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0MmQ2N2YwNDYzMTAxM2JkNTM2ZTU4NGJmZTk0MzcwNmM2YTI3NTViMWE3NTRjODMyNjYzNjA2ZjI3M2I3NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiMjg4YzFmODYzMzE3YTQxZDlmNDNkZDNlOThjMTYxOTMzM2MyOGFlZjQ3ZmM2ZWI4OGNmNjA3OTAyZjNiYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2MTAzM2U2MGI3NGIxODdkZTI4M2Q5Mjg2NmYxMmYyMjAwMTU3MDlhM2VlMzQ1YjhlMDc0Y2MzNDMyNTQ4OGYifQ"
+          "resource": "repo://apps/records/scoping.py#L143-L181",
+          "version": "repo-lines-v1:sha256:3937df4e411752c03aae5c2231a7fde58a91cac8b8e870399bdc4261f6687b95:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNGUwYmM5Mzg5YmZmNDU1YzY4ODNlMjdiZTdiYWZkODY4OGJkOGVhNGY5ZDI2ZmY4OThkN2UwNGM0ZTE2NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwMTFjMjNmZjllYjkyYjk0ZGNmM2JkMGQxNDk5Y2E3YmFiMTQ0OGE2N2IyNjIyNDRkNGRjN2UyMWZhMWJlMzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzN2MzZTFhZGFmYjQ5ZjBjNDlmMzIxZmQ3OWRjN2Y4OWYwNWViNDliN2VhNjBlM2JmZjM5YzY3NzlmMGZmMjQifQ"
         },
         {
-          "resource": "repo://apps/records/scoping.py#L129-L168",
-          "version": "repo-lines-v1:sha256:dd49ae1f3d5ef8f530cc5667bb6bd01736c0a42aa12d4160bcdd83ece450081c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNGUwYmM5Mzg5YmZmNDU1YzY4ODNlMjdiZTdiYWZkODY4OGJkOGVhNGY5ZDI2ZmY4OThkN2UwNGM0ZTE2NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwMTFjMjNmZjllYjkyYjk0ZGNmM2JkMGQxNDk5Y2E3YmFiMTQ0OGE2N2IyNjIyNDRkNGRjN2UyMWZhMWJlMzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiNDQzOTVhODg0ZWQ0ZjRkNGQwNjU0ZDZhMDJiYzYyM2Q1ZmE5ZjE3NWRmYjhlYjk2NjI4ZjkxZDI0ZmUzY2EifQ"
+          "resource": "repo://apps/records/scoping.py#L224-L244",
+          "version": "repo-lines-v1:sha256:2fb0619de5f95fb4ecd7a4dfb966d606b63d81bb5badbaebf1af5cb0074b4145:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiY2EwNjI2NTZmODFmZjIzNDdhZjYwYmY4YjQzYWFkOTA5YjM3ZTIzMmYwMjJkOGNjZWZmNGU3N2I0YTAyNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkMjI2NmI4ODU5NmIzODc5NDgwOGFmMzcwY2ZiMWQ2YjRmZTljYmZjNjE3N2I0YmU5Zjc0MDliNDkxNWI0YTEifQ"
         },
         {
-          "resource": "repo://apps/records/scoping.py#L390-L451",
-          "version": "repo-lines-v1:sha256:9bd97898cfe15d3b7ffe054a3af45bbd0e73f35453a49476d2e0c8791b710273:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmZjc2OWE0MDJkZjk5NGQ5MTNlYWM3NTk2ZTYwZmM3NWQyYzdkYWUxMTNhYzU0OTdkYTRlODU1N2VlZTliYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMDQ5NDY2ZmIyZmY5YjBkODU2MTZjYTQ2MjI4Y2RiOGIyMzJjNzA1MDQ4NWU0ZDUwZDExNjk2MDVhNWQzYzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://apps/records/scoping.py#L415-L481",
+          "version": "repo-lines-v1:sha256:89b4ce398db68ff25559cc3cab1ea3a73ea8ebe032d85591c42549a01ff54315:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmZjc2OWE0MDJkZjk5NGQ5MTNlYWM3NTk2ZTYwZmM3NWQyYzdkYWUxMTNhYzU0OTdkYTRlODU1N2VlZTliYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhN2ViMTI3MGU3ODhlODZiZDMyZTIwMWI0NmJlMmVkNDViZWNkYjY3Njg2ZTJlODA1MGNjMDJkNzI1MGIwZTgifQ"
         }
       ]
     },
@@ -197,11 +201,11 @@
       "statement": "The automatic collection path exists only when PRR_TRUST_SCOPE_MODE is auto (default suggest): queue_automatic_vault_collection refuses unless the session is an automatic, complete session whose count is its final count and the request has no Vault collection yet; it then creates one CollectionTask per collectable source (Gmail, Drive, and Chat) with trigger automatic and no actor, and scoping.py is the only caller.",
       "evidence": [
         {
-          "resource": "repo://apps/configuration/registry.py#L362-L366",
+          "resource": "repo://apps/configuration/registry.py#L391-L395",
           "version": "repo-lines-v1:sha256:5f5b2d654189217fe31249f84ef16b39c75fa6781bbc6a618e4b019d60320d8a:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTE5YjczODYwNDM0NTMwMzkxMjdlYzZjNmEyOTBiMjRmN2MzM2ZhZDZiNzBiYzhiMTZlMmJlYmQ3MmUwZWQ4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTEzM2Q4ODdkZjc3MjExYjE4ZGFkNGI3Njc2OTRlMTJjZjQzYWEzYjQ5ZjUyNjg2MzZjZDIwODY4ODhmMDViMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODQ4NDg2NTBiN2U0NWE0YjUyN2FhMDgwNWM1NGUzZTU5NmY0ZDVmY2Y0OGRhZWM0MGMzMzYzYjM1ODk2MTc1YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjMwZDViMzBhOTU2YWJlZjIzYmFiMDAzNjYwZDZjOTlkZGVlN2JlZjVkNmQ2ZjBhYmQzMTk4YTdjMmUwYWUxMSJ9"
         },
         {
-          "resource": "repo://apps/records/scoping.py#L231-L245",
+          "resource": "repo://apps/records/scoping.py#L256-L270",
           "version": "repo-lines-v1:sha256:ca58832a05c8abbe0e70534ceb51d253e68699e65225e9bccde4a0d2fd375673:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMjY1OTIzNzU5YzM3NDJiYmE0ZGMyZWRhYzYxN2RlNmE5MDg0NGJhMGNkNWEyOWM4NzU2MDM2NzIxZGZiNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkM2Q5OTVkOTU1OTAwZTNiYjllOTc5ZGJkYjYyZWNhZTE0MTJlMTZjYmEyOTMyNmY2NzViNDgwZGVjYjYzYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmYmRjNzRhOTQxZmVjYTA0ZGQwY2E1OTJkM2RmM2U3OTk3YzUzZTNlMDM5Zjg0NjQ1OTcyMmJhYjhkZmQ0YjQifQ"
         },
         {
@@ -223,28 +227,66 @@
       "statement": "The automatic collection in scoping skips the final count whenever its summed total_count is zero, so a count where every source is unavailable or Gmail alone counted zero is not auto-collected, which is narrower than AGENTS.md rule 11's wording about sources that counted above zero or could not be counted.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L110-L135",
-          "version": "repo-lines-v1:sha256:7a8401d145bf974bc17824e0423bdb85ba3ac2b95068eeb21a24d5226b67bf3b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYzUxZTI5YjE3OWUwOWEyZDJkZmYzMWUzZWNiN2UyOTllNjNlOTAyZDEwM2YyZjVhNGM1MTNhYjU3M2Y5YzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2M2RhNGQ2YjRhZmVlZGYyNjhjNWRmNzE0OTQ3Y2Q0OWE5MDBkYTdmN2YwZjU2NjQ5Njc1ZTNjZTBjZjZjNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxMjQxMTFkZGQzYWViM2FlY2ZhYzE3YjE5MTI4NjNkYjNjYTI0ZjEwYmJjZWI4Mzc3MTg5NjkwZTRmY2FiMWMifQ"
+          "resource": "repo://AGENTS.md#L116-L140",
+          "version": "repo-lines-v1:sha256:ffe7d46e42b1a818802e4375fa84987875aec7355dc22e520edd4fe0fd40fdbb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxYmE4YjFiZDA3MTFkYTI3Y2IzMGYwNjA5NmFlNmJmY2RlMzZjMDQ0M2I0YmQ3YjA0MWU3MjJhZGY2NTU1NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzYmRlZmNjMTk1N2EzYjc4YmI5YmEyZDllYmM4MDNhNmEyYTkwZDg4OWViMWU4NTI3M2IyYmJhMDNlYzZhYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0YmU4MmM4YjYzMDhjYjY3NTIzZTYxMDY0YTEyMDBjNGZiZDZiZjViMDBkOGM2ZmE1OWI1NDZhMzNmZTA5NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiNjUwZGQ1NDE0NDU4YTFmNDk5NTRjOWIyOWZhNjRjNWNkNGI1MWQ2Zjc3YTBmNGU3ZWM2ZGZlODA2MTY2ZTQifQ"
         },
         {
-          "resource": "repo://apps/records/scoping.py#L231-L245",
+          "resource": "repo://apps/records/scoping.py#L256-L270",
           "version": "repo-lines-v1:sha256:ca58832a05c8abbe0e70534ceb51d253e68699e65225e9bccde4a0d2fd375673:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMjY1OTIzNzU5YzM3NDJiYmE0ZGMyZWRhYzYxN2RlNmE5MDg0NGJhMGNkNWEyOWM4NzU2MDM2NzIxZGZiNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkM2Q5OTVkOTU1OTAwZTNiYjllOTc5ZGJkYjYyZWNhZTE0MTJlMTZjYmEyOTMyNmY2NzViNDgwZGVjYjYzYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmYmRjNzRhOTQxZmVjYTA0ZGQwY2E1OTJkM2RmM2U3OTk3YzUzZTNlMDM5Zjg0NjQ1OTcyMmJhYjhkZmQ0YjQifQ"
         }
       ]
     },
     {
       "id": "claim_5a2fe030a5b3413789345c38edde2a79",
-      "statement": "AGENTS.md rule 11 limits unattended Vault actions to exactly two: the automatic intent counts of Gmail, Drive, and Chat that never hold, collect, change status, or reach the requester, and, only in PRR_TRUST_SCOPE_MODE=auto, the export of a finished automatic session's final count recorded trigger=automatic.",
+      "statement": "AGENTS.md rule 11 limits unattended Vault actions to exactly two: the automatic intent counts of Gmail, Drive, and Chat, which never hold, collect, change status, or reach the requester; and, only in PRR_TRUST_SCOPE_MODE=auto, the export of a finished automatic scoping session's final count on a request with no Vault collection yet, recorded trigger=automatic, covering every source that counted above zero or could not be counted, with Gmail's targeted hold only and no Drive or Chat hold.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L110-L135",
-          "version": "repo-lines-v1:sha256:7a8401d145bf974bc17824e0423bdb85ba3ac2b95068eeb21a24d5226b67bf3b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYzUxZTI5YjE3OWUwOWEyZDJkZmYzMWUzZWNiN2UyOTllNjNlOTAyZDEwM2YyZjVhNGM1MTNhYjU3M2Y5YzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2M2RhNGQ2YjRhZmVlZGYyNjhjNWRmNzE0OTQ3Y2Q0OWE5MDBkYTdmN2YwZjU2NjQ5Njc1ZTNjZTBjZjZjNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxMjQxMTFkZGQzYWViM2FlY2ZhYzE3YjE5MTI4NjNkYjNjYTI0ZjEwYmJjZWI4Mzc3MTg5NjkwZTRmY2FiMWMifQ"
+          "resource": "repo://AGENTS.md#L116-L140",
+          "version": "repo-lines-v1:sha256:ffe7d46e42b1a818802e4375fa84987875aec7355dc22e520edd4fe0fd40fdbb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxYmE4YjFiZDA3MTFkYTI3Y2IzMGYwNjA5NmFlNmJmY2RlMzZjMDQ0M2I0YmQ3YjA0MWU3MjJhZGY2NTU1NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzYmRlZmNjMTk1N2EzYjc4YmI5YmEyZDllYmM4MDNhNmEyYTkwZDg4OWViMWU4NTI3M2IyYmJhMDNlYzZhYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0YmU4MmM4YjYzMDhjYjY3NTIzZTYxMDY0YTEyMDBjNGZiZDZiZjViMDBkOGM2ZmE1OWI1NDZhMzNmZTA5NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiNjUwZGQ1NDE0NDU4YTFmNDk5NTRjOWIyOWZhNjRjNWNkNGI1MWQ2Zjc3YTBmNGU3ZWM2ZGZlODA2MTY2ZTQifQ"
+        },
+        {
+          "resource": "repo://apps/records/vault_collections.py#L84-L130",
+          "version": "repo-lines-v1:sha256:6f1ca02a99bedee5c02617fbd1204cb04f817874610637b7a5e60b7b233fd150:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5ZmUxN2UwZGQ4MmI5MzVlYjQxOGNlYzIzMjQyOWQ3YjVlMDQzYTZjNjI4ZTk1NjI5ZmMzZDk5ODJlNmJlOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkYTczMzcyM2ExNWQyMjk1OTgyMTAwOWZlY2Y5MmRkZGM1YmU2YTU1NWM2ZmNkODVkNmE3MDAyMDdjZGM0NzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_80015e44b0de4c5eb6f47d030ccb452e",
+      "statement": "An urgent_hold task's collection-task notice is marked URGENT and sent immediately to the system's custodian email, or to the Records Officers when no custodian is set, with the PRA supervisor copied; the notice for a non-urgent task is an ordinary, non-immediate staff notification.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/notifications.py#L805-L835",
+          "version": "repo-lines-v1:sha256:917fee609d90e644e35186ec4f24ee4375fc91cdc2bf397e9f756271abecd664:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4NzM1Yjc5YTkzZjg3ZmMzNzI1ZjY3M2U4ODkxMzg4MWU3NzAyODRkMTIwNmE3MmQxOTdkMDg2OWQwYTAwOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2YzdhNzljYzA2YTkxNmNlNDVhMTIzNmE4NTE2ODNmNjQ2NjMyNzQ2MTZiMTc5MjVkODExZjk4ZmZjOTRlODgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c76487941dc546f788f89684e0bd5e12",
+      "statement": "The AI request reading suggests each active non-Google system it names in record_system_slugs as a CollectionSuggestion, using the reading's summary as the reason, excluding Vault-backed systems, and does so after the proposal commits; the suggestion assigns no one.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/advisory_ai.py#L2545-L2556",
+          "version": "repo-lines-v1:sha256:f3c7a40ed94436481cb37accd80e9d9e8ad60283b9304bc3770120a65381f621:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4ZTIyYWEwMGE2OWYwOWE0ODdiZTJlNWIzYzFlMmVmMjliZmE5OTM1MDdhN2EwMWNkYmZkOWYxYjM2ZmZjNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3ZjU2YTM1Mjk2NDEyMDQ2OGFlNDJkOWZiN2RjMDZiOWFiZTk0MTA1ZTdhNWU4NWUxOGUzNmM4NjM2Zjk1ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkYTM3ZjRmMzA4YmU2ZGEzNWQwNmVhYmJiMzMzMzU1NmYwZDNiNzZhNWRkMGZjYzBmZjE1ZmMzYTY2ZWE1MDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1ZmE0YWViM2Y1M2I2ZmVmOTk4MzNiNTIyZTgyNzY2ZTJkNDYyYWZkMzIxODJjN2U2YjQyOTk0YTcxZjhkMzEifQ"
+        },
+        {
+          "resource": "repo://apps/records/collection_suggestions.py#L104-L131",
+          "version": "repo-lines-v1:sha256:b38226cb605d5595977975cebcc0e716f6228853881f3da4ab791ddc534fca20:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2Y2I2M2NiM2U2ZWI5MzA0YTU5YWYyMDBlOGMzMjhmODVlNzJhYjExN2Q1M2Q3NDBiZDlhOGQ2MTE3ODVkMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2ZjczMGVhMWE4MWEyYThhZWE5ZDViODdjMzUyMmYxYmUyMjlkMzdjZTQ2M2E4ZDY0ZTU5NDQ3MjM3NzIyMTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4e77e8fe5b4447b0b56100aa77743c3b",
+      "statement": "Approving a collection suggestion opens (or reuses) one manual CollectionTask for that request and system, due five business days out by default and assigned to the system's default assignee unless the officer names one; dismissing it requires a reason of at least 10 characters, and either decision is limited to a current Records Officer and can be made only once.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/collection_suggestions.py#L145-L229",
+          "version": "repo-lines-v1:sha256:708770cf052b2e42c14c35883309c53e4f219393340f3c48059c918da629a46f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5NmNjNmRkNzRiNzQ5ZmQ2NTJmYjhlYTU4Y2U5NjdjZGRlMDY5ZGExZWZiYjI0NDlmMThlZmE3NmQwNGNiZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0Mjg5NGI2ZGExMTNiMGE0MGYwYTU1Zjk5Zjk1YjE4YjFjMDVjZjE2YTJhMWU3ZmRiMzNjYTRkNjk4M2Y0ODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYmMzYWM3ZDgxZTdjMjEyOGEwY2U5ZGFhNGNhMDk2NjIyMWRhZTgzMjM4MTQyNzJiMDQyZDE5ZTdhNmNhOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1MDkwYWY1Mjk3OTUxOGM5ZDI1YTBlZDlmNDU5MDZkNDQzNDU2OTJlMTI3NGE2NzY4NjE0MDMxOGRiYzBmNTgifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:21:12.744Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }

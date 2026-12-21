@@ -1,13 +1,13 @@
 ---
 type: Domain
-title: Record Email Facts, Custodians, and Review Tags
-description: The facts PSD401 PRR stores about each retained email record - parsed headers, body digest, and the mailboxes a record was found in - and the deterministic review tags derived from them. Explains why these facts never decide responsiveness, exemption, or privilege.
-tags: [domain, email-metadata, custodians, review-tags, vault-ingest, privilege-queue]
+title: Record Facts and Tags
+description: The record-level facts PSD401 PRR stores for retained email records (parsed headers, body digest, custodian mailboxes), the six deterministic review tags derived from them, and the administrator-managed counsel-domain list that feeds the privilege queue. Explains why facts and tags are descriptive metadata that never decide responsiveness, exemption, or privilege by themselves.
+tags: [domain, record-facts, email-metadata, custodians, review-tags, counsel-domains, privilege-queue]
 openwiki:
   roles: [domain, integration]
-  change_kinds: [email-metadata, review-tags, custodians]
-  source_paths: [apps/records/email_metadata.py, apps/records/record_tags.py, apps/records/vault_metadata.py, apps/records/vault_ingest.py, apps/records/clusters.py, apps/records/readable.py, apps/records/models.py, apps/api/resources/counsel_domains.py, apps/records/management/commands/backfill_record_email_metadata.py, apps/records/management/commands/backfill_vault_custodians.py, apps/records/management/commands/fold_duplicate_record_copies.py, apps/records/management/commands/seed_systems.py, apps/configuration/registry.py, docs/custodian-gap-analysis.md]
-  symbols: [parse_email_metadata, EmailMetadata, as_record_item_fields, parse_delivered_to, single_address, parse_metadata_csv, custodian_accounts, tag_queries, annotate_tags, filter_by_tag, tags_for_item, attach_custodians, attach_csv_sets_to_sole_records, RecordItemCustodian, CounselDomain, CounselDomainViewSet, cluster_records, readable_text]
+  change_kinds: [email-metadata, review-tags, custodians, counsel-domains]
+  source_paths: [apps/api/resources/counsel_domains.py, apps/records/models.py, apps/records/email_metadata.py, apps/records/record_tags.py, apps/records/vault_metadata.py, apps/records/vault_ingest.py, apps/records/clusters.py, apps/records/readable.py, apps/records/management/commands/backfill_record_email_metadata.py, apps/records/management/commands/backfill_vault_custodians.py, apps/records/management/commands/fold_duplicate_record_copies.py, apps/records/management/commands/seed_systems.py, apps/configuration/registry.py, apps/records/tests/test_review_throughput.py, frontend/src/pages/CounselDomains.tsx, docs/custodian-gap-analysis.md]
+  symbols: [parse_email_metadata, EmailMetadata, as_record_item_fields, parse_delivered_to, single_address, parse_metadata_csv, custodian_accounts, tag_queries, annotate_tags, filter_by_tag, tags_for_item, attach_custodians, attach_csv_sets_to_sole_records, RecordItemCustodian, CounselDomain, CounselDomainViewSet, CounselDomains, cluster_records, readable_text]
   test_paths: [apps/records/tests/test_review_throughput.py, apps/records/tests/test_vault_custodian_metadata.py, apps/records/tests/test_vault_ingest.py, apps/api/tests/test_review_throughput_api.py]
   invariants:
     - Email facts describe the message only; no fact is a responsiveness, exemption, or privilege decision.
@@ -16,7 +16,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_review_throughput apps.records.tests.test_vault_custodian_metadata --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-6b4b0852f85f90cdc4c82ada
     resource: repo://apps/api/resources/counsel_domains.py
@@ -48,15 +48,20 @@ sources:
     resource: repo://apps/records/vault_metadata.py
   - id: openwiki-source-a1a0bba855f0eb10f58fa4ed
     resource: repo://docs/custodian-gap-analysis.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
-# Record Email Facts, Custodians, and Review Tags
+# Record Facts and Tags
 
-Retained email records are described by facts, not judgments. `apps/records/email_metadata.py`
-turns a raw message into stored header facts. `apps/records/record_tags.py` turns those facts
-into labels a reviewer can sort by. Neither module decides what a record means legally. The
-module docstrings state this boundary: every legal decision stays with a named human.
+Retained records carry two kinds of descriptive metadata. **Facts** are values read from a
+message or export and stored on the record: parsed headers, a body digest, and the mailboxes
+where a copy was found. **Tags** are labels derived deterministically from those facts so a
+reviewer can sort and filter. Both are descriptive metadata. Neither decides whether a record is
+responsive, exempt, or privileged. The module docstrings in `apps/records/email_metadata.py` and
+`apps/records/record_tags.py` state this boundary, and every legal decision stays with a named
+human. A tag can route a record into the privilege queue for a person to read. Withholding still
+requires a named reviewer and an exemption citation, as described in
+[record review and handling](record-review-and-handling.md).
 
 The same extraction runs in two places, so a record created today and a record migrated from a
 retained raw message describe themselves the same way. Vault ingest calls it when a message is
@@ -194,23 +199,57 @@ Two configuration-driven tags have an explicit empty state:
 
 `PRIVILEGE_TAGS` (`counsel_domain` and `privilege_marker`) define the privilege queue. Asking
 `filter_by_tag` for `privilege` returns their union, and an unknown tag name returns no records.
-A tag never withholds anything. Withholding still needs an exemption citation and second review,
-as described in [record review and handling](record-review-and-handling.md).
+A tag never withholds anything, and the tag set is advisory: a tag tells a reviewer where to look,
+not what the law requires.
 
-### Counsel list
+## How facts and tags feed review and exemptions
 
-The counsel list is the `CounselDomain` model, seeded empty. It holds only the district's own
-counsel, since privilege attaches to communications with those lawyers. An outside firm needs no
-entry, because the `external_sender` tag already separates it. An entry has one effect: records
-that touch the domain carry `counsel_domain` and appear in the privilege queue.
+Facts and tags flow one way into review:
+
+1. Facts are stored on the `RecordItem` at ingest or by backfill.
+2. Tags are computed from those facts and the current counsel list, never stored as a judgment.
+3. The privilege queue (`counsel_domain` or `privilege_marker`) and other tag filters only order
+   and group what a human reads. Clusters in `apps/records/clusters.py` are a way to look at
+   records and decide nothing.
+4. A withheld outcome still needs a named reviewer and an `ExemptionCitation` linked through
+   `RecordItemWithholdingExemption`, which is unchanged by any tag. The withholding and
+   exemption model is described in [record review and handling](record-review-and-handling.md).
+
+Because of this, a fact that is wrong or a tag that is missing can cause a record to be read late
+or grouped incorrectly, but it cannot on its own release or withhold a record. Changes that would
+make a tag gate an outcome belong in the human-review path.
+
+### Counsel-domain list
+
+The counsel list is the `CounselDomain` model in `apps/records/models.py`, seeded empty. It holds
+only the district's own counsel, since privilege attaches to communications with those lawyers. An
+outside firm needs no entry, because the `external_sender` tag already separates it. The model
+stores `domain` (unique, up to 253 characters), an optional `note`, an `active` flag, and
+timestamps, and it is ordered by domain. An entry has one effect: records that touch the domain
+carry `counsel_domain` and appear in the privilege queue.
 
 Application Admins maintain it through `CounselDomainViewSet` in
 [`apps/api/resources/counsel_domains.py`](../../apps/api/resources/counsel_domains.py), served at
-`/api/staff/counsel-domains/`. The endpoint is restricted to the admin role and is not available
-to read-only agents. Each entry must be one exact email domain, and a leading `@` is stripped.
-Each create, update, and delete writes a `records.counsel_domain_*` audit event. Changes to the
-list are a configuration decision, not a code change. Focused tests: the counsel-domain cases in
-`apps/records/tests/test_review_throughput.py` and `apps/api/tests/test_review_throughput_api.py`.
+`/api/staff/counsel-domains/`. The viewset allows only the admin role and sets
+`allow_readonly_agent = False`, so read-only agents cannot use it. The serializer validates each
+entry as one exact email domain: it trims whitespace, lowercases, strips a leading `@`, and rejects
+anything that does not match the exact-domain pattern, so one mistyped entry cannot widen the tag.
+Each create, update, and delete writes a `records.counsel_domain_*` audit event (created, updated,
+or deleted), and an update records the prior domain, note, and active state.
+
+The staff screen `frontend/src/pages/CounselDomains.tsx` ("District counsel domains") lists entries
+with domain, note, and Active or Inactive status. It creates and edits entries through the same
+endpoint, and it removes them by DELETE after confirmation. Its subtitle and empty state say that
+an entry only tags records into the privilege queue and withholds nothing. When the list is empty,
+nothing is tagged as district counsel. Changes to the list are a configuration decision, not a
+code change.
+
+Focused tests: the counsel-domain cases in `apps/records/tests/test_review_throughput.py` cover
+tagging nothing until an entry exists, matching a counsel address in From, To, or CC (including a
+second address in a multi-address From), rejecting a lookalike domain, and inactive entries no
+longer tagging. `apps/records/tests/test_review_throughput.py` also checks that displayed and
+filtered tags agree and that the privilege queue is the union of the two privilege tags. The
+endpoint is covered by `apps/api/tests/test_review_throughput_api.py`.
 
 ## Clusters and reading copies
 

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3006256936e4d9f08b075ade4c4b4702951a2b17c08fbde333fb75a631daff46",
+  "pageVersion": "sha256:ae390cf6139422335f63da18535904b25e07d2ea886c3261257b29974db77c83",
   "claims": [
     {
       "id": "claim_9ae97782b0eb41b49f868edf80b8b398",
       "statement": "Responsive has no automatic trust level: the registry offers PRR_TRUST_RESPONSIVE_MODE only as suggest or batch, trust_mode converts any stored auto value to batch, and opening a cluster batch accepts only the batch or auto modes.",
       "evidence": [
         {
-          "resource": "repo://apps/configuration/registry.py#L314-L327",
+          "resource": "repo://apps/configuration/registry.py#L344-L357",
           "version": "repo-lines-v1:sha256:59998abf1d5c1b2487f316938de7d1d9a900a8b6d8ffc4c71baeb0ce078221dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzOTRiNmYwNzEyZjRjYjk4YWVmNjIwNzA0MDMyYzM0ZDIzYjljMGI3YTk5NGZmOTc0ZGQyM2YyYmY2NGMxMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllMDlhZGQ1ZjU5NWJmNGQ2NmY3NTlmNmQ4N2U5ZTQ0NWYzMTQ3MTM3ZjM0MmVkOWU2ODlhMjYxMTY3ZWJkNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViODc1Yzc3Nzc1ODZjMjA4MjE1YWIxMjhhM2EwMDMxYzJlN2U1ZWI1ODliNWYzNDY3M2I1M2QzNjAxMGZjODMifQ"
         },
         {
@@ -30,7 +30,7 @@
         },
         {
           "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:bb6e1af4bef45c036953e8ece4a5ed4b398c6c46dd9105359dec07ec0d7d4971"
+          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
         },
         {
           "resource": "repo://apps/records/review_batches.py",
@@ -64,7 +64,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
         },
         {
           "resource": "repo://apps/records/review_batches.py",
@@ -118,7 +118,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/redaction_batches.py",
-          "version": "repo-file-v1:sha256:78d39a8478ff3c4aad653d45d0a21c186d5b065160f49740b6522c899ea15395"
+          "version": "repo-file-v1:sha256:5089a3a2a625b8507dd9829c484b26959bf37dc584be31dda4be75a13bfd9b09"
         }
       ]
     },
@@ -128,7 +128,7 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
+          "version": "repo-file-v1:sha256:b8b657f587908d83023920f2107a3b8056a4ed585796a312ffe10b2df395f9b2"
         },
         {
           "resource": "repo://apps/records/intake_trust.py",
@@ -142,7 +142,7 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
+          "version": "repo-file-v1:sha256:b8b657f587908d83023920f2107a3b8056a4ed585796a312ffe10b2df395f9b2"
         }
       ]
     },
@@ -184,7 +184,7 @@
         },
         {
           "resource": "repo://apps/records/notifications.py",
-          "version": "repo-file-v1:sha256:ed2f5928cd10a4d0798948ea38a09710a054952620e82219051c2142a0f8d349"
+          "version": "repo-file-v1:sha256:4c9a4cb1e222ab4947ace3deaa845e608f927e9cf14f8aba038746426d5a5356"
         },
         {
           "resource": "repo://apps/records/tests/test_intake_trust.py",
@@ -246,7 +246,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/advisory_ai.py",
-          "version": "repo-file-v1:sha256:1c466574b830406235aafe48ef2ad25f44ca4bd8e9c29f988a1b890707fdae67"
+          "version": "repo-file-v1:sha256:4d23a2d3feebe7fe75de14540d85db408e0bfb3dd5e7c1828a284d0fe2bfe399"
         }
       ]
     },
@@ -265,11 +265,11 @@
       "statement": "PRR_TRUST_SCOPE_MODE at suggest leaves Vault collection to a Records Officer, while at auto a completed automatic scoping session starts the collection on commit with no officer.",
       "evidence": [
         {
-          "resource": "repo://apps/configuration/registry.py#L362-L376",
+          "resource": "repo://apps/configuration/registry.py#L391-L405",
           "version": "repo-lines-v1:sha256:9f69fb764ede348a31975d112113622c97da97b646eb81339a8c3321a0cb0932:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExOWI3Mzg2MDQzNDUzMDM5MTI3ZWM2YzZhMjkwYjI0ZjdjMzNmYWQ2YjcwYmM4YjE2ZTJiZWJkNzJlMGVkODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0ODQ4NjUwYjdlNDVhNGI1MjdhYTA4MDVjNTRlM2U1OTZmNGQ1ZmNmNDhkYWVjNDBjMzM2M2IzNTg5NjE3NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzODQ3ZTE5ZDMwNzZhYTQ4Nzc2MjEzZDYwNTIwMDkzMDBjZGViZjNjZGYyYmE4YmVhMmIxYTI1OTAyNTQ5NGMifQ"
         },
         {
-          "resource": "repo://apps/records/scoping.py#L200-L213",
+          "resource": "repo://apps/records/scoping.py#L225-L238",
           "version": "repo-lines-v1:sha256:c3294b5e6b90f553d2d156cb83bfa2fbcff09b68480c1ee9036e218b597698db:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiNDg5YjY1NTljNGU2YTgxNjdmNDVjNDk3NGQ1MmE0ZDQ5MWUyYTAzM2EzOTc3MDY3YmI0YWUzM2ZjZGU4NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyMDkzYmE3MTUyMTgyYjQwZDQ1OTZmN2Y0ZmQyMTIzMDYwOWE3ZTk3NWE5ZGRhNmU0OWU1NDQ2NzAwYTQ5Y2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0MzZhNjE1MWQwMDU1NTI4NzM1YzQ2ODI2NDFmYjM4NWMwMjE0MDM5Y2E5ZTlhYTZhZjRmMzI2YjlkMTkxZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhZWNlNTI0NjkyMmY2NzBiNzc2MDAzYTQxZjI1Mjg5ZjFmYTFjMDhjOTAwMDc0NDk3NjU2YmYzYzQ2NTE4MWIifQ"
         },
         {
@@ -283,8 +283,8 @@
       "statement": "No PRR_TRUST setting governs footage: the intake footage triage holds cameras automatically under rule 7 regardless of trust mode, and it never denies a request.",
       "evidence": [
         {
-          "resource": "repo://apps/configuration/registry.py#L314-L454",
-          "version": "repo-lines-v1:sha256:fa51a63d3a8c59e24df68399216aacdf327173864c1b9e88a11313c5c9bfadb8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMzk0YjZmMDcxMmY0Y2I5OGFlZjYyMDcwNDAzMmMzNGQyM2I5YzBiN2E5OTRmZjk3NGRkMjNmMmJmNjRjMTA5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmYTBlMzdkYzUzNzQ2NTlhNDhkNDgwYmIyMzM0MWYwNTdkNWMyMmI2ZTkwYTUxZDJkMjdlMmIzYzMwZTNmNWEyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5ZTA5YWRkNWY1OTViZjRkNjZmNzU5ZjZkODdlOWU0NDVmMzE0NzEzN2YzNDJlZDllNjg5YTI2MTE2N2ViZDRhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4MTNjYzQ2NDM5ZGMxYmFjNjM4MDExNDJhNGRjMTkyYmE3ZWQyYjFhYTExNDM5NGM4MWM1ZDg5YThlN2I3ODljIn0"
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
         },
         {
           "resource": "repo://apps/records/triage.py#L1-L40",
@@ -292,7 +292,7 @@
         },
         {
           "resource": "repo://apps/records/triage.py#L318-L326",
-          "version": "repo-lines-v1:sha256:3911a463ff94677c8f91491c6be687e6f841a9bf67ee7ef6a19255a8333366ab:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWY1MGNkMzQ0OGZlZDQyNmIzZTUwNmRkNDY4MTM0ZjIyM2Y4N2M5MWY1MGZkNmYxYjYxZTlhNzA0ZDcwYzcyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTEwMWUyMmEzYTBhNzhlNmJmMTUxNjExNGE2YzMyOGI1YjZiNDk2YzVjODU1MTg3ZDI1ZDk1ZGIwZDZhY2U2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmE4NTFjYmM0OWM4NDJjZGIyODZmZjIxNGQzY2ZlZjc5YTY3NTIwODBmZDA5MDU2ODY5MmYxNDIyNDk3NjVjMiJ9"
+          "version": "repo-lines-v1:sha256:7cd9811d339d1b746f1f33af9b7efa5326d0a61b98ee0059c736194aae05369b:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQzM2QwZWE5ZWNmMmYzOWM5YTUwNDA3Mzk1ZWU0MTE3MmZlNjgyYzljODg1YTM1MDhmNzViZGVlMTUxZWZmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRmMGJkYWViZTdhZjlmYmEwNGI2NTVmYTY0NGVkNDRhYmYxMWYxOTBiNzk3OGY2N2VlZGU3YTI1NWM0ZjhjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWZjN2NlZDZlMGIyNmM4MTJmNDEwYjFkMGNmNDEyODQ1MTQ5ZDE5M2M1YjYxOGFmY2E0MDcyMjNmZDA2YTgzOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWRkNGVkODg1Y2EzYTNlZTgzNGNjOGQ0ZTA1YTYwYmVhMWZlYzAwM2ZmOTNjODQ5NWY3NDYxZThjODVhNWE0OSJ9"
         }
       ]
     },
@@ -305,7 +305,7 @@
           "version": "repo-lines-v1:sha256:e60e3e8c2836d375219a6fa8ae27d8f69532742dd1890d92b86e18a8085f44c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiZjcwYjY4NDJhMDQyOTU4YzAzMzUyMjNlYzI3ZDFkNGMyMzVlZTA2NDdkOTk2YTM3NmZhNmRiMmI3NmRkOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3MmYwMTYzMzA3ZmRiMzRkNWQ5MTIzNjJkOGMyYjYwZTc5ODU4NGY3ODllYTVlZTFjNmQ3ZDIzNDFiNjVlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5MzY1YzBmYTg5MWQzZWNiYmQ3ZTAxMjVmOWE5NTEwMWQwZDZiMzM2NTIyMTAyYzA0ZGJjNTE2MGEyN2QxZmMifQ"
         },
         {
-          "resource": "repo://apps/records/triage.py#L575-L583",
+          "resource": "repo://apps/records/triage.py#L709-L717",
           "version": "repo-lines-v1:sha256:8bb67c7eb3b31d00ccf768853c80a1ece7c729ce9ceb729a0d252fbbcd97ee71:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjBjZGEwYWI1NzkxZjkzMzg0ZWE5MDFhMmJjNjMwMjdmMjk2YWI5YTY1ZWZiMzZlNGI4YWQwZjVjYWFhY2RjNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTlhNDU2YzJlOThhZjE1MzUwODhlM2E3NTc3Nzk4Nzc3NjliOTAxY2E1M2UxYTJiNTQxYTQzMzkzZjlhNTNhOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjUyMTUzZDNjMWJjZDdiMzU0MjZjMzdmNGYyYTEwNGNjN2I1OGE5YjJlOTJmYzUwMTEzYzE5Nzk1MGQyYTEyYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWEwOTk0NGRlNWE1Yjc5MWNiNTExOTBkZjA2NjA5NmI0NThjNjhjMWIwOWViMDJlOGNlMTI2ODZkNTQzZGZhYyJ9"
         }
       ]
@@ -319,7 +319,7 @@
           "version": "repo-lines-v1:sha256:19365cca2c492eac9a2d0d38d1befd3a6cbfe250ebea2407d2274f129f9f9f25:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlZDNiZTBkYzBjNjA5ZTk5ZDMyNDY5OGE3YzFlYWFmZmFjNjZkMDcxZTNkZjU2YWVhYmYxYmMzNDEwODNmMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhZTRiNjBiNWI1ZGY4ZTU4MjczOWRhZjQ4ZmEwMTYxYzY4YTA1MmUwMTMzNzAxMjNlMzNiYWIyNGI1NzIzMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3MGI4MGE3ZmIwZGY0ZDViZjk3YmQ1MDY4MzE4NWNhOGE2MjI2YTM4MTkzM2U5YjgwMzQ0ZWI3NjExNzIxOGQifQ"
         },
         {
-          "resource": "repo://apps/configuration/services.py#L231-L262",
+          "resource": "repo://apps/configuration/services.py#L236-L267",
           "version": "repo-lines-v1:sha256:86af588a1e325dd7906331469aca3717a01ecaee4a507a0b6ad8a1b631318c6b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MmZhMDUyOTkxYzBkMzM4ZDQ4ZDU3NDQ0YzA3YTQ1YjA4NzA5NmJmM2VkMGI2ZDcyOGMzODVjZDcxZjRjY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3MDE0OWUwNjlhZDY3ZWNjZjQ3MzY0NmZmMWM3NTAwNTBkMzI5ZDExMDAxOGRjNTc2Njg3OGVhZmExZDYwN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlNWNkZDExMDZhZWM2YWViNDJiODg5Njg5ZDFkNmMxYjdiMDIyOWFlNjIzNzFhOWJjYmQ2NzdmY2FmODNjMTUifQ"
         },
         {
@@ -333,12 +333,12 @@
       "statement": "Trust settings never widen the human-only handoffs in AGENTS.md rule 6: the batch decide endpoint and the redaction group decide and build endpoints hand a token caller a human_only_handoff whatever the trust mode, and the only unattended closure is the non-request closure of spam or non_request labels.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L44-L58",
+          "resource": "repo://AGENTS.md#L48-L62",
           "version": "repo-lines-v1:sha256:5d9ec208cb63264a5d41b32c9dfe63f8d29ecdec64926527748820ab2d0d1c55:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0Y2E2YzQ1ZTk1MzI3YTljZTg5Mzc4MTA4ZTU5Njc3NjU5YWMxYTYyOGVlMTgzZGM2NjIyZWUwNWY4YjBkMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1OGRlOTg2MjgyZTVlZTY0Y2Y4MDAyMTYwNTM0YjA5NWNlOWJkZTA1YTE4NDI2MGFkNTA2ODM1N2Y1ZTY2YjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyMjhhYTIwZjE5NWJhNmI2Y2NkNzU0ZmJiMjhiMjQzZDk0NTJjODQyNTlhMDQ3MTdhMzM4NzNhYjE1OGFiZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3NWIyY2M5ZjdiMTE4NDNkODkwOGRjM2UxOTQxYjA1OWU5YjQ0ZjZhOWExM2RjOGMyOWZhMjM5NjIxZGUyZjcifQ"
         },
         {
-          "resource": "repo://apps/api/resources/redaction_batches.py#L160-L205",
-          "version": "repo-lines-v1:sha256:a9203c61a4be55cb90bfb8f4da7ec15614c12fad08394853b65708bf5125573b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0ODg1ZDNkYzZlMTE4MGE3NWFmYmYyNmVmODI4NDYwNTljNTdkODJmNzQ4NzQ0NWYzMjcwODcwZjc3M2YyMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyMDVlN2Q3YzJkMjg4YzBiZDJhMGJlZTYyZDNjMGQxMjUzNTYwZjA3MzFkMjdiNjJiMzUwMjllOGY1NjJhNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNmZkYWY5ZjgyZTljNTYyY2ZhMjI4N2M4MGMzYTAwZTI4OGI4N2JmNGMzOTFjOWQxYjVhOTZmNDc4ZDExOTMifQ"
+          "resource": "repo://apps/api/resources/redaction_batches.py#L160-L204",
+          "version": "repo-lines-v1:sha256:b58e71f7d3afaca0b412a9a55056ec6d5fa3bfd7fb06d721cc3ddf28afd5c671:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0ODg1ZDNkYzZlMTE4MGE3NWFmYmYyNmVmODI4NDYwNTljNTdkODJmNzQ4NzQ0NWYzMjcwODcwZjc3M2YyMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyMDVlN2Q3YzJkMjg4YzBiZDJhMGJlZTYyZDNjMGQxMjUzNTYwZjA3MzFkMjdiNjJiMzUwMjllOGY1NjJhNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNmZkYWY5ZjgyZTljNTYyY2ZhMjI4N2M4MGMzYTAwZTI4OGI4N2JmNGMzOTFjOWQxYjVhOTZmNDc4ZDExOTMifQ"
         },
         {
           "resource": "repo://apps/api/resources/review_batches.py#L137-L150",
@@ -351,14 +351,24 @@
       "statement": "Each trust setting offers only the levels its outcome family can use: responsive suggest or batch, non-responsive suggest batch or auto, redaction suggest or batch, scope suggest or auto, and the spam and non_request intake labels suggest or auto, with every setting defaulting to suggest.",
       "evidence": [
         {
-          "resource": "repo://apps/configuration/registry.py#L314-L410",
-          "version": "repo-lines-v1:sha256:777e962fb3c56742b438bcbd5a83e0aa363808b89a1b9a7a0f0dc023369db302:eyJzZWxlY3RlZExpbmVDb3VudCI6OTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzOTRiNmYwNzEyZjRjYjk4YWVmNjIwNzA0MDMyYzM0ZDIzYjljMGI3YTk5NGZmOTc0ZGQyM2YyYmY2NGMxMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllMDlhZGQ1ZjU5NWJmNGQ2NmY3NTlmNmQ4N2U5ZTQ0NWYzMTQ3MTM3ZjM0MmVkOWU2ODlhMjYxMTY3ZWJkNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0ZThlYWRjZDgxZjUxYWY5N2JhYjU5YTI4YTNhNDM5NTM3ZGJmMWY0NjlmNDlmMTFiYTkxZGZkNmM2OGJmMzUifQ"
+          "resource": "repo://apps/configuration/registry.py",
+          "version": "repo-file-v1:sha256:b8b657f587908d83023920f2107a3b8056a4ed585796a312ffe10b2df395f9b2"
+        }
+      ]
+    },
+    {
+      "id": "claim_f8e0781bd87c4c6ca9f0d743ebdce940",
+      "statement": "Every change to an in-app trust switch goes through the single configuration write path, which requires an Application Admin and a substantive reason of at least 10 characters, appends an immutable AppSettingChange history row, and writes an audit row.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/services.py",
+          "version": "repo-file-v1:sha256:3b1922c019888bf35b9c740ae3cbc8ca943600e34e0822537ae99624673657d6"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:21:12.744Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }

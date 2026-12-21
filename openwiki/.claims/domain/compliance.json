@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d4559793d2c940bc114f6ac4a455a02ae4870901487be3ff124c6b9b4f9c5dd6",
+  "pageVersion": "sha256:fcf7145d3814fee7faeb8c0889c9c4d2bfbd1ba26b9553af0c8f74d3dd941e2c",
   "claims": [
     {
       "id": "claim_a28596146ad5409097415fcfab886958",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
         },
         {
           "resource": "repo://docs/compliance-rules.md#L1-L12",
@@ -45,30 +45,30 @@
       "statement": "Every Redaction requires a non-nullable exemption foreign key to ExemptionCitation with on_delete=PROTECT, so a cited exemption cannot be deleted while a redaction references it, and the RCW 42.56.210(3) exemption log is generated from those rows.",
       "evidence": [
         {
-          "resource": "repo://apps/records/exemption_logs.py",
-          "version": "repo-file-v1:sha256:59cac670f54a3d7193b7941740e3f98dad5071d54cc1e56219c140dc133cfc9c"
+          "resource": "repo://apps/records/exemption_logs.py#L1-L80",
+          "version": "repo-lines-v1:sha256:81d2ab2b7328e81c23b1a0af562931b41223bd411ba5568aee02e4b3f81c0598:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNjQ4MjkwOTA5NjE2OTU1OGY3NzczZDAzNTgwNmY2YzA1NTk5ODZlNTJmNDA2NDJhNmMzODlmYjQ3MTNiZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzODE5YjY1MGM5MWMyMzIzNjkwYjU3YzNmOTU5Y2Q1YTQxNTE0YzgxNDk2ODM3ZjQzZjEzNWVmOWViMDAwZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzMDNhMjA2ODQwMjBiM2NkNTcyOTE5ZTE1YmRlMjZkNDJjMDc3MjJiNDQ3MDY3NzFiNjMyMmNhMTQzMTQ0MjgifQ"
         },
         {
-          "resource": "repo://apps/records/models.py#L1712-L1740",
-          "version": "repo-lines-v1:sha256:dccf71a7d2b8825ee0f8132c8b6c8dfd5fa6234b64c0d05106bfb0c6f5dfdee0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkZTIwNjI4YmFkZWY5MmVkZmExNmExNDgxMjU5ZTIzMTA4NTI5MmI1MTY3MDFiZWM1Mjk0YmJlYmM0N2NlMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ZThiN2I1NjhmNDg2Yzg0NTA4OGFlNWJiNmMzYjEyNjFiYjk2YjlhMDYyNDYyOTQ0ZWQ1Nzk3MjBmZjJmMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZDZkYmI0NmY3ODcyNmI2OGE5NWMwYTNkMjJiYzgxYWFhZDQ3M2FhMDNmYjZmNzk0ZDk5OGQzZTEwMzRkMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhNDNlN2U3M2Y3NzE3OWRhODJiMGFhZGY5Mzg5MDVhNzNiNDQyZTg2YjBiOTkzNjk3NGRlNDdkYzkyMTRlYzcifQ"
+          "resource": "repo://apps/records/models.py#L1698-L1698",
+          "version": "repo-lines-v1:sha256:6227ee34dbf50fea44fe08146c8f6f99cdc6fac39ce23b0ac22b5ff0874c796a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjIyN2VlMzRkYmY1MGZlYTQ0ZmUwODE0NmM4ZjZmOTljZGM2ZmFjMzljZTIzYjBhYzIyYjVmZjA4NzRjNzk2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjIyN2VlMzRkYmY1MGZlYTQ0ZmUwODE0NmM4ZjZmOTljZGM2ZmFjMzljZTIzYjBhYzIyYjVmZjA4NzRjNzk2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjY1OWMzYjllOTRmMDlmYzE0YTJhM2Q3MGE4ZWEyODNkMDMzNDRlMGY1NDVhNWZmNmY1NDQzZmU3Yzc0YWY2MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzY4Njg4ZGEyOTc2ODgwYzEzODRhNzEzMjdjYTg0Y2RlNTRjMjVhNGVmZDBiMjczNjQyOWRhYTEyMDEzMDRmZCJ9"
         }
       ]
     },
     {
       "id": "claim_30aae39629b544cdb82ed014f11ee01d",
-      "statement": "An ExemptionCitation becomes frozen legal evidence once any withheld item, redaction, redaction proposal, or denial basis references it: its citation, short name, description, and second-review flag cannot change, and the rewrite is refused at the model save, the API serializer, the queryset update path, and by a database trigger created in migration 0010.",
+      "statement": "An ExemptionCitation becomes frozen legal evidence once any withheld item, redaction, redaction proposal, or denial basis references it: its citation, short name, description, and second-review flag cannot change. The rewrite is refused by the model save and the API serializer and the queryset update path; the database trigger created in migration 0010 refuses it only when the citation is referenced by a withheld item, a redaction, or a denial basis, so the redaction-proposal case is enforced only at the application layers.",
       "evidence": [
         {
-          "resource": "repo://apps/api/tests/test_exemptions.py#L72-L100",
-          "version": "repo-lines-v1:sha256:d7f1145a2caab2375e8a1a70ae89d2606ecf104f861df445d9ada3edddb43318:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkZjgzOTlhZmJmNzM5MzYxY2FhMDY0YTQ1NDYzNzIwYzM5ZDg3OTRmNzZjMjE0MmY0NDgxMzBjMmYzMTgzYjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkNjc2M2FiNGIwYjNjMmQ4ZmJlYmEwYWY0NTYyYzEzM2IxZDk1NDEzMjdlMDI0NmUwYTliYjgwZDFlMDNjMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5NzFjNjU3NjM3MzBmOWFjNmRmNWYyMmI0ZGExNTZiODQ2YTE4NDY4NWQ3ODkzNmEyY2YwNzFmYmQyYmIzYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzMTgyYWZjZGZmY2MwZThkMmFiZGU2NjRiOTBjNWFjYTJmMTk4NzU3NGViZWU5ODYxMThhNjZjN2ZmZTk3MzcifQ"
+          "resource": "repo://apps/api/tests/test_exemptions.py#L72-L130",
+          "version": "repo-lines-v1:sha256:4534c2c56b0d982822a405de337100d786196adb2c5d57708d058215ed8d1f1b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3YTdhNzE3N2E0ZTJjZGQwY2ZjMDU2OTE1YzQ5ZWE3YTc2Mzk1OWRmZDY4NTcwMWM1N2UxMzc4YmJiNmMyZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiOWIxYzc5NTc1ZWZmYTc4YzQ3YTVmZWE3MzgwYjFkM2U0NDhiZjNlYjBkYjg1MzQ0YmZhY2NlYjc3Y2M0MTMifQ"
         },
         {
-          "resource": "repo://apps/records/migrations/0010_prevent_used_exemption_citation_rewrites.py",
-          "version": "repo-file-v1:sha256:698a22c3fe77516fd715fc3a201c54b3506b9ade7614b01983b290f7d4fc73c4"
+          "resource": "repo://apps/records/migrations/0010_prevent_used_exemption_citation_rewrites.py#L1-L60",
+          "version": "repo-lines-v1:sha256:c52471a48a2fbc3a17d3206c1ecee3fcea58a66913acfa51ed10c214c2902d9c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNTYxMzE1MDQzMDdlYmE5ZjQzYjkyY2RjMjJlMTMyZDI2ODhhMmRjMzhkN2RiYzk1ZDI3YTU1MmRkMzgwMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNGJhYTViOTYxYjNmMmUzY2Y4NmE1YjM3MjJjOTNjMmE4ZTk3MjZhOGRmMjZmMTIwMzc4ZDEwZTFkNzdhMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0NmZkMjA2NjYxMmYyY2NlNmVjZjg1ZDZhM2U2YmMzNTk2MWE1MzRmZmRhYmEzMTUyYzljY2JmZTYxOGQ4OTMifQ"
         },
         {
           "resource": "repo://apps/records/models.py#L626-L660",
-          "version": "repo-lines-v1:sha256:e2343bf5eed82d78e2a6cf5f78c6a4fef07a92ee1e62fda2781b771abe688126:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Mjg5NGE1NzJhZjU3NjRmODA5YjAzYzAxMjIxNDVhYWYxY2NkMGE4NGZjMWMxNmIyNmI4YzM5YjAwYzAwNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmY2I1ZGQ4YmZlZWQzMDI3Y2E0ZTI5YmQ5MzlmNmYyNTMxM2Y3ZjEzMWI5Njg5OWU5MTQ3MmFlNmVmM2Q2NmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2ZjI4ODU1N2IxNWY5ODhjNzVlYThiYWU2NTk0MTQyNWNiMTEwNjdkY2NjY2MyNjA3YmNkNzg0YzJlZTFmNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1NGJiZDQ5M2U5ODhjZGViNmQwZmQwYTNkMGZhYWQ1YmY3ZDU5M2FiZTA2NmI1Y2JjOTdiMDBkMTcyMTRlMzkifQ"
+          "version": "repo-lines-v1:sha256:086600a63e39fdae14c86781dc3f90578b905dbc8dd332c5228c5bbd50128c2d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Mjg5NGE1NzJhZjU3NjRmODA5YjAzYzAxMjIxNDVhYWYxY2NkMGE4NGZjMWMxNmIyNmI4YzM5YjAwYzAwNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxMDM0ODFjNTdkMGYwZGMwZjc2Y2QyY2M4YjM2MDRjNGU4Mjk2ZGE0MTIyYWRkMTllODE3NDVkYzdlMzMxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2ZjI4ODU1N2IxNWY5ODhjNzVlYThiYWU2NTk0MTQyNWNiMTEwNjdkY2NjY2MyNjA3YmNkNzg0YzJlZTFmNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3OThkNGU5ZmYzY2ZlODNlNGFlMDMxYmVkOTViOTBjOGNkNmUwZjUxY2RkMDM1YjJlODdhZDIxYTY1ODFjYWYifQ"
         }
       ]
     },
@@ -109,11 +109,11 @@
       "statement": "Corrections to evidentiary records such as CaseNote, InitialResponseAttestation, and FerpaIdentityVerification are new append-only rows rather than edits, and the same append-only mixin protects these evidentiary models.",
       "evidence": [
         {
-          "resource": "repo://apps/records/models.py#L2566-L2650",
+          "resource": "repo://apps/records/models.py#L2532-L2616",
           "version": "repo-lines-v1:sha256:466b092a3ef1dafb4bc1779f05c116e0e396e3ca8f3f477e2066c77c5f57de37:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MzM1YjY5NmM1MmIxNmYwM2Q3NjQxZTA2OThhODNmODcxZjFlYzJmYmYwNTQ3MGFkZDBjYWYzOTY2Mjk0ZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkOTA1ZjNhNGZjOTc4ZjcyNWU3NTJlNzA5MTBiNGY0YTc4YjRhZjA3NmE1YzEyNTQxNzQ3Njg3ZDRkMzkyOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4NGM2ZWNhODA4YWE1ZTdkOWQ1NmVlYzMxZjEzOGI5NjBhNzIxZWFiY2RlMDRiZjM5N2JmNzFhZjUwMGZlNjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3NzVjZWM1NjY2Y2QwZTcyMjYxMmY0ZTE4YWYxNDNmYTc0NGZhZGI5M2Q4MjI3NWU4MzkxMWYxOGY0YzMwYjgifQ"
         },
         {
-          "resource": "repo://apps/records/models.py#L2667-L2710",
+          "resource": "repo://apps/records/models.py#L2633-L2676",
           "version": "repo-lines-v1:sha256:ce85dac72b74651e3fa466770bea555fbb16cb9ca960b98c25a769aa97ee166d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwM2VmYjQzYjU3NmYxMDQ3ZjJkZDQwYTU1ZTlkNzJjNzI2MGQwODZmM2JmNzhmMWJlZTA2YTJiMDdkYWU4YWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNzQ4MDY0YTBkOWQyMWFkMTE3ZjE3YzFiMWY4NWQxN2I4ZWM1ZjU3MzJjOGQ2MzA3NjkyYWMwYTA2YjY1NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkZDU3NzBmY2NkNjVmZGE4MTQ4ZWNkYzU0MTk4OGYxZGQ0ODYzZWNjYjNkOWIwNzlkNGE2ZWQ5NmU1NTdiNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkMTZkNDYzYzRmYzIwZTcyNzE0YjY5ZDg0OGZkZDVlYzNhOGQ2ZjYxZGZlM2M2MzM4NWFmNzJlZGNmZTc5YmEifQ"
         }
       ]
@@ -143,7 +143,7 @@
       "statement": "The day-5 safety-net task auto_acknowledge_safety_net queues an acknowledgment only for public_records requests still awaiting a first response whose statutory due date has arrived, skips terminal statuses, and reads its AUTO_ACK_SAFETY_NET switch with raise_on_store_error so an unreadable settings store fails the run rather than reading as off.",
       "evidence": [
         {
-          "resource": "repo://apps/records/tasks.py#L685-L745",
+          "resource": "repo://apps/records/tasks.py#L702-L762",
           "version": "repo-lines-v1:sha256:a62007ac132b28883a088c06415b7f5b0ae151fc082d98daeab18d05880fa6b9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkOWNlMTU5OTQyODk2MzVjMDY1OTVhZDNkMDQ1ZjIyNjZiMzM3ZGIyMWZhZTFlNTM1N2EwMGQ2ZGU4ZDFkOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhY2QyZGYxY2UyNGIzM2FmOTdhMDRkMTllNjg2YWQ4MGRlZGYxNWE0MWNhNWIzYTRkMWRkYTU0NWVjOWUxZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlZmE4MDM3NGEyODQ0YTIxN2U2NjQzNDkyOGUwMzE0MzExODJkNTgyMWM0ZmYyZmEwMzYzYzhlNDJlOWQ4MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1MWE4ODAyMzc0NDJkZjVkOTAwMDYxMzg1MmI5OTg3MWJjNTAyYjY2NGU3OTRjZmM1ZmYyZDFlMDEyNTU2MmYifQ"
         },
         {
@@ -243,7 +243,7 @@
           "version": "repo-lines-v1:sha256:ecae9e71473d353ee6efd2062ad73d84644d62d5478d48bfd5161c0d5c5764ae:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlOTYwODM1MWFmMWM2YWZmYWZhZmMyYzU0OTNhOTBhYjQ4YzA5Yjg5NzhkODc0OGYxNDk5MDMxMmQzNDAxYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NmM1NzhhY2NjZGI4Y2M2ZDM5ZTUxMGZhZWI0OTEwNGVjYzEzOGEzMTE2ZjgxNDgwN2JkNjAzM2UwMDY5MDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MDE3YjFhOTRkMjZmOTEzODAzOGU2MDgxZDVmOWQ0YzJkYmEzYmI4YzYwZmRmNzg5ZTI1ZDM5MzVhNTAxOTEifQ"
         },
         {
-          "resource": "repo://apps/records/triage.py#L583-L617",
+          "resource": "repo://apps/records/triage.py#L717-L751",
           "version": "repo-lines-v1:sha256:8973c12b26cb8f6cd3f0158ad1619e558aa39871d8174384685c8207f1b3e76f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5YTQ1NmMyZTk4YWYxNTM1MDg4ZTNhNzU3Nzc5ODc3NzY5YjkwMWNhNTNlMWEyYjU0MWE0MzM5M2Y5YTUzYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4OTZiMWU1ZTBiYjIxN2RhYmJlNjY1MmYyMGVhZDc3NzU5N2Y0YjA3NDQxZTNhYTJkZDhiMDJhZThkYmU4N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MWZhOGZjMWIyNDRiOGJhNzBkY2Y0M2NlNGZkNDBiZWRmNjU0ODllZmFiOTJjNDJiMDY1ZGZmMGVmZDlhNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwZGE2YTJjOTg2NjVhZmRkMjk1MWI1MzI2MzFlNTQ2YjQyNTc4MzAyMjc5ZjJkNjAzYmUwMzdmYmYzZDhkYjAifQ"
         }
       ]
@@ -253,7 +253,7 @@
       "statement": "Footage release timing is fixed by closure status: fulfilled, withdrawn, duplicate, and non-request closures release at closed_at, while denied, no-records, and abandoned closures release one year later under PRA_SUIT_WINDOW (RCW 42.56.550(6)), and a closed request without closed_at is never released on a guess.",
       "evidence": [
         {
-          "resource": "repo://apps/records/triage.py#L583-L617",
+          "resource": "repo://apps/records/triage.py#L717-L751",
           "version": "repo-lines-v1:sha256:8973c12b26cb8f6cd3f0158ad1619e558aa39871d8174384685c8207f1b3e76f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5YTQ1NmMyZTk4YWYxNTM1MDg4ZTNhNzU3Nzc5ODc3NzY5YjkwMWNhNTNlMWEyYjU0MWE0MzM5M2Y5YTUzYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4OTZiMWU1ZTBiYjIxN2RhYmJlNjY1MmYyMGVhZDc3NzU5N2Y0YjA3NDQxZTNhYTJkZDhiMDJhZThkYmU4N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MWZhOGZjMWIyNDRiOGJhNzBkY2Y0M2NlNGZkNDBiZWRmNjU0ODllZmFiOTJjNDJiMDY1ZGZmMGVmZDlhNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwZGE2YTJjOTg2NjVhZmRkMjk1MWI1MzI2MzFlNTQ2YjQyNTc4MzAyMjc5ZjJkNjAzYmUwMzdmYmYzZDhkYjAifQ"
         }
       ]
@@ -314,15 +314,45 @@
     },
     {
       "id": "claim_593950530b6c47c69c7de7ea7a22a776",
-      "statement": "A DirectStaffRoleGrant may only add roles to a staff identity. It is audited, expires sessions on change, and never subtracts a role or bypasses the last-admin guard, as rule 12 requires.",
+      "statement": "A DirectStaffRoleGrant may only add roles to a staff identity. It is audited on create, change, and delete, expires Google authorizations on change, and never subtracts a role from group-derived roles or bypasses the last-admin guard, as rule 12 requires.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
         },
         {
-          "resource": "repo://apps/api/tests/test_staff_identity.py#L523-L540",
-          "version": "repo-lines-v1:sha256:ff55380f24c5f606ce3637994a34fc9884f806492166a2773c92b0faa452aacb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMDI3Yjg0ZDQ1OThlYzY5NzJmNWM4ZTUyOTFhNDQ2MTNmN2Q4MjgyZmNmYzc5NDkwMTRmOGNiZGJlM2NhZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2MzQ0NzM4Mjc5NGU0NmM5MTdkNWUwZDcwM2U2M2YyZGNhYWIxZTdhOWFkYmVkNjY5ODA1ZGQ5ZDg5YzBjMzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4Yjc5MzM1NTU5NDE4OWUzYzZiNDk0ZWYwMGM2NTkyZDc0MmRhNzU4NGE5OTJjYWE5N2E2OWI1MTkyYWRiMGEifQ"
+          "resource": "repo://apps/api/identity.py#L240-L255",
+          "version": "repo-lines-v1:sha256:9125aa288f41fac30e05bd59d149e26192983096dd9f585d110990917f6ad06c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1YTRjZWFkYmJkYjZhNDU3ZjI5OGQwYmEwMGU1ZDk2Yjk1YjMyN2Q5ODhmZjk0OWNmNjUyM2IyNGU1NDg0NTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0MjEwN2RjN2IzNWI5MmIxMmIxNGU2YTJiOWI2MDBlMjkzYjk4ZDc0ZjdlM2U0MDkxYmU2ODlhYzE5MjY2MmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkZmJlOTlkZDgzMzFlY2JiNGEyMjczNGI5NmM0ZTBlODUwZjYwMWRiOTg1ZWU5Njc4YmRlNThiMjQyN2JlNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwZWZlMjBlODU3N2VmOTg1NjUwMDdjNjMxZTQ0NWQ4MDBmNzNmZTE5OThhYmU0OGIzMjdjNjRlNGY1ZTNmYjkifQ"
+        },
+        {
+          "resource": "repo://apps/api/resources/identity_config.py#L300-L390",
+          "version": "repo-lines-v1:sha256:51771cc515d779d9dd994bc71270b3205c938a7bcd5ee65ee15a2831fe2e4145:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmZjg5MmYyZTIzMGJlY2JlMWY5YzAyZWI2NTI3NGU0OTFiMzVmMWVhZDcyYTNiMmYzYzRiODJkMmExMTk0YjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3YTNhMmUyMzM3NjU0YjQ5NDBlZmQxMzQ1NGNhYzA5MWFkOGVkMWE1ZDU0NTE0MjRlMmM5NWEyMDIxNjQyM2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4MGNiYmNhNzZiZGY2ODJjOTU3MGI4ZjU3OWE5MTQyZGFhNzY2ZDY3YzZhNWIzZTYwYTczMGExNDkzYTAyMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwZjg5NzMxMmU5MmVkOGE4OTgzYjQzZGY5OGZiNjRiYTBmYmUxMWZkNmM0MGVlNWRmNzU5YzI0ZDA4MmNmNzUifQ"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_staff_identity.py#L587-L650",
+          "version": "repo-lines-v1:sha256:94cc2719b50eae6dce7e53dbf3a25faa8adff230c7f4cc102859ec40371d7740:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2OTM4NDEyOTYzMjU2NDVjYTE4MWY4MDM0MWQzZWQxMTcwMjJkNGI2NjQwMzBhMWQ1NTRjOGI0NmNjOWEzZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzZGJjNzJlNTkwNTYzNDkwODYwNmY2MmE5OGYyM2RlNWYwZTJmN2M4NTc4ZWRiOWQ2NmFmYWU4NWUxMWE3NjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhNDM4NzcyOTQxMWY5YmUwNzFmNzZhYTgwOTQ4NzFkZTFlZWJjMGVkZjhlMTA3ZDdhMzcyN2M3YTdhMGI0NjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwNjIzYjdjZjA1NzEyNjlmNzE4YjNhM2Y2ZWM0NTE3ZDZkN2MxMzM5NDdmNGEwN2Q5NThkNWMxMjc3MWVlYTQifQ"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md#L1-L12",
+          "version": "repo-lines-v1:sha256:e0adbc75e98de29f1dd7b9eec9bcd808f6bdfc0c597d9b7834af3ae08621b389:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NmRhNjliODY1MzZjOTAwMjZjYWY1OGY2YTUxMGQzYWFkYjljOGJjZjgyY2QyZGVmNGU5NjZlNTZhYmQ4ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzOGM0MTY2MWQxMWU0YWViOTRjMTE2MWY0ZWY3ZDliZTE1YzE1MzdkN2M4YjIwYjU4ODE3NmY0MjM5YThmZWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1099434d63544476b8ad29c6aba6eb06",
+      "statement": "Decision batches (#43) are proposed by agents but only a person with the batch kind's role decides them in the staff application: decision_batches.approve and decision_batches.reject return a human_approval_required handoff to token callers before any object lookup, and approval runs the same service the staff UI runs.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/decision_batches.py#L160-L203",
+          "version": "repo-lines-v1:sha256:872abc5ceb17411493cdc8a03822ab8bea9a526f21daa4327007dc781919297f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjZWNkMDE5NzVhMTk3MzY2ZTkwNmZiY2I4ZmFkNjEzOTljYWUzM2E3ODBhODg3NzQ3NGZiMjg4YWM1Njc1N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmMjEzNjdiMGRhZDVjMzI1ODA2MzI4Y2EwZTNkOTVjZDMwMDJiNjJkN2MzZTFkNDI2MjQwZTViZTRiYThkYTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0MDY4N2E4OTNhMThmYzNjNmZjNzQ2ZTA0ZjM5YWU0ODc0NmFhMzc1MTRlYzBhYmUwMmJkNWYwYjdiNGRmYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://apps/records/decision_batches.py#L1-L10",
+          "version": "repo-lines-v1:sha256:b515e3d54f510c1bc601dfe3f97d7ff30faddfb6da6ec605b6cdbbed332639e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhNTRhM2E5MzA2MmMxOWVkNjJkMTY5MzU4MjIwNzJiYjliYzc4YTViYTFkMDYxOTI0ZTQ1MWYzNDdmMTA3YTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwMjNmZGE4ODhiNTQzMGQ3OWYwZDk4NTkyMDNhN2RlN2Y2YjJkMjU0OGY0Y2Q0MGQ4MmFjOGJiZGQ3OTEyMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzMTEwNTg4MTIyYWQ5OTZkZmY1MTY5ODZlOGM0YTk2YTRlZTE0OGE0YmYxMWY1MmRhMmRlNzM1ZGZkZDliMWUifQ"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_decision_batches.py#L1-L10",
+          "version": "repo-lines-v1:sha256:f16c784361ea7abea587f16cde00d64a0d95c5ad1ad98a109d3af7206a2dbe61:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhNTRhM2E5MzA2MmMxOWVkNjJkMTY5MzU4MjIwNzJiYjliYzc4YTViYTFkMDYxOTI0ZTQ1MWYzNDdmMTA3YTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiN2ExODcxMjdhYjhkYTBjZTNhMjI1NGJkZGYwY2JjYWZkYjdkYjI1ODUwZGE3NjBmZjY1NGZjNmU1YmM1ZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlYWZkMDAyMzMwZTUwY2I1YjI1OWZmZTcwNjZjOTVjMGQ1MDVhNmIwYTg4NjdlMWYzMDU0ZjhkYjFiNTMxYjkifQ"
         },
         {
           "resource": "repo://docs/compliance-rules.md#L1-L12",
@@ -333,6 +363,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:21:12.744Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }

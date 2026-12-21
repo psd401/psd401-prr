@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e88715805b1fc96387d1c786e32fede5039c117d92150da16323397984be264f",
+  "pageVersion": "sha256:7bc98380a1c8e966b5016ca4b3c5396385badce5b3adda01c819a4855b9dc1da",
   "claims": [
     {
       "id": "claim_f6dc0b422a7b43e1ac4ae785da22d404",
@@ -18,7 +18,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/records_misc.py",
-          "version": "repo-file-v1:sha256:e8df0f4dc514784b481fb7e884686be0b78d6b2dad47d14573038dae861a4e1b"
+          "version": "repo-file-v1:sha256:dae1704a557ab03f00e6ce474bce5d206ac339d74878424ed51ace6cfe39ef0d"
         },
         {
           "resource": "repo://apps/records/handling.py",
@@ -32,7 +32,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/derivatives.py",
-          "version": "repo-file-v1:sha256:6539738bd4b6216686e099bd8dee4c0107ecdfd5300414d2b51d83b521534e43"
+          "version": "repo-file-v1:sha256:bbaf1d6eecc5884a19f9e847c21fda44420d825fc33e4257befd7ea2fb935f2a"
         }
       ]
     },
@@ -42,7 +42,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/derivatives.py",
-          "version": "repo-file-v1:sha256:6539738bd4b6216686e099bd8dee4c0107ecdfd5300414d2b51d83b521534e43"
+          "version": "repo-file-v1:sha256:bbaf1d6eecc5884a19f9e847c21fda44420d825fc33e4257befd7ea2fb935f2a"
         }
       ]
     },
@@ -52,17 +52,21 @@
       "evidence": [
         {
           "resource": "repo://apps/records/derivatives.py",
-          "version": "repo-file-v1:sha256:6539738bd4b6216686e099bd8dee4c0107ecdfd5300414d2b51d83b521534e43"
+          "version": "repo-file-v1:sha256:bbaf1d6eecc5884a19f9e847c21fda44420d825fc33e4257befd7ea2fb935f2a"
         }
       ]
     },
     {
       "id": "claim_407b95736e31485f9922c1235c4c0633",
-      "statement": "Office conversion runs headless LibreOffice on an explicit suffix allowlist, under a wall-clock timeout (PRR_OFFICE_CONVERTER_TIMEOUT_SECONDS), with its own HOME and a per-run UserInstallation profile so concurrent conversions do not share a profile. Outlook .msg is declined with instructions rather than rendered, because no parser is installed.",
+      "statement": "Office conversion runs headless LibreOffice through the converter sandbox on an explicit suffix allowlist, under a wall-clock timeout (PRR_OFFICE_CONVERTER_TIMEOUT_SECONDS), with a per-job workspace whose HOME and LibreOffice user profile are private to each conversion so concurrent conversions do not share a profile. A file outside the allowlist is refused rather than passed to the converter.",
       "evidence": [
         {
+          "resource": "repo://apps/records/converter_sandbox.py",
+          "version": "repo-file-v1:sha256:e119d5696ae3026ee8b5231a4a78a31dd3c4b474948c7943b2f42e101052549b"
+        },
+        {
           "resource": "repo://apps/records/derivatives.py",
-          "version": "repo-file-v1:sha256:6539738bd4b6216686e099bd8dee4c0107ecdfd5300414d2b51d83b521534e43"
+          "version": "repo-file-v1:sha256:bbaf1d6eecc5884a19f9e847c21fda44420d825fc33e4257befd7ea2fb935f2a"
         }
       ]
     },
@@ -72,19 +76,19 @@
       "evidence": [
         {
           "resource": "repo://apps/records/scanned_records.py",
-          "version": "repo-file-v1:sha256:31ee35aae1342589ee1913832632194cff3d7c3e291554f437c2a4621fbf04cf"
+          "version": "repo-file-v1:sha256:39cc7b66c818e93b10da3d50484ccc12d7457c3d17e907e6529318f2b7e44293"
         },
         {
           "resource": "repo://apps/records/tasks.py",
-          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
         },
         {
           "resource": "repo://apps/records/vault_ingest.py",
-          "version": "repo-file-v1:sha256:26bcbd5a7e0726968075cd0cad741af312c21bbfff845ca69d43d22c59909916"
+          "version": "repo-file-v1:sha256:2a4516168a2d937ac8d62620a215ab12114050624ba8a3d5c4248271e0d17ece"
         },
         {
           "resource": "repo://config/celery.py",
-          "version": "repo-file-v1:sha256:77abf0271b24d1cbf9b5bdd96b635c5089993acea6c52250f3154f683c6a77fc"
+          "version": "repo-file-v1:sha256:98c54eecd601c168462dc845adee0b9b2c9b38884a6f482bcb98147e93cbb7f9"
         }
       ]
     },
@@ -94,7 +98,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/preview.py",
-          "version": "repo-file-v1:sha256:0f6bed018cbdc0ae420b70f5b36d1ad14b1332155202317068ea0b7c99c7d525"
+          "version": "repo-file-v1:sha256:bf5ea50ef93344dba907bfb22c65496afe6530c514161dc5836a65bd9a619843"
         }
       ]
     },
@@ -104,59 +108,45 @@
       "evidence": [
         {
           "resource": "repo://apps/records/exemption_logs.py",
-          "version": "repo-file-v1:sha256:59cac670f54a3d7193b7941740e3f98dad5071d54cc1e56219c140dc133cfc9c"
+          "version": "repo-file-v1:sha256:05e28e3a64195a88fe6ff79b697242e3b648a79b73dd1c854928dabb97c2b07f"
         },
         {
-          "resource": "repo://apps/records/models.py#L1712-L1745",
+          "resource": "repo://apps/records/models.py#L1678-L1711",
           "version": "repo-lines-v1:sha256:44a6df6b625d5a2af6ca5903a63e6439336b89a37835d95d4a2055f9306ff795:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkZTIwNjI4YmFkZWY5MmVkZmExNmExNDgxMjU5ZTIzMTA4NTI5MmI1MTY3MDFiZWM1Mjk0YmJlYmM0N2NlMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZDZkYmI0NmY3ODcyNmI2OGE5NWMwYTNkMjJiYzgxYWFhZDQ3M2FhMDNmYjZmNzk0ZDk5OGQzZTEwMzRkMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyMzUzNTZiMjNhODk0ZjgwYjNkZmZjOTQzNzc3MjFmZDc4YWRiYmNlNGNiY2Y1ZGY3MzNkOWNhNGQ2MTMyZDAifQ"
         },
         {
-          "resource": "repo://apps/records/models.py#L3136-L3200",
+          "resource": "repo://apps/records/models.py#L3104-L3168",
           "version": "repo-lines-v1:sha256:c9cde972d5ee781736b4f31a09ae614146a2ebe7a974b0698ad28ad0dafc0307:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyNDI3OTQ3MDEyNTQ4NDhmMjQ0NTNjMjcxMTgxYTc3M2Y3MjM3ZjY3MmM2NDVkYTRlZTJhMjgxZWUzYjdkMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMjk2Y2Y3YjEwNTNiYWZhMTEzMTVmYWYyYmIxNzE0YTkzZDhkNzczNGY5YjQxMWNmZjA1N2JmNWJjZjE4NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlMjQ3YjA1ZTZjOWVmZTYxOTcyZjhkMDlmYTY3MTY1NjJkNDk5YTg4ODM3Y2U3OTdlNTYyZjllMTgyZTc2OGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1NDY3ODVhN2FmMWExZjM0ODI3ZmM5ODgxY2U0ZWFhMGNlODZkMzNiYTY2NjcwNmE2OWIzNjk3YzY5ZmE2MDIifQ"
         }
       ]
     },
     {
       "id": "claim_b7c2358392094ccfb7c9a54a48713a20",
-      "statement": "create_redaction requires the record to be a human-confirmed responsive record and requires an active ExemptionCitation, validates a finite coordinate box and an existing page of the retained PDF, and saves the redaction. Creating a redaction clears any second review and redacted artifact on the record.",
+      "statement": "create_redaction requires the record to be a human-confirmed responsive record and an active ExemptionCitation, validates finite coordinates and that the page exists in the retained PDF, saves the redaction, and clears the record's redacted artifact. No second review is required or cleared.",
       "evidence": [
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
         }
       ]
     },
     {
       "id": "claim_7196a91024b64c02b496bf9fb547abb4",
-      "statement": "void_redaction keeps the redaction row, its voider, and its reason, and requires a substantive reason of at least ten characters; voiding also clears the second review and the redacted artifact on the record.",
+      "statement": "void_redaction keeps the redaction row, its voider, and its reason, requires a substantive reason of at least ten characters, and clears the record's redacted artifact.",
       "evidence": [
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
-        }
-      ]
-    },
-    {
-      "id": "claim_293708c4bc3947f69a7d0d6d706a0882",
-      "statement": "RecordItem.second_review_required is true for a withheld record whose withholding exemption or any withholding basis requires second review, and for any record with an active redaction citing an exemption that requires second review. approve_second_review refuses a record with no first review and refuses when the second reviewer is the first reviewer.",
-      "evidence": [
-        {
-          "resource": "repo://apps/records/models.py#L1227-L1244",
-          "version": "repo-lines-v1:sha256:c57e6701067ac8ced73053b99a6d93c8fc1871bf1b8af5b062bc348b4160a1c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZDAwY2YyNzA5NjRkNDRhMTNkZmFjODc1MmIwOWZjYzQzNWIwZjE5YjMxNmFiY2Y4MWE3YWE2NGJiMTIyZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZGMxZThkMmRlN2I0NDJkNTczZTdhNWMzMzU0N2FjYzk4NTlhMzc1ODRlZGY0NzZjNTNkYzU0MTZkNzkxYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjZmIyZTgzYTNmYjQ3ZDFhYTlhNWQzODRiYzdmYWI4YjI2NzRhZWRiZTc0YmNhNGEwN2ViZmE1Y2U0OGI5YjkifQ"
-        },
-        {
-          "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
         }
       ]
     },
     {
       "id": "claim_73625b2463ba409890338308e055614a",
-      "statement": "render_redacted_record refuses without an active redaction and refuses while a required second review is missing; when the active redaction manifest digest is unchanged it returns the existing render, otherwise it burns the redactions into a new immutable PDF and records the manifest digest.",
+      "statement": "render_redacted_record refuses unless the record is responsive and has at least one active redaction; when the active redaction manifest digest is unchanged it returns the existing render, otherwise it burns the redactions into a new immutable PDF and records the manifest digest.",
       "evidence": [
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
         }
       ]
     },
@@ -166,17 +156,17 @@
       "evidence": [
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
         }
       ]
     },
     {
       "id": "claim_da56a3dea3a04502a942fd65f7193987",
-      "statement": "Every human review decision (plain review, bulk review, undo) clears the record's second review and its redacted artifact, and every decision stores a ReviewDecision holding the AI suggestion standing at decision time.",
+      "statement": "Every human review decision (plain review, bulk review, undo) clears the record's redacted artifact, and every decision stores a ReviewDecision holding the AI suggestion standing at decision time.",
       "evidence": [
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
         }
       ]
     },
@@ -186,7 +176,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
         }
       ]
     },
@@ -196,11 +186,11 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/records_misc.py",
-          "version": "repo-file-v1:sha256:e8df0f4dc514784b481fb7e884686be0b78d6b2dad47d14573038dae861a4e1b"
+          "version": "repo-file-v1:sha256:dae1704a557ab03f00e6ce474bce5d206ac339d74878424ed51ace6cfe39ef0d"
         },
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
         }
       ]
     },
@@ -210,11 +200,11 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/records_misc.py",
-          "version": "repo-file-v1:sha256:e8df0f4dc514784b481fb7e884686be0b78d6b2dad47d14573038dae861a4e1b"
+          "version": "repo-file-v1:sha256:dae1704a557ab03f00e6ce474bce5d206ac339d74878424ed51ace6cfe39ef0d"
         },
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
         }
       ]
     },
@@ -224,7 +214,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:9f29b97ab91b93c2af042f156eb8f337af164c6633392dce90796e6f046fbd99"
+          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
         }
       ]
     },
@@ -233,12 +223,12 @@
       "statement": "Redaction proposal groups are accepted only in PRR_TRUST_REDACTION_MODE batch: create_redaction_batch draws a random sample of PRR_TRUST_BATCH_SAMPLE_SIZE proposals sharing one exemption and pattern and decides nothing; a proposal already covered by a blocked batch cannot be resampled.",
       "evidence": [
         {
-          "resource": "repo://apps/records/models.py#L3516-L3565",
-          "version": "repo-lines-v1:sha256:802c46d8a41e07e0cd82e116183211ded5b33aaf29b8304015d0d359c37f131b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxZDQwNjdiNWUzODA5NTZhYzQ2NzU5OTQzMWQ2MmZjZmRjOGZhODkzMzViZjU3YjlmMmUyODY2NjkyNWRkMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyNWZhNTA4MTFmNmZhNWE0YTA3MjBkYjUwYjc5YWY3YTg1OWY1YjkwNGZmZTA4Mzg5NDUzM2EwNWExMGQ2M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiNTFjZjQ5ZTYzZGNhMjlmYjkxNjVlNjRiNTc2N2Q0ZWM4NWZmNDU2NDQ0NTdhNTExZjYyMjJiM2EyYWE4YjUifQ"
+          "resource": "repo://apps/records/models.py#L3484-L3533",
+          "version": "repo-lines-v1:sha256:6a4aa3f242cf6b527d51d1fb6c5c19cfcabca486d882c7f9e898af5d7dd911ea:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxZDQwNjdiNWUzODA5NTZhYzQ2NzU5OTQzMWQ2MmZjZmRjOGZhODkzMzViZjU3YjlmMmUyODY2NjkyNWRkMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyNWZhNTA4MTFmNmZhNWE0YTA3MjBkYjUwYjc5YWY3YTg1OWY1YjkwNGZmZTA4Mzg5NDUzM2EwNWExMGQ2M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiNTFjZjQ5ZTYzZGNhMjlmYjkxNjVlNjRiNTc2N2Q0ZWM4NWZmNDU2NDQ0NTdhNTExZjYyMjJiM2EyYWE4YjUifQ"
         },
         {
           "resource": "repo://apps/records/redaction_batches.py",
-          "version": "repo-file-v1:sha256:78d39a8478ff3c4aad653d45d0a21c186d5b065160f49740b6522c899ea15395"
+          "version": "repo-file-v1:sha256:5089a3a2a625b8507dd9829c484b26959bf37dc584be31dda4be75a13bfd9b09"
         }
       ]
     },
@@ -248,17 +238,17 @@
       "evidence": [
         {
           "resource": "repo://apps/records/redaction_batches.py",
-          "version": "repo-file-v1:sha256:78d39a8478ff3c4aad653d45d0a21c186d5b065160f49740b6522c899ea15395"
+          "version": "repo-file-v1:sha256:5089a3a2a625b8507dd9829c484b26959bf37dc584be31dda4be75a13bfd9b09"
         }
       ]
     },
     {
       "id": "claim_951caa20728849bc9d6ca8eef75e7a29",
-      "statement": "build_ready_redacted_records renders the redacted PDF for each responsive record with active redactions, skips records awaiting required second review, counts records that cannot be rendered without stopping the run, and writes one redaction.ready_records_built audit row even when a storage error ends the run early.",
+      "statement": "build_ready_redacted_records renders the redacted PDF for each responsive record with active redactions, counts records that cannot be rendered without stopping the run, and writes one redaction.ready_records_built audit row even when a storage error ends the run early.",
       "evidence": [
         {
           "resource": "repo://apps/records/redaction_batches.py",
-          "version": "repo-file-v1:sha256:78d39a8478ff3c4aad653d45d0a21c186d5b065160f49740b6522c899ea15395"
+          "version": "repo-file-v1:sha256:5089a3a2a625b8507dd9829c484b26959bf37dc584be31dda4be75a13bfd9b09"
         }
       ]
     },
@@ -267,7 +257,7 @@
       "statement": "Opaque-record dispositions are allowed only for records whose handling is OPAQUE, require a named authenticated actor, one of three bases (opened_elsewhere, described_by_custodian, not_inspectable), reasoning of at least 80 characters, an outcome of responsive, non_responsive, or withheld (withholding requires an exemption), and at most one disposition per record.",
       "evidence": [
         {
-          "resource": "repo://apps/records/models.py#L3245-L3292",
+          "resource": "repo://apps/records/models.py#L3213-L3260",
           "version": "repo-lines-v1:sha256:4395e3ce8e607253f9bbf2d519d8cb16a079ff8ce89753c1128677bb3e7aea72:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyNDg5YjUwNWQwNGRlZmM0ZGUwOTZhODdjM2Y1OTczZjU1N2Y5MTk2NDk2MjY4ZTVjMGM5ZmQ1YzlhM2JjMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzOTNjNmY4ZTRlODYxMWEwZTA0NzY4YjY2NTNiNmFlNDBmNDczMmE0MThmODU4OTZlOWZhYWFiMDc1OGRkZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5MTI4OTU3NTNjNjdhYTcxZjQ4NDQ1Mzc5ODBkZGE3YTRjMzEyMDFlZmVlZjdiODg5ZjM2ZTE1MjdjYjllNTMifQ"
         },
         {
@@ -278,11 +268,15 @@
     },
     {
       "id": "claim_87b4c35cc27a45e28f384eedbf37c8e9",
-      "statement": "Audio and video redaction is marked by a human per interval with an exemption citation and one treatment; create_media_redaction validates the interval, the normalized region, and the citation, and refuses records that are not audio or video. Face or object detection is deliberately absent.",
+      "statement": "Audio and video redaction is marked by a human per interval with one treatment and an exemption citation; create_media_redaction validates the interval and, for an obscured region, the normalized box, and refuses records that are not audio or video. The citation is a required non-null foreign key on MediaRedaction. Face or object detection is deliberately absent.",
       "evidence": [
         {
           "resource": "repo://apps/records/media_review.py",
-          "version": "repo-file-v1:sha256:ca3523962fcae67aa1bb47b7815527047a1f74923f8942a540b0ea470f736d07"
+          "version": "repo-file-v1:sha256:da21d14a58cd817bf26d92bd46949862fc7231435b20f7060acfcbc3691de3a9"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L3104-L3170",
+          "version": "repo-lines-v1:sha256:45a8c1bf230c30afe262134848fbce9db3efd00cbf8efdaf14b84d1d4383b420:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyNDI3OTQ3MDEyNTQ4NDhmMjQ0NTNjMjcxMTgxYTc3M2Y3MjM3ZjY3MmM2NDVkYTRlZTJhMjgxZWUzYjdkMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNzQ4MDY0YTBkOWQyMWFkMTE3ZjE3YzFiMWY4NWQxN2I4ZWM1ZjU3MzJjOGQ2MzA3NjkyYWMwYTA2YjY1NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlMjQ3YjA1ZTZjOWVmZTYxOTcyZjhkMDlmYTY3MTY1NjJkNDk5YTg4ODM3Y2U3OTdlNTYyZjllMTgyZTc2OGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2OGYzYzhlNWNlMjZkYWEzNDczYjFkYzdjMWVlNmQ4Y2I0MmEwMjlkYjQwZTk5YWE4ODkwOGE2NGYzY2RjYzkifQ"
         }
       ]
     },
@@ -292,7 +286,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/media_review.py",
-          "version": "repo-file-v1:sha256:ca3523962fcae67aa1bb47b7815527047a1f74923f8942a540b0ea470f736d07"
+          "version": "repo-file-v1:sha256:da21d14a58cd817bf26d92bd46949862fc7231435b20f7060acfcbc3691de3a9"
         }
       ]
     },
@@ -302,7 +296,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/tests/test_record_review.py",
-          "version": "repo-file-v1:sha256:fb6b6157aa22ad5229ab1bc9f6afadc4172fcacf9cffae40ea3183419dff25db"
+          "version": "repo-file-v1:sha256:cf7a5a8c3f31fc21bcd9a0a900dc79600e770080ba15285e9f2d57beec4b097e"
         },
         {
           "resource": "repo://apps/records/readable.py",
@@ -325,11 +319,11 @@
       "statement": "Every redaction cites an ExemptionCitation: Redaction.exemption and MediaRedaction.exemption are non-nullable foreign keys with on_delete=PROTECT, so a redaction cannot exist without a citation and a citation in use cannot be deleted. This is AGENTS.md rule 3.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L38-L39",
+          "resource": "repo://AGENTS.md#L42-L43",
           "version": "repo-lines-v1:sha256:bcaf36189eb3a0d2d69879eac242a61a7a51280f02b268464de850dc198a3669:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTQ3YWM5NzU2OGEzNjFkMjBmYjQ4MjQ5NmE2NzJkYzJjZGM5OTJhYjUwZGJkODM4NTdhYmNiZTdhYTQwNmU3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDBiMmJjZjdiNDgxOTA1NDc0YzNmZWExMmY1NDNhMDMzMDg4ZmI2NTNkZDcwYmI4N2JjM2U0MjQ3ZTU0MGI3NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzI3YzczODRhZmZmYTQ4NmNiYjRhZTJlYzQ3MDMxNzhiODY1ZjBiYjdkNTJkOWE2MmI1YjY0ZWQwNTgxNWY1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmRlZjQ5MDhmMmQyNDY1MzYxOWM2YmZlNWMwOWE4OTdlMmVkM2I0MDk3ZjExMWY4OThmODg1OWFjMzg1ZGU3ZSJ9"
         },
         {
-          "resource": "repo://apps/records/models.py#L1712-L1740",
+          "resource": "repo://apps/records/models.py#L1678-L1706",
           "version": "repo-lines-v1:sha256:dccf71a7d2b8825ee0f8132c8b6c8dfd5fa6234b64c0d05106bfb0c6f5dfdee0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkZTIwNjI4YmFkZWY5MmVkZmExNmExNDgxMjU5ZTIzMTA4NTI5MmI1MTY3MDFiZWM1Mjk0YmJlYmM0N2NlMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ZThiN2I1NjhmNDg2Yzg0NTA4OGFlNWJiNmMzYjEyNjFiYjk2YjlhMDYyNDYyOTQ0ZWQ1Nzk3MjBmZjJmMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZDZkYmI0NmY3ODcyNmI2OGE5NWMwYTNkMjJiYzgxYWFhZDQ3M2FhMDNmYjZmNzk0ZDk5OGQzZTEwMzRkMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhNDNlN2U3M2Y3NzE3OWRhODJiMGFhZGY5Mzg5MDVhNzNiNDQyZTg2YjBiOTkzNjk3NGRlNDdkYzkyMTRlYzcifQ"
         }
       ]
@@ -339,12 +333,16 @@
       "statement": "Request descriptions are never edited after intake (AGENTS.md rule 9). The PublicRecordsRequest model refuses a description change in save() and in bulk update paths, and a database trigger created in migration 0011 and re-armed in migration 0046 enforces the same rule. Review, redaction, and bulk decisions never write the description.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L95-L97",
-          "version": "repo-lines-v1:sha256:54f14f1fb94101540fb9c85744e2b8be34f3d123db6a96736282c23522260a11:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2MzOWRiMGRlMTUxYTczYzA4NWQ0OGU3MzM1ZGU2MjFkNTk5ZWUxOGQ1Y2RkMjBmN2QxYTc4Yjk1NWM5OWY3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTQ2NWUyNzI4MzY0YjU2NGVkNThmZTRhYzhhZDE0NjBiYzZmMjBiYjNkZDQ5ZDM5YzA0OTMyNDcyNzUwMWM3NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmY3NWUzYWJjZjMyODg2MDIxNjI3YmY3NzQ0OTYzYzlmMzM4YjU2NzMyNzZiMDJlYjdkNWRjYjcxODk3ZmM1NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTAzODg0ZDQyNDliZTY5MTcyZGUyN2FjYTIyN2M3YTgzZTU4N2JlMzU5MDNlZDdlYjQ3M2E5MTQ5OTM0ZWUyYSJ9"
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
         },
         {
           "resource": "repo://apps/records/migrations/0011_recorditem_withholding_exemption_and_more.py#L218-L242",
           "version": "repo-lines-v1:sha256:a41ea676480b5dacd323239354f4e4506faf35829382a07b102bc7022eae5094:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5YjBiYzIyYzdmZjRlMzg3MDY0NjY4MTYzMzhiY2YzMGQwYmFmYTczNTFlNTZiYTk1YWZlZjMzZDU2OGM2YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ZjlhMjlkZTc3ZWQ2ZjEzNTk3YzNkY2M3NjhkMzM1YTk4NTkwMjE4N2Q0NzA4YTZiOTNjZmFiNzg0ZmY5MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhYzNkYzExMTI5MzNkNzU0YzlmZmIyZjkyNTQwMDM4NzAxYjI3M2Y4YjllNmQ1MmVkMjRkMGVlZmMxOGM3NjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0ZGYxODU5NGJmZTM5M2M3YTBlMDZmN2M2N2Y4NTEzM2Y2ZTM0MGU0MzU0NzAxNzNiMGI5M2FlM2ZiYzExYzEifQ"
+        },
+        {
+          "resource": "repo://apps/records/migrations/0046_matter_kinds.py",
+          "version": "repo-file-v1:sha256:891551725839630233dee7a844fd23160a13b8d876a30f22330e50af7b6187ef"
         },
         {
           "resource": "repo://apps/records/models.py#L155-L175",
@@ -355,10 +353,72 @@
           "version": "repo-lines-v1:sha256:a2d8659510cf0cf6408a90237951cd7a0ac6f026239bed91ce1d621ab059ebf8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3NjVkNDUzOTE2ODE5Y2YxZDhkYzIyMDZhZmY1NTViYzY3ZjIzNGU1Y2I4N2M3NzY5ZWEyNTMyZGI3NjM1Y2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlYmRjZjE3NzQ0NjYwZmU4OTgwZjg4NGYxMTVkOGEwMTM0YzQzNzkxOTM3NzBmMTI5ODAyMzBhZWZiOGIzODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhZGRmZjdiOGQ3ZGZlYmRlOTNhMWVkZjM3M2MyNzdiNDJjN2I5NzFiODJlODgzYjE1ZGUxMGM3MGU1NTJkMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2NTcxMjU3MWViMzk1MTZmMTY4NzFkZjZmZjZlOWFhYjY0NGJlOTY4NTc0NjQzNmJkNTg1NzBhMjczZDEwNGQifQ"
         }
       ]
+    },
+    {
+      "id": "claim_b6797b2446404eceb5c4eb22f1258dd3",
+      "statement": "The second-review gate for redactions has been removed: migration 0069_remove_second_review (CIO decision, 2026-12-15) dropped RecordItem's second-review columns, so approve_second_review, the second-review action, and RecordItem.second_review_required no longer exist, and the second-review route returns 404. ExemptionCitation.requires_second_review remains as stored data that nothing gates on, and earlier approvals survive only as record.second_review.approved audit rows.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_record_review.py#L256-L270",
+          "version": "repo-lines-v1:sha256:a8f2ce484aa8ca2295c4e3dce53d7b853e8a487e7f84f89f2ee98e7e96581ec2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4YzE4MzJkNTkxMThiYWNlZDg0M2M5NGE5ODcwZmE4MzE1ZTA5YmQwM2QwYzg0NzNhOTZkYzM0Y2MzMjE4NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczMzdiZjk0NWZhNTgxZTY0MGFmODQxZjY3NWI0MzE1YmM4ZmIwOTA0ODkzMDM2MTk1OGQ2NTM4MmQ3YzU2NjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwNzU3MzdkYmViMWU2YzYyNTg1MGQwMDJmNWQ4YTFkNmI3YzJiZDE0ZGFhMGZiYzk5NTBlYjNlZDNjNTdmN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3ZjhiNmJjMTBiZWQzZWYxNDMzNDE1YzUzN2VkYjkxNGQ5NjY3ZmI1YzE3NTkwMjlmOTFmYmZlZDA3NjBjMGQifQ"
+        },
+        {
+          "resource": "repo://apps/records/migrations/0069_remove_second_review.py",
+          "version": "repo-file-v1:sha256:1e220b4e2d8fe85c91cff021695565944a3538f735210847d13c77102fe9a099"
+        },
+        {
+          "resource": "repo://frontend/src/case/RedactWorkspace.test.tsx#L295-L308",
+          "version": "repo-lines-v1:sha256:9185bb3d31f40248aaba371e54c374882b2a2317493cbe3d5fbbd4c8180a39ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMzRlNmJlODgxNWQ4NzY3YmYzODg4YmMzYWZhMjk0MDE3NWQ3YTZlNDM2ZTIyY2M5Mzg2NmM0NmYyOWM4MzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNTgxMmViYThjOThmOGZiZDM1NDRkNTFiYmEzMmUxNzM3OGM0NDFkZTZkNjUxZTczZWQyNDI2NGUwZjZmZWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2NTM1NTg4MjhhNjkyMmJiNjdlYjI0ZGQzOWNhN2FiMmQ4ZDAyYTYzMjAyMzRkM2M0ZTc2ZjFkOWVhODYxNTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2ZTE2ODgxZmU2YmYzY2IxYjUzZjhiODE3NTQ3NzY3ZmI4ZjZjNjllMGVkNDEwMTk5ZWM4MWFhNjRlNzRkMmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e6e365bd006242e198d20f446674ef4c",
+      "statement": "An Outlook .msg is read by the outlook_msg reader and rendered as Date, From, To, Cc, and Subject headers, the body, and one line per attachment; attachments are listed rather than rendered. It is declined with instructions (UNSUPPORTED) only when the reader cannot open it or the body exists only as rich text, so a reading copy never omits the body silently.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/derivatives.py",
+          "version": "repo-file-v1:sha256:bbaf1d6eecc5884a19f9e847c21fda44420d825fc33e4257befd7ea2fb935f2a"
+        },
+        {
+          "resource": "repo://apps/records/outlook_msg.py",
+          "version": "repo-file-v1:sha256:3d3a8e4bd56bc5a52f77b8d8e6e569fa53a76db4bcc5087ae8bdf8fda17e5034"
+        }
+      ]
+    },
+    {
+      "id": "claim_260a3bda079741f2bfd1da252453c3cd",
+      "statement": "record_opaque_disposition refuses any record that can be displayed, requires a named actor, an explicit basis (opened_elsewhere, described_by_custodian, or not_inspectable), and reasoning of at least 80 characters, and allows a withheld outcome only with an exemption citation. Each record receives one append-only OpaqueRecordDisposition.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/opaque_review.py",
+          "version": "repo-file-v1:sha256:54966458d09e3d763cdd83bbed16e826ed060dbefc8f92bb4d9845c0aec4a588"
+        }
+      ]
+    },
+    {
+      "id": "claim_5788d09d248f474ca2f07d3959b4885c",
+      "statement": "generate_exemption_log requires current Records Officer authority and builds the RCW 42.56.210(3) log for one installment from its reviewed withheld-in-full records and active redactions, refusing an installment with no such records. Once the log is stored, a later change to the installment's exemption evidence is refused rather than regenerated.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/exemption_logs.py",
+          "version": "repo-file-v1:sha256:05e28e3a64195a88fe6ff79b697242e3b648a79b73dd1c854928dabb97c2b07f"
+        }
+      ]
+    },
+    {
+      "id": "claim_92949d1c12d84cb3a8c89667c60dcf85",
+      "statement": "Converters that parse untrusted files (LibreOffice, ffmpeg, and similar) run through converter_sandbox. In production they run in a separate credential-free container with no route to the internet; each job gets a private workspace, and the tool sees only PATH, HOME, and TMPDIR. A timeout or absent tool surfaces as the same exceptions subprocess.run raises, so callers keep their error handling.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/converter_sandbox.py",
+          "version": "repo-file-v1:sha256:e119d5696ae3026ee8b5231a4a78a31dd3c4b474948c7943b2f42e101052549b"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:21:12.744Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }

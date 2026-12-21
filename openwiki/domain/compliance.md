@@ -5,12 +5,18 @@ description: The RCW 42.56 and FERPA compliance model of the PSD401 PRR system -
 tags: [domain, compliance, rcw-42-56, ferpa, deadline-engine, audit-trail, ast-guards]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-8ef220876f3ec8cf55cee065
+    resource: repo://apps/api/identity.py
   - id: openwiki-source-6e69b31a01dafa7279e9417b
     resource: repo://apps/api/resources/audit.py
+  - id: openwiki-source-e1f34db92a0010b460d7da3d
+    resource: repo://apps/api/resources/decision_batches.py
+  - id: openwiki-source-dc383aa72429cd7f97d9e046
+    resource: repo://apps/api/resources/identity_config.py
   - id: openwiki-source-55c6548f910ab312caeacb43
     resource: repo://apps/api/tests/test_audit.py
   - id: openwiki-source-98f4512b0ae38e87cadb1e50
@@ -27,6 +33,8 @@ sources:
     resource: repo://apps/audit/models.py
   - id: openwiki-source-c088ae5f8a5c945721124905
     resource: repo://apps/records/deadlines.py
+  - id: openwiki-source-763e3df6e5bc8102980d976a
+    resource: repo://apps/records/decision_batches.py
   - id: openwiki-source-dafa38c288eaf26f5b6f3d9b
     resource: repo://apps/records/estimate_letters.py
   - id: openwiki-source-6f43a274fe7cc9d633a5e738
@@ -45,6 +53,8 @@ sources:
     resource: repo://apps/records/tests/test_compliance.py
   - id: openwiki-source-3393990aa94241495aba679b
     resource: repo://apps/records/tests/test_deadlines_properties.py
+  - id: openwiki-source-2cb628d61373aa38469b8386
+    resource: repo://apps/records/tests/test_decision_batches.py
   - id: openwiki-source-d76fd15b8159182bd661cb19
     resource: repo://apps/records/tests/test_feature_audit_regressions.py
   - id: openwiki-source-0e01b138a9407a30a5648a20
@@ -53,7 +63,7 @@ sources:
     resource: repo://apps/records/triage.py
   - id: openwiki-source-dcaf88e74f4edde4b525f0b9
     resource: repo://docs/compliance-rules.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # Compliance Rules and Statutory Guards
@@ -194,9 +204,10 @@ then on its meaning is frozen: the citation text, short name, description, and
 second-review flag cannot change, and the row cannot be deleted. Deactivating a
 citation (`active`) remains available and is audited, and changed wording requires a
 replacement citation. The API serializer, the model `save()`, the queryset `update()`
-path, and the database itself (a migration-created trigger that raises an integrity
-error for a bare queryset rewrite) each refuse the rewrite, so no single layer carries
-the rule. Focused tests in `apps/api/tests/test_exemptions.py`:
+path, each refuse the rewrite. A migration-created database trigger (`0010`) also refuses a
+bare queryset rewrite when the citation is referenced by a withheld item, a redaction,
+or a denial basis. Redaction proposals are covered by the model's `is_in_use()` check
+but not by that trigger, so the layers overlap rather than each covering the whole rule. Focused tests in `apps/api/tests/test_exemptions.py`:
 `test_used_citation_meaning_cannot_be_rewritten_through_api`,
 `test_used_citation_meaning_cannot_be_rewritten_through_model_save`,
 `test_database_rejects_bare_queryset_rewrite_of_used_citation`,
@@ -220,6 +231,7 @@ and task modules for calls.
 | Interpretation-and-estimate letter | `test_a_system_prepared_letter_is_drafted_never_sent` (`estimate-letter-ast-guard`); the system drafts it with no actor and never approves or queues it | A Records Officer approves and sends it. See [estimates](estimates.md) |
 | Automatic Vault collection | `test_only_scoping_starts_an_automatic_collection` (`automatic-collection-ast-guard`); only `apps/records/scoping.py` may call `queue_automatic_vault_collection` | Rule 11: the unattended export has one door, a finished automatic scoping session under `PRR_TRUST_SCOPE_MODE=auto`. See [collection and Vault](collection-and-vault.md#iterative-scoping-from-intake-intent) |
 | Vault count path | `test_a_vault_count_never_downloads_holds_collects_or_makes_records` (`count-export-ast-guard`); `apps/records/vault_counts.py` may not call download, hold, collection, or `RecordItem` paths, and `ensure_count_export` and `delete_export` have that module as their only caller | Rule 11: a Drive or Chat count-only export is read for its total and deleted, never downloaded or ingested. See [collection and Vault](collection-and-vault.md#count) |
+| Decision batch approval and rejection | `decision_batches.approve` and `decision_batches.reject` answer token callers with a `human_approval_required` handoff before any object lookup; only a reviewer-role person in the staff application decides. Agents may only propose a batch | Rule 11 (#43): a proposal is append-only evidence, and a person decides it. See [agent parity](../architecture/agent-parity.md) |
 | Automatic intake closure | `test_only_the_intake_trust_ladder_closes_a_case_without_a_person` (`intake-auto-close-ast-guard`); only `apps/records/intake_trust.py` calls `auto_close_non_request`, and only `services.transition()` receives `_system_closure_note`; the labels are `spam` and `non_request` | The one closure with no human actor, under trust-scope `auto`. See [trust ladder](trust-ladder.md#automatic-intake-closure) |
 
 The main enforcement test is `test_no_automated_path_exists` in

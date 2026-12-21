@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f41645d39e948f12f30399efae0074fd514cfc8eb41237d2ca1e6757c258d3f3",
+  "pageVersion": "sha256:0ac0ce38aaf38c8bab6f6ab9f99ceb9a109a47f05640afb7983d3e77cf3d329c",
   "claims": [
     {
       "id": "claim_8aa4588035814a5abc13b0cafac3bddd",
@@ -12,7 +12,7 @@
         },
         {
           "resource": "repo://apps/records/tests/test_decision_batches.py",
-          "version": "repo-file-v1:sha256:d8a152902ccd54db9033a288f3823b847bd54ea454732d35f6bf57e01cb145f5"
+          "version": "repo-file-v1:sha256:ffe6fc0493f05ca3ea75fde88dd9024d9cd986817d4c262859ba2be70423cf15"
         }
       ]
     },
@@ -40,7 +40,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
         },
         {
           "resource": "repo://integrations/mcp/tools.py",
@@ -67,12 +67,12 @@
       "statement": "Proposal and decision rows are append-only: DecisionBatch and DecisionBatchDecision use the append-only model mixin, and each batch has at most one decision because the decision is a one-to-one row.",
       "evidence": [
         {
-          "resource": "repo://apps/records/models.py#L3708-L3760",
-          "version": "repo-lines-v1:sha256:da217ba0a4dc653c873cef119f9cf896658335e156fdc250b49d07f288481e7c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhNGMxNDkyNjE4MzA2ZTFmZGIyNDlhZmE2NDg3YzlmNGE3ZjkwYjkzZWNkZDExYWFiZWUxOWE1ODhmYmNjYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0N2Q1MTc5MmNiMWNlNWM5OTFjODFiYzY1NGE5YzQyOWRlYTU4ZmU3OWM1N2MzMjVhNTQwZWNhYjM0OTExYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4ZTk3OWFmZjYzNjAwY2RhMzQ5NmMyMzU0MDNmMmEyZTE0Y2JhZWUzYWJjNzc4ZDU0MThjZjRjNDNhM2UwZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MmZiZDUyZjU0MjUzYTU4MWNhZmE3ZjM1YjhmNGFkMjQzYTM5Mjg3ZTdlNDZjOThlNmMwYTdiMmE1YTg5MTQifQ"
+          "resource": "repo://apps/records/models.py#L3681-L3737",
+          "version": "repo-lines-v1:sha256:309dbfd85aacb8f978b57e63b88dcba4abd5727f86395b09e53ab94a1630704a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhNGMxNDkyNjE4MzA2ZTFmZGIyNDlhZmE2NDg3YzlmNGE3ZjkwYjkzZWNkZDExYWFiZWUxOWE1ODhmYmNjYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2NDU3MTc5Njk1NTc5ZWIzNjQ1NGQ3MmEzZDcwYTVhZGQzNjU2M2U1NzlhYzlhOThiYzAyZWEwMTMyNGU5ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4ZTk3OWFmZjYzNjAwY2RhMzQ5NmMyMzU0MDNmMmEyZTE0Y2JhZWUzYWJjNzc4ZDU0MThjZjRjNDNhM2UwZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5MjRlODYwY2IzMmM5NWMxMDAwZjVjZTg2MWIwYmI4NDgyY2M5ZGQ1NWU5OGJjY2ZiNzM0ZGZiNzliYjY0ODQifQ"
         },
         {
           "resource": "repo://apps/records/tests/test_decision_batches.py",
-          "version": "repo-file-v1:sha256:d8a152902ccd54db9033a288f3823b847bd54ea454732d35f6bf57e01cb145f5"
+          "version": "repo-file-v1:sha256:ffe6fc0493f05ca3ea75fde88dd9024d9cd986817d4c262859ba2be70423cf15"
         }
       ]
     },
@@ -88,7 +88,7 @@
     },
     {
       "id": "claim_086d265595fd4487a61bd25422a97428",
-      "statement": "A refused underlying service leaves the batch proposed with no decision row: a PermissionDenied from the service is converted to a ValidationError inside the approval transaction, which rolls back the executor's effects. The scope_and_collect kind is the exception, since its services commit and dispatch a worker and so run outside the outer transaction.",
+      "statement": "A refused underlying service leaves the batch proposed with no decision row: a PermissionDenied from the service is re-raised as a ValidationError after the approval transaction rolls back the executor's effects. The scope_and_collect kind is the exception, since its services commit and dispatch a worker and so run outside the outer transaction.",
       "evidence": [
         {
           "resource": "repo://apps/records/decision_batches.py#L253-L270",
@@ -96,7 +96,7 @@
         },
         {
           "resource": "repo://apps/records/tests/test_decision_batches.py",
-          "version": "repo-file-v1:sha256:d8a152902ccd54db9033a288f3823b847bd54ea454732d35f6bf57e01cb145f5"
+          "version": "repo-file-v1:sha256:ffe6fc0493f05ca3ea75fde88dd9024d9cd986817d4c262859ba2be70423cf15"
         }
       ]
     },
@@ -105,12 +105,8 @@
       "statement": "Proposing and approving are both role-gated per kind by _KIND_ROLES: review and redaction_group need Reviewer or Records Officer, while supersede, scope_and_collect, and intake_label need Records Officer; the proposer and the approver each must hold the kind's role.",
       "evidence": [
         {
-          "resource": "repo://apps/records/decision_batches.py#L245-L251",
-          "version": "repo-lines-v1:sha256:6694455ebc48e740bef319f1231be4a9c8ddd69cb78e4d870d575e63fe69b1ed:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODNhNDM3ZGE1ZWZkYjU3MWU0ZDU5NTZlY2M4ZWZlZDA1ZjhkYmUyM2QxOTgyNjUyZWNjYWExOGViMjhlOTdmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTM1YzMxYmRiYTJjNmJkNTIzNGZiMDc5ZWIwODAyODJlMWRhOTg4YTNmMDU4M2MwYzQ4ZWE0ODA4NGM0ZTlmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzRlYjZiNDlkZDRkYmIzOTE2NWQyNWFlODQxZGMxZDliN2EwYWQxNmY0YzhhMzE2ZmMwNWNjZjQ1ZWViYWQxMSJ9"
-        },
-        {
-          "resource": "repo://apps/records/decision_batches.py#L46-L69",
-          "version": "repo-lines-v1:sha256:ebb07350d7969be8728b67d05803ef7c1ab581df358fa22ad054694297582a5f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxYWNmODBiOWE4OGQyMDZjYmFhMTljZjA2NDAwNDgzMTIxZTVmZDk4Nzk2ZThlN2NkZmE5M2M3YzBhYTQ2OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2MGYwZTMzMDhjYmY2OWYzMTUyOWQ4MmNiMzBmNDQwMmY3MDk2YTQwMDlhZTIwZWFhYTYyM2I5MWRiYjI2NTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExMmFiYjk1MTFkZjZkNTdhYzEyYzg0N2E4ZGMxM2NhMmQxMjExMjczYzc2OWU4OTBkNTFhOTE5NDk5NDdlZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3NTM1MjEwYjY1NmFlZTkxNWU5YTMyNjE4NjViOTY5ZWY0YjVlZDhlNWFiZGNkNDA4YzE4M2JjOWI4Y2ZkNzQifQ"
+          "resource": "repo://apps/records/decision_batches.py",
+          "version": "repo-file-v1:sha256:e0501e5158e14e8dc21f726439c204460dc83f5a65c3ddab52275f5720e95e03"
         }
       ]
     },
@@ -143,12 +139,12 @@
       "statement": "Approving a redaction_group batch only opens the sampled check through create_redaction_batch; it accepts no proposal, and the reviewer's sample judgments decide the group.",
       "evidence": [
         {
-          "resource": "repo://apps/records/decision_batches.py#L210-L215",
-          "version": "repo-lines-v1:sha256:63446e5848e282f44dca66b68aff01daf56f5f7813e40cd7c876cd443d5ba3a9:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOThmOTNiNmJlMzUwMTYyY2ZjOTI0ZDQ1ODg5MTY3YzU5MzA4Y2NmOTZjZWJhYTQzYTBlNzVjNzc4MjU4YzBmMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzVkMmYxNDljODZlZjZhODNhNTMwZWI2NzMxNzkxYzEyNzZmODdmMDRmNDZmNDQxMDFmMTljODdlZmMwNTljZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTFjYjFkYzZkYjU3MDZlMGNkOGExNjM2Nzk5N2U5YTg4ODY0Y2U0YjU2ZjFlM2NiNmQ0Yzc3ZGY3NTMxM2M1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmVjYzg3ZDc0YTlmZGQ2MTk2Y2NiZDk0YzZmMTk1OGI3NjRiODQ1ODIwMDdmMDJmZmM4OTk3YTlhNjFlYzhhZiJ9"
+          "resource": "repo://apps/records/decision_batches.py#L185-L222",
+          "version": "repo-lines-v1:sha256:a05eef7384f0181b135fcfe10f5e7002705fe988dd5b900b077920cc66ef66fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNWVkYjBmNWMzYjVlNmFkMjBjNjVhZjQ0YjVlOWFjOTVhMmU5NzNiYWY4OTBiZTFlZGJkZGQ0MjJhZTJjNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZTFjZDkzNzdmOTBkNjgyMzM3ZDAyZDdjMGNmY2JlNDQ0ZmM5YWRjYjE1YjgyM2JhNDRjMTE2NDM2Zjk5YjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzNWMzMWJkYmEyYzZiZDUyMzRmYjA3OWViMDgwMjgyZTFkYTk4OGEzZjA1ODNjMGM0OGVhNDgwODRjNGU5ZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5MjhjYzBkNzBkOGE0ZjQ5M2I5ODhjZDZjZTRmZDFkZDdlNGQ4MTk1MzE3ZTgxMGI5ZmVlZDU5OTY0N2UxNzMifQ"
         },
         {
-          "resource": "repo://apps/records/redaction_batches.py#L1-L25",
-          "version": "repo-lines-v1:sha256:3a5d6c2a9954a13955ca852ea9970a43222039cc6f517e61434d7c76a93dc4d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyOGUzMTIyZWI5YjEwOWVkMGMxZWYyMTYwYzk5ZDdiMmYwM2FkOGNmOTY5Yjg5ZTk2ZDA1YTg1MThiNGU5OGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1MWI4MjA2NGRhODY3YTdmNjk5NzI1M2Q0NjY4YjIzYzNiMzYyZjk2NTE2NTQ1NDFlZmU2Y2Y0ZjdjZTJkNjAifQ"
+          "resource": "repo://apps/records/redaction_batches.py#L92-L110",
+          "version": "repo-lines-v1:sha256:909888f74e9161970bd61f8a3126ceac6643719282070275d2d62974ccbd94a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4Y2UwYTNmYjZjZTAxMDVjY2QxYmY4MzI0ZmJkZTVlYTU2ZTE2ZWQxOTk2MGJlNDdhODU0NjlkZjA1YzNhMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3YjUyOGZmMThhODBkOGMzODBjOTJmNmMzYjBhNzZmZGVkN2M0YzEyNjkyYjNmMGFhNmViNzY0YzdhM2NhMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODVjMjgwMGM2ZmU3ZGFmZjAwMmE3YmUyYzU2MTJhNDk1MWRkNjFkMWE2MjBkZjM1MWQyYWMzZTM4MzIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiNDU2NGM3YTIyMWEzYzg1OTFmOGE1ODA0YjAwOWRlMGRjODllMjM2MDE1NDgwYmM0MzUxM2QzMWMxNzRmMjUifQ"
         }
       ]
     },
@@ -218,7 +214,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
         }
       ]
     },
@@ -231,10 +227,52 @@
           "version": "repo-lines-v1:sha256:9ff1fed5c4f95929df920f12726f3af6e26d04c2a6dda8567d42f5f04c085aa2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1ZjVlYjQ2NDUwMmVlZDY0YTVkMmNlNzVmNmY3ODI1YTcyM2U3MGU4ZjU4OTZiNWZiNGQ4NzYyZWJiZTlhNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4Y2MxMjMyMTU4OGVjNDZmNDU2MDFkMTk5ZDdlZDEzMzVjZTc4OGY2OTBjZjFmODk4MjcwZjNlOTVmNTcwZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyZjQwNjhhN2RmNzQyZWRhN2E1YjE1YjE1YmRjNTNiNTMwMjlmYWI3ZGEzN2Q3ZGU1Y2U1YmJkMjkzMDlmZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_4a831036a73746d3babe75aad91ad41b",
+      "statement": "The human approval guard is enforced at the staff API boundary: the approve and reject routes return a 403 human_approval_required handoff to any token-authenticated caller, while the service functions check only the approver's kind role and whether the batch is already decided, so the API handoff is what keeps token callers from approving.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/handoffs.py",
+          "version": "repo-file-v1:sha256:d761947697e7120b242c6dd27d7c6fc81bfcca6e01a027abd3e450430be0ce6c"
+        },
+        {
+          "resource": "repo://apps/api/resources/decision_batches.py#L165-L200",
+          "version": "repo-lines-v1:sha256:d32b56ad0e8de243ea4ce5d7fa51e7c72df1ac1b037f2c76d72d41fa7debc517:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NTMyMmJhOWMyOGFiYjNjODQzOTFiNDQ2OTY1ZThlZWJjMmJjNTIyNDRlZjk1ZDgzNjQzNmY0MzMzZTg4NTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxNDFjNTBmNzIwODdjNGM0YzI4ZGFkMDA4ZGZlMjJjYzc2ZTc1OGQ4MTc5YzM0MGNlZjliZTRhYWVmYzAwZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlZmEwMWNmYTJjMjhlMTE4NjBjYjkxN2QwMzZhZTU3OWYzN2VhMDFlMjRlMWRhYjIyMjM2ODFiYzRlMDEwM2QifQ"
+        },
+        {
+          "resource": "repo://apps/records/decision_batches.py#L245-L270",
+          "version": "repo-lines-v1:sha256:d361bc7aaa3405fb480d051ed1cd10a933c2383283f65a6038f01d206fd6218f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzYTQzN2RhNWVmZGI1NzFlNGQ1OTU2ZWNjOGVmZWQwNWY4ZGJlMjNkMTk4MjY1MmVjY2FhMThlYjI4ZTk3ZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzOGYzMzg4NDA3NGM3ZDQ5NmI0ZjQ3Mzk1NjU5NzMzYjU0ZDY2NTkzNzVhMzg2YTQyNjE3YzAwMmVmZmIzZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzNWMzMWJkYmEyYzZiZDUyMzRmYjA3OWViMDgwMjgyZTFkYTk4OGEzZjA1ODNjMGM0OGVhNDgwODRjNGU5ZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzOTllMzY2YjExMTEyNGMwNmE0YWE0MzliNTQwMWE4OTVkNDJlMjU3MDdhNGQ0MzcxNzhmYzU5NjU4ZTRhZGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_65419851e3f543d3be32d2ad78b9d383",
+      "statement": "The capability catalog registers decision_batches.approve and decision_batches.reject as human_only actions (high and moderate risk) and decision_batches.propose as a low-risk action with an accountable human actor, so the approval step is part of the GUI/agent parity contract.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/capabilities.py#L1306-L1350",
+          "version": "repo-lines-v1:sha256:179ecfa5907325965bc88cfc9d28358e3e5278fdf9ddfb369b0348d242bc525d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3MzU5NGNiMGE4Y2YxZDViZGFmNDA4NTI2MTllZGUwNDY4NWU4MWZiNzljZDM3MDg2YThkOTMzYzU1ODI3NGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1NGI1MGViOTE2NjJkYjJhZWFmMjIxZDU5OGFiM2M4MTRlMDk1MDZhMTEzNWUzMWQ3ZDhkYjA3YTEwNmJhZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhZmMyZjc4YmFjMWI2ZTYwZjU5ODk2ZmIxMDdlMjZmMmFmZmY0OTM4YzA1NThkZTRlYTZlZTMzN2E4MTJhNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkMTYyODYxMDcwMjg5ZDI1MmVmZDQyMGNmMDgzMGE2OWRiYTI5Njc5MjBlNWNlMmRmZjVjNDg1MWVjN2RhYzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4d713cb6e49c49a3bfe3a5b9f65e9837",
+      "statement": "A decision batch's state is derived from its single DecisionBatchDecision row rather than stored on the batch: a batch with no decision row is proposed, and otherwise its state is the decision's outcome, approved or rejected.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/decision_batches.py#L58-L63",
+          "version": "repo-lines-v1:sha256:3b1216b48db592b344f6ce347839739d9a31aa9fb2d04e869d60e3863f0bb8b0:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjAzMWExYTViMjM2MDljYTNkYjFiNDRmODA5ZDUxODNkMTZhODlkZmMwM2EwNjQ0MTk3MWEwMmM0M2U3OWRkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGRiMGExMWVhOTI4ZjEwYmYyN2Y4ZTViODVhYWVkYTZmOGNmMWY5ZDFhOGNkOGRiNmE2YjNkMzBkNzUzMTJiYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTM0MTI4YjY5NzQyYjJkNTc4Y2M5ZjNiYTgwNTRkMmNmMzQ0Mzk0MjY5ZDlkOTQ1ZTJmYTg1MjNiZWU5NjVkOSJ9"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L3719-L3737",
+          "version": "repo-lines-v1:sha256:00cee397b23bd46f9e5bad8e3c37775d1450f90ef0e2b4b53599698a3d090e46:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmODNlZGI0N2E2NjIxNDAzNDRjOGZkY2ZhMGFjYzc0OWNkMjNhMGQwNTkxMzM1N2E1ZWJlN2JmZDJlZTk5YjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2NDU3MTc5Njk1NTc5ZWIzNjQ1NGQ3MmEzZDcwYTVhZGQzNjU2M2U1NzlhYzlhOThiYzAyZWEwMTMyNGU5ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyMGQ1MmZlNDliNDBlZDg2NDU0ZjhiMzkyYTMxMTUwMGY2NDY4NjVhY2E2N2U4YTkxNDYxODc0NDYzNGE0YTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5MjRlODYwY2IzMmM5NWMxMDAwZjVjZTg2MWIwYmI4NDgyY2M5ZGQ1NWU5OGJjY2ZiNzM0ZGZiNzliYjY0ODQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:21:12.744Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }
