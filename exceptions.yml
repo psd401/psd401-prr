@@ -136,3 +136,28 @@ exceptions:
     approved_by: "CIO"
     status: active
     expires: "2027-06-30"
+
+  - id: prr-host-ssm-agent
+    standard: "08-iac.md#platform-aws-terraform"
+    rule: "Checkov CKV_AWS_290 (write access without constraints) and CKV_AWS_355 (\"*\" resource for restrictable actions)"
+    reason: >-
+      The host policy's SessionManagerAgent statement grants the SSM agent's
+      own calls on "*", as AWS's AmazonSSMManagedInstanceCore policy does.
+      That agent runs every release and is the only way into the host
+      (Session Manager), and there is no test host to prove a narrower
+      policy on, so the CIO chose on 2026-12-21 to keep it as AWS ships it.
+      The other wildcards in the policy are an account setting
+      (bedrock:GetAccountDataRetention) and PutMetricData scoped by namespace.
+      AWS's service authorization reference (servicereference.us-east-1.amazonaws.com,
+      read 2026-12-21) lists no resource type for the six ec2messages actions,
+      ssm:ListAssociations, ssmmessages:CreateControlChannel,
+      CreateDataChannel or OpenControlChannel, so those need "*". These
+      accept a resource and are kept on "*": ssm:UpdateInstanceInformation,
+      ListInstanceAssociations and UpdateInstanceAssociationStatus
+      (instance), ssm:UpdateAssociationStatus (document or instance),
+      ssm:DescribeAssociation (association) and ssmmessages:OpenDataChannel
+      (session).
+    scope: "infra/terraform/prod/iam.tf#aws_iam_role_policy.host"
+    approved_by: "CIO"
+    status: active
+    expires: "2027-12-17"
