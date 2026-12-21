@@ -159,17 +159,15 @@ resource "aws_s3_bucket_lifecycle_configuration" "releases" {
 # lock. Only versions that were overwritten or deleted expire; every current
 # object stays until the app removes it. S3 never expires a version under
 # object lock retention or a legal hold.
-locals {
-  noncurrent_days = {
-    records     = 365
-    access_logs = 365
-    backups     = 35
-  }
-}
-
 resource "aws_s3_bucket_lifecycle_configuration" "kept" {
-  for_each = local.noncurrent_days
-  bucket   = local.buckets[each.key].id
+  # Named bucket by bucket, as aws_s3_bucket_logging.logged is: Checkov's
+  # plan scan links a bucket's other settings through these references.
+  for_each = {
+    records     = { bucket = aws_s3_bucket.records, noncurrent_days = 365 }
+    access_logs = { bucket = aws_s3_bucket.access_logs, noncurrent_days = 365 }
+    backups     = { bucket = aws_s3_bucket.backups, noncurrent_days = 35 }
+  }
+  bucket = each.value.bucket.id
 
   rule {
     id     = "expire-old-versions"
@@ -178,7 +176,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "kept" {
     filter {}
 
     noncurrent_version_expiration {
-      noncurrent_days = each.value
+      noncurrent_days = each.value.noncurrent_days
     }
   }
 
