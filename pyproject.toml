@@ -57,12 +57,17 @@ dev = [
     # red, and the pyright baseline in `pyright-baseline.json` is only
     # comparable against the version that produced it. Upgrading either is a
     # deliberate commit that re-runs the gate.
-    "ruff==0.17.6",
+    "ruff==0.17.8",
     "pyright==1.1.414",
     # Without these, pyright reads every Django model manager and DRF
     # serializer as untyped: 9,083 errors against 1,848 with them. They are
     # type information only and nothing imports them at runtime.
-    "django-stubs==6.1.2",
+    # 2026-12-21: 6.1.2 -> 6.1.3 moved the baseline from 1,775 to 1,800 errors
+    # (28 files up, 11 down) with no code change; pinning 6.1.2 back gives the
+    # old per-file counts. Those 25 are stub modelling (FK `_id` attributes,
+    # Optional relations). The baseline was rewritten for them in PR #197;
+    # issue #230 tracks fixing them.
+    "django-stubs==6.1.3",
     "djangorestframework-stubs==3.18.2",
 ]
 
