@@ -4,7 +4,7 @@ okf_version: "0.2"
 
 # Files
 
-- [PSD401 Public Records Request System](quickstart.md) - Entrypoint and task router for the PSD401 PRR knowledge base. Gives setup, test, and deploy commands, a routing table from common change tasks to the owning pages (request lifecycle, compliance rules, matter kinds, work queue, Vault collection, correspondence, configuration, identity, agent parity, MCP, and operations), and the list of every architecture, domain, integration, and operations page.
+- [Quickstart](quickstart.md) - Entry point for the PSD401 public-records wiki. Summarizes what the Public Records Request system is, the legal constraints (RCW 42.56, FERPA, compliance rules 1-13) that shape code, the update-safe reading order, local setup and test commands, and a task-routing map into architecture, domain, workflows, integrations, and operations pages.
 
 # Directories
 
@@ -12,3 +12,4 @@ okf_version: "0.2"
 - [domain](domain/)
 - [integrations](integrations/)
 - [operations](operations/)
+- [workflows](workflows/)

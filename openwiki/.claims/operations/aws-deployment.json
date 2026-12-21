@@ -1,40 +1,40 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0c5e55846286e89df7c508a71a2cced08465aa93d8dee527439116465bd1da32",
+  "pageVersion": "sha256:883026909ef2e07bdbcbb365c7ffb4347edb31af3f52741c9ed9c54212106442",
   "claims": [
     {
       "id": "claim_d2034b0efd264ac18f855cc4e3212b54",
-      "statement": "Production is released only by the single CDK command `cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile <production profile>` run from merged main, with no step between merge and that command.",
+      "statement": "Production is released only by the single command `cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod` run from merged main, with no step between merge and that command; local and CI test results are not prerequisites for running it.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
         },
         {
           "resource": "repo://docs/aws-deploy.md",
-          "version": "repo-file-v1:sha256:bca850d7fa30032ed0d71a78ac60f91c0368d36e0a95a7ad86fbb33822e8ca43"
-        },
-        {
-          "resource": "repo://infra/cdk/README.md",
-          "version": "repo-file-v1:sha256:01e85ec148d2e175bf399a738551f234a54cbd30c5f8cb49e923b430d14e8b27"
+          "version": "repo-file-v1:sha256:a931ab9fb0d5007dfe564ee6daa444ba488d7abc10bb87042fc26e8fabead80f"
         }
       ]
     },
     {
       "id": "claim_b4d0de13e11b44ad9608c3197b8930b4",
-      "statement": "The CDK app defines the production stack `psd401-prr-prod` with termination protection and a separate `psd401-prr-terraform-state` stack; `infra/cdk/` is the only AWS provisioning path, with no console, CLI, or Terraform path for this application's resources.",
+      "statement": "The CDK app defines the production stack `psd401-prr-prod` with termination protection off, because ADR 0005 requires its resources to be Retain-protected and deletable; its instance has API termination disabled. The separate `psd401-prr-terraform-state` stack has termination protection on.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+          "resource": "repo://docs/decisions/0005-terraform-migration.md",
+          "version": "repo-file-v1:sha256:537190b88f0ba4369b3ca6951a7119c981a289d04c782c566950818f4a03f8f8"
         },
         {
           "resource": "repo://infra/cdk/lib/app.ts",
-          "version": "repo-file-v1:sha256:c376f2ce925630a58df9f46a17e15bfb8ea99b3e93575557d077817d6e5927aa"
+          "version": "repo-file-v1:sha256:b47eb431b8ffbc100f77c688ec5a33c2032259cbace3897789ec053428b9aec7"
         },
         {
           "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L36-L50",
-          "version": "repo-lines-v1:sha256:7fab35de0463c50599eff46dffe5b8079c57bf18aaa95497abb95489c26bbadb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjZjIxNGI5NzYyMTg5OTkzYjMxOWJkMjlmYWQxYjMzNzZiZTliYTMxMDIyZDE0MjY4MTRkZmI0OTVmODU1NjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MzY4Mjk5YjZiNzc4YzBjMTQxYzI3YmI2NDQxODE0NDI0NmNlOWNlMjA2NWZkZWQ5M2IzMDkwMTcxZjE4OWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkYzI2NTg1YTcyZjEzOWUyZmY0YTJiNTcxMWQxMWQyNGViMDA2YzgwZGMxMTA3NmFjYzM2NWRiY2QzZGU5NDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmZTU1Mzk3YzlhMjM1MzI1ZjRmZjZjMDJiMzFhYWUyZWU1YzYzNjMyMDFmN2VkZjMwYWNhMWNmNjk5Y2Q0ZDEifQ"
+          "version": "repo-lines-v1:sha256:94379c5c9c1b96fbc403408d2d52d7b4683b250ed11a877601dc7112cc6907bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjZjIxNGI5NzYyMTg5OTkzYjMxOWJkMjlmYWQxYjMzNzZiZTliYTMxMDIyZDE0MjY4MTRkZmI0OTVmODU1NjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwMmRmZDMwMWU0MDg4NzNkYmFiZGU1NTQ5YWUwZWQ2Mzg0MWIxZWM3N2E5YjQ3YTQwZGMxODg4M2E5ZDg1MTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkYzI2NTg1YTcyZjEzOWUyZmY0YTJiNTcxMWQxMWQyNGViMDA2YzgwZGMxMTA3NmFjYzM2NWRiY2QzZGU5NDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0NDE3OWNkM2Q5NTVlOTczMmVhMDhhMjIyYzUyOTQwOTVlZGYzNjgzY2Y0MDQwZDc0NzJiYmMzOTczNmYzMmUifQ"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/terraform-state-stack.ts#L20-L30",
+          "version": "repo-lines-v1:sha256:03cde6df7a8b33d528a5171d44f79fb2059a17d4ea1be66d6bfadb010d79a907:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0MDVkODAwYjcxZjNiNDA3ZjcwMjExNmI2Y2MyNTQ3MTg5YzIxOTIyMDA2NTI3NzU0NGNhZWM5NDgxYjU5N2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExY2Y2YTMyNTI1N2U3OWIyYmVlMDk4MTYwOWI4NzBmMjE3YzU3MWNkMmQwOWE4MzY0NzhhZmIzMzcwOTFmMjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZTc4MWE4NzA2YzUwZTg2NTVmNWI5MDFjZDM2YjYwYTE0ZmI5YWRkNWYzNTE1OTBhZjY5OGI0MDQzMjg0NTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhNGJkMWE1NDQ1ODMyNmU1MmVmN2E3YWFlNGQ5ODgwYTBiNzBlMGQ5ZjMzMjBiZmMzMDk0NDY2OTY5NGQyMDkifQ"
         }
       ]
     },
@@ -43,7 +43,7 @@
       "statement": "A CDK deploy uploads the repository as an S3 application asset that excludes .env and .env.* files, openwiki, docs screenshots, frontend build output, node_modules, and local agent scratch directories, so operator-held secrets and generated wiki pages never reach the host.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L775-L830",
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L790-L845",
           "version": "repo-lines-v1:sha256:aa0d5ba99dde1400329be47ad3cd0f1ad7990c97ccd260886b1d78e56a488cdf:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZGI0NmRjMjdhZjE5YTFjY2ZmMDRiZTFhMGY5MDM2MzQ4NjRkNmQwNDFkYmQ3NTFhYzY5YmVjN2MyMzYzZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0YzAyMTE3OWQyMmM0ZDFjN2NmOTk1MjhiOWMyYzMyMjkzZjM3NDM4MGI3NmUxYjkxZjA5MzEzZjU4N2MzZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2ZTUzZjhkZGY2ZmVmZTZmMzBhNGY0ZjJkM2JmYTc2ZTM5ODE2NjY5NWM1OTdjMmU3M2Q2ZGE4MWE1NGUxYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3NzVjNDFkOTk4NGI4YWM1ZDA3ZDQ3YmFiODcxZjU3NDUyYTU3ODY2YzIxZTEyNjZkZGVjMWY5YjVlMjJlODcifQ"
         }
       ]
@@ -53,7 +53,7 @@
       "statement": "The deployment runs as an SSM AWS-RunShellScript association on the production host with a 3300-second command timeout and a 3600-second wait for success, so the CDK deploy waits for the host script to finish.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1490-L1505",
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1526-L1541",
           "version": "repo-lines-v1:sha256:cecf363312c3cfb93386b6277ca71f37b26159b80fcc4824a099ef4fdbec7ccf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNzk4MzY1ZThiY2Y3MzU3ODdjZTYxMDFkNDNjY2MyNzNjYTRjOTRhZGZmNzI2ZGJhZjU5ZjFjNDBhZDQyZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjOWQ5NzUzNDJlOTExZDJkYzNlOGIxYjNlYTJhZTQzYWVkMTY4ZTFkZjE1MzE5ZTQ5ZTY3ZWMyZTI5ZWJkOWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyYzgwMzg5ODNhNDA5Y2Q4MGFlMGM5YjJkMGM2MTA1OGNlZjFlNDc4MTBlMGI1YzM3YWU1ZWI2MmEyM2JiNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyOWEzNTJiMzQ3MTkxYTU3MjI4ZTljZDBiNzJjNTE2MmMzNTI1OGE3YzgwMDQ5Nzc0ZTY4OTc3ZGM1YmMyMGYifQ"
         }
       ]
@@ -64,7 +64,7 @@
       "evidence": [
         {
           "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
         },
         {
           "resource": "repo://infra/cdk/rehearsal/README.md",
@@ -74,15 +74,15 @@
     },
     {
       "id": "claim_acd58419951c4aafb01ccbe2b14789fc",
-      "statement": "Each deploy takes an application backup before the single Django migrate on both warm and cold starts; a cold start first brings up db, redis, clamav, and web, worker, and beat in the disabled Gmail mode. After migrate the deploy runs the one-time settings import in the worker service and verify_settings_secrets, and only then replaces the ClamAV scanner and the web container.",
+      "statement": "Each deploy takes an application backup before the single Django migrate on both warm and cold starts; a cold start first brings up db, redis, clamav, and web, worker, and beat in the disabled Gmail mode. After migrate the deploy runs the one-time settings import in the worker service and verify_settings_secrets, and only then replaces the ClamAV scanner, the converter sandbox, and the web container.",
       "evidence": [
         {
           "resource": "repo://docs/aws-deploy.md",
-          "version": "repo-file-v1:sha256:bca850d7fa30032ed0d71a78ac60f91c0368d36e0a95a7ad86fbb33822e8ca43"
+          "version": "repo-file-v1:sha256:a931ab9fb0d5007dfe564ee6daa444ba488d7abc10bb87042fc26e8fabead80f"
         },
         {
           "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
         }
       ]
     },
@@ -92,15 +92,19 @@
       "evidence": [
         {
           "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
         },
         {
           "resource": "repo://infra/cdk/rehearsal/README.md",
           "version": "repo-file-v1:sha256:3738556ef873ff26c1efa737bf368f63034c131c6c917239d1eb28e19338580c"
         },
         {
-          "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts#L440-L452",
-          "version": "repo-lines-v1:sha256:037ba774fc3ab32a1111cfb09f7d32dff4fe72e585fc0e486a7216208dc010d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMjI1MDk0YWVhMWY1NGVkYTA5NjgzYThmZjQwM2VlYWY1ZTVmMGQ3ZWY5MmU4OTI0ZjYyNjk5MDhhNGUzMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhYzFjMDQ5OGFjYjdmOWQyNGYyNGE0M2FlZDhjY2YwOTdhOWMzMzQ1OWExZGNlM2FmZTI2MTk5OWYzMjRjOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2YThlYzg0NzgzNGY4ZjJlOGI2YmI1YzZlNGRiZjg4MTU1MTM0MmE3MjQyOWM0OGRmZmRiYmI2N2E0N2U2YzkifQ"
+          "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts#L467-L477",
+          "version": "repo-lines-v1:sha256:71aa6bcceccba70f9934e6e27d7f9853ef2012ed54aaf1f3c2f92c258e58d74b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMjI1MDk0YWVhMWY1NGVkYTA5NjgzYThmZjQwM2VlYWY1ZTVmMGQ3ZWY5MmU4OTI0ZjYyNjk5MDhhNGUzMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxZGQ2YWNlOThhOWNiZjFjZDUwMzVhNjg1NjlhOTBiYTdjN2RmODJlMDdjMGZmMjRhYTdiZDE2ZDdjMzJmODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhYzFjMDQ5OGFjYjdmOWQyNGYyNGE0M2FlZDhjY2YwOTdhOWMzMzQ1OWExZGNlM2FmZTI2MTk5OWYzMjRjOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5M2ZhZmFjODBjNmY2YWY3ZjVjYTY0OWRkMmE3N2VmMzBkNjIxOTU3MWQ0YWI5ZWQwMWQzMzljYWE5MWRmNjQifQ"
+        },
+        {
+          "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts#L803-L850",
+          "version": "repo-lines-v1:sha256:f0140142db9c082faedf260392c7cd23b7efc55e71325b1be291989588a657e1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyZTcyNTkzMTRlMzY1ZDk2OTc3MTBhNGUzOTg2Yjg1ZThhOWQ4NDhlODcxNjc2NmI1N2EwYWY0ZmViZDYyZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxYmE2OGEwNzNkODkyNWQzMzIwNzVmNzkzOWMxZGQ4MmZlNTk2ZTEyNWI0ZWUwOGM5NGRkNDIzMDZmMGE1YjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3NGQ1NjBiMWI5NzM5ZmJhOWJiNzlhMDUxOTYwMDRiNzIwNTUwNDg2NDBjNTNlMjI3NjFlZGY5MDA2MTE5ZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwMjA4YzZiOGRjNzAwNjIwMjQ2Y2QzM2YwOGI1NGNmNjZhYmE4NDYwYWRiYzJlODM0NjM5YTgxZDk5MWFlNmEifQ"
         }
       ]
     },
@@ -110,10 +114,10 @@
       "evidence": [
         {
           "resource": "repo://docs/aws-deploy.md",
-          "version": "repo-file-v1:sha256:bca850d7fa30032ed0d71a78ac60f91c0368d36e0a95a7ad86fbb33822e8ca43"
+          "version": "repo-file-v1:sha256:a931ab9fb0d5007dfe564ee6daa444ba488d7abc10bb87042fc26e8fabead80f"
         },
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L639-L669",
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L654-L684",
           "version": "repo-lines-v1:sha256:2463df012a35a9513b307e0415833b3923a800ed0ee56c0ce475b9171d52ca67:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxY2NhMjkyNDZhYjJjYmNhODdhZTJiOTViNGM3NTViNGIyMTMzOTY5YWEzODk4ZTJhYzM0ZDY1OWYwYjUxZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhMDQxYjRmODFhOTJhYjVjZDg0OTc5NTkxZDBlYzA3MDdjOWU4NzliYmRkNjY2YjBjYTQ4YjAwOWRmNzg1NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiODg5MTdlNzEzOWEzOWUxYjZlNzdlNzk2YmNjZDk3MzRkMzczODg2MGQ4NDNmMmRkM2NmMmFkNTg4ZWQzZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyMTAyNDYwNGM5YWFmOGU1Zjg2ZTA5YmUxZDVmMjU3ZDlkMWQ1MGVmNDZiMTkyNTQ2YmRiODc0N2E5YTBjNzYifQ"
         }
       ]
@@ -124,21 +128,21 @@
       "evidence": [
         {
           "resource": "repo://infra/cdk/README.md",
-          "version": "repo-file-v1:sha256:01e85ec148d2e175bf399a738551f234a54cbd30c5f8cb49e923b430d14e8b27"
+          "version": "repo-file-v1:sha256:3f3a29bc9c0b11a0e764623ef73cecb6f910e6f692b4c57c6c2171ee8a9754e5"
         },
         {
           "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
         }
       ]
     },
     {
       "id": "claim_2604a1c8098d420eb6b1fd2a797af277",
-      "statement": "Housekeeping after a successful release (image pruning, build-cache pruning, and release-directory pruning) is non-fatal, runs only after the rollback trap is disarmed, and deletes nothing when the container inventory or deployment record cannot be read.",
+      "statement": "Housekeeping after a successful release is non-fatal and runs only after the rollback trap is disarmed. Release-directory pruning deletes nothing when the container inventory or a present but unreadable deployment record cannot be read, and reports `release prune skipped:`; image pruning uses a plain docker rmi, which Docker refuses for any image a container still references, and treats an unreadable deployment record as pinning nothing.",
       "evidence": [
         {
           "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
         }
       ]
     },
@@ -152,25 +156,25 @@
         },
         {
           "resource": "repo://docs/aws-deploy.md",
-          "version": "repo-file-v1:sha256:bca850d7fa30032ed0d71a78ac60f91c0368d36e0a95a7ad86fbb33822e8ca43"
+          "version": "repo-file-v1:sha256:a931ab9fb0d5007dfe564ee6daa444ba488d7abc10bb87042fc26e8fabead80f"
         },
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L216-L232",
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L227-L243",
           "version": "repo-lines-v1:sha256:fb99e3f1a3a7f8cb81ad3b192fc533625b376d1537bae6115f65a3d06e65aa2c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjM2Q1OTg4OWYzMjdjOTk5Yjg0MjRmMWI1YmU2NDdmOGY2MzFjNzIxMDE4NDY4MTQxOTczN2NiZTNmZjJmNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiZDI0ZTVhNmQ4NTJmMzIwM2NlYWVmOGFmNWExZmJjNjU5ZGNmODVjYzdkZmMwMGYwZTgyMGEwZTg3ZGYzYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxMjBlOGEzOTQ0M2ZiZTQ4OTE0YzEwYWU5NGYyNWFiZTE0N2VkYjJlYzkwYTAzNTMwMzA2NDczZDRkNTVmYmIifQ"
         }
       ]
     },
     {
       "id": "claim_47c1edc8991d4fdd9229617698a7d622",
-      "statement": "Three CloudWatch alarms (app backup missing or failed, root disk at or above 80 percent, and inbound Gmail missing or failed) notify one SNS topic on ALARM and OK transitions, and the topic emails the addresses listed in alarmEmails in config.ts.",
+      "statement": "Four CloudWatch alarms (app backup missing or failed, root disk at or above 80 percent, inbound Gmail missing or failed, and the off-host audit stream more than an hour behind) each notify both the stack's SNS topic and the account's shared psd-alerts topic on ALARM and OK transitions; the stack's topic emails the addresses listed in alarmEmails in config.ts.",
       "evidence": [
         {
           "resource": "repo://infra/cdk/lib/config.ts",
           "version": "repo-file-v1:sha256:1d23f09bd4e6fc173799d1ff0e06fb7fd3654033b0b22e9cc4b2c53c3a0dacad"
         },
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1655-L1760",
-          "version": "repo-lines-v1:sha256:a0a705bef9522da52950274f94d796fb0599f9503eace36a71370a92a780a030:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2MDlhNTY2Yjc1YzRiNTMxZGY5ODY2ZmYzNzAxYWE0YzhhYjk1YzE1NDBjM2M0ZDNiZWY5MDM4NjIyMzY3MmNmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4OWFkNzYwNmYxMjE4YmZiNWJjYTQ3OTUzYjBhYTRlZWZhMjdlOTBiYzk5ODc3ZmZiNzMwODljYWY2NTljNmIxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3NWFjZDY2YjE5ZDhmOWE4NDY2NzNkY2MzZmI5ZjcyMjU0Y2M4ZDcyMWZkZjQ5M2FhYmZiYWZlNmMyZDVjOWQ3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmMTRjNDkyODJmMDU0YmM5YWNhNDQ5OTY3NjEzMjQyZTkxMjZhZjY3MzYwNDYxMDg5ZGY4MGRhMTNlYzVjZTVmIn0"
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
         }
       ]
     },
@@ -180,10 +184,10 @@
       "evidence": [
         {
           "resource": "repo://infra/cdk/README.md",
-          "version": "repo-file-v1:sha256:01e85ec148d2e175bf399a738551f234a54cbd30c5f8cb49e923b430d14e8b27"
+          "version": "repo-file-v1:sha256:3f3a29bc9c0b11a0e764623ef73cecb6f910e6f692b4c57c6c2171ee8a9754e5"
         },
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L60-L90",
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L63-L93",
           "version": "repo-lines-v1:sha256:c23489ed6a4054d33a7797ca6fe43f8f5f857c51a477b6a7372313d306307540:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3YWNkYjFmY2U0YTE4YTIyYTE0YTRhMmJhYjM4NTc5MjhlYjEwOTZjYWQxNjM0ZTJkMzQ1YjIwNGExODc3MDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViYjExODA0NDU0YTlkNDEyZTczNWM3MGFmMGUyMTMyZGZjNzAzNGQxN2JlMjZiNjk4MmNhZmVjM2QxN2ZjZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwMTBlOGQ2MTY5Mzc1MjQ3NDNlMmZkOTU3YjdiZWM2MTBkNzYwZTg1MjU2MmNhMjNlMDhkNTBkODdjMmE4ZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MWYxYmE2ZWFhZDUyYzI4ZDA3YTU2MDQxYjUyYjM2ZDM0ZjhjNTQ3ODllMTc1N2Q0Yzk0MzQ1NzY0YTNlOGMifQ"
         },
         {
@@ -198,11 +202,11 @@
       "evidence": [
         {
           "resource": "repo://infra/cdk/README.md",
-          "version": "repo-file-v1:sha256:01e85ec148d2e175bf399a738551f234a54cbd30c5f8cb49e923b430d14e8b27"
+          "version": "repo-file-v1:sha256:3f3a29bc9c0b11a0e764623ef73cecb6f910e6f692b4c57c6c2171ee8a9754e5"
         },
         {
           "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
         },
         {
           "resource": "repo://infra/terraform/google-identity/variables.tf",
@@ -216,7 +220,7 @@
       "evidence": [
         {
           "resource": "repo://infra/cdk/lib/app.ts",
-          "version": "repo-file-v1:sha256:c376f2ce925630a58df9f46a17e15bfb8ea99b3e93575557d077817d6e5927aa"
+          "version": "repo-file-v1:sha256:b47eb431b8ffbc100f77c688ec5a33c2032259cbace3897789ec053428b9aec7"
         },
         {
           "resource": "repo://infra/cdk/test/app.test.ts#L101-L130",
@@ -230,11 +234,15 @@
       "evidence": [
         {
           "resource": "repo://infra/cdk/README.md",
-          "version": "repo-file-v1:sha256:01e85ec148d2e175bf399a738551f234a54cbd30c5f8cb49e923b430d14e8b27"
+          "version": "repo-file-v1:sha256:3f3a29bc9c0b11a0e764623ef73cecb6f910e6f692b4c57c6c2171ee8a9754e5"
         },
         {
-          "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts#L411-L420",
-          "version": "repo-lines-v1:sha256:24f0ffcd9302810f1e0ff52cad9ede848c90a0cf5f1fc3640c125445c441156e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZWJiMWI2ZGNlMzQyMDcxOTYyMGEwYTgyZGEyYWU5M2JhMGY5Yjc1N2U0MjIzMmQ2NWJlMTVkMWFmYjUzOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5M2ZjOTc4OTQxNDA2MjMwOTZjYTlkYjcxNTQ0MjJkNDA0NGNkZGJmYzk1YWQ0MGRhYTc4NWY5YjkzNDJjZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2ZjExYjFkYTFjMTYwNDk1ZTJmNjJkZTllZjE1M2JmM2JmMTQ4MWI2Mjc3MmNjZjIyNzM1MGQyY2I2ZjlmYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlYWY1YjI2MWQyNDUwY2FjNzY1ZWMzNmI3MjRhOGJiMGQyZjg5OTYwOWNhMjM4YzVmMjU5Mjc4MjkwNTA4OGYifQ"
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+        },
+        {
+          "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts#L438-L460",
+          "version": "repo-lines-v1:sha256:58170eae90bee469e9c27359df25dcf951e78083d34ad37f8794ea25180897da:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZWJiMWI2ZGNlMzQyMDcxOTYyMGEwYTgyZGEyYWU5M2JhMGY5Yjc1N2U0MjIzMmQ2NWJlMTVkMWFmYjUzOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhZWM5M2E3MjU4ODRjZDk1MWM5MmVjNjUyZDg2NTBkZjdiODQ0OTI3OWMyZjI5ODgwYjgzZDliZTBhZTdjYmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2ZjExYjFkYTFjMTYwNDk1ZTJmNjJkZTllZjE1M2JmM2JmMTQ4MWI2Mjc3MmNjZjIyNzM1MGQyY2I2ZjlmYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIifQ"
         }
       ]
     },
@@ -244,11 +252,11 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/management/commands/import_environment_settings.py",
-          "version": "repo-file-v1:sha256:6814040a3f0493a3ec027483472ed1b1967ab0c36c76a60d6b4aaae4a0ccf169"
+          "version": "repo-file-v1:sha256:7a3e9a0a91a6cddbd86c2ae08d924f0078a434b6643d391638312751f5419ed9"
         },
         {
           "resource": "repo://docs/aws-deploy.md",
-          "version": "repo-file-v1:sha256:bca850d7fa30032ed0d71a78ac60f91c0368d36e0a95a7ad86fbb33822e8ca43"
+          "version": "repo-file-v1:sha256:a931ab9fb0d5007dfe564ee6daa444ba488d7abc10bb87042fc26e8fabead80f"
         }
       ]
     },
@@ -262,7 +270,7 @@
         },
         {
           "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts",
-          "version": "repo-file-v1:sha256:bb04bddb70a693890752ee4b73b53c0a2f8e49b48ae3e47bfc7e8712793e7e81"
+          "version": "repo-file-v1:sha256:8fb35ed8277d8fb021c33f9b1acdc893bbbbc0086bcbfaf259996942be57a673"
         }
       ]
     },
@@ -272,11 +280,11 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
         },
         {
           "resource": "repo://infra/cdk/lib/app.ts",
-          "version": "repo-file-v1:sha256:c376f2ce925630a58df9f46a17e15bfb8ea99b3e93575557d077817d6e5927aa"
+          "version": "repo-file-v1:sha256:b47eb431b8ffbc100f77c688ec5a33c2032259cbace3897789ec053428b9aec7"
         },
         {
           "resource": "repo://infra/cdk/lib/config.ts",
@@ -314,11 +322,11 @@
       "evidence": [
         {
           "resource": "repo://infra/cdk/lib/app.ts",
-          "version": "repo-file-v1:sha256:c376f2ce925630a58df9f46a17e15bfb8ea99b3e93575557d077817d6e5927aa"
+          "version": "repo-file-v1:sha256:b47eb431b8ffbc100f77c688ec5a33c2032259cbace3897789ec053428b9aec7"
         },
         {
           "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
         }
       ]
     },
@@ -328,7 +336,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
         }
       ]
     },
@@ -338,11 +346,11 @@
       "evidence": [
         {
           "resource": "repo://infra/cdk/lib/app.ts",
-          "version": "repo-file-v1:sha256:c376f2ce925630a58df9f46a17e15bfb8ea99b3e93575557d077817d6e5927aa"
+          "version": "repo-file-v1:sha256:b47eb431b8ffbc100f77c688ec5a33c2032259cbace3897789ec053428b9aec7"
         },
         {
           "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
         }
       ]
     },
@@ -352,11 +360,11 @@
       "evidence": [
         {
           "resource": "repo://infra/cdk/README.md",
-          "version": "repo-file-v1:sha256:01e85ec148d2e175bf399a738551f234a54cbd30c5f8cb49e923b430d14e8b27"
+          "version": "repo-file-v1:sha256:3f3a29bc9c0b11a0e764623ef73cecb6f910e6f692b4c57c6c2171ee8a9754e5"
         },
         {
           "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
         }
       ]
     },
@@ -370,7 +378,7 @@
         },
         {
           "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
         }
       ]
     },
@@ -380,7 +388,7 @@
       "evidence": [
         {
           "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
         }
       ]
     },
@@ -390,11 +398,11 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/management/commands/import_environment_settings.py",
-          "version": "repo-file-v1:sha256:6814040a3f0493a3ec027483472ed1b1967ab0c36c76a60d6b4aaae4a0ccf169"
+          "version": "repo-file-v1:sha256:7a3e9a0a91a6cddbd86c2ae08d924f0078a434b6643d391638312751f5419ed9"
         },
         {
           "resource": "repo://docs/aws-deploy.md",
-          "version": "repo-file-v1:sha256:bca850d7fa30032ed0d71a78ac60f91c0368d36e0a95a7ad86fbb33822e8ca43"
+          "version": "repo-file-v1:sha256:a931ab9fb0d5007dfe564ee6daa444ba488d7abc10bb87042fc26e8fabead80f"
         }
       ]
     },
@@ -404,17 +412,17 @@
       "evidence": [
         {
           "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
         }
       ]
     },
     {
       "id": "claim_613f32b6e69542f3a79a5c8c37344b10",
-      "statement": "The three CloudWatch alarms treat missing data as breaching, so a stopped backup job, disk reporter, or Gmail poll telemetry raises an alarm rather than reading as healthy.",
+      "statement": "All four CloudWatch alarms (app backup, root disk, inbound Gmail, and audit-stream lag) treat missing data as breaching, so a stopped backup job, disk reporter, Gmail poll telemetry, or audit stream raises an alarm rather than reading as healthy.",
       "evidence": [
         {
           "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
         }
       ]
     },
@@ -424,13 +432,153 @@
       "evidence": [
         {
           "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b5c63eec82c69e04d8e30193c4391d428c56ebed2c781b01a8b686cb1afb12c6"
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+        }
+      ]
+    },
+    {
+      "id": "claim_e0ad8d4600b74c588377e73c629b0294",
+      "statement": "infra/cdk is the only AWS provisioning path for this application until the ADR 0005 cutover step; there is no console, CLI, or Terraform path for its resources before then, and the CDK deploy command remains the release path.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+        },
+        {
+          "resource": "repo://docs/decisions/0005-terraform-migration.md",
+          "version": "repo-file-v1:sha256:537190b88f0ba4369b3ca6951a7119c981a289d04c782c566950818f4a03f8f8"
+        }
+      ]
+    },
+    {
+      "id": "claim_ebb47301d3244705b85700ee3a3e5fd3",
+      "statement": "Every CloudFormation resource in the hosting stack is marked Retain by an aspect except the DLM snapshot policy, its role, and the stack's alarm topic, which ADR 0005 retires with the stack; deleting the stack therefore leaves the instance, its Elastic IP association, the buckets, and the runtime secret in place.",
+      "evidence": [
+        {
+          "resource": "repo://docs/decisions/0005-terraform-migration.md",
+          "version": "repo-file-v1:sha256:537190b88f0ba4369b3ca6951a7119c981a289d04c782c566950818f4a03f8f8"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+        }
+      ]
+    },
+    {
+      "id": "claim_4468ffedb0cd477fa53b704e8f0a73ff",
+      "statement": "ADR 0005 moves the production stack into infra/terraform/prod by adopting existing resources with import blocks; after cutover a merge to main deploys through terraform apply under a GitHub deploy role approved in the prod environment, and the release source becomes a git archive of the merged commit uploaded to a releases bucket, while the SSM deployment script keeps its behaviour.",
+      "evidence": [
+        {
+          "resource": "repo://docs/decisions/0005-terraform-migration.md",
+          "version": "repo-file-v1:sha256:537190b88f0ba4369b3ca6951a7119c981a289d04c782c566950818f4a03f8f8"
+        }
+      ]
+    },
+    {
+      "id": "claim_000ca55d2d524b25a17082ceb9daf0ea",
+      "statement": "ADR 0005 changes the host recovery point from DLM hourly and daily EBS snapshots to a daily AWS Backup recovery point, so a lost root volume could lose about a day of PostgreSQL rather than about an hour; the daily application backup and the 15-minute off-host audit stream remain, and the CIO accepted this on 2026-12-18.",
+      "evidence": [
+        {
+          "resource": "repo://docs/decisions/0005-terraform-migration.md",
+          "version": "repo-file-v1:sha256:537190b88f0ba4369b3ca6951a7119c981a289d04c782c566950818f4a03f8f8"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+        }
+      ]
+    },
+    {
+      "id": "claim_03be84a5f13346a0a3af79ecc79ca5db",
+      "statement": "The CDK code in this repository already carries ADR 0005's pre-move changes: resources Terraform will adopt are Retain, the production stack's termination protection is off, psd:repo and psd:backup tags are set, the DLM role is renamed outside the psd401-prr-* pattern, and every alarm notifies the shared psd-alerts topic.",
+      "evidence": [
+        {
+          "resource": "repo://docs/decisions/0005-terraform-migration.md",
+          "version": "repo-file-v1:sha256:537190b88f0ba4369b3ca6951a7119c981a289d04c782c566950818f4a03f8f8"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/app.ts",
+          "version": "repo-file-v1:sha256:b47eb431b8ffbc100f77c688ec5a33c2032259cbace3897789ec053428b9aec7"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+        }
+      ]
+    },
+    {
+      "id": "claim_116d04883c0b4bf9b3cc157cf78206ee",
+      "statement": "The google-identity Terraform root stores its state in the Terraform state bucket under its own key and uses S3 native lockfile locking (use_lockfile).",
+      "evidence": [
+        {
+          "resource": "repo://infra/terraform/google-identity/versions.tf",
+          "version": "repo-file-v1:sha256:d5d2f951bcb840a9693f3c343bb47b588ae99f41d9e6ca4eb84d9cea5cbfcab9"
+        }
+      ]
+    },
+    {
+      "id": "claim_144a7682c3c04e409376c981bcf0b8d5",
+      "statement": "The psd401-prr-terraform-state CDK stack creates one private, versioned, retained S3 bucket with S3-managed encryption, enforced SSL, and data classification internal, because Terraform state holds identifiers but no records or requester data.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/terraform-state-stack.ts",
+          "version": "repo-file-v1:sha256:3e6ea2e833d48ff3fd93d7380cd686c005e155c82b8a4ced819a46f7e4c04f7d"
+        }
+      ]
+    },
+    {
+      "id": "claim_d155e2efa23142a99d76f46807dee7b4",
+      "statement": "The runtime role can add objects only under the app-backups prefix of the backups bucket, conditioned on if-none-match and SSE-S3 encryption, and holds no read or delete grant on that bucket.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+        }
+      ]
+    },
+    {
+      "id": "claim_df3cdfe560774b4abc11a984d2b028fd",
+      "statement": "The CDK application asset excludes .env files, Terraform state and variable files, openwiki, docs screenshots, frontend build output and dependencies, test directories, and local agent scratch, so the host never receives operator-held secrets or generated wiki pages.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+        }
+      ]
+    },
+    {
+      "id": "claim_9d79692729f942f19b04d8e0cfe8af5d",
+      "statement": "CDK delivers the generated deploy script to the host as an SSM AWS-RunShellScript association with a 3300-second execution timeout and a 3600-second success wait, so CloudFormation reports success only after the host script finishes.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+        }
+      ]
+    },
+    {
+      "id": "claim_5a1a963839df42dda12517884d4e357e",
+      "statement": "The deploy's ERR rollback trap is armed before the first mutation and disarmed only after the public probe succeeds, immediately before /srv/prr/cdk-current is repointed.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
+          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+        }
+      ]
+    },
+    {
+      "id": "claim_43e8648d47904124bccb9acfb11567c7",
+      "statement": "The stateful-logical-ids tests pin the logical IDs of the records, backups, and access-log buckets, the runtime secret, the instance, and the Terraform state bucket, so a renamed or split construct fails the test instead of silently replacing retained data.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/test/stateful-logical-ids.test.ts",
+          "version": "repo-file-v1:sha256:bba673869f79ad1de66a3583a01311392c4140bfc344b8d4f810fd51881669fa"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:21:12.744Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }

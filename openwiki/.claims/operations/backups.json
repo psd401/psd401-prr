@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2f344fb36d9d6aff634a16b32856bb57be90727b297820ea8571fb8396062dd5",
+  "pageVersion": "sha256:fbb922af66690e30c05673476f24e2bada8131842916954dc9233255891b5aa6",
   "claims": [
     {
       "id": "claim_80b0f2dc7f2840109dd639af665c6466",
@@ -18,11 +18,11 @@
       "evidence": [
         {
           "resource": "repo://docs/backups.md",
-          "version": "repo-file-v1:sha256:dcea8dced57cb589a708cd56ad2074f5ff3ac67dc54b0882227fda88b7f48fdf"
+          "version": "repo-file-v1:sha256:345cc341d9d87234d3cabb82070282f8abed960877fb4fcd1ed68cc0756eadba"
         },
         {
           "resource": "repo://infra/aws/run-app-backup.sh",
-          "version": "repo-file-v1:sha256:69d6c3457c4ba5ecb57b811dab195c4ecb882dd1c7d271f6a37c393bd742b6d3"
+          "version": "repo-file-v1:sha256:de4e4f5c7df74265f20bd004732cd4f576f1aa9f1c9dff1801e273520f526b19"
         }
       ]
     },
@@ -32,7 +32,7 @@
       "evidence": [
         {
           "resource": "repo://infra/aws/run-app-backup.sh",
-          "version": "repo-file-v1:sha256:69d6c3457c4ba5ecb57b811dab195c4ecb882dd1c7d271f6a37c393bd742b6d3"
+          "version": "repo-file-v1:sha256:de4e4f5c7df74265f20bd004732cd4f576f1aa9f1c9dff1801e273520f526b19"
         }
       ]
     },
@@ -42,7 +42,7 @@
       "evidence": [
         {
           "resource": "repo://infra/aws/run-app-backup.sh",
-          "version": "repo-file-v1:sha256:69d6c3457c4ba5ecb57b811dab195c4ecb882dd1c7d271f6a37c393bd742b6d3"
+          "version": "repo-file-v1:sha256:de4e4f5c7df74265f20bd004732cd4f576f1aa9f1c9dff1801e273520f526b19"
         }
       ]
     },
@@ -56,7 +56,7 @@
         },
         {
           "resource": "repo://infra/aws/run-app-backup.sh",
-          "version": "repo-file-v1:sha256:69d6c3457c4ba5ecb57b811dab195c4ecb882dd1c7d271f6a37c393bd742b6d3"
+          "version": "repo-file-v1:sha256:de4e4f5c7df74265f20bd004732cd4f576f1aa9f1c9dff1801e273520f526b19"
         }
       ]
     },
@@ -70,7 +70,7 @@
         },
         {
           "resource": "repo://infra/aws/run-app-backup.sh",
-          "version": "repo-file-v1:sha256:69d6c3457c4ba5ecb57b811dab195c4ecb882dd1c7d271f6a37c393bd742b6d3"
+          "version": "repo-file-v1:sha256:de4e4f5c7df74265f20bd004732cd4f576f1aa9f1c9dff1801e273520f526b19"
         }
       ]
     },
@@ -90,7 +90,7 @@
       "evidence": [
         {
           "resource": "repo://infra/aws/run-app-backup.sh",
-          "version": "repo-file-v1:sha256:69d6c3457c4ba5ecb57b811dab195c4ecb882dd1c7d271f6a37c393bd742b6d3"
+          "version": "repo-file-v1:sha256:de4e4f5c7df74265f20bd004732cd4f576f1aa9f1c9dff1801e273520f526b19"
         }
       ]
     },
@@ -99,7 +99,7 @@
       "statement": "The runtime role can only add objects under the backup prefix: its policy allows s3:PutObject conditioned on if-none-match and AES256 encryption, with no list, read, overwrite-by-policy, or delete permission on the backup bucket, and no lifecycle deletion rule is configured.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L396-L408",
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L407-L419",
           "version": "repo-lines-v1:sha256:d1f840c35a414d90735896dcf6ffb26c85914e7310ad3f84555a5247dec6a061:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4ODM5YzBhNjdhY2Q0ODQ3ZmE2YzJiNWFhOWM5MDJkNmQxYTM2NjhmMWQxMGFmYTNhMjEzOGMzNmMzMzA4NGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0NDUzZmExNDM5ZmQ4NzEyNGVlM2EwODBhNGU4MGZjZDc3Yzc3ZWE5YzA1NWM2ODkxMTFkOWZjNmU1MTBhOTAifQ"
         }
       ]
@@ -110,11 +110,11 @@
       "evidence": [
         {
           "resource": "repo://infra/aws/run-app-backup.sh",
-          "version": "repo-file-v1:sha256:69d6c3457c4ba5ecb57b811dab195c4ecb882dd1c7d271f6a37c393bd742b6d3"
+          "version": "repo-file-v1:sha256:de4e4f5c7df74265f20bd004732cd4f576f1aa9f1c9dff1801e273520f526b19"
         },
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1645-L1670",
-          "version": "repo-lines-v1:sha256:1a5391322a9936798b39323656bc49e1f9a208defc9272fc1fca3634de165fc2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlYzBhYTcyMThiMTUwMDFiOTIxNDIwZTQyMTE1MDQ4OTkwOTJlODQ2Yzc0ZDNkYzI0ZjQ0NmY5NDQ5NGExZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwZWQ5YTEwZDA5YzFlN2RhODdhMDlmN2Q5ODFmOWU5MWJiMmYyOWUyMzFkZjZlZDNkMDc1NzBkZmZlNWNhNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxMzBiNzhiMjVmYWZkMTQzNzc5YWM0YmY5OTA5MzY3ZDUxZTliZWMwZmMyZjBiNzAxZmYxMGJkYzg2MTM4MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzYzU5ZmJkNTdjMzk0MjhjNDE0YmEwN2MwZWNlNTllOTMxZjY0YzgxZDY5ZDAxNWMyYjUzODRmNmE0N2ZlMWUifQ"
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1703-L1720",
+          "version": "repo-lines-v1:sha256:972f4f5fd7ac7af0d48b57fe05246a7854e3086349d4b05a6b520ea4d2fd4abb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4ZTk5YzA3NzVhYzkyYzQxZTYxMjFlMDM1YzExYzZiYzEzMjY2YjEwMjA0MTgyYjdhNmZjYTNlM2MzMWQxNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkOWQzODA3Mjk1MGNmNzFkZWVjOTRiZTViOGQ5ODZkOWZhZWE4ZDJjOTc1M2UxZDkxYjhjOTI4OWQ0NDM2YzEifQ"
         }
       ]
     },
@@ -124,7 +124,7 @@
       "evidence": [
         {
           "resource": "repo://infra/aws/run-app-backup.sh",
-          "version": "repo-file-v1:sha256:69d6c3457c4ba5ecb57b811dab195c4ecb882dd1c7d271f6a37c393bd742b6d3"
+          "version": "repo-file-v1:sha256:de4e4f5c7df74265f20bd004732cd4f576f1aa9f1c9dff1801e273520f526b19"
         }
       ]
     },
@@ -133,11 +133,11 @@
       "statement": "In the production release script, the application backup runs through `run_application_backup` with a 600-second timeout; if it does not complete, the release fails with application_backup_unavailable before `release_manage migrate --noinput` runs.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1154-L1158",
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1184-L1188",
           "version": "repo-lines-v1:sha256:f165d4bace52d47bf90e0791d74d0f04ca60e135a89e92702b94e16cfaf5b043:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTg5M2I3YWZmN2U2N2IxMDc4ZDY3MmE3NDM4MDcwMTU3NjgwMzU5OTE5MmJiYmY3Y2ZhOGMxNWJiMjgyZWY2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDU2YmUxZGJiM2QxMTNkYTFhZDllNmVhMWMyOTRlMmU3N2NmYjRmZjlmMjMwN2QyYWNkZjczNmUxNWU2MDhjYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGQ4YzIyNDllZmNhNmQ4NDhiN2UzNDlhM2IzNzdlOWJlNzAwODllNWNlYjlhMzkzODlmNDk0ZDU3ZDkxMTZlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzhhZjI5N2IzYmU1NTM5NmVhMGU5M2ZmZTM2NTkyMzJjYmZlMDhlZTQxZjFkOTUyMWJmMTdjMjkwYzljMGY1YiJ9"
         },
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1195-L1198",
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1225-L1228",
           "version": "repo-lines-v1:sha256:d7dd4885163ef3d4e44c7ad5c9a3847861229408f65b4692da4ec1becf4a3772:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMzMmY1Mjk1ODQ0NzJjNmVmNzU2NDE0MTQ5YmRhMTE5Y2VlNGVhODMwMmZhMjMzYTk0ZDRmN2NjYmUxZDZkNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmYyMzRlOWRlNzg3NjA2NjI3MDA1NDNmZDA3MjBjMTNiNmVlYWJjN2VlNGJmZjQzMGM2YmFiYTEyMjNmNjc0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTgwZjgyOWEzMzNjMjZmZGVmMjFkNWM5NzE4MWViZjc0Yzg3YmQwMzgzMDAyZWQwYmFkNThlOWFhMjkwN2ZkMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWQ4NzM2MTFkYWI5YzFhMmIxMWFlY2RkNGM3OWFiNTY1NjdjNTgwYzU2NmEyYzNhMGI2NWJiZDExNzBkMDE3NCJ9"
         }
       ]
@@ -147,7 +147,7 @@
       "statement": "On a cold start, the release script brings up the database, Redis, and ClamAV and starts web, worker, and beat with Gmail and scheduled work disabled before taking the backup, so the backup is still taken before the migration.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1172-L1193",
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1202-L1223",
           "version": "repo-lines-v1:sha256:72f6fcb86a464a7c57f09e81853bdb0c18a38543df4442f05cefa64eb7932d4e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNDQwZjNhN2E0NWQ2MmQzY2E0M2ZhYjkyNTA1YTc0Mzk3NmU1YTliMWZlOWE3MGY2NWZjMTMwMzk3NjBiZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhMzViMjk1ZTFhOTBjZWI3MDI3OTgxNmUyNDQzZTNhZjU4ZmVlY2M4OWIyZDk3YmU5YTViZmM0YTc2NWM2MTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2NTU2MmFmN2NhOTg5MWMyZjM5NDEyMDM5MzM3YTJiYzcxZTU2M2M3Yjc4MWRlODY2ZDEyZThhNjIxOWQ1YjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkOTM0YWNhOTM0ZGI0YmJiNGY4NzJkMjczZTZhZmNjMzlhZGJiOTgxOGY2ZGJlNmU4MDcyMzY3NmVmMDZhMGYifQ"
         }
       ]
@@ -157,7 +157,7 @@
       "statement": "The release script enforces backup-before-migration but does not check restore-drill evidence, pending migrations, or migration digests before migrating; no drill gate exists in the stack or application code outside tests and documentation.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1195-L1198",
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1225-L1228",
           "version": "repo-lines-v1:sha256:d7dd4885163ef3d4e44c7ad5c9a3847861229408f65b4692da4ec1becf4a3772:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMzMmY1Mjk1ODQ0NzJjNmVmNzU2NDE0MTQ5YmRhMTE5Y2VlNGVhODMwMmZhMjMzYTk0ZDRmN2NjYmUxZDZkNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmYyMzRlOWRlNzg3NjA2NjI3MDA1NDNmZDA3MjBjMTNiNmVlYWJjN2VlNGJmZjQzMGM2YmFiYTEyMjNmNjc0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTgwZjgyOWEzMzNjMjZmZGVmMjFkNWM5NzE4MWViZjc0Yzg3YmQwMzgzMDAyZWQwYmFkNThlOWFhMjkwN2ZkMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWQ4NzM2MTFkYWI5YzFhMmIxMWFlY2RkNGM3OWFiNTY1NjdjNTgwYzU2NmEyYzNhMGI2NWJiZDExNzBkMDE3NCJ9"
         }
       ]
@@ -201,7 +201,7 @@
           "version": "repo-file-v1:sha256:ba43d6b7001ccd39a3da935000b993dc55682f2e1a3e9143aa16d52aed03252d"
         },
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1680-L1702",
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1729-L1751",
           "version": "repo-lines-v1:sha256:b05343b20cd892b9db2cef908e64f3836d4c287e26dba7c49c4ff802af340afa:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMWE0ZTc3Mzc5N2NkNDdiOTAxYWJmNjMxY2RhNTE0ODM5MGIxNTQ1ODU3OTc3ZDc3YTQyZDY1ODM1NTFiYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMWE0ZTc3Mzc5N2NkNDdiOTAxYWJmNjMxY2RhNTE0ODM5MGIxNTQ1ODU3OTc3ZDc3YTQyZDY1ODM1NTFiYjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5Yjc5ZjcwNGE5MzU0MTg4MWM2MGEyZjQxMTkzZjFlMWFhMjZmZWE5NDkwZWU5MjJlYzM2MzFiYTA0ZGQ4YmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjODQ0ODM2OWM0Yzg3N2IyMDZmZmY0YjEyNWViZGJmMjdkNmIxN2MxZGVhNzZkZDlhYjVjODY5NDYyNjM1YzMifQ"
         }
       ]
@@ -211,12 +211,12 @@
       "statement": "The application backup test module covers manifest creation and tamper rejection, the backup script's Docker routing and atomic upload behavior, the networkless restore drill mechanics, the systemd unit hardening, the installer, and CI ShellCheck coverage of the backup scripts; it does not cover the disk reporter.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L683-L685",
+          "resource": "repo://.github/workflows/ci.yml#L689-L691",
           "version": "repo-lines-v1:sha256:98e07699df3fa3a4ea2d13438ca1b2ea559b38e4045a3af98e7c5884be656ae3:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDU0Y2JhYzhiMTZmMDM1ZjI2MjgyODBkYmJkMGIyMTEyZmU2ZDVlODc1ZjU4ZDVhY2RmMTRhNzdhN2ZlNmMwNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmY1YTc0NmIzZGNjY2JhODUxZjBmZDVhYzE5N2EzZmUyMjI2MzdmOTI3MDRmNjM2Y2M5ZDY2ZjE5NDFjOGU4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzgyYzVhNjJkMjBiMDBmMjFiNjNmMDQ0OTFjYjhkM2QwZDEzMDU0NjA3YmRjNjc4YzliZTYyOTg5MmIxYmQzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmU0MGRlM2QwMTNiYTJlZDQxNmE2OTc4ZGM2MGNkM2ZkOTUwOGZhNzMxYWE5MTIxY2Q2OGY5MWE4ZTg0M2FlNiJ9"
         },
         {
           "resource": "repo://apps/api/tests/test_backup_system.py",
-          "version": "repo-file-v1:sha256:399f69e60c64e90a57d2019df2e81f2a92d8cf785d90c925219a44fdfca2806f"
+          "version": "repo-file-v1:sha256:d7ce0a6a50c1875fb99e4aa5e45fe3a679531c72c0e0184af0018ead628a3a36"
         }
       ]
     },
@@ -226,23 +226,95 @@
       "evidence": [
         {
           "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts",
-          "version": "repo-file-v1:sha256:bb04bddb70a693890752ee4b73b53c0a2f8e49b48ae3e47bfc7e8712793e7e81"
+          "version": "repo-file-v1:sha256:8fb35ed8277d8fb021c33f9b1acdc893bbbbc0086bcbfaf259996942be57a673"
         }
       ]
     },
     {
       "id": "claim_69768527d6e545318b16f9ee26ecb60d",
-      "statement": "The AWS Data Lifecycle Manager policy takes a daily encrypted EBS snapshot of tagged instances and retains 14; it is whole-host disaster recovery and is separate from the application backup and from records retention.",
+      "statement": "The AWS Data Lifecycle Manager policy snapshots the instance selected by the stack's psd401-prr-backup tag daily at 09:00 and retains 14 of those snapshots, and hourly and retains 48; the instance's root EBS volume is created encrypted, so its snapshots are encrypted. It is whole-host disaster recovery, separate from the application backup and from records retention.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1636-L1652",
-          "version": "repo-lines-v1:sha256:e2ccb7e42866afb6d606d31893f15bcf7325316e4d2c350cd3800bc7331949f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNzA4Nzc1ZDc5NWUzOWViNGU0ZmRjYzdjODdlYWE4MDAxMTdhZTBkZDc0MzIzNzlmOWQ0ZmNlZDAzMWU0ODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NzhlMjUwM2I4Y2YzN2EwNmY3ZDZmMGEzYTZiNmZlMzU2OTFmYmNhYjUwYjg3NzVjYWI2ZmFiYzcxYzU5MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5NWRkYmQ0YTg5ZWVkZDY0ZWJkOTQ2ZDY5M2EwY2E2YzU5ZjhjZGE3Yzg2NjI4ODZkN2ZhZTFhODM5N2NhYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0MTYyMGQyMDk4ZTM5YzgzMDE5Y2YzODA2MmI1OWNkNDk0NzE0ZmM0ODA4MmUyMTU2YWZiNzExY2FlNTNmYjAifQ"
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1669-L1701",
+          "version": "repo-lines-v1:sha256:ea68da7736c38bdac144d9f33bb8c13e09405344762a993dc0f0bb7719f4a329:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NzhlMjUwM2I4Y2YzN2EwNmY3ZDZmMGEzYTZiNmZlMzU2OTFmYmNhYjUwYjg3NzVjYWI2ZmFiYzcxYzU5MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxMWY1YjhkNjRmMWIxZDJkN2RlNDIzZWZlMWRiNzY1MTU0MDg2OTlmOTZkZjFlMGRkYjRlMDIxMWFmMDE4MjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0MTYyMGQyMDk4ZTM5YzgzMDE5Y2YzODA2MmI1OWNkNDk0NzE0ZmM0ODA4MmUyMTU2YWZiNzExY2FlNTNmYjAifQ"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L477-L490",
+          "version": "repo-lines-v1:sha256:1f3e3f30ee4c494cede39aa80dd76c999047d6c91ba022a7ddd03c1afc3e7592:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ODE4NDk0ZDYzNmY3OTU2MWIzY2QxNzc4MjA4MGQxYWY2OWJlZTcxMjhhYmJkNjBkMTdlMmZmNzFlOGE4NjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyZWJhNzhkOTNlYTAwYTdmOGE1ZDYwZDI1OTlmMjk1MjM5OWE0ZDU0YjMzYmM3ZDQ4NmE1M2NiMjBlZGRkNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExODBkYzRlMzg2NzVhNDJmNmJmNzE4ZTE2NjNiMDcwOTgxMDFkODFiZmIzOTUwNmQzOGQ2N2EzZWQzM2M0YzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyMzc1ZTAyOTdjYzk5MTg5YjE3OGU2MmE5NGQ1NGJmOTJkMTZlMTQ0YzZlM2UxZjE5ZTcyMmUwM2M5YjJkODgifQ"
+        },
+        {
+          "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts",
+          "version": "repo-file-v1:sha256:8fb35ed8277d8fb021c33f9b1acdc893bbbbc0086bcbfaf259996942be57a673"
+        }
+      ]
+    },
+    {
+      "id": "claim_5377d49a122541239ba046f0dd5bbf2d",
+      "statement": "The backup bucket is versioned and has Object Lock enabled with a 30-day default compliance-mode retention, a RETAIN removal policy, and no lifecycle deletion rule, so backup object versions cannot be deleted or overwritten by anyone, including the root account, until their retention expires.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L193-L210",
+          "version": "repo-lines-v1:sha256:c3a2e0840f9843a73457dbea76ba80e04fa36e31700b6044499a8831aeeffd81:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmYmVhMzY1YTZmOWI4OTlmNzQzZjdlY2FiNTFkM2M2Y2ZlYTQ2Y2E1MzNhZDI2YzdkMDgyMDVmMWU5ZTUwYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3YmEyYzQ3MjhjODg5NjM3MzNhYTY5ZDIzZjY5ZWFjNDYwNTMwMWI4YjBkZTA0N2Q5N2FkYzc3YmE0YzE2NWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5MmRiZThmYjE5ZmZjNzk0YTVhM2VlMDJmYzIxYzcyOWJlZDliZDUwMjZlZmRmMGQzMGExYTE2ZDMyOWFkMGEifQ"
+        },
+        {
+          "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts",
+          "version": "repo-file-v1:sha256:8fb35ed8277d8fb021c33f9b1acdc893bbbbc0086bcbfaf259996942be57a673"
+        }
+      ]
+    },
+    {
+      "id": "claim_b74f6f0a10db43d8a5845244fe3b5c75",
+      "statement": "A separate audit-stream timer runs every 15 minutes and ships audit rows added after a stored cursor as gzip objects under an app-backups/audit-stream/ key named by first and last row ID, using no-overwrite, SHA-256, and AES256 conditions; the cursor advances only after a successful upload, and an alarm breaches when the published audit-stream lag exceeds one hour or stops arriving. These batches carry no manifest, so the daily manifest-committed backup remains the complete verified ledger copy.",
+      "evidence": [
+        {
+          "resource": "repo://infra/aws/prr-audit-ship%40.timer",
+          "version": "repo-file-v1:sha256:fd56bf0e3c2457bca3a6ea75e9f51e85ea14a7043681706efb6fa855f9f4a19b"
+        },
+        {
+          "resource": "repo://infra/aws/run-audit-ship.sh",
+          "version": "repo-file-v1:sha256:481f08480be188a872f02a08597b7377d9ce4abceb0bcf52bdbf7254616a72a3"
+        },
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1177-L1181",
+          "version": "repo-lines-v1:sha256:5224c9b8a4368735913520d9b60008c2b9e3e5168c79ee3dcd6364ad9d095de7:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWU2NDM5OWY5MTY1Y2MwOTViNmNmZDIxZTRhMzZmMzU0Y2JlYzliNmU5MDgzNDZhNDRjYTUzN2MwNjhlODYzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRjYTZhM2YxYTk1YjVjMmRmMWIwNWI2YjYzMTI3MGQ0MWY4YWE3ZjEzZTIzYjk3ZmQ0ODliOTgyOThmZDQyNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGQ4YzIyNDllZmNhNmQ4NDhiN2UzNDlhM2IzNzdlOWJlNzAwODllNWNlYjlhMzkzODlmNDk0ZDU3ZDkxMTZlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDNiOWZhMzA5NDc2ZDk5MGM0ZDQ2MzJmNDE5ZDcxOGE4OTBhNDc2OTFhZTk4OWYwYjMzNjhlZjg1M2M0MDJkMyJ9"
+        },
+        {
+          "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts",
+          "version": "repo-file-v1:sha256:8fb35ed8277d8fb021c33f9b1acdc893bbbbc0086bcbfaf259996942be57a673"
+        }
+      ]
+    },
+    {
+      "id": "claim_8bef6cf5999a4cfb90614abf7838efe8",
+      "statement": "The application backup job checks the AWS CLI version before uploading; a CLI older than 2.34.54 cannot offer the post-quantum hybrid TLS that S3 accepts, so the job warns in the journal on every run but still performs the upload rather than skipping the backup.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_backup_system.py",
+          "version": "repo-file-v1:sha256:d7ce0a6a50c1875fb99e4aa5e45fe3a679531c72c0e0184af0018ead628a3a36"
+        },
+        {
+          "resource": "repo://infra/aws/run-app-backup.sh",
+          "version": "repo-file-v1:sha256:de4e4f5c7df74265f20bd004732cd4f576f1aa9f1c9dff1801e273520f526b19"
+        }
+      ]
+    },
+    {
+      "id": "claim_36be9747d57649398a714907dc9e8a33",
+      "statement": "The instance carries a psd:backup=daily-14d tag so a district-shared AWS Backup plan defined outside this stack selects it for a separate daily whole-host backup; that tag and the DLM policy run side by side until the stack is deleted.",
+      "evidence": [
+        {
+          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L492-L497",
+          "version": "repo-lines-v1:sha256:21d6cc51155653b1ba5d36da9ebcd6aa55a0c43c7bb069e4512ccf6c67590416:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTYyMGQ0MDQzZWMyYzhmZWU5NjNiYTYzYTMwZjI3MjA3MDRjMGQyYmUzOTNmMGYxNDQ4ZDBmZmQ3NTIyMjllZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjQ3MTc1OTBkMzYyYWI1YjU3NDQ1YjUyZTA5MThjNjU4ODNhZjU1OTc5NjE5NTY5NjA0NjE3YTZjOTQxMTgwMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDA0NzkzZWY0Y2MyMzU3Yzk2YzQ1ZmI5ZTFmNGQwMzg2MzI1ODE2YTZiM2Q5YTgwZmE0NGExNTZkZDEzZTUwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTEzMGU2YWE0NTJiMjA0ZDczZGQwOGE1YWE5MzM2N2Q3ODMyZjRlNDQ0YTcxMWY3NGMwNjk2YTJjMzBjYTlkMSJ9"
+        },
+        {
+          "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts",
+          "version": "repo-file-v1:sha256:8fb35ed8277d8fb021c33f9b1acdc893bbbbc0086bcbfaf259996942be57a673"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }

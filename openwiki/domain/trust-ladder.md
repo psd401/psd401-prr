@@ -11,7 +11,7 @@ openwiki:
   test_paths: [apps/records/tests/test_review_batches.py, apps/records/tests/test_redaction_batches.py, apps/records/tests/test_intake_trust.py, apps/records/tests/test_compliance.py, apps/records/tests/test_footage.py, frontend/src/case/BatchReview.test.tsx, frontend/src/case/RedactionProposals.test.tsx]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -53,7 +53,7 @@ sources:
     resource: repo://apps/records/triage.py
   - id: openwiki-source-2d648343e8c3d4b1037aed3b
     resource: repo://apps/records/vault_collections.py
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # Trust Ladder: Sampled Batch Review
@@ -99,9 +99,9 @@ No level widens a human-only handoff. The [invariants](#invariants) section list
 ## Policy settings
 
 The policy lives in the in-app settings store ([configuration](../architecture/configuration.md)).
-Only an Application Admin may change a setting, and each change needs a written reason of at least
-10 characters. Every change is appended to the setting history and audit-logged, so the trust
-settings are district-tunable. They never widen the human-only handoffs in
+The in-app switches are audited settings. Every change goes through one write path that requires an
+Application Admin and a written reason of at least 10 characters, appends an immutable history row,
+and writes an audit row. The trust settings are therefore district-tunable, but never silently changed. They never widen the human-only handoffs in
 [AGENTS.md rule 6](../../AGENTS.md). The registry in `apps/configuration/registry.py` declares the ten settings:
 
 | Setting | Values | Default |
@@ -225,6 +225,7 @@ Its capabilities are `redaction_batches.groups` (`GET /api/staff/redaction-batch
 high risk), and `redaction_batches.build` (`POST /api/staff/redaction-batches/build/`). A token
 caller receives the handoff for decide and build. The accept-as-group rule keeps each accepted
 proposal a separate, exemption-backed redaction, and second review still applies, as described
+<!-- openwiki: broken internal link [record-review-and-handling.md#human-review-and-second-review] heading anchor "human-review-and-second-review" does not exist in "record-review-and-handling.md". Fix the href or restore the target, then delete this comment. -->
 in [record review](record-review-and-handling.md#human-review-and-second-review).
 
 Focused tests are in `apps/records/tests/test_redaction_batches.py`:

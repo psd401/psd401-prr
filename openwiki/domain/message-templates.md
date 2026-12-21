@@ -1,19 +1,19 @@
 ---
 type: Domain
 title: Message Templates
-description: Governed, district-editable wording for requester-facing correspondence - the two template families, the built-in file versions and managed draft-to-active versions, token and required-content rules, overridable guardrails, activation and rendering checks, counsel-review markers, the drift check, and the staff API and UI that manage them.
-tags: [domain, correspondence, templates, guardrails, configuration, versioning]
+description: Governed, district-editable wording for requester-facing correspondence - the two template families, the built-in file versions and managed draft-to-active versions, token and required-content rules, overridable guardrails, activation and rendering checks, counsel-review markers, the drift check, and the staff API and UI that manage them. Also covers the internal staff notification templates under templates/notifications/, which are operational rather than requester-facing.
+tags: [domain, correspondence, templates, guardrails, configuration, versioning, notifications]
 openwiki:
   roles: [domain, workflow]
   change_kinds: [lifecycle, template-wording, guardrail, public-api]
-  source_paths: [apps/correspondence/automatic_templates.py, apps/correspondence/models.py, apps/correspondence/services.py, apps/correspondence/guardrails.py, apps/correspondence/rendering.py, apps/correspondence/management/commands/check_message_templates.py, apps/api/resources/automatic_message_templates.py, apps/api/capabilities.py, templates/correspondence/, frontend/src/pages/MessageTemplates.tsx]
+  source_paths: [apps/correspondence/automatic_templates.py, apps/correspondence/models.py, apps/correspondence/services.py, apps/correspondence/guardrails.py, apps/correspondence/rendering.py, apps/correspondence/management/commands/check_message_templates.py, apps/correspondence/branded_email.py, apps/records/notifications.py, apps/records/digest.py, apps/records/upload_invites.py, apps/records/throttles.py, apps/api/throttles.py, apps/api/resources/automatic_message_templates.py, apps/api/capabilities.py, templates/correspondence/, templates/notifications/, frontend/src/pages/MessageTemplates.tsx]
   symbols: [TEMPLATE_SPECS, MANAGED_TEMPLATE_KINDS, FREE_FORM_TEMPLATE_KINDS, NAMED_TEMPLATE_KINDS, TEMPLATES, AutomaticMessageTemplate, create_automatic_message_template_draft, activate_automatic_message_template, render_active, render_prefill, GuardrailOverrideRequired, AutomaticMessageTemplateViewSet, check_message_templates]
-  test_paths: [apps/correspondence/tests/test_automatic_message_templates.py, apps/correspondence/tests/test_editable_templates.py, apps/correspondence/tests/test_acknowledgment_wording.py, apps/correspondence/tests/test_template_guardrails.py, apps/api/tests/test_automatic_message_templates.py]
+  test_paths: [apps/correspondence/tests/test_automatic_message_templates.py, apps/correspondence/tests/test_editable_templates.py, apps/correspondence/tests/test_acknowledgment_wording.py, apps/correspondence/tests/test_template_guardrails.py, apps/api/tests/test_automatic_message_templates.py, apps/records/tests/test_staff_notifications.py, apps/records/tests/test_collection_help.py]
   invariants: [An activated template version is immutable and is the only source for future managed drafts of its kind and name., Only the Records Officer may create, edit, or activate a template; a guardrail can be overridden only by a Records Officer or Application Admin with a reason of at least 15 characters., A template may not set request state and may not remove required tokens or phrases.]
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.correspondence.tests.test_automatic_message_templates apps.correspondence.tests.test_editable_templates --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-7186cedf8dd9a024723fe541
     resource: repo://apps/api/capabilities.py
@@ -23,10 +23,16 @@ sources:
     resource: repo://apps/api/resources/automatic_message_templates.py
   - id: openwiki-source-ba3c81a46e6c8fd90f3636c8
     resource: repo://apps/api/resources/correspondence.py
+  - id: openwiki-source-76d4c681484d9de90ef06d84
+    resource: repo://apps/api/throttles.py
   - id: openwiki-source-b7e1cdd78dea32cba23fbcfb
     resource: repo://apps/correspondence/authorization.py
   - id: openwiki-source-2c43a2c439aa6e33f0390164
     resource: repo://apps/correspondence/automatic_templates.py
+  - id: openwiki-source-9bb67768a44574e4b26408df
+    resource: repo://apps/correspondence/branded_email.py
+  - id: openwiki-source-be72b5a8c365c726d9de0f0e
+    resource: repo://apps/correspondence/gmail_sync.py
   - id: openwiki-source-508373cfe1565dfe9216d856
     resource: repo://apps/correspondence/guardrails.py
   - id: openwiki-source-1edce3bb1a62243bc4287239
@@ -39,6 +45,20 @@ sources:
     resource: repo://apps/correspondence/services.py
   - id: openwiki-source-24293ef58c422e9d5e1148ec
     resource: repo://apps/correspondence/tests/test_acknowledgment_wording.py
+  - id: openwiki-source-7917d9cfae75a4e95c2b3375
+    resource: repo://apps/correspondence/transport.py
+  - id: openwiki-source-e600c0c80189915494f64f7a
+    resource: repo://apps/records/digest.py
+  - id: openwiki-source-991c3302a730642b75f8f610
+    resource: repo://apps/records/notifications.py
+  - id: openwiki-source-5570dfd2796f7526cf7f7d54
+    resource: repo://apps/records/tests/test_staff_notifications.py
+  - id: openwiki-source-91f2e3389206a3ad6c4cacc3
+    resource: repo://apps/records/throttles.py
+  - id: openwiki-source-8503c991e44a667814449a41
+    resource: repo://apps/records/upload_invites.py
+  - id: openwiki-source-19b6737fb3f66d69df1214da
+    resource: repo://apps/work_queue/triage_alerts.py
   - id: openwiki-source-115b2dad781e2a2c5b5a980d
     resource: repo://docs/architecture.md
   - id: openwiki-source-20e4cc183fa2cf5cc1d16302
@@ -53,7 +73,17 @@ sources:
     resource: repo://templates/correspondence/installment_notice/v3.txt
   - id: openwiki-source-037f6728a47aab9110e6ee94
     resource: repo://templates/correspondence/scope_clarification/v1.txt
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+  - id: openwiki-source-62da197dc42375c52d2b31c9
+    resource: repo://templates/notifications/api_credential_ceiling.txt
+  - id: openwiki-source-079d2e133de867f9749c35ef
+    resource: repo://templates/notifications/daily_digest.txt
+  - id: openwiki-source-7150db348d28ed130261cf95
+    resource: repo://templates/notifications/deadline.txt
+  - id: openwiki-source-a41adfeb701f17f07c84769a
+    resource: repo://templates/notifications/intake_surge.txt
+  - id: openwiki-source-73f2ed3f0a5297d7edf05e81
+    resource: repo://templates/notifications/upload_invite.txt
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # Message Templates
@@ -62,6 +92,12 @@ Message templates are the governed source text for requester-facing
 correspondence. The district owns the wording it sends, and counsel reviews it. This
 page covers how that wording is versioned, authored, activated, and checked. Delivery,
 approval, and the send path are in [requester correspondence](correspondence.md).
+
+A second, separate set of plain-text templates lives in `templates/notifications/`. They
+are the bodies of internal staff alerts and a few mailbox-facing messages. They are not
+requester correspondence, carry no statutory effect, and are not versioned or
+activated through the managed-template lifecycle. They are described in
+[Internal staff notification templates](#internal-staff-notification-templates) below.
 
 ## Two families
 
@@ -252,10 +288,11 @@ two places:
 
 - `docs/architecture.md` lists `templates/correspondence/` as carrying COUNSEL REVIEW REQUIRED
   markers, and `docs/roadmap-usability.md` says that every new template in its correspondence-kinds
-  phase carries the marker. In the built-in files the marker appears as a header comment in the file, worded in
-  mixed case as "Counsel review is required before production use." Fifteen of the seventeen
-  version files carry it. `installment_notice` v2 and v3 do not, so the marker is a convention for
-  the template files, not a guarantee the code enforces.
+  phase carries the marker. In the built-in files the marker is a sentence in the file's leading
+  `{# ... #}` comment saying counsel review is required before production use. The exact wording
+  varies slightly between files. Fifteen of the seventeen version files carry it.
+  `installment_notice` v2 and v3 do not, so the marker is a convention for the template files, not
+  a guarantee the code enforces.
 - Activation does not record a counsel review. `AutomaticMessageTemplate` has no counsel-review
   field, and the activation path asks for a Records Officer confirmation and a reason. Nothing in
   the application confirms that review happened. [Estimates](estimates.md) records the same
@@ -266,6 +303,74 @@ marked template's wording is not cleared for sending until counsel has reviewed 
 clearance happens outside the application. Keep any COUNSEL REVIEW REQUIRED marker when you edit
 or add a template. Do not treat an activated district version as counsel-approved on the strength
 of the application alone.
+
+## Internal staff notification templates
+
+The files in `templates/notifications/` back the internal alerts that `apps/records/notifications.py`
+sends to the records team, facilities, and supervisors. They are operational messages on a
+separate path from requester `Correspondence`. They never change request state, and they share
+only the Gmail transport with requester mail. Background scheduling and retry are described in
+[background jobs](../architecture/background-jobs.md).
+
+Unlike the correspondence templates, these files have no `TEMPLATES` registry entry, no allowed or
+required token list, no version or activation lifecycle, and no counsel-review marker. Each one is a
+Django template rendered with `render_to_string` in `build_notification` against a context that the
+calling notify function assembles. Editing a file changes the next message of that kind. Values
+such as `request_description` are rendered with Django's default autoescaping, because most of these
+files do not wrap their body in `{% autoescape off %}`. The plain-text part can therefore show
+escaped characters such as `&#x27;`. Only `daily_digest.txt` and `upload_invite.txt` disable
+autoescaping.
+
+| Signal type or caller | Template | When it is sent |
+|---|---|---|
+| `deadline.warning`, `deadline.critical` | `deadline.txt` | Statutory response deadline watchdog, by alert level |
+| `estimate.approaching`, `estimate.overdue` | `estimate.txt` | Estimate due-date watchdog |
+| `request.stalled` | `stalled.txt` | Request with no substantive activity for the stall threshold |
+| `footage.manual_hold_required` | `footage_manual_hold.txt` | Immediate, urgent: footage must be bookmarked by hand |
+| `footage.hold_scope_narrowed` | `footage_scope_narrowed.txt` | Immediate, urgent: automatic hold is narrower than the request |
+| `footage.hold_complete` | `footage_hold_complete.txt` | Footage hold finished, complete or partial |
+| `footage.adequate_search_review_queued` | `footage_adequate_search.txt` | Human adequate-search review required |
+| `intake.auto_applied` | `intake_auto_applied.txt` | The system closed a case as spam or not a request |
+| `correspondence.delivery_effects_failed` | `delivery_effects_failed.txt` | Immediate, urgent: a delivered letter's legal effect was not applied |
+| `collection.task_created` | `collection_task.txt` | A collection task was created for a custodian or the records team |
+| `collection.upload_invite` | `upload_invite.txt` | Upload invitation sent to an outside invitee; see below |
+| `staff.daily_digest` | `daily_digest.txt` | Weekday morning summary; its `digest_text` is built by `apps/records/digest.py` |
+| `intake.surge` | `intake_surge.txt` | Public intake global throttle, once per window |
+| `api.credential_ceiling` | `api_credential_ceiling.txt` | Staff API per-account throttle, once per window |
+| Inbound mailbox alerts | `inbound_message_quarantined.txt`, `inbound_message_failed.txt`, `inbound_messages_recovered.txt`, `inbound_triage_waiting.txt` | Mailbox-level alerts from the Gmail sync and triage code, not one case |
+
+Mailbox-level alerts (surge, credential ceiling, inbound) use `MAILBOX_ALERT_TARGET` in place of a
+request number, and their context adds an `inbox_url`. Case-bound alerts add the request number,
+received date, description, and a staff `status_url` built from `PORTAL_BASE_URL`.
+
+Each payload carries a fingerprint: a SHA-256 over the signal type, request id, recipients, and a
+caller-supplied `condition_key`. `enqueue_staff_notification` claims that fingerprint in the cache
+for `PRR_STAFF_NOTIFICATION_SUPPRESSION_SECONDS`. An unchanged alert for the same condition is
+suppressed, so a repeating watchdog does not resend it. A caller that changes what the alert says
+must also change its `condition_key`, or the new alert is deduplicated away. The manual-hold
+condition key includes a hash of the instructions for this reason.
+
+When `PRR_STAFF_DAILY_DIGEST_ENABLED` is on, the routine signals in `DIGEST_SIGNALS` (deadline
+warning and critical, estimate overdue and approaching, stalled request, and inbound triage waiting)
+are not sent one by one. Each is audited as `staff_notification.digested` and returned without sending,
+and the same facts go into the morning summary. Footage, collection, and failure alerts are never
+digested and still send immediately.
+
+Assembly and delivery. `build_notification` renders the plain-text body. The Gmail message then adds
+an HTML alternative. A caller may pass a finished `html_body`, as `upload_invite` and the digest do.
+Otherwise `apps/correspondence/branded_email.py` derives the HTML from the text, using the same
+district shell that requester correspondence transport uses. The text remains the message of record,
+and the HTML cannot say more than the text. Before Gmail is called, the notification is blocked
+when `PRR_STAFF_NOTIFICATIONS_ENABLED` or `PRR_GMAIL_ENABLED` is off, and in a non-production
+environment it is blocked unless every recipient is in `PRR_CORRESPONDENCE_DEV_RECIPIENT_ALLOWLIST`.
+Blocking is audited. When the block is found at delivery time, the dedupe marker is released too, so a later
+attempt is not suppressed.
+
+The upload invitation is the one kind addressed to someone outside the staff. `apps/records/upload_invites.py`
+sends it to the invitee's own address through this staff path, immediately, and with a custom HTML
+body. Its text is therefore requester-facing wording, even though it has no counsel marker and sits
+outside the correspondence template registry. The text tells the invitee the link works only for the
+invited address and asks them not to delete, edit, or forward the records they were asked for.
 
 ## Staff API and UI
 
@@ -298,6 +403,10 @@ The staff screen is `frontend/src/pages/MessageTemplates.tsx`, served at
   `activate_automatic_message_template`).
 - Start at `apps/correspondence/guardrails.py` for override policy. Do not add a bypass to
   `resolve`.
+- Start at `templates/notifications/` for internal staff alert wording. Build the context in
+  `apps/records/notifications.py` (`enqueue_staff_notification`, `build_notification`), and
+  check the signal type's caller before changing a `condition_key`. Focused tests are in
+  `apps/records/tests/test_staff_notifications.py`.
 - Start at `templates/correspondence/<identifier>/` for built-in wording. Add a new version
   file and register it in `TEMPLATES` rather than editing a version that snapshots depend on.
 - Focused tests: `test_active_version_renders_new_acknowledgments_and_old_drafts_stay_stable`,

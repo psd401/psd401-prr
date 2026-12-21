@@ -15,10 +15,12 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_decision_batches --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-7186cedf8dd9a024723fe541
+    resource: repo://apps/api/capabilities.py
   - id: openwiki-source-a85bceea45fffe15ec230f0b
     resource: repo://apps/api/handoffs.py
   - id: openwiki-source-e1f34db92a0010b460d7da3d
@@ -43,7 +45,7 @@ sources:
     resource: repo://frontend/src/pages/Decisions.tsx
   - id: openwiki-source-ff1924affe0fcfa99a5aae4b
     resource: repo://integrations/mcp/tools.py
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # Decision Batches
@@ -51,18 +53,23 @@ generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
 A decision batch is a set of staff decisions that a proposer holding the kind's role
 (a Reviewer or a Records Officer, depending on the kind) proposes, with the evidence for
 them, so that a person can approve or reject the whole set. The proposer may act through
-an attributed personal token or a staff session. The proposal is only a record. A batch is
-only applied after a person approves it in the staff UI: a person holding the kind's role
-approves the batch in the staff application, and the approval runs the same service the
-staff UI runs for that outcome, as that person. No route approves a batch without a person.
-This is the mechanism behind the rule that a token caller may propose a decision but never
-make one; see [agent parity](../architecture/agent-parity.md) for how the handoff reaches a
-token caller.
+an attributed personal token or a staff session. The proposal is only a record.
+
+Human approval is a guard, not a suggestion. A batch is applied only when a person holding
+the kind's role approves it in the staff application, and the approval runs the same service
+the staff UI runs for that outcome, as that person. A token caller that calls the approve
+route is refused with a 403 `human_approval_required` handoff, and no MCP tool approves or
+rejects a batch. The MCP proposal tool only proposes a batch; a person approves it in the
+staff app. This is the mechanism behind the rule that a token caller may propose a decision
+but never make one; see [agent parity](../architecture/agent-parity.md) for how the handoff
+reaches a token caller.
 
 The service module is `apps/records/decision_batches.py`. Its docstring states the
 contract: `propose_decision_batch` changes nothing but the new row and its audit, so an
 attributed personal token may call it, while `approve_decision_batch` and
 `reject_decision_batch` are the human decision made in the staff application.
+The service functions themselves check the approver's role and whether the batch is
+already decided; the refusal of token callers happens at the staff API boundary.
 
 ## Batch kinds
 
@@ -93,13 +100,17 @@ then writes a `DecisionBatch` row and a `decision_batch.proposed` audit entry.
 the actor holds the kind's role. It runs the executor inside a transaction that locks the
 batch row, then writes a `DecisionBatchDecision` with outcome `approved`, the executor's
 `result`, and a `decision_batch.approved` audit entry. A `PermissionDenied` raised by an
-underlying service becomes a `ValidationError`, so a refused service writes no decision.
+underlying service is re-raised as a `ValidationError` after that transaction rolls back,
+so a refused service writes no decision and leaves the executor's effects undone.
 `scope_and_collect` is the exception: its services commit and then dispatch a worker, so
 it runs outside the outer transaction. Its services are idempotent for a repeated approval
 of the same count.
 
 `reject_decision_batch` needs a reason of at least 10 characters. It writes a `rejected`
 decision and changes nothing else.
+
+A batch's state is not stored on the batch. `batch_state` reads its one decision row, so a
+batch with no decision is `proposed`, and the staff API reports the decision's outcome.
 
 ```mermaid
 stateDiagram-v2
@@ -154,8 +165,8 @@ retrieve, create (propose), and two actions, `approve` and `reject`.
 ## MCP tools (hosted endpoint only)
 
 The hosted [MCP server](../integrations/mcp.md) exposes five gated draft or proposal tools.
-The fifth, `psd_prr_decision_batch_propose`, proposes a `DecisionBatch`; only a person
-approves it in the staff UI. The two tools for this surface are `psd_prr_decision_batch_get`,
+The fifth, `psd_prr_decision_batch_propose`, proposes a `DecisionBatch`; the MCP proposal
+tool only proposes a batch, and a person approves it in the staff app. The two tools for this surface are `psd_prr_decision_batch_get`,
 which reads one batch by id or lists batches by `request_number` and `state`, and
 `psd_prr_decision_batch_propose`, which stores a proposal with a payload for the chosen kind.
 Proposing requires an attributed personal token. The propose tool's result says the
@@ -183,9 +194,14 @@ the person, not a proposer's step.
   append-only model mixin, and the decision is a one-to-one row, so a batch has at most one decision.
 - **A batch is decided once.** `_undecided` and the locked `_decide` both refuse a second decision.
 - **Approval is the approver's act.** The executor runs as the approving person, so that
-  service's own rules still apply: role checks, redaction second review, and required reasons.
+  service's own rules still apply: role checks, the redaction batch rules for
+  `redaction_group` (the sampled check decided by a reviewer), and required reasons.
 - **Role gates apply at both steps.** The proposer and the approver each need the kind's role.
   A token caller may propose, but it cannot approve.
+- **The approval guard is at the API boundary.** The approve and reject routes return the
+  human-only handoff for any token-authenticated caller, and the capability catalog marks
+  both actions `human_only`. The service accepts any actor holding the kind's role, so a
+  change to those routes must keep the handoff in place.
 - **Only state-changing intake labels.** `duplicate_of` and `non_request` are the only labels
   that can be proposed. Other labels are recorded as intake feedback instead.
 - **No requester mail from a batch.** The intake-label executors send no requester correspondence (rule 6).

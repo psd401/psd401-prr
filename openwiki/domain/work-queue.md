@@ -1,7 +1,7 @@
 ---
 type: Domain
 title: Work Queue and Ownership
-description: The apps.work_queue projection that tells staff who owns the next action on a case, message, collection, review, or fee - separate from legal status, correspondence transport, and personal read state. Covers WorkItem, WorkItemEvent, WorkItemReceipt, dispositions, reconciliation, and the Inbox API.
+description: The apps.work_queue projection that tells staff who owns the next action on a case, message, collection, review, or fee - separate from legal status, correspondence transport, and personal read state. Covers WorkItem, WorkItemEvent, WorkItemReceipt, dispositions, source reconciliation, and the Inbox API.
 tags: [domain, work-queue, inbox, assignment, ownership, adr-0003]
 openwiki:
   roles: [domain, workflow]
@@ -18,7 +18,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.work_queue --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-21T08:16:58.523Z
 sources:
   - id: openwiki-source-eda836346dc43804561be7cb
     resource: repo://apps/api/resources/collection_tasks.py
@@ -64,7 +64,7 @@ sources:
     resource: repo://config/test_settings.py
   - id: openwiki-source-454c9bcdde0b77b35e0fc994
     resource: repo://frontend/src/App.tsx
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
 ---
 
 # Work Queue and Ownership
@@ -77,6 +77,13 @@ one next action and may be a different staff member whose current role allows
 that kind of work. Case ownership, work assignment, personal read state, legal
 status, and correspondence transport state are independent. A convenient UI
 action never changes another one by implication.
+
+A work item is a **derived projection**, not a source of truth. Each one points
+at authoritative source evidence (a request, collection task, outbound draft,
+record item, or inbound receipt) and records only who should act next and what
+staff have decided about that next action. Projections can be rebuilt from their
+sources at any time by reconciliation, and nothing in the work queue is allowed
+to be the only copy of a legal fact.
 
 ## Models
 
@@ -104,7 +111,8 @@ allowed role set in `_ROLES_BY_WORK_KIND` in
 - `correspondence_draft` and `collection`: Records Officer or Department Liaison,
   limited to the assigned case scope (`_ASSIGNMENT_SCOPED_LIAISON_KINDS`). The same
   kinds define the liaison case scope in [google identity](../architecture/google-identity.md#liaison-case-scope).
-- `record_review` and `second_review`: Records Officer or Reviewer.
+- `record_review`: Records Officer or Reviewer. `second_review` keeps the same
+  roles in the table, but the kind is retired (see below) and is never opened.
 - `delivery_exception`: Records Officer or Application Admin. The admin receives
   only this operational kind, with no implied legal power.
 
@@ -129,10 +137,13 @@ Caption: shared dispositions. Reconciliation can mark an item `source_excluded`
 when authoritative evidence no longer makes it eligible; that state is
 system-derived and is never recorded as a human `handled` decision.
 
-- **Handled** and **Waiting** are set through `set_work_item_disposition`, which
-  accepts only those two values. Handled is terminal until reopened, and the item
-  records `disposed_by`. Any terminal item must be reopened before it is
-  redispositioned or assigned.
+- **Handled** and **Waiting** are the only two dispositions a person sets through
+  `set_work_item_disposition`. Handled records `disposed_by`. The model's
+  `is_terminal` property treats `handled`, `no_action_required`, and
+  `source_excluded` as terminal. A terminal item must be reopened before it is
+  redispositioned or assigned, so `assign_work_item` and `unassign_work_item`
+  refuse terminal items unless the caller passes `allow_terminal`. The only such
+  caller is the collection-task handoff, described below.
 - **No action required** (`set_no_action_required`) is a reversible Records
   Officer decision. Its category is one of `courtesy_copy`,
   `duplicate_notification`, `informational_only`, `resolved_elsewhere`,
@@ -140,7 +151,7 @@ system-derived and is never recorded as a human `handled` decision.
   legal finding. The 10-2000 character reason stays in the role-gated work event;
   the global audit row keeps only the category, reason length, and SHA-256.
 - **Reopen** (`reopen_work_item`) returns a disposed item to `needs_attention`.
-  Only a disposed item can be reopened, and a `source_excluded` item cannot be
+  Only a terminal item can be reopened, and a `source_excluded` item cannot be
   reopened by a person; only reconciliation can bring it back.
 - Model constraints (`work_queue_disposition_evidence_shape`,
   `work_queue_no_action_evidence_shape`) make the evidence shape a database rule.
@@ -175,7 +186,7 @@ event and audit entry, when the case closes or when a Records Officer chooses
 
 Bulk workflow metadata (`POST /api/staff/work-items/bulk-metadata/`) runs in one
 transaction and is capped at **50 items**. Each work item may appear once. It
-accepts only read/unread, assignment, unassignment, Waiting, Handled, and reopen;
+accepts only read, unread, assign, unassign, waiting, handled, and reopen;
 No-action decisions, legal transitions, correspondence actions, and review
 outcomes are excluded. If any listed id is outside the caller's role scope the
 request returns 404 and nothing is applied.
@@ -193,25 +204,34 @@ is true; `config/test_settings.py` sets it to `False` so SQLite tests skip the
 eager post-commit path. The dedicated source-projection tests
 (`apps/work_queue/tests/test_source_projections.py`) turn it back on.
 
+Because projections are derived, reconciliation is the repair mechanism. It
+re-derives each projection's kind, eligibility, and exclusion from the current
+source state, and it writes only work metadata.
+
 - **Inbound receipts** (`reconcile_inbound_receipt`, in
   [`reconciliation.py`](../../apps/work_queue/reconciliation.py)) derive a route
   from the receipt's parsing, matching, quarantine, and delivery-status state:
   quarantined, failed or delayed delivery (`delivery_exception`), email intake,
   matched reply, candidate, ambiguous, or unmatched. Duplicate and non-exception
-  delivery notifications have no route. A receipt with no route is excluded: an
-  existing projection becomes `source_excluded`, and none is created. Unlike case
-  work, an inbound projection's kind and request can change when its route
-  changes, and an excluded inbound item becomes eligible again if its route comes
-  back.
+  delivery notifications have no route. A receipt with no route is excluded: a
+  non-terminal existing projection becomes `source_excluded`, and a terminal one
+  (Handled, No action required) is left unchanged. No projection is created for a
+  routeless receipt. Unlike case work, an inbound projection's kind and request
+  can change when its route changes, and an excluded inbound item becomes eligible
+  again if its route comes back.
 - **Case work** (`source_reconciliation.py`) has one function per source. A
   request yields `request_action` while it is received with no delivered initial
   response. A collection task yields `collection` while it is not complete. An
   outbound, non-automated correspondence still in Draft yields
-  `correspondence_draft`. A record item yields `record_review` while unreviewed
-  and `second_review` when a second review is required and not yet done. When an
-  eligible source stops being eligible, a non-terminal projection becomes
-  `source_excluded`; a later eligible state reopens it. A case-source projection
-  cannot move to a different public-records request.
+  `correspondence_draft`. A record item yields `record_review` while it is
+  unreviewed. When an eligible source stops being eligible, a non-terminal
+  projection becomes `source_excluded`; a later eligible state reopens it. A
+  case-source projection cannot move to a different public-records request.
+- **Retired second review.** Second review of redactions was removed (CIO
+  decision, 2026-12-15). `reconcile_record_item_work` never opens a
+  `second_review` item. It retires any still-open legacy `second_review` projection
+  for the record as `source_excluded`, so the scheduled backfill closes them. The
+  enum value remains so historical rows and events still read.
 - **Fee chips.** `unpaid_fee_watchdog` (daily at 07:15, in
   [`records/tasks.py`](../../apps/records/tasks.py)) creates `fee_unpaid` items for
   cases that owe a fee or deposit and excludes the open ones that no longer owe
@@ -229,7 +249,9 @@ eager post-commit path. The dedicated source-projection tests
 - **The explicit handoff.** The one source-to-work assignment write is in the
   collection-task API: when an Officer changes a task's `assigned_to`, the same
   locked, versioned assignment service runs in the source transaction, using an
-  idempotency key derived from the task and the work item's version.
+  idempotency key derived from the task and the work item's version. This is the
+  only caller that passes `allow_terminal=True`, so it can assign or unassign a
+  collection item that is already terminal.
 - **Case closure.** When a case closes, `records.services` calls
   `handle_case_inbox_items` if the closing actor holds the closure roles, with the
   reason `request_closed:<status>`. A closure without an accountable actor leaves the
@@ -287,6 +309,8 @@ Inbox shows.
 - Test concurrency changes with `test_concurrency.py` (PostgreSQL only), and
   stale-version and retry behavior with `apps/api/tests/test_work_items.py`. Changes to
   the append-only ledger or reversal guard belong with `test_admin_and_migrations.py`.
+  Source-to-projection repair, including the retired second-review path, is covered
+  by `apps/work_queue/tests/test_source_projections.py`.
 
 Related: [Request lifecycle](requests.md) (legal status that work never changes),
 [Correspondence](correspondence.md) (the inbound and draft sources),

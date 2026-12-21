@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7a84ff50c02297c8d75e7c7fb3e070e659f093332753f8655d1bf7ffb7ab0a46",
+  "pageVersion": "sha256:702fde16d59378da540d92c0bd16fea9ca7ef0a52fc7a76d9758ff7606e08710",
   "claims": [
     {
       "id": "claim_efdc9ef62d6d4a5fa5a37f579f961bf4",
@@ -38,7 +38,7 @@
         },
         {
           "resource": "repo://docs/correspondence.md",
-          "version": "repo-file-v1:sha256:00a7935b45823a1b2b1b0349fe076ee9120a1e5ad8c790c1dad50a18e3840e4c"
+          "version": "repo-file-v1:sha256:4f2f126e749d45a0ca558b45346c2f08bf2fb8cd2f0894856714c4dba973a3e9"
         }
       ]
     },
@@ -265,7 +265,7 @@
       "statement": "The staff API at /api/staff/automatic-message-templates/ lets workflow staff list, retrieve, and preview templates while only the Records Officer may create, update, or activate them, and the capabilities registry marks create, update, and activate as human_confirmation actions so an agent cannot publish wording on its own.",
       "evidence": [
         {
-          "resource": "repo://apps/api/capabilities.py#L971-L1020",
+          "resource": "repo://apps/api/capabilities.py#L1093-L1142",
           "version": "repo-lines-v1:sha256:5f563529236eebeee263309583f5727506298d5ed89778d46b071c2990803831:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViZTM0NWJhNjdjZGE3YjA3OTJhNTYwOGUxMWQyOTk1ZDE3MzVmNTk0MTIxODA3OWEzNGI0ODQ2NjI3ZmJhNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3NTkwZDA4ZTQ0MmMwMjJmZTE4YWRmN2VmNTBhYTEyMWY5M2UzMjRlMTVlNjVmMTkyMzcwNDllMjliNzBlZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1NmQwNGQwYjI3ZjA3NTFjNTY3N2NiZjcyNTAwY2RjMTAyMjI0YmU5ODcwZjUwYmIwM2NlYjgzYmU3N2Y5OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwN2MxZGJhOTlhNTA2NjBjYTlmMDIxNjhiMzljNGUzN2U0NGY1NzBiMTYxNWNkNmE4ZWRlZTQ1ODJmNjQ0ZTEifQ"
         },
         {
@@ -283,7 +283,7 @@
           "version": "repo-file-v1:sha256:5499b54f837087176f7bb92061ec81790c29c1d0c57dca4652942ee6aaeed6b4"
         },
         {
-          "resource": "repo://apps/api/resources/correspondence.py#L1978-L1995",
+          "resource": "repo://apps/api/resources/correspondence.py#L1973-L1990",
           "version": "repo-lines-v1:sha256:b591f29a7322d316f223b2394281783e5cf13f6ad1651e3c05b5a0f0f8b43ea5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMjEzYzg2YjUyYzc1OGY4OThlM2ZiMTY5ZGVlZGU2YTYwZmIwMTRhOWE5MWIzNmQ1MGM4YmEwOTgyNTY3ODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1N2RhOTQyMjc5ZGVlMzk4NTk3MmZiZWFlNGI5NjM2MjZlZWRiMzcyZWUzMWZlNDY4NWJjNmExZGNlZWE0NWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxY2NhNWU5ZDg2ZWQyYjBmZDQxNjVjNzE3OWYzNDEyZDk0ZTAyZWYzNGFmYThhMDA2ZWU2MjBkZmNjZGU3NzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0NjA3M2E5Y2FjMmMxYWVjOWUwOGZhMjM0MjAyZGYxYzI4ZGU1MWFhNjhjYzBlNzU0NzIzM2JhMWIxZjM3YzkifQ"
         },
         {
@@ -342,13 +342,183 @@
         },
         {
           "resource": "repo://docs/correspondence.md",
-          "version": "repo-file-v1:sha256:00a7935b45823a1b2b1b0349fe076ee9120a1e5ad8c790c1dad50a18e3840e4c"
+          "version": "repo-file-v1:sha256:4f2f126e749d45a0ca558b45346c2f08bf2fb8cd2f0894856714c4dba973a3e9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3777f394a87b409a86f81f2c68443447",
+      "statement": "Internal staff notification templates under templates/notifications/ are plain-text Django templates rendered with render_to_string inside build_notification from a context assembled by the calling notify function; they are not requester Correspondence, never change request state, and are outside the correspondence TEMPLATES registry, token-rule, versioning, and activation lifecycle.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/notifications.py",
+          "version": "repo-file-v1:sha256:4c9a4cb1e222ab4947ace3deaa845e608f927e9cf14f8aba038746426d5a5356"
+        },
+        {
+          "resource": "repo://templates/notifications/deadline.txt",
+          "version": "repo-file-v1:sha256:429228ed8e49484ba453e8c021ea4206878ac013d68639b2759af5c012023cb5"
+        },
+        {
+          "resource": "repo://templates/notifications/intake_surge.txt",
+          "version": "repo-file-v1:sha256:222cb2b6ce03be9ecef5e16a1dc46dc47b1a5c557cbbdfea47ebd58c0df623b1"
+        }
+      ]
+    },
+    {
+      "id": "claim_d09f0390d126468b85e35d4af085fc16",
+      "statement": "Each internal staff notification signal type is bound to one template and caller: deadline warning and critical use deadline.txt, estimate approaching and overdue use estimate.txt, request.stalled uses stalled.txt, footage signals use footage_manual_hold, footage_scope_narrowed, footage_hold_complete, and footage_adequate_search templates, intake.auto_applied, correspondence.delivery_effects_failed, collection.task_created, collection.upload_invite, staff.daily_digest, intake.surge, and api.credential_ceiling each use their named file, and mailbox-level inbound alerts use inbound_* templates.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/throttles.py",
+          "version": "repo-file-v1:sha256:d1f3fb39c22c30557b24e60dd55a258b2e4583067e38685f87d4a2dc435e28a9"
+        },
+        {
+          "resource": "repo://apps/correspondence/gmail_sync.py",
+          "version": "repo-file-v1:sha256:16c1b4086f333643a1dc36b8a799255d0ec0bb628e730d70be225d4c5074153e"
+        },
+        {
+          "resource": "repo://apps/records/digest.py",
+          "version": "repo-file-v1:sha256:d78a1df66ff2adc0b58a65f434d723236b1e4ac6df92b9b6c1a664659e7dcf8f"
+        },
+        {
+          "resource": "repo://apps/records/notifications.py",
+          "version": "repo-file-v1:sha256:4c9a4cb1e222ab4947ace3deaa845e608f927e9cf14f8aba038746426d5a5356"
+        },
+        {
+          "resource": "repo://apps/records/throttles.py",
+          "version": "repo-file-v1:sha256:999c998f4035866b7876c00d56e5bb6ee49e085398bc47684adca92ad13beb12"
+        },
+        {
+          "resource": "repo://apps/records/upload_invites.py",
+          "version": "repo-file-v1:sha256:eebb210729680d4c42472fd5619ce182f5356be913393f7d9b5b14e46ea4b191"
+        },
+        {
+          "resource": "repo://apps/work_queue/triage_alerts.py",
+          "version": "repo-file-v1:sha256:a657d51d73630dc5875d331ffd2f910e10201faf008d908ba8e950c363761655"
+        }
+      ]
+    },
+    {
+      "id": "claim_c3ed87639caf4dfc8a2202ded71c05de",
+      "statement": "When PRR_STAFF_DAILY_DIGEST_ENABLED is on, staff notifications whose signal is in DIGEST_SIGNALS (deadline warning and critical, estimate overdue and approaching, request stalled, inbound triage waiting) are audited as staff_notification.digested and not sent individually, while footage, collection, and failure signals keep sending immediately and the routine facts are instead carried by the weekday morning summary built from daily_digest.txt.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/digest.py",
+          "version": "repo-file-v1:sha256:d78a1df66ff2adc0b58a65f434d723236b1e4ac6df92b9b6c1a664659e7dcf8f"
+        },
+        {
+          "resource": "repo://apps/records/notifications.py",
+          "version": "repo-file-v1:sha256:4c9a4cb1e222ab4947ace3deaa845e608f927e9cf14f8aba038746426d5a5356"
+        },
+        {
+          "resource": "repo://templates/notifications/daily_digest.txt",
+          "version": "repo-file-v1:sha256:f519dd561b9f07f43db5c553ba407e54ed63478c17f13ab13556ebbd2d38a53a"
+        }
+      ]
+    },
+    {
+      "id": "claim_66adb3cf7d254af1bab9b30e346d1352",
+      "statement": "A staff notification payload is fingerprinted by a SHA-256 over signal type, request id, recipients, and a caller condition_key, and the fingerprint is claimed in the cache for PRR_STAFF_NOTIFICATION_SUPPRESSION_SECONDS so an unchanged alert is sent once; a caller whose alert content changes must change its condition_key or the new alert is suppressed.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/notifications.py",
+          "version": "repo-file-v1:sha256:4c9a4cb1e222ab4947ace3deaa845e608f927e9cf14f8aba038746426d5a5356"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_staff_notifications.py",
+          "version": "repo-file-v1:sha256:0c2445acd4e6a946f21490f7e243eb3386a1987ac3c772948f6badd9d8e70ce5"
+        }
+      ]
+    },
+    {
+      "id": "claim_6ba349174a4e42c3bde3a36a1ef488b8",
+      "statement": "Staff notification email is a multipart message whose plain-text body is the rendered template and whose HTML alternative is either a caller-supplied finished html_body or is derived from the text by the branded_email module, which escapes all text so the HTML cannot say more than the text; the same branded shell is used by requester correspondence transport.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/branded_email.py",
+          "version": "repo-file-v1:sha256:61e471013f83cfdff295808d2c1600e6397309195d1967d313074126780d2d2a"
+        },
+        {
+          "resource": "repo://apps/correspondence/transport.py",
+          "version": "repo-file-v1:sha256:599585088d87c57617d866fd6230d785a21f8af123b784145ae66e896213006f"
+        },
+        {
+          "resource": "repo://apps/records/notifications.py",
+          "version": "repo-file-v1:sha256:4c9a4cb1e222ab4947ace3deaa845e608f927e9cf14f8aba038746426d5a5356"
+        }
+      ]
+    },
+    {
+      "id": "claim_ddda0b2282fb4ab1b792137ba3443068",
+      "statement": "A staff notification is blocked before Gmail is called when PRR_STAFF_NOTIFICATIONS_ENABLED or PRR_GMAIL_ENABLED is off, and outside production it is blocked unless every recipient is on PRR_CORRESPONDENCE_DEV_RECIPIENT_ALLOWLIST; blocks are audited as staff_notification.blocked.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/notifications.py",
+          "version": "repo-file-v1:sha256:4c9a4cb1e222ab4947ace3deaa845e608f927e9cf14f8aba038746426d5a5356"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_staff_notifications.py",
+          "version": "repo-file-v1:sha256:0c2445acd4e6a946f21490f7e243eb3386a1987ac3c772948f6badd9d8e70ce5"
+        }
+      ]
+    },
+    {
+      "id": "claim_a17b53f009674acf83a1f93369ea0777",
+      "statement": "Most staff notification templates do not wrap their body in autoescape off, so Django's default HTML autoescaping applies to values such as request_description in the plain-text body; only daily_digest.txt and upload_invite.txt disable autoescaping.",
+      "evidence": [
+        {
+          "resource": "repo://templates/notifications/daily_digest.txt",
+          "version": "repo-file-v1:sha256:f519dd561b9f07f43db5c553ba407e54ed63478c17f13ab13556ebbd2d38a53a"
+        },
+        {
+          "resource": "repo://templates/notifications/deadline.txt",
+          "version": "repo-file-v1:sha256:429228ed8e49484ba453e8c021ea4206878ac013d68639b2759af5c012023cb5"
+        },
+        {
+          "resource": "repo://templates/notifications/upload_invite.txt",
+          "version": "repo-file-v1:sha256:70b0ba500bb5f01b92cc45c1eecdad313f87eb547f96853a63cab079cc30c642"
+        }
+      ]
+    },
+    {
+      "id": "claim_1b308bb2c8c94b9a8efaff4d4f9a1968",
+      "statement": "The upload invitation is the one staff-notification kind addressed to an outside invitee: apps/records/upload_invites.py sends upload_invite.txt to the invitee's own address immediately through the staff notification path with a custom HTML body, so its wording is requester-facing although the file carries no counsel-review marker.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/upload_invites.py",
+          "version": "repo-file-v1:sha256:eebb210729680d4c42472fd5619ce182f5356be913393f7d9b5b14e46ea4b191"
+        },
+        {
+          "resource": "repo://templates/notifications/upload_invite.txt",
+          "version": "repo-file-v1:sha256:70b0ba500bb5f01b92cc45c1eecdad313f87eb547f96853a63cab079cc30c642"
+        }
+      ]
+    },
+    {
+      "id": "claim_140abdf565aa40b4aa96b70da8634546",
+      "statement": "The public intake global throttle and the staff API per-account throttle each send their alert once per window, when the count first exceeds the limit, through notify_inbound_mailbox with immediate delivery; the intake throttle never refuses a requester, while the API throttle refuses the over-limit request.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/throttles.py",
+          "version": "repo-file-v1:sha256:d1f3fb39c22c30557b24e60dd55a258b2e4583067e38685f87d4a2dc435e28a9"
+        },
+        {
+          "resource": "repo://apps/records/throttles.py",
+          "version": "repo-file-v1:sha256:999c998f4035866b7876c00d56e5bb6ee49e085398bc47684adca92ad13beb12"
+        },
+        {
+          "resource": "repo://templates/notifications/api_credential_ceiling.txt",
+          "version": "repo-file-v1:sha256:38a94ce10c283b14f4f9aa81d4b784c94a600e195d912451a1c71503f6d09cd4"
+        },
+        {
+          "resource": "repo://templates/notifications/intake_surge.txt",
+          "version": "repo-file-v1:sha256:222cb2b6ce03be9ecef5e16a1dc46dc47b1a5c557cbbdfea47ebd58c0df623b1"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:21:12.744Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:723329e24443d9dc55095f7ae9781a4de4ef2cc9c1b2ab3d07d912815cca046a",
+  "pageVersion": "sha256:b6e74398d46b99028917bd7075007e5af9fb5982f98df1bfde5556f3282fbcd2",
   "claims": [
     {
       "id": "claim_c4922256d6794f26a6ea6c3fa1190618",
-      "statement": "The case workspace lives at /requests/<number>/<tab>, where tab is one of the seven stage ids (intake, scope, collect, review, redact, release, close) or one of two side views (messages, activity); CaseWorkspace resolves the segment and rejects unknown segments.",
+      "statement": "The case workspace lives at /requests/<number>/<tab>, where tab is one of the seven stage ids (intake, scope, collect, review, redact, release, close) or one of the two side views (messages, activity); CaseWorkspace rejects any other segment with a 'This case tab does not exist.' page, while the pre-rail segments are handled as redirects rather than as valid tabs.",
       "evidence": [
         {
           "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
-          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+          "version": "repo-file-v1:sha256:1145dc2af1b3eb211baeed938883fd6c03bc0576cb7017b42c150bf6288ea4b7"
         },
         {
           "resource": "repo://frontend/src/nav.ts",
@@ -70,21 +70,25 @@
         },
         {
           "resource": "repo://frontend/src/case/ReviewFlight.tsx",
-          "version": "repo-file-v1:sha256:4a7446ab560aa41143d493d8a84c70ff002a408f173e4b6b1aa1c9206bdae1ea"
+          "version": "repo-file-v1:sha256:4e54fab60b5eeea036ebe351f6c782d3d6bd3b8f03753b35e5fa1adc628b90c7"
         }
       ]
     },
     {
       "id": "claim_3d71f3f77f05443cbcc27f2ad991bbf4",
-      "statement": "GET /api/staff/requests/<number>/workspace-summary/ returns the case header, the stages list, the next action, the statutory response tracker, the next due date and the AI first-pass progress in one role-scoped response that the frontend caches for five minutes.",
+      "statement": "GET /api/staff/requests/<number>/workspace-summary/ returns the case header, the stages list, the next action, the statutory response tracker, the next due date and the AI first-pass progress in one role-scoped response; the frontend keeps it in the query cache across tab navigation and refetches it every 15 seconds while the case is on screen.",
       "evidence": [
         {
           "resource": "repo://apps/api/resources/requests.py",
-          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
+        },
+        {
+          "resource": "repo://frontend/src/case/CaseWorkspace.test.tsx",
+          "version": "repo-file-v1:sha256:a16aa2da2897bf910e0961800044088bb9b1216ea6353cf5086c39eff75e61d7"
         },
         {
           "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
-          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+          "version": "repo-file-v1:sha256:1145dc2af1b3eb211baeed938883fd6c03bc0576cb7017b42c150bf6288ea4b7"
         }
       ]
     },
@@ -94,7 +98,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
-          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+          "version": "repo-file-v1:sha256:1145dc2af1b3eb211baeed938883fd6c03bc0576cb7017b42c150bf6288ea4b7"
         },
         {
           "resource": "repo://frontend/src/pages/Today.tsx",
@@ -112,7 +116,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
-          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+          "version": "repo-file-v1:sha256:1145dc2af1b3eb211baeed938883fd6c03bc0576cb7017b42c150bf6288ea4b7"
         },
         {
           "resource": "repo://frontend/src/nav.ts",
@@ -136,7 +140,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
-          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+          "version": "repo-file-v1:sha256:1145dc2af1b3eb211baeed938883fd6c03bc0576cb7017b42c150bf6288ea4b7"
         }
       ]
     },
@@ -146,11 +150,11 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/requests.py",
-          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
         },
         {
           "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
-          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+          "version": "repo-file-v1:sha256:1145dc2af1b3eb211baeed938883fd6c03bc0576cb7017b42c150bf6288ea4b7"
         },
         {
           "resource": "repo://frontend/src/nav.ts",
@@ -164,7 +168,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
-          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+          "version": "repo-file-v1:sha256:1145dc2af1b3eb211baeed938883fd6c03bc0576cb7017b42c150bf6288ea4b7"
         }
       ]
     },
@@ -174,11 +178,11 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/requests.py",
-          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
         },
         {
           "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
-          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+          "version": "repo-file-v1:sha256:1145dc2af1b3eb211baeed938883fd6c03bc0576cb7017b42c150bf6288ea4b7"
         }
       ]
     },
@@ -188,7 +192,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/case/CaseWorkspace.test.tsx",
-          "version": "repo-file-v1:sha256:c7072008118e422806a896be5f2979f6b3e4bc725b7de8e9ce6793f81db1aba8"
+          "version": "repo-file-v1:sha256:a16aa2da2897bf910e0961800044088bb9b1216ea6353cf5086c39eff75e61d7"
         }
       ]
     },
@@ -198,7 +202,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/requests.py",
-          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
         },
         {
           "resource": "repo://frontend/src/case/CaseActivityFeed.tsx",
@@ -206,7 +210,7 @@
         },
         {
           "resource": "repo://frontend/src/pages/RequestDetail.tsx",
-          "version": "repo-file-v1:sha256:0f6f975d650d6688b4ddd8a2788b436a9b415c4553a995dce56236b1e1f3c2b5"
+          "version": "repo-file-v1:sha256:6efaf0630dd784ee9ecb09a6fb8e910efd78ed3d7692a4964c8045395b44592d"
         }
       ]
     },
@@ -216,7 +220,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/requests.py",
-          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
         }
       ]
     },
@@ -226,11 +230,11 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/requests.py",
-          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
         },
         {
           "resource": "repo://apps/api/tests/test_case_workspace.py",
-          "version": "repo-file-v1:sha256:4ad54915afb01bb173acbdb96f01b1214b64fe69754e2f9739875c1fa7f70f91"
+          "version": "repo-file-v1:sha256:c39160b5d056353dcb8d7d3c4d3347d69b469685f1422f8e3c6ecbcc0b1807a3"
         }
       ]
     },
@@ -240,7 +244,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/requests.py",
-          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
         },
         {
           "resource": "repo://frontend/src/case/CaseActivityFeed.tsx",
@@ -254,7 +258,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/requests.py",
-          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
         },
         {
           "resource": "repo://apps/records/services.py",
@@ -272,15 +276,15 @@
       "evidence": [
         {
           "resource": "repo://apps/records/record_uploads.py",
-          "version": "repo-file-v1:sha256:52f0fcbfba30d49b44ea6c4538467f090c47047a2d1174fc89d46d2da1959bc6"
+          "version": "repo-file-v1:sha256:c5aafa1f1a63025e2a11d54015c838e56dcc5e2ed7cd8512a96a9152578e8c32"
         },
         {
           "resource": "repo://apps/records/scanned_records.py",
-          "version": "repo-file-v1:sha256:31ee35aae1342589ee1913832632194cff3d7c3e291554f437c2a4621fbf04cf"
+          "version": "repo-file-v1:sha256:39cc7b66c818e93b10da3d50484ccc12d7457c3d17e907e6529318f2b7e44293"
         },
         {
           "resource": "repo://frontend/src/case/CaseWorkspace.tsx",
-          "version": "repo-file-v1:sha256:3354f729052c7b18491ed6a2ff2c8102ea631facb8034283405fe5c6a92f374d"
+          "version": "repo-file-v1:sha256:1145dc2af1b3eb211baeed938883fd6c03bc0576cb7017b42c150bf6288ea4b7"
         }
       ]
     },
@@ -289,7 +293,7 @@
       "statement": "Time entries are visible to the logging staff member unless the caller holds the Records Officer or Admin role; only Records Officers may update or delete them; and a caller who holds the Liaison role and not the Records Officer role may log time only to a request with a CollectionTask assigned to that caller, checked under select_for_update in the same transaction as the insert.",
       "evidence": [
         {
-          "resource": "repo://apps/api/resources/records_misc.py#L2372-L2420",
+          "resource": "repo://apps/api/resources/records_misc.py#L2339-L2387",
           "version": "repo-lines-v1:sha256:7629fade0a8dd32f45b00c1c4ed9418179746877725e32b97ea8d340657da7a5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmM2ZiMmE5Mzk0NWMxMTgwM2RiMTA1ZGM1MmRjNDdkZjY4ZTZiOWIyZTUyM2E2N2Q2N2M3ZWRhOTAwMTNlNzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjOWUzNTcxODM2OWJmOWU1NWI3NmQwZWY0ZjdkNDdmNjA2ZTcxMmVlM2M3ODI2MDRlNWViNGExNDA1NDJiZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjMGFhMWM3ZDdjZjQyYmQwYjM3YTlmODg0NmYwMTRjMDFiZmI1ZDNiYjUwZmY3NDFjZjBkYzk5ZWVhNTFmODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkYmMyNmQ5NWY5Y2MwNzQ5MDU1ZTA3NWU4NGY4Mjk5M2RlZThlOGQ5ODAwYzQwMmVmMzZiMGQ2MGMwZDBhYzkifQ"
         }
       ]
@@ -300,7 +304,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/requests.py",
-          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
         },
         {
           "resource": "repo://apps/records/response_due.py",
@@ -310,11 +314,11 @@
     },
     {
       "id": "claim_da40da548ada4e62a5ea18194c18662c",
-      "statement": "Adding or renaming a stage must be kept in step across STAGES in stages.py, STAGE_ROLES and CASE_TAB_ROLES in nav.ts, the STAGE_DECISIONS and TabContent branches in CaseWorkspace, and the agent capability ui_routes, and test_case_ui_routes_name_a_stage_of_the_rail fails when a capability names a stage the frontend does not authorize.",
+      "statement": "Adding or renaming a stage must be kept in step across STAGES in stages.py, STAGE_ROLES and CASE_TAB_ROLES in nav.ts, the STAGE_DECISIONS and TabContent branches in CaseWorkspace, and the agent capability ui_routes; test_case_ui_routes_name_a_stage_of_the_rail compares the stage segments in STAGE_ROLES with the capability ui_routes in both directions and fails when a capability names a stage the frontend does not authorize or a stage has no capability route.",
       "evidence": [
         {
           "resource": "repo://apps/api/tests/test_agent_capabilities.py",
-          "version": "repo-file-v1:sha256:91cea4e3e8d6b9f4947a2336d5a77f9808c28e3f77f1656a6315aa30d24843af"
+          "version": "repo-file-v1:sha256:8808c526478596ed7031b5f719f74fd806cfd06114ce889d01893eb34751e3b6"
         },
         {
           "resource": "repo://apps/records/stages.py",
@@ -339,7 +343,7 @@
           "version": "repo-lines-v1:sha256:a4b0c28fe088335d5c1740bafcb31f49a9135ffb3e91be8ada8c6e86f566dc53:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhODgwNTZmMGNmMjEzYmE0NzVjNGY2YzM0ZjliZjcxMmE0MjBkNTE1MjljZWVmYTNmODllYmMyZTU3NmFiZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMDNlY2RkNGE0ZDEwZjE5YzczZmQ0MmZkMTI0MzdmZDMzNTRhODI2ODE2MDVkYTUyNTVhOTdhMzkwNjhkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2ODgxNmMxNzEwODkzMzdiMzc0MWYyNjg4M2RjNDQ2ZDM2NDYzOTM2Mjg5NGJmOWUwMzc3MTU5YjIzMWMyNDkifQ"
         },
         {
-          "resource": "repo://frontend/src/pages/RequestDetail.tsx#L1115-L1126",
+          "resource": "repo://frontend/src/pages/RequestDetail.tsx#L1136-L1147",
           "version": "repo-lines-v1:sha256:baf4b94b6840a68e68d1d098f806945a98f6c7aaea9b5a27a7b8bbbe29ef012f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhMTk5YWY2ZGI0YTY5NjhlNjdkMjc2ZDRlZWE1YmI2MTdjMjU5MzYwNGViZDQ5NWRmZGZmMTI5YjdhN2NlMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNzk0OGI2MDlkN2NhNmZhYTEwY2UxZTQ5MDQyOWQxNmZiYzEzYzE5Y2FjYzQ0OTEzOWUzZDdkNjRiYzI1YTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyNDhmMjMwZjI5OWU1NzljYzJlNTkwMjcyZjc0YjhkMDg1ZGI3ZTViZWI1YWI4ODRjNTI0NDNiMDA3NDRlNDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1YTQ3ZWE3NzA5ODlhNTdlY2ViZWMxMGFhM2JkZmQ1ODNkYTYwZGQyZDdkNjg1Yzg2ZDY0ZjBiNzU1NDAyOTAifQ"
         }
       ]
@@ -359,11 +363,11 @@
       "statement": "The case of record's overview lists its merged duplicates, oldest receipt first, and each merged duplicate exposes the number of the case it was merged into.",
       "evidence": [
         {
-          "resource": "repo://apps/api/resources/requests.py#L565-L575",
+          "resource": "repo://apps/api/resources/requests.py#L566-L576",
           "version": "repo-lines-v1:sha256:77f4a685fe11a446fe186290a812357af0a0418c8287ac35222c1557b05b0978:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMzkxMTFmOGFkNWQ2YmZjYzljYzM2ZDI0NjI3Zjc4ZGU1ZDI0MDFjMzgyMjQ5YmQyYWNjMDU2ZGViMDA4ZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0MzY3N2I3Mjc4MTI3NmEwZDI4MzcwYjQ0NDcyZGRhZTdmNDM5MzRiNzkyNDAzOThiMTE2NTVmOGQwYjYxNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2MDQ2MjkzMTlmNjhiMGM2M2E0N2E1MTY5YjA5Y2E1ZTZiYmNhYjdiZDk0NzhhNTUyNGI4Y2I5OTVlMWZmODEifQ"
         },
         {
-          "resource": "repo://frontend/src/pages/RequestDetail.tsx#L970-L980",
+          "resource": "repo://frontend/src/pages/RequestDetail.tsx#L991-L1001",
           "version": "repo-lines-v1:sha256:7dc84194246f3d3e46d7b26eee72158db389a897bb6df8ca97ab492e8a96c6b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NGQ0ZGUwNjBiZGU4YzY3NjhlYjUwOWY4NDhkNWNkMjdkOTYzMWFmNDgxMmJhYzAyYjQ1YTAxNWJhMzZjNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjYjEyMmQ3MWNmZjY3NDE0NmFjMDA5Yjk5NzJiNjE0NjU4YmJjZjhkMzc0NTVjMGU0MjY1M2NiNDE2MmFhMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllZDcyZDIyYmJkZDYwM2JlNTJkNGY2OTgxZTliMjAwOWZhZTk2MDQzOTlmZjNhZTliN2Q3YWFjMzIxZGQxNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiNTQ5ZDA3ZGE2ZmMxMGY0MzZiMGIzYmJhZjAyYzdkOTc5Mjk2MmNmNWJkZTRlMzAzMmJmMGI0MGVmOTQ4ZDcifQ"
         }
       ]
@@ -397,14 +401,24 @@
           "version": "repo-lines-v1:sha256:f7604f092771d31c48cee0e8ba992197fea78421acf5579db4157fd25134e23e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5MmY4YWQxNmIwMjExNTFlMzI2OTkyZGY5OTUwYTc1MGEyMzUyNjY1Yjg4ZDUwMjdiMmJhNWVhYzQ1MThjYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZWZmM2E0NjFhNjNkNGZlMmFlNTY3ODBhNzc1NGUyYzAxNWMwYjFlZTc1MTA5YzM1ZWZhNGRhMTEwMmM2NWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://apps/api/resources/requests.py#L1775-L1778",
+          "resource": "repo://apps/api/resources/requests.py#L1779-L1782",
           "version": "repo-lines-v1:sha256:39c8342aa08e8daf30f869cc5e87e536b29890b9b62c117b9de21493b8842e25:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjBkOWY3MzRiZTVhYTAzOTM1YzQ5OWI3MTQxMTM1NWNlZmFjMmEyYmY1Nzk4OWUxMjQ2ZDM1YTczNTJjN2U5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTU4YzFmNzc3YzlhNTQyMDE5YWE2ZDE4MjNjNTlkZjZjOTg3ZjgyZjM2MWI3MDkyYmQ0MTU1YTVmYTFkZWMxMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGRlNGNlMGJhYjExY2NmYmJmZjBmMmE5NWFhYzNlMzQ1NzdlNDRhMjgxMjY3MDliNDM4MGY0ZTYyMTUzNDkxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGY4YzY5NjVkOGZjMTU3OWVkY2E1NmFmMGM3NDU1ZmY3ZGM1YzdmNGU3MzgyNGExZDFhYzlmMjNkYmVmNjgzYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_cbfcd2aab0634a15b7ef90bb4b19a9f0",
+      "statement": "The Scope stage's scoping trail is count-only: start_scoping counts the request-intent proposal's Vault query and each agent refinement is counted again, and nothing in that loop holds, collects, writes a case status, or reaches a requester.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/scoping.py#L1-L25",
+          "version": "repo-lines-v1:sha256:e8851f589db11b77dde6b70c2f616593df11d9dc2b760679c33f3edcb8728ca2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0MmQ2N2YwNDYzMTAxM2JkNTM2ZTU4NGJmZTk0MzcwNmM2YTI3NTViMWE3NTRjODMyNjYzNjA2ZjI3M2I3NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMzA3N2VmYzg1NjU3ZmYxNjI3ZGExYjMxNTY1ODA5N2ZiOTI3N2IzMDA0MmM4ZTE0YjUyNTcwNTdhYTk2NTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxNTYyMzg3ZDg1ZThiOWU5NDUwNmQ2YjM2ODIyNDA0MGU3ZTc4NjVjZTIzMWU0YzQ4OGU0ZmVkZTVmYWI3MjMifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:21:12.744Z"
+    "at": "2026-12-21T08:16:58.523Z"
   }
 }
