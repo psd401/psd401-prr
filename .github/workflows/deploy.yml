@@ -78,7 +78,7 @@ jobs:
   prod:
     needs: changes
     # yamllint disable-line rule:line-length
-    uses: PSD401/.github/.github/workflows/reusable-iac-checks.yml@b6b09acd52bc46440c86b2172700f763016ce47b # v1.24.13
+    uses: PSD401/.github/.github/workflows/reusable-iac-checks.yml@c911a6a7e23f5a9fa4673576f164b7b6f2149ffd # v1.27.0
     # A called workflow can only narrow this grant: id-token for OIDC,
     # pull-requests for the plan comment, issues for the drift issue,
     # security-events for Checkov's SARIF upload.
