@@ -577,13 +577,13 @@ class DeploymentReadinessTests(SimpleTestCase):
 
         self.assertEqual(
             overlay["x-app-runtime"]["PRR_RUNTIME_SECRET_ID"],
-            "psd401-prr/prod/runtime",
+            "psd401-prr-prod-runtime",
         )
         for service_name in ("migrate", "web", "worker", "beat"):
             environment = overlay["services"][service_name]["environment"]
             with self.subTest(service=service_name):
                 self.assertEqual(
-                    environment["PRR_RUNTIME_SECRET_ID"], "psd401-prr/prod/runtime"
+                    environment["PRR_RUNTIME_SECRET_ID"], "psd401-prr-prod-runtime"
                 )
         # Only the AWS host reads it; local and MinIO stacks keep their env.
         self.assertNotIn(
@@ -612,7 +612,7 @@ class DeploymentReadinessTests(SimpleTestCase):
 
         self.assertNotIn("DJANGO_SECRET_KEY", active)
         self.assertNotIn("PRR_SETTINGS_ENCRYPTION_KEY", active)
-        self.assertIn("psd401-prr/prod/runtime", example)
+        self.assertIn("psd401-prr-prod-runtime", example)
 
     def test_runtime_secret_runbook_never_reads_the_secret_into_a_terminal(self):
         """The seed writes the runtime secret; nothing in the runbook reads it
@@ -620,7 +620,7 @@ class DeploymentReadinessTests(SimpleTestCase):
         the settings store is encrypted under)."""
         runbook = (Path(settings.BASE_DIR) / "docs" / "aws-deploy.md").read_text()
 
-        self.assertIn("psd401-prr/prod/runtime", runbook)
+        self.assertIn("psd401-prr-prod-runtime", runbook)
         self.assertNotIn("get-secret-value", runbook)
         self.assertNotIn("--generate-secret", runbook)
         self.assertIn("verify_settings_secrets", runbook)
@@ -631,15 +631,17 @@ class DeploymentReadinessTests(SimpleTestCase):
             runbook.index("set +o history"), runbook.index("export AWS_DEFAULT_REGION")
         )
 
-    def test_recurring_deployment_is_one_direct_cdk_command(self):
+    def test_recurring_deployment_is_the_github_deploy_workflow(self):
+        """ADR 0005: a merge to main deploys through .github/workflows/deploy.yml.
+        The retired CDK command may be named only as retired, never as the
+        thing to run."""
         root = Path(settings.BASE_DIR)
         runbook = (root / "docs" / "aws-deploy.md").read_text()
-        command = (
-            "bunx cdk deploy psd401-prr-prod --require-approval never "
-            "--profile psd401-prr-prod"
-        )
+        command = "bunx cdk deploy psd401-prr-prod"
 
+        self.assertIn("`.github/workflows/deploy.yml`", runbook)
         self.assertEqual(runbook.count(command), 1)
+        self.assertIn("Never run that command", runbook)
         obsolete_names = (
             "production_deploy_cli.py",
             "production_release_gate.py",
@@ -660,14 +662,16 @@ class DeploymentReadinessTests(SimpleTestCase):
         for relative_path in (
             "AGENTS.md",
             "README.md",
-            "docs/decisions/0002-production-only-deployments.md",
             "docs/ux/casework-rollout-readiness.md",
         ):
             source = (root / relative_path).read_text()
             with self.subTest(instruction=relative_path):
-                self.assertIn(command, source)
+                self.assertNotIn(command, source)
+                self.assertIn(".github/workflows/deploy.yml", source)
                 for obsolete in obsolete_names:
                     self.assertNotIn(obsolete, source)
+        adr = (root / "docs/decisions/0002-production-only-deployments.md").read_text()
+        self.assertIn("ADR 0005", adr)
 
         for relative_path in (
             ".github/workflows/claude-release-seal.yml",

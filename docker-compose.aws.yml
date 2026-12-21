@@ -1,4 +1,4 @@
-# AWS overlay for the CDK-provisioned host in infra/cdk. This is the object
+# AWS overlay for the production host (infra/terraform/prod). This is the object
 # store for that host, the environment's S3 bucket reached through the
 # instance role, plus Caddy terminating TLS in front of the loopback-bound
 # application. Initial-turn-up composition context only:
@@ -21,8 +21,9 @@ x-app-runtime: &app-runtime
   # DJANGO_SECRET_KEY and PRR_SETTINGS_ENCRYPTION_KEY come from this AWS
   # Secrets Manager secret, read by each Django process through the instance
   # role (config/runtime_secrets.py; docs/aws-deploy.md "Runtime secret").
-  # Either key also set in .env.app stops the process.
-  PRR_RUNTIME_SECRET_ID: psd401-prr/prod/runtime
+  # Either key also set in .env.app stops the process. Terraform makes the
+  # secret (infra/terraform/prod/secret.tf); a person copies its value.
+  PRR_RUNTIME_SECRET_ID: psd401-prr-prod-runtime
   # PII-free operational metrics let AWS report a stopped/failing Gmail poller
   # without host access. The runtime role is namespace-scoped in CDK.
   #
@@ -52,6 +53,10 @@ x-advisory-ai: &advisory-ai
   PRR_AI_PROVIDER: "bedrock"
   PRR_AI_AWS_REGION: "us-west-2"
   PRR_AI_MODEL: "us.amazon.nova-2-lite-v1:0"
+  # The app's own application inference profile for each model above, as
+  # JSON. The release command sets it from Terraform's profiles
+  # (infra/terraform/prod/bedrock.tf); empty calls the system profiles.
+  PRR_BEDROCK_PROFILE_ARNS: ${PRR_BEDROCK_PROFILE_ARNS:-}
 
 x-secrets-mount: &secrets-mount
   # Keyless Google credential configuration, written by the operator per

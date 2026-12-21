@@ -18,6 +18,7 @@ demo-*.png
 *.tfvars
 *.auto.tfvars
 !infra/terraform/google-identity/identity.auto.tfvars
+!infra/terraform/prod/psd.auto.tfvars
 crash.log
 
 # OpenWiki local config/secrets (canonical location is ~/.openwiki/.env; this

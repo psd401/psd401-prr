@@ -217,9 +217,9 @@ class CaseworkVerificationFoundationTests(SimpleTestCase):
         for phrase in (
             "Issue #154 completed",
             "merged and live at `prr.psd401.net`",
-            "bunx cdk deploy psd401-prr-prod --require-approval never",
-            "Nothing runs between merge and that command",
-            "CDK performs backup, migration, container replacement",
+            "`.github/workflows/deploy.yml`",
+            "Nothing runs between merge and that workflow",
+            "takes a backup, runs migrations,",
             "[docs/casework-staff-guide.md](../casework-staff-guide.md)",
             "[docs/ux/casework-uat.md](casework-uat.md)",
         ):
