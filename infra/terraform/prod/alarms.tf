@@ -2,8 +2,10 @@
 # topic in psd-aws-infra (standard 08, "Connect to the shared tiers"); the
 # stack's own topic and its email subscription went with the stack.
 
-data "aws_sns_topic" "alerts" {
-  name = var.alerts_topic_name
+# Built, not looked up: aws_sns_topic reads with sns:ListTopics, which takes
+# no resource and which the app's plan role isn't given.
+locals {
+  alerts_topic_arn = "arn:${local.partition}:sns:${local.region}:${local.account_id}:${var.alerts_topic_name}"
 }
 
 locals {
@@ -76,6 +78,6 @@ resource "aws_cloudwatch_metric_alarm" "app" {
   datapoints_to_alarm = each.value.datapoints
   # Silence is a failure: a stopped reporter must page like a failed one.
   treat_missing_data = "breaching"
-  alarm_actions      = [data.aws_sns_topic.alerts.arn]
-  ok_actions         = [data.aws_sns_topic.alerts.arn]
+  alarm_actions      = [local.alerts_topic_arn]
+  ok_actions         = [local.alerts_topic_arn]
 }
