@@ -6,6 +6,8 @@ organization_id = "482073499306"
 aws_runtimes = {
   prod = {
     account_id = "338414773271"
-    role_name  = "psd401-prr-prod-runtime"
+    # The EC2 host role since the Terraform cutover, and the CDK runtime role
+    # it replaced, kept until that role is retired.
+    role_names = ["psd401-prr-prod-host", "psd401-prr-prod-runtime"]
   }
 }

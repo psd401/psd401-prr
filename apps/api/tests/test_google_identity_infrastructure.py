@@ -166,7 +166,10 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
         self.assertNotRegex(main, r"billing_account\s*=")
         self.assertIn("ignore_changes = [billing_account]", main)
         self.assertNotIn("psd401-prr-dev-runtime", shared_inputs)
-        self.assertIn('role_name  = "psd401-prr-prod-runtime"', shared_inputs)
+        self.assertIn(
+            'role_names = ["psd401-prr-prod-host", "psd401-prr-prod-runtime"]',
+            shared_inputs,
+        )
         self.assertIn(
             "!infra/terraform/google-identity/identity.auto.tfvars",
             ignore,
