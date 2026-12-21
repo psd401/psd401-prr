@@ -39,20 +39,8 @@ variable "data_classification" {
   }
 }
 
-variable "account_alias" {
-  description = "Account alias from the private environment file (CI exports TF_VAR_account_alias). Informational here."
-  type        = string
-  default     = "prod"
-}
-
 variable "alerts_topic_name" {
   description = "The shared alerts topic every alarm notifies (standard 08, \"Connect to the shared tiers\"). CI exports TF_VAR_alerts_topic_name from the private environment file."
   type        = string
   default     = "psd-alerts"
-}
-
-variable "hostname" {
-  description = "Public hostname the release checks after it starts the new containers."
-  type        = string
-  default     = "prr.psd401.net"
 }
