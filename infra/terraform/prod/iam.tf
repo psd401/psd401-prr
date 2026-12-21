@@ -198,6 +198,8 @@ data "aws_iam_policy_document" "host" {
 }
 
 resource "aws_iam_role_policy" "host" {
+  # checkov:skip=CKV_AWS_290:Session Manager agent calls, as AmazonSSMManagedInstanceCore grants them (exceptions.yml#prr-host-ssm-agent)
+  # checkov:skip=CKV_AWS_355:Session Manager agent calls, as AmazonSSMManagedInstanceCore grants them (exceptions.yml#prr-host-ssm-agent)
   name   = "runtime"
   role   = aws_iam_role.host.id
   policy = data.aws_iam_policy_document.host.json
