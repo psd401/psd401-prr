@@ -898,31 +898,23 @@ class DependencySecurityAutomationTests(SimpleTestCase):
             ["opened", "synchronize", "ready_for_review", "reopened"],
         )
         # PSD401/.github v1.27.0 comments with this job's GITHUB_TOKEN
-        # (pull-requests: write) and no longer uses OIDC (CIO security review,
-        # 2026-12-18). The review workflow must change in a pull request of its
-        # own (the reusable refuses one that also changes other files), so
-        # this test accepts the old and the new grant while the caller moves.
-        # The CIO approved this on 2026-12-21; the next pull request pins the
-        # new grant only. Any other grant still fails.
-        self.assertIn(
+        # (pull-requests: write) and no longer uses OIDC, so id-token: write
+        # is gone (CIO security review, 2026-12-18; the CIO approved changing
+        # this expectation on 2026-12-21). #231 accepted the old grant too
+        # while #229 moved the caller; this pins the new grant only.
+        self.assertEqual(
             claude["jobs"]["claude-review"]["permissions"],
-            [
-                {
-                    "contents": "read",
-                    "pull-requests": "read",
-                    "issues": "read",
-                    "id-token": "write",
-                },
-                {
-                    "contents": "read",
-                    "pull-requests": "write",
-                    "issues": "read",
-                },
-            ],
+            {
+                "contents": "read",
+                "pull-requests": "write",
+                "issues": "read",
+            },
         )
-        # The Dependabot no-op job, where present, gets no token scopes.
-        if "claude-review-dependabot" in claude["jobs"]:
-            self.assertEqual(claude["jobs"]["claude-review-dependabot"]["permissions"], {})
+        # The Dependabot no-op job must exist (it reports the required
+        # `claude-review / claude-review` context on Dependabot PRs) and gets
+        # no token scopes at all.
+        self.assertIn("claude-review-dependabot", claude["jobs"])
+        self.assertEqual(claude["jobs"]["claude-review-dependabot"]["permissions"], {})
         # The review caller is the org starter template (PSD401/.github
         # workflow-templates/claude-review.yml): the reusable owns the turn
         # cap and per-PR concurrency, so the caller overrides neither.
