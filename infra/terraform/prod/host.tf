@@ -12,6 +12,10 @@ data "aws_subnet" "host" {
 }
 
 resource "aws_security_group" "host" {
+  # Checkov folds the rule resources below into the group, so their skips
+  # are repeated here.
+  # checkov:skip=CKV_AWS_260:Redirect and ACME only (exceptions.yml#prr-http-redirect)
+  # checkov:skip=CKV_AWS_382:Outbound to AWS, Google and package mirrors (exceptions.yml#prr-host-egress)
   name        = local.name
   description = "Public records request host, prod"
   vpc_id      = data.aws_subnet.host.vpc_id
@@ -40,6 +44,7 @@ resource "aws_vpc_security_group_ingress_rule" "http" {
 }
 
 resource "aws_vpc_security_group_egress_rule" "all" {
+  # checkov:skip=CKV_AWS_382:Outbound to AWS, Google and package mirrors (exceptions.yml#prr-host-egress)
   security_group_id = aws_security_group.host.id
   description       = "Allow all outbound traffic by default"
   ip_protocol       = "-1"
@@ -47,6 +52,7 @@ resource "aws_vpc_security_group_egress_rule" "all" {
 }
 
 resource "aws_instance" "host" {
+  # checkov:skip=CKV_AWS_88:Public web front end behind an Elastic IP (exceptions.yml#prr-host-public-ip)
   # checkov:skip=CKV_AWS_126:Off as under CDK (exceptions.yml#prr-host-monitoring)
   # checkov:skip=CKV_AWS_135:t3a is EBS-optimized by default (exceptions.yml#prr-host-monitoring)
   ami                     = "ami-0ac74609c6396bed3"

@@ -38,6 +38,9 @@ resource "aws_s3_bucket" "backups" {
 
 resource "aws_s3_bucket" "releases" {
   # checkov:skip=CKV_AWS_145:SSE-S3, as under CDK (exceptions.yml#prr-buckets-sse-s3)
+  # checkov:skip=CKV2_AWS_6:Set by aws_s3_bucket_public_access_block.all (exceptions.yml#prr-releases-plan-scan)
+  # checkov:skip=CKV_AWS_18:Set by aws_s3_bucket_logging.logged (exceptions.yml#prr-releases-plan-scan)
+  # checkov:skip=CKV_AWS_21:Set by aws_s3_bucket_versioning.all (exceptions.yml#prr-releases-plan-scan)
   bucket = "${var.repo}-releases-${var.environment}"
   # Every archive is rebuilt from its git commit, so it isn't backed up
   # (exceptions.yml, releases-bucket-not-backed-up).

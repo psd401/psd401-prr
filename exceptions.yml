@@ -20,7 +20,7 @@ exceptions:
 
   - id: prr-host-public-ip
     standard: "08-iac.md#ec2-hosts"
-    rule: "EC2 baseline: no public IP unless exceptions.yml says why"
+    rule: "EC2 baseline: no public IP unless exceptions.yml says why (Checkov CKV_AWS_88)"
     reason: >-
       The host is the public web front end for the public records request
       form and the staff app, behind an Elastic IP owned by psd-aws-infra
@@ -108,3 +108,30 @@ exceptions:
     approved_by: "CIO"
     status: active
     expires: "2027-12-17"
+
+  - id: prr-host-egress
+    standard: "08-iac.md#platform-aws-terraform"
+    rule: "Checkov CKV_AWS_382: no security group allows egress from 0.0.0.0/0 to all ports"
+    reason: >-
+      The host calls AWS APIs (Bedrock, S3, Secrets Manager, SSM), Google
+      APIs (Gmail, Vault, Drive, Directory), Avigilon Aware, ACME, and the
+      container and package mirrors, as it did under CDK. Inbound is limited
+      to 443 and 80; narrowing outbound is follow-up work, not part of
+      adopting the host in place.
+    scope: "infra/terraform/prod/host.tf"
+    approved_by: "CIO"
+    status: active
+    expires: "2027-12-17"
+
+  - id: prr-releases-plan-scan
+    standard: "08-iac.md#platform-aws-terraform"
+    rule: "Checkov CKV2_AWS_6, CKV_AWS_18 and CKV_AWS_21 on aws_s3_bucket.releases (public access block, access logging, versioning)"
+    reason: >-
+      All three are set on the releases bucket by the for_each resources in
+      buckets.tf. Until the bucket exists its id is unknown in the plan, so
+      Checkov's plan scan can't tie those resources to it; the three buckets
+      that already exist pass the same checks.
+    scope: "infra/terraform/prod/buckets.tf#aws_s3_bucket.releases"
+    approved_by: "CIO"
+    status: active
+    expires: "2027-06-30"
