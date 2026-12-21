@@ -144,6 +144,7 @@ if test "$deployment_start_mode" = warm; then
   # compose overlay still names the CDK secret, and a rollback recreates its
   # containers from that file, so point it at the Terraform secret first.
   sed -i 's#PRR_RUNTIME_SECRET_ID: psd401-prr/prod/runtime$#PRR_RUNTIME_SECRET_ID: psd401-prr-prod-runtime#' "$previous_working_dir/docker-compose.aws.yml"
+  grep -Fqx '  PRR_RUNTIME_SECRET_ID: psd401-prr-prod-runtime' "$previous_working_dir/docker-compose.aws.yml" || { echo "previous_release_secret_unpatched" >&2; exit 1; }
 else
   previous_working_dir=
   runtime_app_env="$(python3 - <<'PY'
