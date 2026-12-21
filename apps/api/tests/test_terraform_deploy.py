@@ -55,6 +55,23 @@ class DeployWorkflowTests(SimpleTestCase):
         self.assertIn("github.event_name == 'push'", apply)
         self.assertIn("needs.changes.outputs.infra == 'true'", apply)
 
+    def test_a_cancelled_or_failed_push_leaves_its_change_to_the_next(self):
+        """A queued Deploy run cancels the one still pending before it, and a
+        run can fail. The changes job compares against the last successful
+        Deploy on main, not the previous commit, so neither drops a change."""
+        changes = self.jobs["changes"]
+        self.assertEqual(changes["permissions"], {"contents": "read", "actions": "read"})
+        checkout = changes["steps"][0]
+        self.assertEqual(checkout["with"]["fetch-depth"], 0)
+        run = {s.get("name"): s for s in changes["steps"]}[
+            "Did this push change the infrastructure?"
+        ]
+        self.assertIn("actions/workflows/deploy.yml/runs", run["run"])
+        self.assertIn("status=success", run["run"])
+        self.assertIn('git diff --name-only "$last" HEAD', run["run"])
+        self.assertIn("git merge-base --is-ancestor", run["run"])
+        self.assertNotIn("HEAD^", run["run"])
+
     def test_the_release_runs_only_on_main_behind_the_prod_environment(self):
         release = self.jobs["release"]
         self.assertEqual(release["environment"], "prod")
