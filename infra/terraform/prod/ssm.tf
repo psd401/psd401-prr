@@ -21,7 +21,11 @@ locals {
   # are hex only (allowedPattern below), so they can't break out of the
   # shell quoting. No other {{ }} may appear here: Run Command would read it
   # as a parameter.
+  #
+  # aws:runShellScript runs these with /bin/sh (dash on Ubuntu), which has no
+  # pipefail; the shebang makes the agent's script file run under bash.
   release_commands = [
+    "#!/bin/bash",
     "set -Eeuo pipefail",
     "umask 077",
     "sha256='{{ releaseSha256 }}'",

@@ -115,6 +115,15 @@ class ReleaseCommandTests(SimpleTestCase):
             ["{{ commitSha }}", "{{ releaseSha256 }}"],
         )
 
+    def test_the_commands_run_under_bash(self):
+        """aws:runShellScript runs the commands with /bin/sh, which is dash
+        on Ubuntu and rejects `set -o pipefail`; the first release failed on
+        it. A shebang on the first line makes the script run under bash."""
+        commands = self.ssm[self.ssm.index("release_commands = [") :]
+        first = re.search(r'\[\s*"([^"]*)"', commands).group(1)
+        self.assertEqual(first, "#!/bin/bash")
+        self.assertIn('"set -Eeuo pipefail"', commands)
+
     def test_the_archive_is_checked_before_it_is_unpacked(self):
         commands = self.ssm[self.ssm.index("release_commands = [") :]
         self.assertLess(commands.index("sha256sum --check"), commands.index("zipfile -e"))
