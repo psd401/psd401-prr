@@ -85,19 +85,6 @@ exceptions:
     status: active
     expires: "2027-12-17"
 
-  - id: prr-buckets-no-expiry
-    standard: "12-cloud-cost.md"
-    rule: "Checkov CKV2_AWS_61: an S3 bucket has a lifecycle configuration"
-    reason: >-
-      Public records are kept by the retention schedule the app applies
-      (RCW 40.14), never by bucket age; backups are kept by object lock
-      (COMPLIANCE, 30 days); access logs stay with the records they log
-      until an expiry is chosen.
-    scope: "infra/terraform/prod/buckets.tf"
-    approved_by: "CIO"
-    status: active
-    expires: "2027-12-17"
-
   - id: prr-releases-not-backed-up
     standard: "08-iac.md#backups"
     rule: "Every prod stateful resource carries psd:backup; none needs a reason"

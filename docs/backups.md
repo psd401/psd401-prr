@@ -183,9 +183,13 @@ above.
 
 ## Retention and deletion
 
-There is deliberately no lifecycle deletion rule and no backup-delete
-permission in the runtime role. The 14-snapshot DLM setting is a recovery
-window, not authorization to dispose of application backups or public records.
-Once the CIO records the governing retention schedule, encode it as a separate
-tested infrastructure change that preserves legal holds. Until then, backups
-accumulate and must not be deleted.
+The runtime role has no backup-delete permission. The only lifecycle rule on
+the records, backups and access-logs buckets expires old (noncurrent)
+versions: 365 days for records and access logs, 35 days for backups (CIO,
+2026-12-21; `infra/terraform/prod/buckets.tf`). It never deletes a current
+object, and S3 skips any version under object lock or a legal hold. The
+AWS Backup recovery window is not authorization to dispose of application
+backups or public records. Once the CIO records the governing retention
+schedule, encode it as a separate tested infrastructure change that
+preserves legal holds. Until then, current backups accumulate and must not
+be deleted.

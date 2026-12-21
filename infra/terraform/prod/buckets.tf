@@ -4,7 +4,6 @@
 
 resource "aws_s3_bucket" "access_logs" {
   # checkov:skip=CKV_AWS_145:SSE-S3, as under CDK (exceptions.yml#prr-buckets-sse-s3)
-  # checkov:skip=CKV2_AWS_61:Kept by the app's retention schedule or object lock (exceptions.yml#prr-buckets-no-expiry)
   bucket = "${var.repo}-access-logs-${var.environment}"
   tags   = { "psd:backup" = "daily-14d" }
 
@@ -15,7 +14,6 @@ resource "aws_s3_bucket" "access_logs" {
 
 resource "aws_s3_bucket" "records" {
   # checkov:skip=CKV_AWS_145:SSE-S3, as under CDK (exceptions.yml#prr-buckets-sse-s3)
-  # checkov:skip=CKV2_AWS_61:Kept by the app's retention schedule or object lock (exceptions.yml#prr-buckets-no-expiry)
   bucket = "${var.repo}-records-${var.environment}"
   tags   = { "psd:backup" = "daily-14d" }
 
@@ -26,7 +24,6 @@ resource "aws_s3_bucket" "records" {
 
 resource "aws_s3_bucket" "backups" {
   # checkov:skip=CKV_AWS_145:SSE-S3, as under CDK (exceptions.yml#prr-buckets-sse-s3)
-  # checkov:skip=CKV2_AWS_61:Kept by the app's retention schedule or object lock (exceptions.yml#prr-buckets-no-expiry)
   bucket              = "${var.repo}-backups-${var.environment}"
   object_lock_enabled = true
   tags                = { "psd:backup" = "daily-14d" }
@@ -141,6 +138,48 @@ resource "aws_s3_bucket_lifecycle_configuration" "releases" {
       noncurrent_days = 7
     }
 
+  }
+
+  rule {
+    id     = "abort-incomplete-uploads"
+    status = "Enabled"
+
+    filter {}
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 1
+    }
+  }
+}
+
+# Old (noncurrent) versions of the three adopted buckets expire on the
+# windows the CIO chose on 2026-12-21 (standard 12 rule 6): a year for
+# records and their access logs, matching the one-year PRA suit window
+# (RCW 42.56.550(6)), and 35 days for backups, past their 30-day object
+# lock. Only versions that were overwritten or deleted expire; every current
+# object stays until the app removes it. S3 never expires a version under
+# object lock retention or a legal hold.
+locals {
+  noncurrent_days = {
+    records     = 365
+    access_logs = 365
+    backups     = 35
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "kept" {
+  for_each = local.noncurrent_days
+  bucket   = local.buckets[each.key].id
+
+  rule {
+    id     = "expire-old-versions"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = each.value
+    }
   }
 
   rule {
