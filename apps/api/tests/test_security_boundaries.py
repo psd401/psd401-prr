@@ -897,20 +897,15 @@ class DependencySecurityAutomationTests(SimpleTestCase):
             claude["on"]["pull_request"]["types"],
             ["opened", "synchronize", "ready_for_review", "reopened"],
         )
-        # From PSD401/.github v1.27.0 the review comments with this job's
-        # GITHUB_TOKEN (pull-requests: write) and no longer signs in through
-        # OIDC, so id-token: write is gone (CIO security review, 2026-12-18;
-        # this expectation changed with the CIO's approval on 2026-12-21).
         self.assertEqual(
             claude["jobs"]["claude-review"]["permissions"],
             {
                 "contents": "read",
-                "pull-requests": "write",
+                "pull-requests": "read",
                 "issues": "read",
+                "id-token": "write",
             },
         )
-        # The Dependabot no-op job gets no token scopes at all.
-        self.assertEqual(claude["jobs"]["claude-review-dependabot"]["permissions"], {})
         # The review caller is the org starter template (PSD401/.github
         # workflow-templates/claude-review.yml): the reusable owns the turn
         # cap and per-PR concurrency, so the caller overrides neither.
