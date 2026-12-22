@@ -39,7 +39,7 @@ until this repository has its own keyless CI account there
 simultaneous plans and applies cannot both write it. No AWS credentials are
 needed here.
 
-Install Terraform 1.16.x. Stable, non-secret inputs—including the
+Install Terraform 1.17.x. Stable, non-secret inputs—including the
 project and exact production AWS role—are committed in
 `identity.auto.tfvars`. This is deliberate: shared state alone is unsafe if two
 operators supply different runtime allowlists. Do not create a local

@@ -109,7 +109,7 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
         )
 
     def test_identity_root_runs_on_terraform_not_opentofu(self):
-        """psd-dev-standards standards/08: Terraform on GCP (1.16.x, psd-dev-standards#81).
+        """psd-dev-standards standards/08: Terraform on GCP (1.17.x, psd-dev-standards#81 and #477).
 
         The district standardizes on Terraform. OpenTofu crept in on
         2026-07-29 (36f36374) without a recorded decision; nothing in the
@@ -118,7 +118,7 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
         versions = (self.root / "versions.tf").read_text()
         lock = (self.root / ".terraform.lock.hcl").read_text()
 
-        self.assertIn('required_version = "~> 1.16.0"', versions)
+        self.assertIn('required_version = "~> 1.17.0"', versions)
         self.assertIn('provider "registry.terraform.io/hashicorp/google"', lock)
         self.assertNotIn("opentofu", lock.lower())
         for doc in (

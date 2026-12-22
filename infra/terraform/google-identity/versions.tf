@@ -1,5 +1,5 @@
 terraform {
-  required_version = "~> 1.16.0"
+  required_version = "~> 1.17.0"
 
   # This system's own state bucket, made by psd-gcp-infra (pipeline.tf,
   # "prr-identity"): no Google root keeps its state in S3
