@@ -1,6 +1,7 @@
 # ABOUTME: Untrusted PDFs and images are opened by pdf_tool in the renderer sandbox,
 # ABOUTME: never in the application, and its answers are checked before use.
 import importlib.util
+import io
 import json
 import re
 import subprocess
@@ -8,27 +9,40 @@ import sys
 import tempfile
 import threading
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
 
 import pymupdf as fitz
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.management import CommandError, call_command
 from django.test import SimpleTestCase, TestCase, override_settings
 
 from apps.records import converter_sandbox, pdf_engine, pdf_tool
 from apps.records.converter_sandbox import SandboxResult
+from apps.records.management.commands import check_burned_redactions
 
 ROOT = Path(settings.BASE_DIR)
 PNG = b"\x89PNG\r\n\x1a\n"
 
 
-def _pdf(*texts, rotation=0):
+def _pdf(*texts, rotation=0, crop=None):
     with fitz.open() as document:
         for text in texts:
             page = document.new_page(width=300, height=200)
             page.insert_text((60, 105), text, fontsize=14)
+            if crop:
+                page.set_cropbox(fitz.Rect(crop))
             page.set_rotation(rotation)
         return document.tobytes()
+
+
+class _Rows(list):
+    def __init__(self, *rows):
+        super().__init__(rows)
+
+    def all(self):
+        return self
 
 
 def _png():
@@ -107,6 +121,7 @@ class PdfToolTests(SimpleTestCase):
         )
         self.assertEqual(answer, {"page_count": 2, "boxes_applied": 1})
         with fitz.open(stream=output, filetype="pdf") as document:
+            # Pictures only: no page keeps a text layer. The pixels prove the box.
             self.assertEqual("".join(str(page.get_text()) for page in document.pages()), "")
             pixels = document[0].get_pixmap(dpi=96, alpha=False)
             self.assertLess(max(pixels.pixel(pixels.width // 2, pixels.height // 2)), 30)
@@ -134,6 +149,57 @@ class PdfToolTests(SimpleTestCase):
             for page in document.pages():
                 image = document.extract_image(page.get_images()[0][0])
                 self.assertEqual((image["width"], image["height"]), (400, 267))
+
+    def _burn(self, payload, *boxes):
+        return pdf_tool.burn_in(
+            payload, {**self.LIMIT, "dpi": 96, "boxes": [[1, *box] for box in boxes]}
+        )
+
+    def test_a_box_that_lands_elsewhere_is_not_counted(self):
+        """Real MuPDF, with one rectangle sent to the wrong part of the page."""
+        real = pdf_tool.redaction_source_rectangle
+
+        def misplace(page, box):
+            return real(page, [0.0, 0.0, 0.1, 0.1] if box[0] == 0.2 else box)
+
+        boxes = ([0.2, 0.4, 0.9, 0.6], [0.1, 0.7, 0.3, 0.8])
+        self.assertEqual(self._burn(_pdf("SECRET"), *boxes)[0]["boxes_applied"], 2)
+        with patch.object(pdf_tool, "redaction_source_rectangle", misplace):
+            answer, _ = self._burn(_pdf("SECRET"), *boxes)
+            self.assertEqual(answer["boxes_applied"], 1)
+
+    def test_every_shape_of_page_and_box_proves_black(self):
+        boxes = (
+            [0, 0, 1, 1], [0.2, 0.3, 0.8, 0.31], [0.5, 0.5, 0.504, 0.9],
+            [0.9, 0.9, 1, 1], [0.313, 0.477, 0.519, 0.601],
+        )
+        for rotation in (0, 90, 180, 270):
+            for cropped in (False, True):
+                payload = _pdf(
+                    "SECRET", rotation=rotation,
+                    crop=(30, 20, 250, 180) if cropped else None,
+                )
+                for box in boxes:
+                    with self.subTest(rotation=rotation, cropped=cropped, box=box):
+                        answer, _ = self._burn(payload, box)
+                        self.assertEqual(answer["boxes_applied"], 1)
+
+    def test_empty_and_off_page_boxes_are_refused(self):
+        for box in (
+            [0.5, 0.1, 0.5, 0.2], [0.6, 0.1, 0.5, 0.2],
+            [1.1, 0.1, 1.2, 0.2], [-0.1, 0.1, 0.2, 0.2],
+        ):
+            with self.subTest(box=box):
+                self._refused(
+                    "bad_box", pdf_tool.burn_in, _pdf("a"), dpi=96, boxes=[[1, *box]]
+                )
+
+    def test_a_page_too_large_to_draw_says_so(self):
+        with patch.object(pdf_tool, "MAX_BURN_IN_PIXELS", 1000):
+            self._refused(
+                "page_too_large", pdf_tool.burn_in, _pdf("a"),
+                dpi=96, boxes=[[1, 0.1, 0.1, 0.2, 0.2]],
+            )
 
     def test_a_box_on_a_missing_page_is_refused_not_dropped(self):
         self._refused(
@@ -298,3 +364,90 @@ class RendererSandboxTests(TestCase):
             PRR_RENDERER_SANDBOX_URL="http://127.0.0.1:9"
         ), self.assertRaises(pdf_engine.PdfEngineUnavailable):
             pdf_engine.page_count(_pdf("a"))
+
+
+class CheckBurnedRedactionsTests(TestCase):
+    """The read-only search for files burned in before the placement fix."""
+
+    BOX = [0.313, 0.477, 0.519, 0.601]
+
+    def setUp(self):
+        self.source = _pdf("SECRET", rotation=90, crop=(30, 20, 250, 180))
+
+    def _old_burn_in(self):
+        """What production did: redact while the page is still turned."""
+        with fitz.open(stream=self.source, filetype="pdf") as document, fitz.open() as out:
+            page = document[0]
+            page.add_redact_annot(
+                pdf_tool.redaction_source_rectangle(page, self.BOX), fill=(0, 0, 0)
+            )
+            page.apply_redactions()
+            target = out.new_page(width=page.rect.width, height=page.rect.height)
+            target.insert_image(target.rect, pixmap=page.get_pixmap(dpi=200))
+            return out.tobytes()
+
+    def test_it_tells_a_misplaced_box_from_a_good_one(self):
+        box = (1, *self.BOX)
+        good = pdf_engine.burn_in(self.source, [box], dpi=200)
+        self.assertEqual(pdf_engine.pages_not_black(good, [box], dpi=200), [])
+        self.assertEqual(
+            pdf_engine.pages_not_black(self._old_burn_in(), [box], dpi=200), [1]
+        )
+        self.assertEqual(
+            pdf_engine.pages_not_black(good, [box, (7, *self.BOX)], dpi=200), [7]
+        )
+
+    def _run(self, artifacts):
+        """Run the command over records whose redacted files are ``artifacts``."""
+        out = io.StringIO()
+        items = [
+            SimpleNamespace(
+                pk=number,
+                request=SimpleNamespace(number="PRR-1"),
+                redactions=_Rows(
+                    SimpleNamespace(
+                        page_number=1, x0=self.BOX[0], y0=self.BOX[1],
+                        x1=self.BOX[2], y1=self.BOX[3], voided_at=None,
+                    )
+                ),
+                installments=_Rows(SimpleNamespace(released_at=released)),
+                artifact=artifact,
+            )
+            for number, (artifact, released) in enumerate(artifacts, start=1)
+        ]
+        rows = MagicMock()
+        rows.exclude.return_value.select_related.return_value.prefetch_related.return_value.order_by.return_value.iterator.return_value = items
+        with patch.object(
+            check_burned_redactions.RecordItem.objects, "filter", return_value=rows
+        ), patch.object(
+            check_burned_redactions.Command,
+            "_artifact",
+            staticmethod(lambda item: item.artifact),
+        ):
+            try:
+                call_command("check_burned_redactions", stdout=out)
+                clean = True
+            except CommandError:
+                clean = False
+        return clean, out.getvalue()
+
+    def test_it_names_each_file_and_whether_it_went_out(self):
+        bad, good = self._old_burn_in(), pdf_engine.burn_in(
+            self.source, [(1, *self.BOX)], dpi=200
+        )
+        clean, text = self._run([(bad, "2026-12-01"), (bad, None), (good, None), (b"x", None)])
+        self.assertFalse(clean)
+        self.assertIn("RELEASED request PRR-1, record 1: page 1\n", text)
+        self.assertIn("not released request PRR-1, record 2: page 1\n", text)
+        self.assertNotIn("record 3", text)
+        self.assertIn("NOT CHECKED request PRR-1, record 4", text)
+        self.assertIn("4 redacted PDFs, 2 with a box that is not black, 1 not", text)
+
+    def test_all_good_ends_cleanly(self):
+        good = pdf_engine.burn_in(self.source, [(1, *self.BOX)], dpi=200)
+        self.assertTrue(self._run([(good, "2026-12-01")])[0])
+
+    def test_the_real_query_runs(self):
+        out = io.StringIO()
+        call_command("check_burned_redactions", request="PRR-0", stdout=out)
+        self.assertIn("0 redacted PDFs", out.getvalue())

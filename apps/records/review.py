@@ -768,6 +768,9 @@ def void_redaction(redaction_id, *, actor, reason):
 
 def _redaction_manifest(item, redactions):
     payload = {
+        # Raised when burn-in changes, so rendering again rebuilds the file. 2:
+        # boxes land correctly on a page both rotated and cropped.
+        "burn_in": 2,
         "source_sha256": item.sha256,
         "redactions": [
             {

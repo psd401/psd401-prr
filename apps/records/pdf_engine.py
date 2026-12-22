@@ -36,6 +36,10 @@ _REFUSALS = {
     "no_pages": "The retained PDF contains no pages.",
     "too_many_pages": "The retained PDF exceeds the configured page limit.",
     "no_such_page": "The requested PDF page does not exist.",
+    "bad_box": "A redaction box is empty or lies outside its page.",
+    "page_too_large": (
+        "A page is too large to redact at the configured redaction resolution."
+    ),
 }
 
 
@@ -173,9 +177,26 @@ def burn_in(payload: bytes, boxes, *, dpi) -> bytes:
         dpi=dpi,
     )
     _refuse(answer)
-    if _whole(answer, "boxes_applied") != len(boxes):
+    if answer.get("boxes_applied") != len(boxes):
         raise ValidationError("Not every redaction could be applied.")
     return _file(content, b"%PDF-")
+
+
+def pages_not_black(payload: bytes, boxes, *, dpi) -> list[int]:
+    """The pages of a redacted file on which some box is not solid black."""
+    answer, _ = _run(
+        "not_black",
+        payload,
+        timeout=BURN_IN_TIMEOUT_SECONDS,
+        max_pages=_max_pages(),
+        boxes=[list(box) for box in boxes],
+        dpi=dpi,
+    )
+    _refuse(answer)
+    pages = answer.get("pages")
+    if not isinstance(pages, list):
+        raise ValidationError("The redacted record could not be checked.")
+    return [int(page) for page in pages]
 
 
 def image_to_pdf(payload: bytes, *, filetype) -> bytes:

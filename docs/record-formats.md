@@ -39,6 +39,13 @@ Redaction of a converted record burns into the rendition, and that is what the
 requester receives. Releasing the original `.docx` would ship tracked changes,
 comments, and author metadata that no box on a page ever covered.
 
+Burn-in checks the finished picture: every box must be solid black, or the
+redacted file is refused. Until December 2026 a page both rotated and cropped was
+burned in the wrong place, which left the text under the box readable.
+`manage.py check_burned_redactions` finds files made that way. It is read-only:
+it lists the request, record, and page, and whether the file was released.
+Rendering an unreleased one again rebuilds it correctly.
+
 Images render with PyMuPDF in the `renderer` sandbox, and text renders with
 PyMuPDF in the worker. Office formats go through headless
 LibreOffice (`libreoffice-core/-writer/-calc/-impress` in the image) in a

@@ -14,6 +14,7 @@ when the file was refused; ``OUTPUT`` receives the drawn or written file.
 from __future__ import annotations
 
 import json
+import math
 import sys
 import zlib
 from pathlib import Path
@@ -108,24 +109,77 @@ def redaction_source_rectangle(page, box):
     return display_rectangle * page.derotation_matrix
 
 
+def redact(page, boxes):
+    """Remove what lies under each box, painting it black.
+
+    The page is turned upright meanwhile: on a page both rotated and cropped,
+    MuPDF puts a redaction in the wrong place and leaves the text showing.
+    """
+    rectangles = [redaction_source_rectangle(page, box) for box in boxes]
+    rotation = page.rotation
+    page.set_rotation(0)
+    for rectangle in rectangles:
+        page.add_redact_annot(rectangle, fill=(0, 0, 0))
+    page.apply_redactions()
+    page.set_rotation(rotation)
+
+
+#: Pixels in one burned-in page: about 750 MB drawn, which the renderer's
+#: memory holds. A 36 x 48 inch drawing at 400 dpi is just past it.
+MAX_BURN_IN_PIXELS = 250_000_000
+
+
+def is_black(pixmap, box):
+    """Whether ``box`` is solid black in the finished picture of its page.
+
+    This is the proof of a redaction: it looks at what the requester will see,
+    not at what was asked for. The box's edge blends into the page, so its
+    outermost pixels are left out; a box only a few pixels thick is mostly
+    edge, so there one dark pixel across the thickness is enough.
+    """
+    x0, y0, x1, y1 = box
+    left, right = math.floor(x0 * pixmap.width), math.ceil(x1 * pixmap.width)
+    top, bottom = math.floor(y0 * pixmap.height), math.ceil(y1 * pixmap.height)
+    narrow, flat = right - left <= 4, bottom - top <= 4
+    if not narrow:
+        left, right = left + 2, right - 2
+    if not flat:
+        top, bottom = top + 2, bottom - 2
+    samples, step = pixmap.samples_mv, pixmap.n
+
+    def row_is_black(row):
+        start = row * pixmap.stride
+        pixels = samples[start + left * step : start + right * step]
+        return min(pixels) <= 160 if narrow else max(pixels) <= (160 if flat else 8)
+
+    return (any if flat else all)(row_is_black(row) for row in range(top, bottom))
+
+
 def burn_in(payload, request):
-    """Remove what lies under each box, then keep only a picture of each page."""
+    """Remove what lies under each box, then keep only a picture of each page.
+
+    ``boxes_applied`` counts the boxes proved black in that picture.
+    """
     by_page = {}
     for page_number, *box in request["boxes"]:
+        x0, y0, x1, y1 = box
+        if not (0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1):
+            raise Refused("bad_box")
         by_page.setdefault(page_number - 1, []).append(box)
+    applied = 0
     with _open(payload, request["max_pages"]) as document, fitz.open() as output:
         if any(index not in range(document.page_count) for index in by_page):
             # A box that lands on no page would be a redaction silently lost.
             raise Refused("no_such_page")
         for page_index, page in enumerate(document.pages()):
             boxes = by_page.get(page_index, ())
-            for box in boxes:
-                page.add_redact_annot(
-                    redaction_source_rectangle(page, box), fill=(0, 0, 0)
-                )
             if boxes:
-                page.apply_redactions()
+                redact(page, boxes)
+            scale = request["dpi"] / 72
+            if page.rect.width * page.rect.height * scale**2 > MAX_BURN_IN_PIXELS:
+                raise Refused("page_too_large")
             pixmap = page.get_pixmap(dpi=request["dpi"], alpha=False)
+            applied += sum(is_black(pixmap, box) for box in boxes)
             output_page = output.new_page(
                 width=page.rect.width, height=page.rect.height
             )
@@ -139,8 +193,25 @@ def burn_in(payload, request):
             output.xref_set_key(xref, "DecodeParms", "null")
         return {
             "page_count": output.page_count,
-            "boxes_applied": sum(len(boxes) for boxes in by_page.values()),
+            "boxes_applied": applied,
         }, output.tobytes(garbage=4, deflate=True)
+
+
+def not_black(payload, request):
+    """The pages of a redacted file on which some box is not solid black."""
+    by_page = {}
+    for page_number, *box in request["boxes"]:
+        by_page.setdefault(page_number, []).append(box)
+    with _open(payload, request["max_pages"]) as document:
+        pages = []
+        for number, boxes in sorted(by_page.items()):
+            if number > document.page_count:
+                pages.append(number)
+                continue
+            pixmap = document[number - 1].get_pixmap(dpi=request["dpi"], alpha=False)
+            if not all(is_black(pixmap, box) for box in boxes):
+                pages.append(number)
+        return {"pages": pages}, None
 
 
 def image_to_pdf(payload, request):
@@ -160,6 +231,7 @@ OPERATIONS = {
     "draw": draw,
     "words": words,
     "burn_in": burn_in,
+    "not_black": not_black,
     "image_to_pdf": image_to_pdf,
 }
 
