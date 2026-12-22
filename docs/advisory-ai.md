@@ -538,7 +538,9 @@ record replaces the undecided proposals of the older one.
 
 **Review together** opens a group (`redaction_batches.proposals`): every
 pending proposal in it, across records, each shown on its own page with the box
-in blue. The reviewer selects some or all of them and accepts or dismisses the
+in blue. Pages load as the reviewer scrolls to them, and the screen sends no
+decision on a proposal whose page has not loaded; one whose page cannot be drawn
+is decided in its own record. The reviewer selects some or all of them and accepts or dismisses the
 selection (`redaction_batches.decide_selected`). It works in either mode, and
 on a group a sampled check blocked, because each proposal decided was listed to
 the reviewer and chosen by them. Each acceptance is its own redaction with the

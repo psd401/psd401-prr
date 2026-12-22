@@ -695,6 +695,11 @@ class RequestsSubjectTests(StaffApiTestCase):
             and "records_redactionproposal" not in query["sql"]
         ]
         self.assertEqual(len(advisory_reads), 1)
+        proposal_reads = [
+            query for query in captured.captured_queries
+            if "records_redactionproposal" in query["sql"]
+        ]
+        self.assertEqual(len(proposal_reads), 1)
 
 
 class RequestsDetailTests(StaffApiTestCase):

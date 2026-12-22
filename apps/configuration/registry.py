@@ -383,7 +383,8 @@ SETTINGS: tuple[SettingSpec, ...] = (
             "at a time or selected together from a group they opened. "
             "Batch: a reviewer may accept every pending proposal with one "
             "exemption and pattern on a case after accepting a random sample "
-            "of them; one rejection blocks the group. Each accepted proposal "
+            "of them; one rejection ends acceptance by sample for that group, "
+            "and the rest are decided by the first way. Each accepted proposal "
             "is still its own redaction with its exemption citation. There is "
             "no automatic mode."
         ),

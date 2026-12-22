@@ -58,6 +58,9 @@ function setup() {
 
 const rows = () => within(screen.getByRole('list', { name: 'Proposals in this group' })).getAllByRole('listitem')
 
+/** jsdom draws no images: stand in for the reviewer scrolling every page into view. */
+const showPages = () => screen.getAllByRole('img').forEach((image) => fireEvent.load(image))
+
 it('shows every proposal on its page and accepts only the selected ones', async () => {
   const posts = serve(3)
   setup()
@@ -68,6 +71,7 @@ it('shows every proposal on its page and accepts only the selected ones', async 
   )
   expect(screen.getAllByRole('link', { name: 'Open record in a new tab' })[0])
     .toHaveAttribute('href', '/requests/PRR-1/redact?item=r1')
+  showPages()
   // Nothing is chosen for the reviewer.
   expect(screen.getByRole('button', { name: 'Accept selected' })).toBeDisabled()
 
@@ -86,6 +90,8 @@ it('shows every proposal on its page and accepts only the selected ones', async 
 it('dismisses the whole group with one reason', async () => {
   const posts = serve(2)
   const onClose = setup()
+  await screen.findByRole('list', { name: 'Proposals in this group' })
+  showPages()
   await userEvent.click(await screen.findByLabelText('Select all 2'))
   await userEvent.click(screen.getByRole('button', { name: 'Dismiss selected' }))
   const confirm = screen.getByRole('button', { name: 'Dismiss 2' })
@@ -103,6 +109,8 @@ it('dismisses the whole group with one reason', async () => {
 it('sends a large selection in parts and explains what could not be decided', async () => {
   const posts = serve(45, { stuck: ['p7'] })
   setup()
+  await screen.findByRole('list', { name: 'Proposals in this group' })
+  showPages()
   await userEvent.click(await screen.findByLabelText('Select all 45'))
   await userEvent.click(screen.getByRole('button', { name: 'Accept selected' }))
 
@@ -114,10 +122,32 @@ it('sends a large selection in parts and explains what could not be decided', as
 it('says how many were recorded when a later part fails, and keeps the rest selected', async () => {
   serve(25, { failAfter: 1 })
   setup()
+  await screen.findByRole('list', { name: 'Proposals in this group' })
+  showPages()
   await userEvent.click(await screen.findByLabelText('Select all 25'))
   await userEvent.click(screen.getByRole('button', { name: 'Accept selected' }))
   expect(await screen.findByText('The first 20 were recorded before this.')).toBeInTheDocument()
   expect(await screen.findByLabelText('Select all 5')).toBeChecked()
+})
+
+it('decides nothing the reviewer has not been shown', async () => {
+  const posts = serve(3)
+  setup()
+  await userEvent.click(await screen.findByLabelText('Select all 3'))
+  const accept = screen.getByRole('button', { name: 'Accept selected' })
+  expect(screen.getByText(/3 of the selected have not been shown yet/)).toBeInTheDocument()
+  expect(accept).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Dismiss selected' })).toBeDisabled()
+
+  fireEvent.load(screen.getByAltText(/mail-1.pdf, around/))
+  fireEvent.load(screen.getByAltText(/mail-2.pdf, around/))
+  expect(screen.getByText(/1 of the selected has not been shown yet/)).toBeInTheDocument()
+  // A page that cannot be drawn leaves the selection and is decided in its record.
+  fireEvent.error(screen.getByAltText(/mail-3.pdf, around/))
+  expect(screen.getByLabelText(/Select mail-3.pdf/)).toBeDisabled()
+  await userEvent.click(accept)
+  expect(await screen.findByText(/Accepted 2\./)).toBeInTheDocument()
+  expect(posts[0]?.proposal_ids).toEqual(['p1', 'p2'])
 })
 
 it('shows more of a very large group, and says when a page cannot be drawn', async () => {
@@ -127,5 +157,5 @@ it('shows more of a very large group, and says when a page cannot be drawn', asy
   fireEvent.error(screen.getByAltText(/mail-2.pdf, around/))
   expect(screen.getByText(/This page could not be shown/)).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Show more' }))
-  expect(await screen.findByLabelText('Select all 120')).toBeInTheDocument()
+  expect(await screen.findByLabelText('Select all 119')).toBeInTheDocument()
 })
