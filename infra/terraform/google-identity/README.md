@@ -62,9 +62,10 @@ Review the complete saved plan, run the `jq` gate, and apply exactly that plan
 file. The gate fails on any delete or replace: routine work never destroys a
 production identity resource. A destroy is its own reviewed change: replace
 this gate with one that fails on any delete outside the approved addresses and
-on any change to a `["prod/psd401-prr-prod-host"]` address, and record both gates in the PR. Treat the
-plan as sensitive operator material and remove it from the protected workstation after the apply and evidence capture; `*.tfplan` is
-gitignored.
+on any change to a `["prod/psd401-prr-prod-host"]` address, and record both
+gates in the PR. Treat the plan as sensitive operator material and remove it
+from the protected workstation after the apply and evidence capture;
+`*.tfplan` is gitignored.
 
 Never use `-lock=false` during routine work. If a failed operation leaves a
 lock behind, verify no other operator is running before using the exact lock ID

@@ -1,8 +1,8 @@
 # The host's runtime role. New in Terraform, not imported: CDK's role
-# (psd401-prr-prod-runtime) has no permission boundary and reads a secret
+# (psd401-prr-prod-runtime) had no permission boundary and read a secret
 # and Bedrock profiles the instance boundary does not allow, so the instance
-# moves to this role and profile instead (ADR 0005). psd-aws-infra lists the
-# old role in hand_built_resources until a person deletes it.
+# moved to this role and profile instead (ADR 0005). The old role was deleted
+# on 2026-12-22.
 
 data "aws_iam_policy_document" "host_trust" {
   statement {
