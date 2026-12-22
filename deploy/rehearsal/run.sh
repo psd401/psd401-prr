@@ -125,6 +125,7 @@ backups() { if [ -f /rehearsal/state/backups.log ]; then wc -l < /rehearsal/stat
 echo "[1] warm stack, Gmail disabled -- existing rolling replacement"
 reset_world cdk-current; seed_warm_stack disabled; run_deploy
 check_exit_ok
+check "AWS CLI updated" 1 "$(grep -c '^snap refresh aws-cli$' /rehearsal/state/calls.log)"
 check "backup taken exactly once" 1 "$(backups)"
 check "web runs the replacement image" "$(cat /rehearsal/state/replacement_image_id)" "$(svc_field web image)"
 check "web adopted the new release dir" "$release" "$(svc_field web working_dir)"
@@ -136,6 +137,14 @@ check "backup ran before the migrate step" \
   "$(grep -n 'systemctl --wait start' /rehearsal/state/calls.log | head -1 | cut -d: -f1)" \
   "$(awk '/systemctl --wait start/{print NR; exit}' /rehearsal/state/calls.log)"
 note "migrate call index: $(awk '/compose .*run --rm/{print NR; exit}' /rehearsal/state/calls.log), backup index: $(awk '/systemctl --wait start/{print NR; exit}' /rehearsal/state/calls.log)"
+
+# --------------------------------------------------------------- scenario 1b
+echo "[1b] warm stack, the AWS CLI update fails -- the release still ships"
+reset_world cdk-current; seed_warm_stack disabled
+export REHEARSAL_SNAP_FAILS=1; run_deploy; unset REHEARSAL_SNAP_FAILS
+check_exit_ok
+check "the failure is reported" 1 "$(grep -c '^aws_cli_refresh_failed$' /rehearsal/state/stderr.log)"
+check "backup still taken" 1 "$(backups)"
 
 # ---------------------------------------------------------------- scenario 2
 echo "[2] warm stack, Gmail enabled -- activation preserved"

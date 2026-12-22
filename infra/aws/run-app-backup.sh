@@ -78,7 +78,7 @@ aws_cli_pq_tls_ready() {
   }; then
     return 0
   fi
-  echo "warning: AWS CLI ${major:-unknown}.${minor:-}.${patch:-} cannot offer post-quantum TLS to S3; update it to 2.34.54 or later (snap refresh aws-cli)" >&2
+  echo "warning: AWS CLI ${major:-unknown}.${minor:-}.${patch:-} cannot offer post-quantum TLS to S3; a release updates it to 2.34.54 or later" >&2
   return 1
 }
 

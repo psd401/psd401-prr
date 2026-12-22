@@ -9,18 +9,33 @@ import sys
 import tempfile
 import threading
 from pathlib import Path
-from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pymupdf as fitz
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.management import CommandError, call_command
 from django.test import SimpleTestCase, TestCase, override_settings
+from django.utils import timezone
 
-from apps.records import converter_sandbox, pdf_engine, pdf_tool
+from apps.audit.models import AuditLog
+from apps.records import (
+    burned_redactions,
+    converter_sandbox,
+    notifications,
+    pdf_engine,
+    pdf_tool,
+)
 from apps.records.converter_sandbox import SandboxResult
-from apps.records.management.commands import check_burned_redactions
+from apps.records.models import (
+    ExemptionCitation,
+    Installment,
+    PublicRecordsRequest,
+    RecordItem,
+    Redaction,
+    Requester,
+)
+from apps.records.tasks import check_burned_redactions
+from config.celery import app
 
 ROOT = Path(settings.BASE_DIR)
 PNG = b"\x89PNG\r\n\x1a\n"
@@ -35,14 +50,6 @@ def _pdf(*texts, rotation=0, crop=None):
                 page.set_cropbox(fitz.Rect(crop))
             page.set_rotation(rotation)
         return document.tobytes()
-
-
-class _Rows(list):
-    def __init__(self, *rows):
-        super().__init__(rows)
-
-    def all(self):
-        return self
 
 
 def _png():
@@ -367,7 +374,7 @@ class RendererSandboxTests(TestCase):
 
 
 class CheckBurnedRedactionsTests(TestCase):
-    """The read-only search for files burned in before the placement fix."""
+    """The search for files burned in before the placement fix."""
 
     BOX = [0.313, 0.477, 0.519, 0.601]
 
@@ -397,57 +404,136 @@ class CheckBurnedRedactionsTests(TestCase):
             pdf_engine.pages_not_black(good, [box, (7, *self.BOX)], dpi=200), [7]
         )
 
-    def _run(self, artifacts):
-        """Run the command over records whose redacted files are ``artifacts``."""
-        out = io.StringIO()
-        items = [
-            SimpleNamespace(
-                pk=number,
-                request=SimpleNamespace(number="PRR-1"),
-                redactions=_Rows(
-                    SimpleNamespace(
-                        page_number=1, x0=self.BOX[0], y0=self.BOX[1],
-                        x1=self.BOX[2], y1=self.BOX[3], voided_at=None,
-                    )
-                ),
-                installments=_Rows(SimpleNamespace(released_at=released)),
-                artifact=artifact,
-            )
-            for number, (artifact, released) in enumerate(artifacts, start=1)
-        ]
-        rows = MagicMock()
-        rows.exclude.return_value.select_related.return_value.prefetch_related.return_value.order_by.return_value.iterator.return_value = items
-        with patch.object(
-            check_burned_redactions.RecordItem.objects, "filter", return_value=rows
-        ), patch.object(
-            check_burned_redactions.Command,
-            "_artifact",
-            staticmethod(lambda item: item.artifact),
-        ):
-            try:
-                call_command("check_burned_redactions", stdout=out)
-                clean = True
-            except CommandError:
-                clean = False
-        return clean, out.getvalue()
-
-    def test_it_names_each_file_and_whether_it_went_out(self):
-        bad, good = self._old_burn_in(), pdf_engine.burn_in(
-            self.source, [(1, *self.BOX)], dpi=200
+    def _record(self, number, *, released=False):
+        request = PublicRecordsRequest.objects.create(
+            requester=Requester.objects.create(email=f"r{number}@example.org"),
+            description="Board records.",
         )
-        clean, text = self._run([(bad, "2026-12-01"), (bad, None), (good, None), (b"x", None)])
-        self.assertFalse(clean)
-        self.assertIn("RELEASED request PRR-1, record 1: page 1\n", text)
-        self.assertIn("not released request PRR-1, record 2: page 1\n", text)
-        self.assertNotIn("record 3", text)
-        self.assertIn("NOT CHECKED request PRR-1, record 4", text)
-        self.assertIn("4 redacted PDFs, 2 with a box that is not black, 1 not", text)
+        item = RecordItem.objects.create(
+            request=request,
+            storage_key=f"records/{number}.pdf",
+            sha256=f"{number:064x}",
+            content_length=1,
+            content_type="application/pdf",
+            review_state=RecordItem.ReviewState.RESPONSIVE,
+            redacted_storage_key=f"redacted/{number}.pdf",
+            redacted_sha256=f"{number + 100:064x}",
+            redacted_content_length=1,
+            redacted_content_type="application/pdf",
+            redacted_manifest_sha256="f" * 64,
+        )
+        Redaction.objects.create(
+            record_item=item,
+            page_number=1,
+            x0=self.BOX[0], y0=self.BOX[1], x1=self.BOX[2], y1=self.BOX[3],
+            exemption=ExemptionCitation.objects.get_or_create(
+                citation="RCW 42.56.230(3)", short_name="Personnel"
+            )[0],
+        )
+        if released:
+            Installment.objects.create(
+                request=request, sequence=1, released_at=timezone.now()
+            ).items.add(item)
+        return item
 
-    def test_all_good_ends_cleanly(self):
-        good = pdf_engine.burn_in(self.source, [(1, *self.BOX)], dpi=200)
-        self.assertTrue(self._run([(good, "2026-12-01")])[0])
+    def _check(self, files, *, sent=True, **kwargs):
+        def artifact(item):
+            content = files[item.pk]
+            if isinstance(content, Exception):
+                raise content
+            return content
 
-    def test_the_real_query_runs(self):
-        out = io.StringIO()
-        call_command("check_burned_redactions", request="PRR-0", stdout=out)
-        self.assertIn("0 redacted PDFs", out.getvalue())
+        with patch.object(burned_redactions, "_artifact", artifact), patch.object(
+            notifications, "notify_inbound_mailbox", return_value=sent
+        ) as notify:
+            return burned_redactions.check_burned_redactions(**kwargs), notify
+
+    def _good(self):
+        return pdf_engine.burn_in(self.source, [(1, *self.BOX)], dpi=200)
+
+    def test_a_bad_file_is_reported_once_and_whether_it_went_out(self):
+        out, held, good = self._record(1, released=True), self._record(2), self._record(3)
+        broken = self._record(4)
+        files = {
+            out.pk: self._old_burn_in(), held.pk: self._old_burn_in(),
+            good.pk: self._good(), broken.pk: b"junk",
+        }
+        count, notify = self._check(files)
+        self.assertEqual(count, 4)
+        rows = {
+            row["record"]: (row["problem"], row["released"])
+            for row in notify.call_args.kwargs["context"]["rows"]
+        }
+        self.assertEqual(rows, {
+            out.pk: ("check page 1", True),
+            held.pk: ("check page 1", False),
+            broken.pk: ("could not be checked", False),
+        })
+        count, notify = self._check(files)
+        self.assertEqual(count, 0)
+        notify.assert_not_called()
+
+    def test_a_file_rendered_again_is_checked_again(self):
+        item = self._record(1)
+        self._check({item.pk: self._old_burn_in()})
+        item.redacted_sha256 = "9" * 64
+        item.save(update_fields=["redacted_sha256"])
+        count, notify = self._check({item.pk: self._good()})
+        self.assertEqual(count, 1)
+        notify.assert_not_called()
+
+    def test_an_email_that_failed_is_tried_again(self):
+        item = self._record(1)
+        files = {item.pk: self._old_burn_in()}
+        self._check(files, sent=False)
+        self.assertFalse(AuditLog.objects.filter(action=burned_redactions.ACTION).exists())
+        self._check(files)[1].assert_called_once()
+
+    def test_an_outage_leaves_the_file_for_the_next_run(self):
+        item, other = self._record(1), self._record(2)
+        count, _ = self._check({item.pk: OSError("storage"), other.pk: self._good()})
+        self.assertEqual(count, 1)
+        with patch.object(
+            pdf_engine,
+            "pages_not_black",
+            side_effect=pdf_engine.PdfEngineUnavailable("down"),
+        ):
+            self.assertEqual(self._check({item.pk: b""})[0], 0)
+        self.assertEqual(self._check({item.pk: self._good()})[0], 1)
+
+    def test_a_run_stops_at_its_budget(self):
+        item = self._record(1)
+        self.assertEqual(self._check({item.pk: b""}, budget_seconds=0)[0], 0)
+
+    def test_the_email_says_what_to_do(self):
+        item = self._record(1, released=True)
+        with patch.object(
+            burned_redactions, "_artifact", lambda _item: self._old_burn_in()
+        ), patch.object(
+            notifications, "_schedule_payload", return_value=True
+        ) as schedule, patch.object(
+            notifications, "_block_notification", return_value=None
+        ), patch.object(
+            notifications,
+            "_records_team_recipients",
+            return_value=("records@example.org",),
+        ):
+            self.assertEqual(check_burned_redactions(), 1)
+        text = str(schedule.call_args)
+        self.assertIn(f"Request {item.request.number}", text)
+        self.assertIn("ALREADY RELEASED", text)
+        self.assertIn(f"item={item.pk}", text)
+
+    def test_it_runs_on_a_schedule(self):
+        self.assertIn(
+            "apps.records.tasks.check_burned_redactions",
+            {entry["task"] for entry in app.conf.beat_schedule.values()},
+        )
+
+    def test_the_file_is_read_against_its_digest(self):
+        item = self._record(1)
+        with patch.object(
+            burned_redactions, "load_verified_object", return_value=io.BytesIO(b"x")
+        ) as load:
+            self.assertEqual(burned_redactions._artifact(item), b"x")
+        self.assertEqual(load.call_args.kwargs["expected_sha256"], item.redacted_sha256)

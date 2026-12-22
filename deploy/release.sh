@@ -272,6 +272,9 @@ await_container_health() {
     sleep 5
   done
 }
+# Backups need a CLI new enough for post-quantum TLS (run-app-backup.sh). An
+# old one still uploads, so a failed update never stops a release.
+if ! /usr/bin/timeout --signal=TERM --kill-after=15s 300s snap refresh aws-cli >/dev/null; then echo "aws_cli_refresh_failed" >&2; fi
 if test "$deployment_start_mode" = warm; then run_application_backup; fi
 export PRR_RELEASE_IMAGE="$image"
 export PRR_RUN_MIGRATIONS=false

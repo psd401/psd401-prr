@@ -124,8 +124,9 @@ For an alarm:
 Each run also publishes `BackupPostQuantumTls`: `1` when the host's AWS CLI is
 new enough (2.34.54) to send backups over post-quantum TLS, `0` when it is not.
 The alarm `psd401-prr-prod-backup-not-post-quantum` fires on `0`. The backup
-itself is complete and encrypted either way. On the host, run
-`sudo snap refresh aws-cli`; the next backup clears the alarm.
+itself is complete and encrypted either way. Every release updates the CLI, so
+the next release clears the alarm. If it does not, read `aws_cli_refresh_failed`
+in that release's Run Command output.
 
 Each alarm notifies the account's shared `psd-alerts` SNS topic when it fires
 and when it clears. Alarm state and service logs remain the

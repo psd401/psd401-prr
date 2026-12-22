@@ -57,6 +57,10 @@ app.conf.beat_schedule = {
         "schedule": crontab(minute="*/10"),
         "kwargs": {"limit": 25},
     },
+    "check-burned-redactions": {
+        "task": "apps.records.tasks.check_burned_redactions",
+        "schedule": crontab(minute="5-55/10"),  # each file once; read-only
+    },
     "release-due-footage-preservations": {
         "task": "apps.records.tasks.release_due_footage_preservations",
         # hourly at :20, offset from the :00/:15/:30/:45 jobs; Aware deletes

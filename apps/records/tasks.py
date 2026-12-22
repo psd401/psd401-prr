@@ -1912,6 +1912,14 @@ def build_pending_record_derivatives(*, limit: int = 25) -> int:
 
 
 @shared_task
+def check_burned_redactions() -> int:
+    """Check redacted files already on record; email the team about a bad one."""
+    from .burned_redactions import check_burned_redactions as check
+
+    return check()
+
+
+@shared_task
 def release_due_footage_preservations() -> int:
     """Release every footage preservation whose request has closed and whose
     wait is over (triage.release_eligible_at), and retry each bookmark delete

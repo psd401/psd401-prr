@@ -65,7 +65,7 @@ locals {
     }
     backup_pq_tls = {
       name        = "backup-not-post-quantum"
-      description = "The host's AWS CLI is too old to send backups over post-quantum TLS. Backups still run. On the host: sudo snap refresh aws-cli (docs/backups.md)."
+      description = "The host's AWS CLI is too old to send backups over post-quantum TLS. Backups still run. The next release updates it (docs/backups.md)."
       metric      = "BackupPostQuantumTls"
       environment = "prod"
       statistic   = "Minimum"
