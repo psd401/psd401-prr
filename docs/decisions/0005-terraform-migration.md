@@ -1,8 +1,8 @@
 # ADR 0005: Move the production stack from CDK to Terraform
 
 - **Status:** Accepted. Production runs from Terraform and deploys from
-  GitHub since 2026-12-21, and the CDK leftovers were deleted on 2026-12-22.
-  Only retiring the old state stack (the last row of the table) is left.
+  GitHub since 2026-12-21. The CDK leftovers and the old state stack were
+  deleted on 2026-12-22. Every step is done.
 - **Date:** 2026-12-18
 - **Decision:** the CIO, 2026-12-18: move the app to Terraform first, then
   deploy from GitHub, instead of a CDK deploy role with a written exception.
@@ -51,7 +51,7 @@ they do now (ADR 0002, `docs/aws-deploy.md`).
 | SSM association `psd401-prr-prod-application` (the deploy script) | replaced by the Run Command document `psd401-prr-prod-release` and `deploy/release.sh` | The deploy workflow uploads `git archive` of the merged commit to a new `psd401-prr-releases-prod` bucket and sends the document, which checks the archive's SHA-256, unpacks it and runs that commit's `deploy/release.sh`: CDK's script, unchanged but for where the release comes from. The association is Retain, so a person deletes it after the stack. Needs `ssm` support in the module. |
 | Bedrock grants on system inference profiles | application inference profiles tagged `psd:repo = psd401-prr` | The module's instance boundary allows Bedrock only through the app's own application inference profiles; the advisory model list moves to their ARNs. |
 | `CDKMetadata`, outputs, CDK bootstrap asset | dropped | Not imported (standard 08). |
-| Stack `psd401-prr-terraform-state` (bucket `psd401-prr-terraform-state-<account-id>`) | `infra/terraform/google-identity` state moves to the Google bucket `psd-prr-identity-tfstate`; the stack and its bucket are retired after | Changed 2026-12-22: this row first named the shared AWS state bucket, but no Google root keeps its state in S3 (psd-dev-standards standards 08 and 14). |
+| Stack `psd401-prr-terraform-state` (bucket `psd401-prr-terraform-state-<account-id>`) | `infra/terraform/google-identity` state moves to the Google bucket `psd-prr-identity-tfstate`; the stack and its bucket are deleted (2026-12-22) | Changed 2026-12-22: this row first named the shared AWS state bucket, but no Google root keeps its state in S3 (psd-dev-standards standards 08 and 14). |
 
 ## Recovery point
 
@@ -119,10 +119,11 @@ are done by a person; agents never apply, import or deploy against the account.
    no longer a rollback: Google doesn't trust it and it doesn't exist. Release
    rollback is unchanged (`docs/aws-deploy.md`).
 9. This repo: delete `infra/cdk/` and `imports.tf`, and finish the docs.
-   Done. The stack `psd401-prr-terraform-state` still exists in CloudFormation
-   and has no code here: its bucket held the Google identity root's state
-   until that moved to Google (the last row of the table above). The rehearsal of the
-   deploy script moved to `deploy/rehearsal/` and now runs in CI.
+   Done. The stack `psd401-prr-terraform-state` and its bucket were deleted on
+   2026-12-22, after the Google identity root's state moved to Google (the last
+   row of the table above) and a plan from there showed no changes. The
+   rehearsal of the deploy script moved to `deploy/rehearsal/` and now runs in
+   CI.
 
 ## First plan
 
