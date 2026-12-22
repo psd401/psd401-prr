@@ -182,6 +182,11 @@ lines; **Show full request** shows all of it. The text is never edited.
   A Vault search can take up to four hours. To change its terms while it runs,
   choose **Stop search**, or edit the terms and choose **Stop and count these
   terms**. Stopping collects nothing, and the stop is written to the audit log.
+  What you type or paste into the Vault search stays there while you work
+  elsewhere, even if a newer automatic count arrives, until you count it or
+  choose **Discard my changes**. It is kept only in your browser tab: signing
+  out or closing the tab clears it. A search over 1,000 characters is kept
+  whole, but has to be shortened or split before it can be counted.
 - **Collect**: one card per collection naming its source (for example
   "Google Workspace (Gmail)"), its state, the records it created, and how many
   are still unreviewed, with **View records**, **Supersede**, and **Re-scope**

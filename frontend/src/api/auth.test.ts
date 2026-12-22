@@ -7,7 +7,7 @@ beforeEach(() => {
 })
 
 describe('staff session isolation', () => {
-  it('clears prior staff API data and persisted message searches', () => {
+  it('clears prior staff API data and persisted searches', () => {
     const client = new QueryClient()
     client.setQueryData(['me'], { username: 'first-officer' })
     client.setQueryData(['messages', 'PRR-2026-0001'], {
@@ -20,6 +20,10 @@ describe('staff session isolation', () => {
     sessionStorage.setItem(
       'message-search:first-officer:PRR-2026-0001',
       'sensitive phrase',
+    )
+    sessionStorage.setItem(
+      'vault-draft:first-officer:PRR-2026-0001',
+      '{"terms":"sensitive phrase"}',
     )
     sessionStorage.setItem('unrelated-preference', 'preserved')
 
@@ -34,6 +38,9 @@ describe('staff session isolation', () => {
     ])).toBeUndefined()
     expect(sessionStorage.getItem(
       'message-search:first-officer:PRR-2026-0001',
+    )).toBeNull()
+    expect(sessionStorage.getItem(
+      'vault-draft:first-officer:PRR-2026-0001',
     )).toBeNull()
     expect(sessionStorage.getItem('unrelated-preference')).toBe('preserved')
   })

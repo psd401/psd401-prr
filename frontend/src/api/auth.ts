@@ -58,13 +58,18 @@ export function useMe() {
   })
 }
 
+/** Vault searches an officer is still writing (case/vaultSearchForm.ts). */
+export const VAULT_DRAFT_PREFIX = 'vault-draft:'
+
 export function clearStaffSessionState(qc: QueryClient) {
   qc.removeQueries({
     predicate: (query) => query.queryKey[0] !== 'me',
   })
   for (let index = sessionStorage.length - 1; index >= 0; index -= 1) {
     const key = sessionStorage.key(index)
-    if (key?.startsWith('message-search:')) sessionStorage.removeItem(key)
+    if (key?.startsWith('message-search:') || key?.startsWith(VAULT_DRAFT_PREFIX)) {
+      sessionStorage.removeItem(key)
+    }
   }
 }
 

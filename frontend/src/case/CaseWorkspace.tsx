@@ -12,6 +12,7 @@ import { Installments } from '../pages/Installments'
 import { Preservations } from '../pages/Preservations'
 import { RecordItems } from '../pages/RecordItems'
 import { RequestDetail } from '../pages/RequestDetail'
+import { useHasVaultDraft } from './vaultSearchForm'
 import type { StatutoryResponse } from '../statutory'
 import { Tasks } from '../pages/Tasks'
 import { TimeEntries } from '../pages/TimeEntries'
@@ -371,12 +372,14 @@ function ClosureReadinessCard({ number }: { number: string }) {
  */
 function ScopeStage({ number, roles }: { number: string; roles: StaffRole[] }) {
   const collections = useCaseCollections(number)
+  // An unfinished search must be in sight when the officer comes back to it.
+  const hasDraft = useHasVaultDraft(number)
   if (collections.isPending) return <Spinner label="Loading scope…" />
   const hasCollection = (collections.data?.length ?? 0) > 0
   return (
     <div className="space-y-6">
       {roles.includes('records_officer') && <ScopingTrail number={number} />}
-      <details open={!hasCollection} className="rounded-lg border border-line bg-surface-raised p-4">
+      <details open={!hasCollection || hasDraft} className="rounded-lg border border-line bg-surface-raised p-4">
         <summary className="cursor-pointer font-heading text-sm font-bold text-ink">
           Scope: request intent and Vault count
           {hasCollection && (

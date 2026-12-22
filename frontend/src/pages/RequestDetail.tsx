@@ -31,7 +31,7 @@ import {
   reasonHint,
   reasonTooShort,
 } from '../ui'
-import { proposedVaultQuery } from '../vaultQuery'
+import { splitCustodians, useVaultSearchForm, VAULT_QUERY_LIMIT } from '../case/vaultSearchForm'
 import { preservationStateLabel, preservationStateTone } from '../preservationStatus'
 import { formatDay } from '../date'
 
@@ -407,18 +407,6 @@ export function RequestDetail({
   const [attestVia, setAttestVia] = useState('nextrequest')
   const [attestDate, setAttestDate] = useState('')
   const [attestEvidence, setAttestEvidence] = useState('')
-  const [vaultTerms, setVaultTerms] = useState('')
-  const [vaultSearchScope, setVaultSearchScope] = useState<'accounts' | 'entire_org'>('accounts')
-  const [vaultCustodians, setVaultCustodians] = useState('')
-  const [vaultStartDate, setVaultStartDate] = useState('')
-  const [vaultEndDate, setVaultEndDate] = useState('')
-  // Fields the officer has changed by hand. Defaults (the AI reading, the
-  // receipt date) fill only untouched fields, so an edit -- including
-  // clearing a field -- is never overwritten when a reading arrives later.
-  const vaultTouched = useRef({ start: false, end: false, custodians: false })
-  // The search the form was last filled from. A running search is checked
-  // every 2 seconds; refilling on each check would undo the officer's edits.
-  const vaultFilledFrom = useRef<string | null>(null)
   const [vaultCollectionOpen, setVaultCollectionOpen] = useState(false)
   const [vaultCollectionConfirmed, setVaultCollectionConfirmed] = useState(false)
   const [vaultCollectionState, setVaultCollectionState] = useState<string | null>(null)
@@ -465,53 +453,20 @@ export function RequestDetail({
   const latestIntentAdvisory = intentAdvisory.data?.latest
   const latestVaultCount = vaultCounts.data?.latest
 
-  useEffect(() => {
-    if (latestVaultCount) {
-      if (vaultFilledFrom.current !== latestVaultCount.id) {
-        vaultFilledFrom.current = latestVaultCount.id
-        setVaultTerms(latestVaultCount.terms)
-        setVaultSearchScope(latestVaultCount.search_scope)
-        setVaultCustodians(latestVaultCount.custodian_emails.join('\n'))
-        setVaultStartDate(latestVaultCount.date_range_start ?? '')
-        setVaultEndDate(latestVaultCount.date_range_end ?? '')
-      }
-      setVaultCollectionState(latestVaultCount.collection_task_state)
-      setVaultCollectionRetryable(latestVaultCount.collection_task_retryable)
-      return
-    }
-    if (latestIntentAdvisory?.state === 'complete') {
-      const proposal = latestIntentAdvisory.proposal
-      setVaultTerms(
-        (current) => current
-          || proposedVaultQuery(proposal.required_search_terms, proposal.search_terms),
-      )
-      // The AI's reading also names a date range and the accounts to search;
-      // they fill only empty fields, so an officer's edit is never undone.
-      const start = proposal.date_range?.start
-      if (start && !vaultTouched.current.start) setVaultStartDate(start)
-      const custodians = proposal.custodians ?? []
-      if (custodians.length > 0 && !vaultTouched.current.custodians) {
-        setVaultCustodians(custodians.join('\n'))
-      }
-    }
-  }, [latestIntentAdvisory, latestVaultCount])
+  const vaultSearch = useVaultSearchForm({
+    number: number ?? '',
+    latestCount: latestVaultCount,
+    proposal: latestIntentAdvisory?.state === 'complete' ? latestIntentAdvisory.proposal : undefined,
+    receiptDate: detail.data?.received_at.slice(0, 10) ?? '',
+  })
+  const vaultForm = vaultSearch.form
+  const vaultTermsLength = vaultForm.terms.trim().length
 
-  // Responsive records are those in existence when the request was received,
-  // so the receipt date is the end date the officer would otherwise retype on
-  // every case. It is a starting point, not a rule the server enforces: a
-  // recorded count still wins, and the effect fills only a field the officer
-  // has not touched, so an edit -- including clearing the field -- is never
-  // overwritten afterwards.
-  const receiptDate = detail.data?.received_at.slice(0, 10) ?? ''
-  // The AI's proposed end date wins when it is earlier; nothing after receipt
-  // can be responsive, so a later one is held to the receipt date.
-  const proposedEnd = latestIntentAdvisory?.state === 'complete'
-    ? latestIntentAdvisory.proposal.date_range?.end ?? ''
-    : ''
   useEffect(() => {
-    if (latestVaultCount || !receiptDate || vaultTouched.current.end) return
-    setVaultEndDate(proposedEnd && proposedEnd < receiptDate ? proposedEnd : receiptDate)
-  }, [receiptDate, latestVaultCount, proposedEnd])
+    if (!latestVaultCount) return
+    setVaultCollectionState(latestVaultCount.collection_task_state)
+    setVaultCollectionRetryable(latestVaultCount.collection_task_retryable)
+  }, [latestVaultCount])
 
   const requestIntentAdvisory = useMutation({
     mutationFn: () => api<AdvisoryRun>(
@@ -531,16 +486,13 @@ export function RequestDetail({
       {
         method: 'POST',
         body: {
-          terms: vaultTerms.trim(),
-          search_scope: vaultSearchScope,
-          custodian_emails: vaultSearchScope === 'entire_org'
+          terms: vaultForm.terms.trim(),
+          search_scope: vaultForm.searchScope,
+          custodian_emails: vaultForm.searchScope === 'entire_org'
             ? []
-            : vaultCustodians
-              .split(/[\s,;]+/)
-              .map((email) => email.trim())
-              .filter(Boolean),
-          date_range_start: vaultStartDate || null,
-          date_range_end: vaultEndDate || null,
+            : splitCustodians(vaultForm.custodians),
+          date_range_start: vaultForm.startDate || null,
+          date_range_end: vaultForm.endDate || null,
         },
       },
     ),
@@ -1348,12 +1300,18 @@ export function RequestDetail({
                 <Textarea
                   aria-label="Vault search query"
                   rows={3}
-                  value={vaultTerms}
-                  onChange={(event) => setVaultTerms(event.target.value)}
+                  value={vaultForm.terms}
+                  onChange={(event) => vaultSearch.edit({ terms: event.target.value })}
                   required
-                  maxLength={1000}
                 />
               </Field>
+              {/* Said, not enforced by maxLength, which cuts a paste short in silence. */}
+              {vaultTermsLength > VAULT_QUERY_LIMIT && (
+                <p role="alert" className="text-sm text-warning-ink">
+                  This search is {vaultTermsLength.toLocaleString()} characters. The limit
+                  is {VAULT_QUERY_LIMIT.toLocaleString()}, so shorten it or count it as two searches.
+                </p>
+              )}
               <fieldset>
                 <legend className="font-heading text-sm font-bold text-ink">
                   Account scope
@@ -1367,8 +1325,8 @@ export function RequestDetail({
                       type="radio"
                       name="vault-search-scope"
                       value="accounts"
-                      checked={vaultSearchScope === 'accounts'}
-                      onChange={() => setVaultSearchScope('accounts')}
+                      checked={vaultForm.searchScope === 'accounts'}
+                      onChange={() => vaultSearch.edit({ searchScope: 'accounts' })}
                     />
                     Specific district accounts
                   </label>
@@ -1377,43 +1335,37 @@ export function RequestDetail({
                       type="radio"
                       name="vault-search-scope"
                       value="entire_org"
-                      checked={vaultSearchScope === 'entire_org'}
-                      onChange={() => setVaultSearchScope('entire_org')}
+                      checked={vaultForm.searchScope === 'entire_org'}
+                      onChange={() => vaultSearch.edit({ searchScope: 'entire_org' })}
                     />
                     All district accounts
                   </label>
                 </div>
               </fieldset>
-              {vaultSearchScope === 'accounts' && (
+              {vaultForm.searchScope === 'accounts' && (
                 <PersonLookup
                   label="Add a person by name"
                   canRefresh
                   onPick={(person) => {
-                    vaultTouched.current.custodians = true
-                    setVaultCustodians((current) => {
-                      const existing = current.split(/[\s,]+/).filter(Boolean)
-                      if (existing.some((email) => email.toLowerCase() === person.email)) return current
-                      return [...existing, person.email].join('\n')
-                    })
+                    const existing = splitCustodians(vaultForm.custodians)
+                    if (existing.some((email) => email.toLowerCase() === person.email)) return
+                    vaultSearch.edit({ custodians: [...existing, person.email].join('\n') })
                   }}
                 />
               )}
               <Field
                 label="Custodian accounts"
-                hint={vaultSearchScope === 'entire_org'
+                hint={vaultForm.searchScope === 'entire_org'
                   ? 'Not used when searching all district accounts.'
                   : 'District email accounts only; separate addresses with spaces, commas, or new lines.'}
               >
                 <Textarea
                   aria-label="Custodian accounts"
                   rows={3}
-                  value={vaultCustodians}
-                  onChange={(event) => {
-                    vaultTouched.current.custodians = true
-                    setVaultCustodians(event.target.value)
-                  }}
-                  required={vaultSearchScope === 'accounts'}
-                  disabled={vaultSearchScope === 'entire_org'}
+                  value={vaultForm.custodians}
+                  onChange={(event) => vaultSearch.edit({ custodians: event.target.value })}
+                  required={vaultForm.searchScope === 'accounts'}
+                  disabled={vaultForm.searchScope === 'entire_org'}
                   placeholder="name@psd401.net"
                 />
               </Field>
@@ -1422,11 +1374,8 @@ export function RequestDetail({
                   <Input
                     aria-label="Start date"
                     type="date"
-                    value={vaultStartDate}
-                    onChange={(event) => {
-                      vaultTouched.current.start = true
-                      setVaultStartDate(event.target.value)
-                    }}
+                    value={vaultForm.startDate}
+                    onChange={(event) => vaultSearch.edit({ startDate: event.target.value })}
                   />
                 </Field>
                 <Field
@@ -1441,23 +1390,32 @@ export function RequestDetail({
                   <Input
                     aria-label="End date"
                     type="date"
-                    value={vaultEndDate}
-                    min={vaultStartDate || undefined}
-                    onChange={(event) => {
-                      vaultTouched.current.end = true
-                      setVaultEndDate(event.target.value)
-                    }}
+                    value={vaultForm.endDate}
+                    min={vaultForm.startDate || undefined}
+                    onChange={(event) => vaultSearch.edit({ endDate: event.target.value })}
                   />
                 </Field>
               </div>
+              {vaultSearch.edited && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="text-sm text-ink-muted">
+                    Your changes have not been counted yet. They stay here until you
+                    count or discard them, sign out, or close this browser tab.
+                  </p>
+                  <Button type="button" variant="ghost" onClick={vaultSearch.discard}>
+                    Discard my changes
+                  </Button>
+                </div>
+              )}
               <Button
                 type="submit"
                 disabled={
                   !vaultCounts.data?.enabled
                   || requestVaultCount.isPending
                   || stopVaultCount.isPending
-                  || !vaultTerms.trim()
-                  || (vaultSearchScope === 'accounts' && !vaultCustodians.trim())
+                  || vaultTermsLength === 0
+                  || vaultTermsLength > VAULT_QUERY_LIMIT
+                  || (vaultForm.searchScope === 'accounts' && !vaultForm.custodians.trim())
                 }
               >
                 {requestVaultCount.isPending || stopVaultCount.isPending
