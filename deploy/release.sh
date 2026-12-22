@@ -5,7 +5,7 @@
 # The release command downloads the merged commit's source archive, checks
 # its SHA-256, unpacks it into /srv/prr/cdk-releases/<sha256> and runs this
 # file from there with PRR_RELEASE_DIR and PRR_RELEASE_VERSION set. The steps
-# below are the ones CDK ran (infra/cdk, ADR 0002): one deployment at a time,
+# below are the ones the CDK deploy ran (ADR 0005): one deployment at a time,
 # warm or cold start, Gmail activation checks, health gates and rollback.
 set -Eeuo pipefail
 umask 077
@@ -139,12 +139,6 @@ if test "$deployment_start_mode" = warm; then
   previous_working_dir="$(docker inspect --format '{{ index .Config.Labels "com.docker.compose.project.working_dir" }}' "$previous_worker_id")"
   test -f "$previous_working_dir/.env.app"
   runtime_app_env="$previous_working_dir/.env.app"
-  # The host role (infra/terraform/prod/iam.tf) reads only the Terraform
-  # runtime secret, which holds the CDK secret's value. The last CDK release's
-  # compose overlay still names the CDK secret, and a rollback recreates its
-  # containers from that file, so point it at the Terraform secret first.
-  sed -i 's#PRR_RUNTIME_SECRET_ID: psd401-prr/prod/runtime$#PRR_RUNTIME_SECRET_ID: psd401-prr-prod-runtime#' "$previous_working_dir/docker-compose.aws.yml"
-  grep -Fqx '  PRR_RUNTIME_SECRET_ID: psd401-prr-prod-runtime' "$previous_working_dir/docker-compose.aws.yml" || { echo "previous_release_secret_unpatched" >&2; exit 1; }
 else
   previous_working_dir=
   runtime_app_env="$(python3 - <<'PY'
@@ -415,9 +409,9 @@ PY
     sleep 2
   done
   if test -z "$scheduled_poll_task_id"; then echo "gmail_post_deploy_poll_not_queued" >&2; false; fi
-  printf "%s\n" "$scheduled_poll_task_id" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+  grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' <<< "$scheduled_poll_task_id"
   scheduled_poll_baseline="$(docker exec "$web_id" python manage.py shell --no-imports -c 'from django.conf import settings; from apps.configuration import runtime; from apps.correspondence.models import GmailSyncState; state = GmailSyncState.objects.filter(mailbox=runtime.get("PRR_GMAIL_MAILBOX"), environment=settings.PRR_ENVIRONMENT).first(); ready = state is not None and state.last_synced_at is not None; print(state.last_synced_at.isoformat() if ready else ""); raise SystemExit(0 if ready else 1)')"
-  printf "%s\n" "$scheduled_poll_baseline" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?\+00:00$'
+  grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?\+00:00$' <<< "$scheduled_poll_baseline"
   compose_runtime up -d --no-deps --force-recreate worker caddy
   verify_runtime_switches "$gmail_inbound_mode"
   gmail_post_deploy_poll_ready=0
@@ -551,7 +545,7 @@ pin(os.path.realpath('/srv/prr/cdk-current'))
 # rollback target. The whole record is walked rather than known keys:
 # its schema is owned outside this script, and keeping one directory too
 # many costs disk while keeping one too few costs the ability to go back.
-# Today nothing in a CDK deploy writes this file; it is read if present.
+# Today nothing in a release writes this file; it is read if present.
 record_path = pathlib.Path('/srv/prr/deployed-release.json')
 record = {}
 if record_path.exists():
@@ -612,4 +606,4 @@ else
 fi
 echo "release directories after prune: $(find /srv/prr/cdk-releases -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
 echo "root filesystem after prune: $(df -h / | awk 'NR==2 {print $4" free ("$5" used)"}')"
-echo "application containers deployed by CDK"
+echo "application containers deployed"

@@ -2,17 +2,14 @@
 
 standards/08 builds its guardrails in layers, and the point of the layers is
 that each one is enforced somewhere a prompt-injected agent cannot quietly
-remove: the rule pack runs inside ``cdk synth``, a second engine re-checks the
-synthesized templates in CI, and the Terraform root is formatted, validated,
-linted and scanned before anything merges.
+remove. The Google identity root is formatted, validated, linted and scanned in
+ci.yml; the production root goes through the org's reusable checks in deploy.yml.
 
 Every assertion here is about the wiring rather than the rules. A Checkov step
 that drifted to an unpinned version, a repository-wide ``--skip-check`` that
-disabled a rule for every future resource, a ``terraform`` job that stopped
-being required, or a rule pack that was registered but never reached - each
-would leave the gate reporting green while checking less.
+disabled a rule for every future resource, or a ``terraform`` job that stopped
+being required - each would leave the gate reporting green while checking less.
 """
-import json
 import re
 from pathlib import Path
 
@@ -44,7 +41,7 @@ def _step_names(job):
 
 
 class IacGateWiringTests(SimpleTestCase):
-    """The CI side: both engines run, pinned, and both are required."""
+    """The CI side: the scanner runs, pinned, and its lane is required."""
 
     def setUp(self):
         self.root = Path(settings.BASE_DIR)
@@ -54,10 +51,10 @@ class IacGateWiringTests(SimpleTestCase):
             )
         )
 
-    def test_the_combined_gate_requires_both_infrastructure_lanes(self):
+    def test_the_combined_gate_requires_the_infrastructure_lanes(self):
         """A lane nobody waits on is not a gate."""
         required = self.ci["jobs"]["psd-ci"]["needs"]
-        self.assertIn("infrastructure", required)
+        self.assertIn("release-rehearsal", required)
         self.assertIn("terraform", required)
 
     def test_checkov_runs_at_one_pinned_version_everywhere(self):
@@ -65,9 +62,6 @@ class IacGateWiringTests(SimpleTestCase):
         version = self.ci["env"]["PRR_CHECKOV_VERSION"]
         self.assertRegex(version, r"^\d+\.\d+\.\d+$")
 
-        # Per job, not a global count: two invocations in one lane and none in
-        # the other would satisfy a total of two while leaving a tree
-        # unscanned.
         by_job = {
             name: [
                 step["run"]
@@ -78,9 +72,8 @@ class IacGateWiringTests(SimpleTestCase):
         }
         self.assertEqual(
             {name: len(runs) for name, runs in by_job.items() if runs},
-            {"infrastructure": 1, "terraform": 1},
-            "Exactly one Checkov step in the CDK lane and one in the "
-            "Terraform lane, and none anywhere else.",
+            {"terraform": 1},
+            "Exactly one Checkov step, in the Terraform lane.",
         )
         for runs in by_job.values():
             for run in runs:
@@ -102,20 +95,6 @@ class IacGateWiringTests(SimpleTestCase):
             if config.is_file():
                 parsed = yaml.safe_load(config.read_text(encoding="utf-8")) or {}
                 self.assertNotIn("skip-check", parsed)
-
-    def test_the_cdk_lane_scans_what_it_synthesized(self):
-        """cdk-nag reads the CDK source; Checkov reads the template it produced."""
-        job = self.ci["jobs"]["infrastructure"]
-        names = _step_names(job)
-        synth = "Synthesize both stacks without AWS credentials"
-        scan = "Check the synthesized templates with Checkov"
-        self.assertLess(
-            names.index(synth),
-            names.index(scan),
-            "Checkov has nothing to read until synthesis has written cdk.out.",
-        )
-        self.assertIn("--directory infra/cdk/cdk.out", _step(job, scan)["run"])
-        self.assertIn("--framework cloudformation", _step(job, scan)["run"])
 
     def test_the_terraform_lane_runs_the_standard_order(self):
         """standards/08 CI order: fmt, validate, tflint, Checkov."""
@@ -150,7 +129,7 @@ class IacGateWiringTests(SimpleTestCase):
             )
 
     def test_the_python_setup_action_can_skip_the_project_environment(self):
-        """The two Checkov lanes need uv, not the application's dependencies."""
+        """The Checkov lane needs uv, not the application's dependencies."""
         action = yaml.safe_load(
             (self.root / ".github/actions/setup-python-deps/action.yml").read_text(
                 encoding="utf-8"
@@ -216,47 +195,3 @@ class IacToolVersionTests(SimpleTestCase):
     def test_the_provider_lockfile_is_committed(self):
         """standards/08 Terraform rules: `.terraform.lock.hcl` is committed."""
         self.assertTrue((self.terraform_root / ".terraform.lock.hcl").is_file())
-
-
-class CdkNagWiringTests(SimpleTestCase):
-    """The rule pack has to be registered where synthesis actually sees it."""
-
-    def setUp(self):
-        self.cdk = Path(settings.BASE_DIR) / "infra/cdk"
-
-    def test_cdk_nag_is_an_exact_pinned_dependency(self):
-        manifest = json.loads(
-            (self.cdk / "package.json").read_text(encoding="utf-8")
-        )
-        self.assertRegex(
-            manifest["devDependencies"]["cdk-nag"],
-            r"^3\.\d+\.\d+$",
-            "cdk-nag v3 exactly: v2 was an aspect and would not gate synthesis.",
-        )
-
-    def test_the_guard_validator_is_an_exact_pinned_dependency(self):
-        """The Control Tower rule set ships inside the package version.
-
-        A floating range would let a new release add rules that fail a
-        synthesis nobody changed, so the version moves only by an edit.
-        """
-        manifest = json.loads(
-            (self.cdk / "package.json").read_text(encoding="utf-8")
-        )
-        self.assertRegex(
-            manifest["devDependencies"]["@cdklabs/cdk-validator-cfnguard"],
-            r"^\d+\.\d+\.\d+$",
-        )
-
-    def test_the_entry_point_uses_the_same_app_the_tests_do(self):
-        """A pack registered in a factory the CLI does not call gates nothing.
-
-        That the pack gates synthesis is proven behaviourally, by adding an
-        unacknowledged violation to the real app and asserting synthesis
-        throws (``infra/cdk/test/app.test.ts``). Nothing in that suite can
-        prove the CDK CLI runs the same factory, because ``cdk.json`` points
-        at ``bin/prr.ts`` and a forked entry point would synthesize cleanly.
-        So this one reads the file, deliberately.
-        """
-        entry = (self.cdk / "bin/prr.ts").read_text(encoding="utf-8")
-        self.assertIn("createPrrApp", entry)

@@ -47,9 +47,9 @@ if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
   # is left exactly as the district set it, so this never reverts an
   # administrator's decision on a later deploy. It runs here, immediately after
   # migrate, for local and Compose flows. Production never reaches this line:
-  # the CDK deployment replaces the entrypoint and runs the import itself, in
+  # the release replaces the entrypoint and runs the import itself, in
   # the worker service, so it sees the Gmail activation overlay (see
-  # infra/cdk/lib/prr-hosting-stack.ts).
+  # deploy/release.sh).
   python manage.py import_environment_settings
 fi
 

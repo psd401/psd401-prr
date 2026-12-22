@@ -375,13 +375,9 @@ class DeploymentReadinessTests(SimpleTestCase):
             "docs/onprem-dev.md",
             "docker-compose.onprem.yml",
             "docker/Caddyfile.onprem",
-            "infra/cdk/lib/onprem-identity-stack.ts",
+            "infra/cdk",
         ):
             self.assertFalse((root / retired).exists(), retired)
-
-        cdk_app = (root / "infra/cdk/bin/prr.ts").read_text()
-        self.assertNotIn("dev-identity", cdk_app)
-        self.assertNotIn("OnPrem", cdk_app)
 
         google_identity = root / "infra/terraform/google-identity"
         for name in ("identity.auto.tfvars", "main.tf", "outputs.tf"):
@@ -633,15 +629,13 @@ class DeploymentReadinessTests(SimpleTestCase):
 
     def test_recurring_deployment_is_the_github_deploy_workflow(self):
         """ADR 0005: a merge to main deploys through .github/workflows/deploy.yml.
-        The retired CDK command may be named only as retired, never as the
-        thing to run."""
+        The retired CDK command is not in any instruction."""
         root = Path(settings.BASE_DIR)
         runbook = (root / "docs" / "aws-deploy.md").read_text()
         command = "bunx cdk deploy psd401-prr-prod"
 
         self.assertIn("`.github/workflows/deploy.yml`", runbook)
-        self.assertEqual(runbook.count(command), 1)
-        self.assertIn("Never run that command", runbook)
+        self.assertNotIn(command, runbook)
         obsolete_names = (
             "production_deploy_cli.py",
             "production_release_gate.py",
@@ -681,7 +675,6 @@ class DeploymentReadinessTests(SimpleTestCase):
             "infra/aws/production_release_artifact.py",
             "infra/aws/production_release_gate.py",
             "infra/aws/production_release_seal.py",
-            "infra/cdk/lib/production-release-transport.ts",
             "apps/api/tests/test_production_deploy_cli.py",
             "apps/api/tests/test_production_deployer.py",
             "apps/api/tests/test_production_release_artifact.py",
@@ -690,10 +683,6 @@ class DeploymentReadinessTests(SimpleTestCase):
         ):
             with self.subTest(obsolete_path=relative_path):
                 self.assertFalse((root / relative_path).exists())
-
-        stack = (root / "infra/cdk/lib/prr-hosting-stack.ts").read_text()
-        self.assertNotIn("productionReleaseCommand", stack)
-        self.assertNotIn("production-release-transport", stack)
 
     def test_schema_migration_isolated_to_one_shot_owner_service(self):
         compose_text = (

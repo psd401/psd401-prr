@@ -161,8 +161,7 @@ Full annotated map: [`docs/architecture.md`](docs/architecture.md) §10. What it
 - `infra/terraform/prod/` is the only AWS provisioning path for production — no
   console, CLI, or CDK. GitHub plans it on pull requests and applies it on merge
   as psd-aws-infra's roles ([ADR 0005](docs/decisions/0005-terraform-migration.md)).
-  `infra/cdk/` is retired (its stack was deleted at the cutover) and is removed
-  in ADR 0005 step 9; never deploy it.
+  `deploy/release.sh` replaces the containers; `deploy/rehearsal/` rehearses it.
 - `openwiki/` is generated, except `openwiki/INSTRUCTIONS.md` (the wiki brief) and
   `.openwikiignore`, which are hand-written.
 
@@ -214,7 +213,7 @@ on 2026-11-23 after an evening of broken, unreachable, and confusing screens.
 
 - TDD: a failing test first, then the minimal code to pass, for every feature and
   bugfix. Deadline/tolling changes require tests with real WA calendar dates.
-- The test suite passes, plus the frontend and `infra/cdk` gates in
+- The test suite passes, plus the frontend and release-rehearsal gates in
   [`docs/development.md`](docs/development.md), and ≥80% patch coverage on added
   lines (`verify-fast.sh --patch-coverage`) — never a project-coverage floor. A
   test you cannot make reliable is quarantined through [`FLAKY.md`](FLAKY.md):

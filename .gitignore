@@ -26,11 +26,6 @@ crash.log
 # The generated openwiki/ wiki tree itself IS committed and is not ignored.
 .openwiki/
 
-# CDK dependencies and synthesized CloudFormation. cdk.context.json IS
-# committed: it is what lets CI synth the stacks without AWS credentials.
-infra/cdk/node_modules/
-infra/cdk/cdk.out/
-
 # Local agent tooling scratch (worktrees, local settings, run logs). The shared
 # project settings and their hooks are committed (psd-dev-standards standards/08).
 .claude/*

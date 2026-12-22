@@ -660,9 +660,9 @@ class DependencySecurityAutomationTests(SimpleTestCase):
     def test_dependabot_monitors_every_dependency_manifest(self):
         """Every manifest that ships code has an update stream.
 
-        psd-dev-standards standards/04 Tier 1 rule 4. The CDK app is a bun
-        workspace, Google identity is Terraform, and the application image is
-        a Dockerfile plus compose overlays; none of them were covered before.
+        psd-dev-standards standards/04 Tier 1 rule 4. The production host
+        and Google identity are Terraform roots, and the application image is
+        a Dockerfile plus compose overlays.
         """
         covered = {
             (entry["package-ecosystem"], entry["directory"])
@@ -675,7 +675,7 @@ class DependencySecurityAutomationTests(SimpleTestCase):
                 ("github-actions", "/"),
                 ("uv", "/"),
                 ("npm", "/frontend"),
-                ("bun", "/infra/cdk"),
+                ("terraform", "/infra/terraform/prod"),
                 ("terraform", "/infra/terraform/google-identity"),
                 ("docker", "/"),
                 ("docker-compose", "/"),
@@ -804,7 +804,6 @@ class DependencySecurityAutomationTests(SimpleTestCase):
                 "docs/google-identity-bootstrap.md",
                 "docs/phase-2-production-handoffs.md",
                 "docs/operations/",
-                "infra/cdk/cdk.context.json",
                 "infra/terraform/google-identity/identity.auto.tfvars",
                 ".gitleaksignore",
             },

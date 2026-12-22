@@ -471,9 +471,6 @@ source "$1"
                 self.assertEqual(docker_argv, [])
 
     def test_backup_discovers_running_web_container_and_exports_directly(self):
-        """The export names the runtime secret the Terraform host role may
-        read. A web container started before that switch still names the CDK
-        secret, and the pre-deploy backup failed on it (2026-12-21)."""
         result, docker_argv, _, _ = self._run_backup_until_docker()
 
         self.assertEqual(result.returncode, 99, result.stderr)
@@ -483,8 +480,6 @@ source "$1"
                 "--host",
                 "unix:///var/run/docker.sock",
                 "exec",
-                "--env",
-                "PRR_RUNTIME_SECRET_ID=psd401-prr-prod-runtime",
                 "web-container",
                 "python",
                 "manage.py",

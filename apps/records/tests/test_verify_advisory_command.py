@@ -55,7 +55,7 @@ class VerifyAdvisoryCommandTests(TestCase):
     @patch("apps.records.management.commands.verify_advisory_ai.invoke_advisory_model")
     def test_refuses_unless_bedrock_retains_nothing(self, invoke):
         # Zero data retention (district decision, 2026-11-05) is an account
-        # setting CDK cannot hold, so verification is where it is checked.
+        # setting Terraform cannot hold, so verification is where it is checked.
         for mode in ("default", "aws_review", "inherit"):
             with self.subTest(mode=mode), patch(
                 "apps.records.management.commands.verify_advisory_ai.account_data_retention_mode",

@@ -310,7 +310,7 @@ in `test_compliance`.
   `us.openai.gpt-6.1-terra`. Basis: every call runs through the district's own
   AWS account under the keyless runtime role; each profile routes only to
   us-east-1, us-east-2, and us-west-2; and the IAM grant names exactly these
-  profiles (`infra/cdk/lib/advisory-bedrock.ts`). Because one acceptance
+  profiles (`infra/terraform/prod/bedrock.tf`). Because one acceptance
   covers every data classification, no per-classification routing is
   required. Still open: item 4, staff training; and item 5, the
   representative offline evaluation with a written threshold and rollback
@@ -425,14 +425,14 @@ a workflow from sample data merely to make an environment appear ready.
 - Apply `infra/terraform/google-identity` and complete the identity bootstrap in
   [`google-identity-bootstrap.md`](google-identity-bootstrap.md); developers need
   neither Google nor AWS access.
-- Deploy `infra/cdk` per [`aws-deploy.md`](aws-deploy.md) for production only. Do
+- Deploy per [`aws-deploy.md`](aws-deploy.md) for production only. Do
   not deploy the retired district dev site or its identity stack; its later
   inventory and decommission are a separate approved operation. The
   PostgreSQL/audit backup timer is installed and complete manifest-marked S3
   uploads were observed through 2026-08-18. Production application deployment is
-  the single CDK deploy command in `aws-deploy.md`; CDK owns the source asset,
-  fresh backup, migrations, container replacement, and automatic container
-  rollback. Nothing runs between merge and that command. The records retention
+  the GitHub deploy workflow in `aws-deploy.md`; the release script takes the
+  fresh backup, migrates, replaces the containers, and rolls them back if that
+  fails. Nothing runs between merge and that workflow. The records retention
   schedule is unconfirmed, so no lifecycle deletion rule exists.
 - Local-only `.env` may be seeded from `.env.example`; never commit it.
   Production uses its existing operator-managed `.env` and `.env.app` under

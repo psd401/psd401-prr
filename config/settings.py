@@ -560,7 +560,7 @@ PRR_CONVERTER_SANDBOX_URL = os.environ.get("PRR_CONVERTER_SANDBOX_URL", "").stri
 
 # The app's own Bedrock application inference profiles, by the model ID each
 # stands for (config/bedrock_profiles.py; ADR 0005). Blank calls models by
-# their IDs, as development and the CDK-era host do.
+# their IDs, as development does.
 PRR_BEDROCK_PROFILE_ARNS = parse_bedrock_profile_arns(
     os.environ.get("PRR_BEDROCK_PROFILE_ARNS", "")
 )

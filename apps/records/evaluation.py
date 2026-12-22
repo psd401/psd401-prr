@@ -8,7 +8,7 @@ the live rows -- the same builder a live advisory uses -- sends it to every
 candidate model through ``invoke_advisory_model``, validates the answer the
 same way, and stores metrics. Nothing is sent unless advisory AI is on. The
 candidates are not checked in the app: the production Bedrock grant
-(``infra/cdk/lib/advisory-bedrock.ts``) is the allow-list, so AWS refuses a
+(``infra/terraform/prod/bedrock.tf``) is the allow-list, so AWS refuses a
 model it does not name and every example scores as an error.
 
 Nothing here writes an advisory run, a proposal, a status, or a message. It

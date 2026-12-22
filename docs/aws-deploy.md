@@ -27,13 +27,7 @@ changes `infra/terraform/prod` shows the plan as a comment; reviewers read the
 plan. The host's output stays in Systems Manager (Run Command history), not in
 the public Actions log.
 
-The CDK stack and its command
-(`bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod`)
-are retired: the stack was deleted at the cutover and `infra/cdk` goes in the
-next change (ADR 0005, step 9). Never run that command: with the stack gone it
-would try to build a second host.
-
-The release script (`deploy/release.sh`) is the one CDK ran. It
+The release script (`deploy/release.sh`)
 builds the application image, creates an application
 backup, applies Django migrations, replaces the web, worker, beat, and Caddy
 containers, and retains the previous application image for automatic rollback
@@ -56,13 +50,9 @@ submit to the API or create a synthetic legal request.
 CloudWatch alarm
 `psd401-prr-prod-gmail-inbound-missing-or-failed` treats either two consecutive
 failed health values or two minutes of missing poll telemetry as a breach.
-Every stack alarm emails `techalerts@psd401.net` through the
-`psd401-prr-prod-alarms` SNS topic, and notifies the account's shared
-`psd-alerts` topic, when it fires and when it clears. The stack's own topic
-goes when the CDK stack is deleted (ADR 0005). AWS sends a
-subscription confirmation email after the first deploy that creates the topic;
-nothing is delivered until the recipient confirms it. Recipients are
-`alarmEmails` in `infra/cdk/lib/config.ts`.
+Every alarm notifies the account's shared `psd-alerts` SNS topic, which
+psd-aws-infra owns, when it fires and when it clears. Who receives them is set
+by that topic's subscriptions in psd-aws-infra, not in this repository.
 
 ## District settings are not a deployment
 
@@ -368,8 +358,8 @@ can never undo a deployment that already succeeded.
 Both report into the deployment output: `root filesystem after prune:` and
 `release directories after prune:`.
 
-Two caveats worth knowing before an out-of-band rollback. Nothing in a CDK
-deploy writes `/srv/prr/deployed-release.json` today -- it belongs to the
+Two caveats worth knowing before an out-of-band rollback. Nothing in a
+release writes `/srv/prr/deployed-release.json` today -- it belongs to the
 superseded legacy layout described in
 [`gmail-transport.md`](gmail-transport.md) -- so in practice both prunes read
 it if it happens to exist and pin nothing when it does not. And the release

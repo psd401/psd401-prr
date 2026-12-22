@@ -179,12 +179,7 @@ development or production deployment.
 - **gitleaks pre-commit hook.** Install it once per clone with
   `uvx pre-commit install`. It blocks a commit that stages a secret. CI still
   runs gitleaks, with the org rules, through `security-scan`.
-- **CDK check after agent edits.** `.claude/settings.json` runs
-  `.claude/hooks/cdk-synth.sh` after Claude Code edits `infra/cdk/bin/`,
-  `infra/cdk/lib/`, `cdk.json`, or `cdk.context.json`. The hook typechecks and
-  synthesizes without `AWS_PROFILE`, as CI does, and reports a failure back to
-  the agent. It is skipped until `bun install` has run in `infra/cdk`.
-- **Terraform check after agent edits.** The same settings run
+- **Terraform check after agent edits.** `.claude/settings.json` runs
   `.claude/hooks/terraform-check.sh` after Claude Code edits a `.tf` or
   `.tfvars` file under `infra/terraform/`. In that root it runs
   `terraform fmt -check -diff`, then `terraform validate`. If the root has no
@@ -213,13 +208,10 @@ bun run lint
 bun run build
 bun audit --production
 
-cd ../infra/cdk
-bun run typecheck
-bun test
-bunx cdk synth --quiet          # also runs cdk-nag and Guard; an unacknowledged finding fails here
-uv tool run --from "checkov==3.3.29" checkov -d cdk.out --framework cloudformation --compact --quiet
+cd ..
+bash deploy/rehearsal/rehearse.sh   # release and rollback, with stubbed host commands; needs Docker
 
-cd ../terraform/google-identity
+cd infra/terraform/google-identity
 terraform fmt -check -recursive
 terraform init -backend=false -input=false
 terraform validate
@@ -262,9 +254,7 @@ the floor.
 
 That last rule is the gate's boundary, and it is worth knowing: a change
 confined to code no report instruments passes with "patch coverage does not
-apply". Today that means `infra/cdk` — gated instead by its own `bun test`,
-typecheck, and credential-free `cdk synth` in the `infrastructure` job — plus
-docs, workflows, and shell. To widen the gate, widen a coverage report's scope
+apply". Today that means docs, workflows, Terraform, and shell. To widen the gate, widen a coverage report's scope
 (`[tool.coverage.run] source`, or `coverage.include` in
 `frontend/vite.config.ts`), rather than special-casing paths in the script.
 `scripts/` is inside both the coverage source list and, since the same change,
@@ -406,55 +396,24 @@ and the observed July 4th trip naive expectations). Event delivery tests mock
 `config/test_settings.py` while runtime is Postgres 16; the timezone is
 America/Los_Angeles and deadline math depends on it.
 
-The `infra/cdk` suite gates every pull request through the `infrastructure` job
-in `.github/workflows/ci.yml`. `cdk synth` runs there with no AWS credentials
-configured, so a change that reintroduces a credentialed lookup fails the
-build.
+The `release-rehearsal` job in `.github/workflows/ci.yml` runs
+`deploy/release.sh` on every pull request against warm, cold and partial
+stacks with stubbed host commands
+([`deploy/rehearsal/README.md`](../deploy/rehearsal/README.md)).
 
 ### Infrastructure-as-code gates
 
 These implement psd-dev-standards `standards/08-iac.md`; the contracts that
 keep them wired live in `apps/api/tests/test_iac_gates.py`.
 
-**cdk-nag v3, AwsSolutions (CDK).** Registered with `Validations.of(app)` in
-`infra/cdk/lib/app.ts`, so it runs as a CDK policy validation plugin rather
-than an aspect: an unacknowledged ERROR-level finding *fails synthesis*, in
-`bun test`, in the `cdk-synth` PostToolUse hook, and in CI. Suppressions are
-`Validations.of(resource).acknowledge({id, reason})` next to the resource,
-and the reason is the evidence. Adding one is a human-review item - agents may
-propose, never merge.
-
-**CfnGuardValidator, Control Tower rules (CDK).** Registered next to cdk-nag,
-pinned exactly in `infra/cdk/package.json`, and acknowledged the same way:
-`acknowledgeGuard()` in `infra/cdk/lib/suppressions.ts` calls `acknowledge()`
-with `cdk-validator-cfnguard::<rule name>`. `lib/app.ts` wraps the plugin to
-mark each finding an error. Without that, the first acknowledgment stops
-every other Guard finding from failing synthesis: CDK then counts only
-`error`-severity violations, and the plugin sets no severity.
-`infra/cdk/test/app.test.ts` proves the gate holds with acknowledgments in
-place.
-
-**Checkov (both trees).** A second engine over the synthesized templates and
-over the Terraform root, pinned to `PRR_CHECKOV_VERSION`. Suppressions are
-per resource - `Metadata.checkov.skip` from `infra/cdk/lib/suppressions.ts`
-for CDK, inline `checkov:skip` comments for Terraform - never a
-repository-wide `--skip-check`, which would disable a rule for every future
+**Production root (`infra/terraform/prod`).** `.github/workflows/deploy.yml`
+runs the org's `reusable-iac-checks.yml`: fmt, validate, tflint, Checkov and
+conftest on the plan. The plan is posted on the pull request. Suppressions are
+inline `checkov:skip` comments, each citing its `exceptions.yml` entry, never
+a repository-wide `--skip-check`, which would disable a rule for every future
 resource too.
 
-**Logical-ID pin tests.** `infra/cdk/test/stateful-logical-ids.test.ts` pins
-the CloudFormation logical ID of every stateful resource, because a changed
-logical ID is a replacement and for these resources a replacement is data
-loss. It also fails when a new S3 bucket or Secrets Manager secret appears
-without an entry, so somebody has to state why it is safe. If one of these
-assertions fails, do not update the expected ID to match.
-
-**The district tag set.** `psd:application`, `psd:environment`, `psd:owner`,
-`psd:managed-by`, `psd:repo` and `psd:data-classification` go on with
-`Tags.of(app)` in `infra/cdk/lib/app.ts`; each stack overrides only the
-classification. `infra/cdk/test/app.test.ts` fails if a taggable resource
-misses any of them. The one exception is the EC2 key pair: its tags cannot change in place, and replacing it replaces the instance and its root volume, so it keeps its deployed `Application`/`Environment`/`ManagedBy` tags, pinned by a test. Run `cdk diff` before every deploy and stop on any `replace`.
-
-**Terraform (`terraform` job).** `fmt` -> `validate` -> `tflint` -> Checkov.
+**Google identity root (`terraform` job).** `fmt` -> `validate` -> `tflint` -> Checkov.
 There is no `plan`: it needs Google credentials and write access to the S3
 state backend, and no OIDC role exists for either yet. Agents never run
 `apply`, `import` or `destroy` against a real account, and no workflow may.
@@ -481,9 +440,7 @@ with `include-dev: false` for `--no-dev`) and `.github/actions/setup-bun-deps`
 (Bun, `bun install --frozen-lockfile` in one directory, and Playwright
 Chromium when `install-playwright: true`). Change a version or an install flag
 there, not in a workflow; `test_quality_gates.py` fails if a workflow sets up
-uv, Bun, or Playwright by hand. One `bun install --frozen-lockfile` stays
-inline on purpose: the `infrastructure` job's frontend build step installs
-`frontend/` after the action has set up `infra/cdk`. Each job that uses
+uv, Bun, or Playwright by hand. Each job that uses
 `setup-python-deps` must also set `UV_PYTHON_PREFERENCE: "only-managed"` in its
 workflow or job `env`, which `test_security_boundaries.py` checks per job. They are composite actions rather than a
 reusable workflow because reusable workflows belong in `PSD401/.github`

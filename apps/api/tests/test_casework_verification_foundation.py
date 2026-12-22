@@ -372,7 +372,7 @@ class CaseworkVerificationFoundationTests(SimpleTestCase):
             "postgres-concurrency",
             "frontend",
             "acceptance",
-            "infrastructure",
+            "release-rehearsal",
             "deployment-compose",
         ):
             job = workflow["jobs"][job_name]

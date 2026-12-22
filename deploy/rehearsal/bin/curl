@@ -1,0 +1,36 @@
+#!/bin/bash
+# Rehearsal stub: serves a public-intake bootstrap page and cookie jar, valid
+# unless REHEARSAL_INTAKE_PAGE or REHEARSAL_INTAKE_COOKIES says otherwise.
+set -uo pipefail
+S="${REHEARSAL_STATE:?}"
+echo "curl $*" >> "$S/calls.log"
+out=""; jar=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --output) out="$2"; shift 2 ;;
+    --cookie-jar) jar="$2"; shift 2 ;;
+    --proto|--connect-timeout|--max-time) shift 2 ;;
+    --fail|--silent|--show-error) shift ;;
+    *) shift ;;
+  esac
+done
+host="prr.psd401.net"
+if [ -n "$jar" ]; then
+  {
+    echo "# Netscape HTTP Cookie File"
+    printf '%s\tFALSE\t/\tTRUE\t0\tcsrftoken\trehearsal-csrf\n' "$host"
+    [ "${REHEARSAL_INTAKE_COOKIES:-valid}" = no-form ] ||
+      printf '#HttpOnly_%s\tFALSE\t/api/public/requests/\tTRUE\t0\tprr_public_intake\trehearsal-intake\n' "$host"
+  } > "$jar"
+fi
+if [ -n "$out" ] && [ "$out" != "/dev/null" ]; then
+  asset=/static/app/assets/index-REHEARSAL.js
+  case "${REHEARSAL_INTAKE_PAGE:-valid}" in
+    # The entry script is there too, so only the fallback check can refuse it.
+    fallback) notice='<p>Frontend build not found</p>' ;;
+    foreign-asset) notice=""; asset=https://example.test/index.js ;;
+    *) notice="" ;;
+  esac
+  printf '<!doctype html><html><head><script type="module" crossorigin src="%s"></script></head><body>%s<div id="root"></div></body></html>\n' "$asset" "$notice" > "$out"
+fi
+exit 0

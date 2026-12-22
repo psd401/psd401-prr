@@ -17,8 +17,6 @@
 #   docs/operations/                   restore-drill evidence holding the AWS
 #                                      account ID, the SSO role, and the
 #                                      operator who ran it.
-#   infra/cdk/cdk.context.json         AMI lookup cache keyed by the AWS
-#                                      account ID; no design content.
 #   infra/terraform/google-identity/identity.auto.tfvars
 #                                      Google organization and billing
 #                                      account IDs, AWS account IDs.
@@ -30,6 +28,5 @@
 docs/google-identity-bootstrap.md
 docs/phase-2-production-handoffs.md
 docs/operations/
-infra/cdk/cdk.context.json
 infra/terraform/google-identity/identity.auto.tfvars
 .gitleaksignore

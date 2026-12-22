@@ -1,5 +1,5 @@
 #!/bin/bash
-# Rehearsal stub: models just enough of the Docker CLI for the CDK deploy script.
+# Rehearsal stub: models just enough of the Docker CLI for deploy/release.sh.
 set -uo pipefail
 S="${REHEARSAL_STATE:?}"
 echo "docker $*" >> "$S/calls.log"
@@ -39,7 +39,7 @@ case "$1" in
   rmi|builder) exit 0 ;;     # post-deploy prune: nothing to remove
   stop)
     if [ "${REHEARSAL_STOP_FAILS:-0}" = 1 ]; then echo "stop forced failure" >&2; exit 1; fi
-    id="${@: -1}"; svc="$(cfield "$id" service)"
+    id="${*: -1}"; svc="$(cfield "$id" service)"
     [ -n "$svc" ] && rm -f "$S/service/$svc" "$S/containers/$id"
     exit 0 ;;
   exec)
@@ -146,7 +146,7 @@ PY
     case "$sub" in
       ps)
         if [ "${REHEARSAL_PS_FAILS:-0}" = 1 ]; then echo "compose ps forced failure" >&2; exit 1; fi
-        svc="${@: -1}"; [ -f "$S/service/$svc" ] && cat "$S/service/$svc"; exit 0 ;;
+        svc="${*: -1}"; [ -f "$S/service/$svc" ] && cat "$S/service/$svc"; exit 0 ;;
       run)
         if [ "${REHEARSAL_MIGRATE_FAILS:-0}" = 1 ]; then echo "migration failed" >&2; exit 1; fi
         exit 0 ;;

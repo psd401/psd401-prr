@@ -1,4 +1,4 @@
-"""Every storage prefix the application uses must be granted in the CDK role.
+"""Every storage prefix the application uses must be granted to the host role.
 
 This exists because the opposite happened. `quarantine/legacy-files/` and
 `derivatives/` were registered in the application and shipped without being
@@ -18,25 +18,20 @@ from django.test import TestCase
 from apps import secure_files
 from apps.records import storage
 
-CDK_STACK = (
-    Path(__file__).resolve().parents[3] / "infra/cdk/lib/prr-hosting-stack.ts"
-)
+HOST_ROLE = Path(__file__).resolve().parents[3] / "infra/terraform/prod/iam.tf"
+
+
+def _listed(name: str) -> set[str]:
+    """The quoted prefixes in one ``locals`` list of the host role's policy."""
+    block = re.search(rf"^  {name} = (?:concat\(.*?)?\[(.*?)^  \]", HOST_ROLE.read_text(), re.DOTALL | re.MULTILINE)
+    assert block, f"{name} not found in infra/terraform/prod/iam.tf"
+    return {f"{value}/" for value in re.findall(r'"([^"]+)"', block.group(1))}
 
 
 def _granted_prefixes() -> set[str]:
-    """Prefixes the runtime role may read or write, read out of the stack."""
-    source = CDK_STACK.read_text()
-    block = re.search(
-        r"const readableWritablePrefixes = \[(.*?)\];", source, re.DOTALL
-    )
-    assert block, "readableWritablePrefixes not found in the CDK stack"
-    quarantine = re.search(
-        r"const quarantinePrefixes = \[(.*?)\];", source, re.DOTALL
-    )
-    assert quarantine, "quarantinePrefixes not found in the CDK stack"
-    found = set(re.findall(r'"([^"]+)"', block.group(1)))
-    found |= set(re.findall(r'"([^"]+)"', quarantine.group(1)))
-    return {value.removesuffix("*") for value in found}
+    """Prefixes the host role may read and write (record_prefixes starts with
+    every quarantine prefix)."""
+    return _listed("quarantine_prefixes") | _listed("record_prefixes")
 
 
 class StoragePrefixGrantTests(TestCase):
@@ -48,18 +43,18 @@ class StoragePrefixGrantTests(TestCase):
                     prefix,
                     granted,
                     f"{prefix!r} is a generated storage prefix but the runtime "
-                    "role cannot write it. Add it to readableWritablePrefixes "
-                    "in infra/cdk/lib/prr-hosting-stack.ts.",
+                    "role cannot write it. Add it to record_prefixes "
+                    "in infra/terraform/prod/iam.tf.",
                 )
 
     def test_every_quarantine_prefix_is_granted(self):
-        granted = _granted_prefixes()
+        granted = _listed("quarantine_prefixes")
         for prefix in secure_files._QUARANTINE_KEY_PREFIXES:
             with self.subTest(prefix=prefix):
                 self.assertIn(
                     prefix,
                     granted,
                     f"{prefix!r} is a quarantine prefix but the runtime role "
-                    "cannot write or delete it. Add it to quarantinePrefixes "
-                    "in infra/cdk/lib/prr-hosting-stack.ts.",
+                    "cannot write or delete it. Add it to quarantine_prefixes "
+                    "in infra/terraform/prod/iam.tf.",
                 )

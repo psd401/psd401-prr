@@ -79,10 +79,10 @@ class ConverterSandboxDeploymentTests(SimpleTestCase):
             self.assertIn("converter", networks, name)
 
     def test_the_deployment_starts_the_sandbox_before_web_is_replaced(self):
-        stack = (ROOT / "infra/cdk/lib/prr-hosting-stack.ts").read_text()
-        start = stack.index('"compose_runtime up -d --no-deps converter"')
+        stack = (ROOT / "deploy/release.sh").read_text()
+        start = stack.index('\ncompose_runtime up -d --no-deps converter\n')
         healthy = stack.index("converter healthy replacement_converter_unavailable")
-        web = stack.index('"compose_runtime up -d --no-deps --force-recreate web"')
+        web = stack.index('\ncompose_runtime up -d --no-deps --force-recreate web\n')
         self.assertLess(start, healthy)
         self.assertLess(healthy, web)
 
@@ -108,10 +108,10 @@ class NonRootApplicationTests(SimpleTestCase):
     def test_the_deployment_hands_the_mounted_secrets_to_the_app_user(self):
         # The app user must read the keyless Google configuration mounted at
         # /run/secrets; nothing else on the host may.
-        stack = (ROOT / "infra/cdk/lib/prr-hosting-stack.ts").read_text()
-        self.assertIn('"chown -R 10001:10001 /srv/prr/secrets"', stack)
-        self.assertIn('"chmod -R u=rX,go= /srv/prr/secrets"', stack)
-        chown = stack.index('"chown -R 10001:10001 /srv/prr/secrets"')
+        stack = (ROOT / "deploy/release.sh").read_text()
+        self.assertIn('\nchown -R 10001:10001 /srv/prr/secrets\n', stack)
+        self.assertIn('\nchmod -R u=rX,go= /srv/prr/secrets\n', stack)
+        chown = stack.index('\nchown -R 10001:10001 /srv/prr/secrets\n')
         build = stack.index("docker build --quiet")
         self.assertLess(chown, build)
 

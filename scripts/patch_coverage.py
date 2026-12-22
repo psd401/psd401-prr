@@ -23,9 +23,7 @@ and skipped -- the report, not this script, decides what is instrumented.
 
 That last rule is the gate's deliberate boundary, and it is worth stating
 plainly: a change confined to code no report instruments passes with "patch
-coverage does not apply". Today that is `infra/cdk` (gated instead by its own
-`bun test`, typecheck, and credential-free `cdk synth` in the `infrastructure`
-CI job), plus docs, workflows, and shell. Widening the gate means widening a
+coverage does not apply". Today that is docs, workflows, Terraform, and shell. Widening the gate means widening a
 coverage report's scope -- `[tool.coverage.run] source` in `pyproject.toml`, or
 `coverage.include` in `frontend/vite.config.ts` -- not special-casing paths
 here.

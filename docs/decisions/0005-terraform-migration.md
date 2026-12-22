@@ -1,11 +1,11 @@
 # ADR 0005: Move the production stack from CDK to Terraform
 
-- **Status:** Accepted (plan; work in progress)
+- **Status:** Accepted. Production runs from Terraform and deploys from
+  GitHub since 2026-12-21; only step 8 is open.
 - **Date:** 2026-12-18
 - **Decision:** the CIO, 2026-12-18: move the app to Terraform first, then
   deploy from GitHub, instead of a CDK deploy role with a written exception.
-- **Supersedes:** nothing yet. ADR 0002 keeps holding until the cutover step
-  below; then this ADR amends it.
+- **Amends:** ADR 0002 (the deploy mechanism).
 
 ## Context
 
@@ -111,6 +111,10 @@ are done by a person; agents never apply, import or deploy against the account.
 8. psd-aws-infra: take the old runtime role out of `hand_built_resources`
    once a person has deleted it, its instance profile and the old secret.
 9. This repo: delete `infra/cdk/` and `imports.tf`, and finish the docs.
+   Done. The stack `psd401-prr-terraform-state` still exists in CloudFormation
+   and has no code here: its bucket holds the Google identity root's state
+   until that moves (the last row of the table above). The rehearsal of the
+   deploy script moved to `deploy/rehearsal/` and now runs in CI.
 
 ## First plan
 

@@ -75,7 +75,7 @@ These are the non-negotiables the system must encode. Verify each against curren
 | OCR | ocrmypdf (Tesseract) | Makes scanned docs searchable pre-review |
 | Redaction | pikepdf/PyMuPDF pipeline that **burns redactions in** (rasterize redacted pages) + exemption metadata sidecar | Never ship "black box overlay" redactions — flatten to image so text is unrecoverable |
 | Auth | Direct Google OIDC (staff), local-only developer auth, magic links (future requesters) | Zero new production staff passwords; developers need no cloud access |
-| Infra | Docker Compose locally and on one production EC2 host defined in `infra/cdk` (TypeScript CDK) | Local/CI validation precedes one serialized deployment to the production host; ~$59/month (t3a.large, sized for ClamAV's in-memory signature database) beats ECS/RDS at this volume |
+| Infra | Docker Compose locally and on one production EC2 host defined in `infra/terraform/prod` | Local/CI validation precedes one serialized deployment to the production host; ~$59/month (t3a.large, sized for ClamAV's in-memory signature database) beats ECS/RDS at this volume |
 
 **FOSS components worth pulling in rather than building:** ocrmypdf, Tesseract, Apache Tika (text extraction from odd formats), ClamAV (scan uploads), MinIO, Keycloak (only if you outgrow plain Google OIDC).
 
@@ -184,7 +184,7 @@ magic-link surface.
 2. Does the district already use Google Vault (license tier — Vault needs Workspace for Education Plus or add-on)?
 3. Payment processing: online payments needed, or invoice/check via existing district finance flow?
 4. Any records in non-Google systems (SIS like PowerSchool/Skyward, HR/finance ERP, security camera footage)? Manual-upload path covers these in v1.
-5. ~~Hosting call~~ — superseded 2026-08-18: production is the sole deployment destination, on one dedicated EC2 host in the district's AWS account, defined in CDK TypeScript (`infra/cdk`) with records in S3. Local/CI validation replaces the retired district-hosted dev promotion target. See [ADR 0002](decisions/0002-production-only-deployments.md) and the deployment target in the README.
+5. ~~Hosting call~~ — superseded 2026-08-18: production is the sole deployment destination, on one dedicated EC2 host in the district's AWS account, defined in Terraform (`infra/terraform/prod`, [ADR 0005](decisions/0005-terraform-migration.md)) with records in S3. Local/CI validation replaces the retired district-hosted dev promotion target. See [ADR 0002](decisions/0002-production-only-deployments.md) and the deployment target in the README.
 
 ## 10. Repository layout
 
@@ -241,8 +241,8 @@ lives here.
   as one GitHub issue per phase.
 - `openwiki/` — auto-generated repo wiki (OpenWiki, refreshed by the scheduled
   GitHub Action; start at `openwiki/quickstart.md`; don't hand-edit).
-- `infra/cdk/` — AWS CDK (TypeScript, bun): `psd401-prr-prod` hosts production.
-  `psd401-prr-terraform-state` holds the Google identity root's Terraform state.
+- `infra/terraform/prod/` — the production host and everything around it on AWS.
   `infra/aws/` — the app-backup timer and isolated restore
-  verifier; `infra/terraform/google-identity/` — the Google side. AWS is CDK
-  only: no console or CLI provisioning, and no Terraform.
+  verifier; `infra/terraform/google-identity/` — the Google side.
+  `deploy/` — the release script the host runs, and its rehearsal. AWS is
+  Terraform only: no console, CLI, or CDK provisioning.

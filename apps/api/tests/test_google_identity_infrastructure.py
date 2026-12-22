@@ -1,20 +1,10 @@
 # ABOUTME: Static contract for the deliberately small Google identity
 # ABOUTME: Terraform root and its documented one-time console bootstrap.
-import re
 
 from django.conf import settings
 from django.test import SimpleTestCase
 
 from apps.api.tests.district_hosts import PRODUCTION_HOST, district_hosts
-
-
-def cdk_account_id() -> str:
-    """The AWS account the CDK app deploys to, from infra/cdk/lib/config.ts."""
-    config = (settings.BASE_DIR / "infra" / "cdk" / "lib" / "config.ts").read_text()
-    match = re.search(r'^\s*account: "(\d{12})",$', config, re.MULTILINE)
-    if match is None:
-        raise AssertionError("infra/cdk/lib/config.ts names no 12-digit account")
-    return match.group(1)
 
 
 class GoogleIdentityTerraformTests(SimpleTestCase):
@@ -102,13 +92,9 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
         readme = (self.root / "README.md").read_text()
 
         self.assertIn('backend "s3"', versions)
-        # The backend bucket is the one the CDK terraform-state stack creates
-        # (psd401-prr-terraform-state-<account>), for the account the CDK app
-        # deploys to. Read from infra/cdk/lib/config.ts so the test does not
-        # spell out the account id.
-        self.assertIn(
-            f'bucket       = "psd401-prr-terraform-state-{cdk_account_id()}"',
-            versions,
+        # Named for the account that owns it; not spelled out here.
+        self.assertRegex(
+            versions, r'bucket       = "psd401-prr-terraform-state-\d{12}"'
         )
         self.assertIn('key          = "google-identity/terraform.tfstate"', versions)
         self.assertIn('region       = "us-west-2"', versions)
@@ -152,24 +138,15 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
             self.root / "README.md",
             settings.BASE_DIR / "docs/google-identity-bootstrap.md",
             settings.BASE_DIR / "docs/gmail-transport.md",
-            settings.BASE_DIR / "infra/cdk/README.md",
         ):
             text = doc.read_text()
             with self.subTest(doc=doc.name):
                 self.assertNotRegex(text, r"\btofu (init|plan|apply|show|output|force-unlock)\b")
                 self.assertNotIn("OpenTofu", text)
 
-        # The state stack and bucket were renamed off the OpenTofu name on
-        # 2026-10-13; the CDK app and the backend must not drift back to it.
-        cdk = settings.BASE_DIR / "infra/cdk"
-        for source in (
-            self.root / "versions.tf",
-            cdk / "bin/prr.ts",
-            *sorted((cdk / "lib").glob("*.ts")),
-            *sorted((cdk / "test").glob("*.ts")),
-        ):
-            with self.subTest(source=source.name):
-                self.assertNotRegex(source.read_text().lower(), r"\b(open)?tofu")
+        # The state bucket was renamed off the OpenTofu name on 2026-10-13; the
+        # backend must not drift back to it.
+        self.assertNotRegex(versions.lower(), r"\b(open)?tofu")
 
     def test_nonsecret_identity_inputs_are_versioned_for_every_operator(self):
         shared_inputs = (self.root / "identity.auto.tfvars").read_text()

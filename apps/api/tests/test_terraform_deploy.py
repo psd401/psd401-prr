@@ -11,7 +11,6 @@ import os
 import re
 import shutil
 import subprocess
-import tempfile
 from pathlib import Path
 
 import yaml
@@ -34,6 +33,50 @@ def _resource(text, kind, name):
     if match is None:
         raise AssertionError(f"No resource {kind}.{name}")
     return match.group(1)
+
+
+def _squeezed(text):
+    """Terraform aligns its equals signs; compare without the padding."""
+    return re.sub(r"[ \t]+", " ", text)
+
+
+def _host_statements():
+    """The host role's policy statements by sid."""
+    match = re.search(
+        r'^data "aws_iam_policy_document" "host" \{\n(.*?)^\}',
+        _tf("iam.tf"),
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    if match is None:
+        raise AssertionError("No policy document for the host role")
+    bodies = re.findall(r"^  statement \{\n(.*?)^  \}", match.group(1), flags=re.MULTILINE | re.DOTALL)
+    statements = {}
+    for body in map(_squeezed, bodies):
+        sid = re.search(r'sid = "(\w+)"', body)
+        if sid is None or sid.group(1) in statements:
+            raise AssertionError("Every host statement needs its own sid")
+        statements[sid.group(1)] = body
+    return statements
+
+
+def _actions(statement):
+    block = re.search(r"actions = \[(.*?)\]", statement, flags=re.DOTALL)
+    if block is None:
+        raise AssertionError("Statement has no actions")
+    return set(re.findall(r'"([^"]+)"', block.group(1)))
+
+
+def _granting(statements, prefix):
+    """The sids of the statements that grant an action, wildcards included."""
+    service = prefix.split(":")[0]
+    return {
+        sid
+        for sid, body in statements.items()
+        if any(
+            a.startswith(prefix) or ("*" in a and a.split(":")[0] in (service, "*"))
+            for a in _actions(body)
+        )
+    }
 
 
 class DeployWorkflowTests(SimpleTestCase):
@@ -192,50 +235,24 @@ class ReleaseScriptTests(SimpleTestCase):
                 self.assertEqual(result.returncode, 64, result.stderr)
                 self.assertIn("application_release_parameters_invalid", result.stderr)
 
-    def test_a_rollback_to_the_cdk_release_reads_the_terraform_secret(self):
-        """The host role may read only psd401-prr-prod-runtime. A rollback
-        recreates the previous release's containers from its own compose
-        files, which for the last CDK release still name the CDK secret, so
-        the release points that file at the Terraform secret first, and
-        stops if it can't."""
+    def test_a_rollback_uses_a_local_tag_and_pruning_never_forces(self):
+        """Compose tries to pull a bare sha256 image, so a rollback given one
+        restores nothing. Unforced `docker rmi` leaves an image any container
+        still uses."""
         source = self.script.read_text()
-        lines = [
-            line.strip()
-            for line in source.splitlines()
-            if "docker-compose.aws.yml" in line
-            and ("sed -i" in line or "grep -Fqx" in line)
-        ]
-        self.assertEqual(len(lines), 2)
-        self.assertLess(
-            source.index(lines[1]), source.index("run_application_backup; fi")
-        )
-        snippet = "set -eu\n" + "\n".join(lines) + "\n"
-        cases = {
-            "  PRR_RUNTIME_SECRET_ID: psd401-prr/prod/runtime\n": 0,
-            "  PRR_RUNTIME_SECRET_ID: psd401-prr-prod-runtime\n": 0,
-            "  PRR_RUNTIME_SECRET_ID: 'psd401-prr/prod/runtime'\n": 1,
-            "  OTHER: value\n": 1,
-        }
-        for overlay, expected in cases.items():
-            with self.subTest(overlay=overlay), tempfile.TemporaryDirectory() as tmp:
-                path = Path(tmp) / "docker-compose.aws.yml"
-                path.write_text("x-app-runtime: &app-runtime\n" + overlay)
-                result = subprocess.run(
-                    ["bash", "-c", snippet],
-                    env={**os.environ, "previous_working_dir": tmp},
-                    capture_output=True,
-                    text=True,
-                )
-                self.assertEqual(result.returncode, expected, result.stderr)
-                if expected == 0:
-                    self.assertIn(
-                        "  PRR_RUNTIME_SECRET_ID: psd401-prr-prod-runtime\n",
-                        path.read_text(),
-                    )
-                else:
-                    self.assertIn("previous_release_secret_unpatched", result.stderr)
+        self.assertNotIn('PRR_RELEASE_IMAGE="$previous_image"', source)
+        self.assertIn('docker tag "$previous_image" "$rollback_tag"', source)
+        self.assertNotIn("docker image prune -a", source)
+        self.assertNotRegex(source, r"docker rmi (-f|--force)")
 
-    def test_it_keeps_the_cdk_deploys_safety_steps(self):
+    def test_the_settings_import_sees_the_gmail_activation_overlay(self):
+        """The overlay sets the Gmail switches for web, worker and beat only.
+        An import in the migrate service would store Gmail off for good."""
+        source = self.script.read_text()
+        self.assertIn("worker python manage.py import_environment_settings", source)
+        self.assertNotIn("release_manage import_environment_settings", source)
+
+    def test_it_keeps_its_safety_steps(self):
         text = self.script.read_text(encoding="utf-8")
         for marker in (
             "/srv/prr/deployment.lock",
@@ -301,6 +318,161 @@ class TerraformRootTests(SimpleTestCase):
         role = _resource(_tf("iam.tf"), "aws_iam_role", "host")
         self.assertIn("psd-boundary-instance-${var.repo}", role)
 
+    def test_every_bucket_is_private_versioned_and_encrypted(self):
+        buckets = _tf("buckets.tf")
+        made = set(re.findall(r'^resource "aws_s3_bucket" "(\w+)"', buckets, flags=re.MULTILINE))
+        listed = re.search(r"^  buckets = \{\n(.*?)^  \}", buckets, flags=re.MULTILINE | re.DOTALL)
+        assert listed is not None
+        self.assertEqual(
+            set(re.findall(r"= aws_s3_bucket\.(\w+)$", listed.group(1), flags=re.MULTILINE)), made
+        )
+        for kind, expected in (
+            ("aws_s3_bucket_versioning", ('status = "Enabled"',)),
+            (
+                "aws_s3_bucket_server_side_encryption_configuration",
+                ('sse_algorithm = "AES256"',),
+            ),
+            (
+                "aws_s3_bucket_public_access_block",
+                (
+                    "block_public_acls = true",
+                    "block_public_policy = true",
+                    "ignore_public_acls = true",
+                    "restrict_public_buckets = true",
+                ),
+            ),
+            ("aws_s3_bucket_ownership_controls", ('object_ownership = "BucketOwnerEnforced"',)),
+            ("aws_s3_bucket_policy", ()),
+        ):
+            body = _squeezed(_resource(buckets, kind, "all"))
+            for line in ("for_each = local.buckets", *expected):
+                with self.subTest(kind=kind, line=line):
+                    self.assertIn(line, body)
+
+        # No bucket is made in another file, where the list above would miss it.
+        everything = "".join(p.read_text(encoding="utf-8") for p in TF.glob("*.tf"))
+        self.assertEqual(len(re.findall(r'^resource "aws_s3_bucket" ', everything, flags=re.MULTILINE)), len(made))
+
+    def test_every_backup_object_is_locked_for_thirty_days(self):
+        buckets = _tf("buckets.tf")
+        self.assertIn(
+            "object_lock_enabled = true",
+            _squeezed(_resource(buckets, "aws_s3_bucket", "backups")),
+        )
+        lock = _squeezed(_resource(buckets, "aws_s3_bucket_object_lock_configuration", "backups"))
+        self.assertIn("bucket = aws_s3_bucket.backups.id", lock)
+        self.assertIn('mode = "COMPLIANCE"', lock)
+        self.assertIn("days = 30", lock)
+
+    def test_the_host_policy_grants_exactly_these_statements(self):
+        """Every statement is named here, so a new grant has to come through
+        this test, and the ones that touch data are pinned word for word."""
+        statements = _host_statements()
+        self.assertEqual(
+            set(statements),
+            {
+                "RuntimeSecretRead", "SessionManagerAgent", "CommandDocumentsRead",
+                "BedrockDataRetentionRead", "BedrockInvokeOwnProfiles",
+                "BedrockInvokeThroughOwnProfiles", "RecordObjects", "RecordsVersioningRead",
+                "QuarantineVersionsList", "QuarantineDelete", "AppBackupWrite",
+                "ReleaseArchiveRead", "OperationalMetrics",
+            },
+        )
+        iam = _tf("iam.tf")
+        self.assertEqual(re.findall(r'^resource "aws_iam_role_policy(?:_attachment)?" "(\w+)"', iam, flags=re.MULTILINE), ["host"])
+        self.assertNotIn("not_actions", iam)
+        self.assertNotIn("not_resources", iam)
+
+    def test_the_host_only_reads_its_own_secret(self):
+        statements = _host_statements()
+        self.assertEqual(_granting(statements, "secretsmanager:"), {"RuntimeSecretRead"})
+        secret = statements["RuntimeSecretRead"]
+        self.assertEqual(_actions(secret), {"secretsmanager:GetSecretValue"})
+        self.assertIn("resources = [aws_secretsmanager_secret.runtime.arn]", secret)
+
+    def test_the_host_deletes_only_under_the_quarantine_prefixes(self):
+        statements = _host_statements()
+        self.assertEqual(_granting(statements, "s3:Delete"), {"QuarantineDelete"})
+        delete = statements["QuarantineDelete"]
+        self.assertEqual(_actions(delete), {"s3:DeleteObject", "s3:DeleteObjectVersion"})
+        self.assertIn(
+            'resources = [for p in local.quarantine_prefixes : "${local.records_bucket_arn}/${p}/*"]',
+            delete,
+        )
+        block = re.search(r"quarantine_prefixes = \[(.*?)\]", _tf("iam.tf"), flags=re.DOTALL)
+        assert block is not None
+        self.assertEqual(
+            set(re.findall(r'"([^"]+)"', block.group(1))),
+            {
+                "quarantine/intake",
+                "quarantine/correspondence/raw",
+                "quarantine/correspondence/attachments",
+                "quarantine/vault-messages",
+                "quarantine/legacy-files",
+                "quarantine/record-uploads",
+            },
+        )
+
+    def test_the_host_can_only_add_new_encrypted_backups(self):
+        statements = _host_statements()
+        self.assertEqual(
+            {sid for sid, body in statements.items() if "aws_s3_bucket.backups" in body},
+            {"AppBackupWrite"},
+        )
+        backup = statements["AppBackupWrite"]
+        self.assertEqual(_actions(backup), {"s3:PutObject"})
+        self.assertIn('resources = ["${aws_s3_bucket.backups.arn}/app-backups/*"]', backup)
+        self.assertIn(
+            'condition { test = "Null" variable = "s3:if-none-match" values = ["false"] }',
+            re.sub(r"\s+", " ", backup),
+        )
+        self.assertIn(
+            'condition { test = "StringEquals" variable = "s3:x-amz-server-side-encryption"'
+            ' values = ["AES256"] }',
+            re.sub(r"\s+", " ", backup),
+        )
+
+    def test_only_web_ports_are_open_to_the_host(self):
+        """Access to the host is Session Manager only; there is no SSH rule."""
+        text = "".join(p.read_text(encoding="utf-8") for p in TF.glob("*.tf"))
+        rules = re.findall(
+            r'^resource "aws_vpc_security_group_ingress_rule" "\w+" \{\n(.*?)^\}',
+            text,
+            flags=re.MULTILINE | re.DOTALL,
+        )
+        ports = sorted(
+            tuple(re.findall(r"^  (?:from|to)_port\s+= (\d+)$", rule, flags=re.MULTILINE))
+            for rule in rules
+        )
+        self.assertEqual(ports, [("443", "443"), ("80", "80")])
+        self.assertNotIn('resource "aws_security_group_rule"', text)
+        self.assertNotRegex(_resource(text, "aws_security_group", "host"), r"(?m)^\s*ingress\b")
+        self.assertIn(
+            "vpc_security_group_ids = [aws_security_group.host.id]",
+            _squeezed(_resource(text, "aws_instance", "host")),
+        )
+
+    def test_every_alarm_notifies_the_shared_topic_both_ways(self):
+        text = "".join(p.read_text(encoding="utf-8") for p in TF.glob("*.tf"))
+        self.assertEqual(
+            re.findall(r'^resource "aws_cloudwatch_\w*alarm" "(\w+)"', text, flags=re.MULTILINE),
+            ["app"],
+        )
+        alarm = _squeezed(_resource(text, "aws_cloudwatch_metric_alarm", "app"))
+        for line in (
+            "for_each = local.alarms",
+            "alarm_actions = [local.alerts_topic_arn]",
+            "ok_actions = [local.alerts_topic_arn]",
+            'treat_missing_data = "breaching"',
+        ):
+            self.assertIn(line, alarm)
+        self.assertRegex(text, r'alerts_topic_arn = "arn:[^"]*:\$\{var\.alerts_topic_name\}"')
+        alarms = _tf("alarms.tf")
+        self.assertEqual(
+            set(re.findall(r'^      metric\s+= "(\w+)"', alarms, flags=re.MULTILINE)),
+            {"AppBackupSuccess", "RootDiskUsedPercent", "GmailInboundPollHealth", "AuditStreamLagSeconds"},
+        )
+
     def test_the_secret_value_is_never_in_terraform(self):
         text = "".join(p.read_text(encoding="utf-8") for p in TF.glob("*.tf"))
         self.assertNotIn("aws_secretsmanager_secret_version", text)
@@ -322,13 +494,6 @@ class TerraformRootTests(SimpleTestCase):
         block = bedrock[bedrock.index("advisory_models = {") :]
         block = block[: block.index("\n  }\n")]
         self.assertEqual(set(re.findall(r'^\s+"(us\.[^"]+)"\s+=', block, flags=re.MULTILINE)), set(BEDROCK_PROFILES))
-
-    def test_every_import_names_a_resource_in_this_root(self):
-        text = "".join(p.read_text(encoding="utf-8") for p in TF.glob("*.tf"))
-        declared = set(re.findall(r'^resource "([a-z0-9_]+)" "([a-z0-9_]+)"', text, flags=re.MULTILINE))
-        for target in re.findall(r"^\s+to\s+=\s+([a-z0-9_]+)\.([a-z0-9_]+)", _tf("imports.tf"), flags=re.MULTILINE):
-            with self.subTest(target=".".join(target)):
-                self.assertIn(target, declared)
 
 
 class ComposeTests(SimpleTestCase):

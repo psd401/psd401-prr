@@ -62,7 +62,7 @@ from dataclasses import dataclass
 from . import values
 
 #: The Bedrock inference profiles the production grant names
-#: (``infra/cdk/lib/advisory-bedrock.ts``), offered on the model settings.
+#: (``infra/terraform/prod/bedrock.tf``), offered on the model settings.
 #: A test keeps this list and the grant identical.
 BEDROCK_PROFILES = (
     "us.amazon.nova-2-lite-v1:0",

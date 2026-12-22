@@ -1,20 +1,24 @@
 #!/bin/bash
-# Rehearses the generated CDK deployment script against warm, cold and partial
+# Rehearses deploy/release.sh against warm, cold and partial
 # production stacks. Runs inside a Linux container so /srv/prr, flock, and the
 # real bash 5 / python3 the script targets are all present.
 set -uo pipefail
 export PATH=/rehearsal/bin:$PATH
-DEPLOY=/rehearsal/deploy.sh
+SOURCE=/rehearsal/release.sh
 
-release="$(sed -n 's/^release=//p' "$DEPLOY" | head -1)"
-version="$(sed -n 's/^version=//p' "$DEPLOY" | head -1)"
+# What the SSM release command passes (infra/terraform/prod/ssm.tf).
+version="$(printf '%040d' 9)"
+release="/srv/prr/cdk-releases/$(printf '%064d' 9)"
+export PRR_RELEASE_DIR="$release" PRR_RELEASE_VERSION="$version"
+# The script refuses to run from anywhere but the release it deploys.
+DEPLOY="$release/deploy/release.sh"
 old_release="/srv/prr/cdk-releases/$(printf '%064d' 7)"
 
 # The script re-executes itself under the deployment lock, so `bash -x` would
-# not survive; BASH_ENV re-arms xtrace in every bash that runs deploy.sh, and the
+# not survive; BASH_ENV re-arms xtrace in every bash that runs release.sh, and the
 # trace goes to its own file so stderr assertions only see the script's messages.
 cat > /rehearsal/xtrace-env.sh <<'SH'
-if [ "$0" = /rehearsal/deploy.sh ]; then
+if [ "$0" = "$PRR_RELEASE_DIR/deploy/release.sh" ]; then
   exec {rehearsal_xtrace_fd}>>/rehearsal/state/xtrace.log
   BASH_XTRACEFD=$rehearsal_xtrace_fd
   set -x
@@ -23,9 +27,9 @@ SH
 
 # Derived from the script's own `install` lines, so a newly installed host file
 # can never be missing from the staged release again.
-installed_release_files="$(grep -o '^install .*"\$release/[^"]*"' "$DEPLOY" | sed 's/.*"\$release\/\([^"]*\)"$/\1/' | sort -u)"
+installed_release_files="$(grep -o '^install .*"\$release/[^"]*"' "$SOURCE" | sed 's/.*"\$release\/\([^"]*\)"$/\1/' | sort -u)"
 if [ -z "$installed_release_files" ]; then
-  echo "rehearsal: found no \`install ... \$release/...\` lines in the deploy script" >&2
+  echo "rehearsal: found no \`install ... \$release/...\` lines in release.sh" >&2
   exit 1
 fi
 
@@ -43,7 +47,8 @@ env_app_body() {
 reset_world() { # $1 = evidence layout: cdk-current | runtime-config | none
   rm -rf /srv/prr /rehearsal/state
   mkdir -p /srv/prr/runtime-config /srv/prr/cdk-releases
-  mkdir -p "$release/docker" "$release/infra/aws"
+  mkdir -p "$release/docker" "$release/infra/aws" "$release/deploy"
+  cp "$SOURCE" "$DEPLOY"
   : > "$release/docker-compose.deploy.yml"
   : > "$release/docker-compose.aws.yml"
   : > "$release/docker/entrypoint.sh"
@@ -191,7 +196,8 @@ check "exit status is non-zero" "yes" "$([ "$status" -ne 0 ] && echo yes || echo
 check "diagnoses the partial runtime" "1" "$(grep -c 'application_partial_runtime_detected' /rehearsal/state/stderr.log)"
 check "no backup taken" 0 "$(backups)"
 
-restore_attempted() { grep -c "compose --project-directory $old_release .* up " /rehearsal/state/calls.log; }
+# The application restore, not the scanner `up` that precedes it in a rollback.
+restore_attempted() { grep -c "compose --project-directory $old_release .* up .*--force-recreate web " /rehearsal/state/calls.log; }
 
 # ---------------------------------------------------------------- scenario 8
 echo "[8] COLD, failure inside a compose function -- trap fires, no restore"
@@ -247,6 +253,29 @@ reset_world cdk-current; seed_warm_stack disabled; REHEARSAL_PS_FAILS=1 run_depl
 check "exit status is non-zero" "yes" "$([ "$status" -ne 0 ] && echo yes || echo no)"
 check "rollback ran exactly once" 1 "$(restore_attempted)"
 check "web restored onto the previous release dir" "$old_release" "$(svc_field web working_dir)"
+
+# --------------------------------------------------------------- scenario 9e
+# The release answers, but its public request page is not the built form.
+intake_refused() { # stderr code
+  check "exit status is non-zero" "yes" "$([ "$status" -ne 0 ] && echo yes || echo no)"
+  check "names the failure" "1" "$(grep -cx "$1" /rehearsal/state/stderr.log)"
+  check "web restored onto the previous release dir" "$old_release" "$(svc_field web working_dir)"
+  check "cdk-current not advanced" "$old_release" "$(readlink /srv/prr/cdk-current)"
+}
+echo "[9e] WARM, the request page is the missing-frontend fallback -- release stops"
+reset_world cdk-current; seed_warm_stack disabled; REHEARSAL_INTAKE_PAGE=fallback run_deploy
+intake_refused public_intake_asset_unavailable
+check "says the fallback page is live" "1" "$(grep -c 'public intake frontend fallback is active' /rehearsal/state/stderr.log)"
+
+echo "[9f] WARM, the request page loads a script from elsewhere -- release stops"
+reset_world cdk-current; seed_warm_stack disabled; REHEARSAL_INTAKE_PAGE=foreign-asset run_deploy
+intake_refused public_intake_asset_unavailable
+check "says the entry script is wrong" "1" "$(grep -c 'public intake frontend entry asset is invalid' /rehearsal/state/stderr.log)"
+
+echo "[9g] WARM, the request page sets no form cookie -- release stops"
+reset_world cdk-current; seed_warm_stack disabled; REHEARSAL_INTAKE_COOKIES=no-form run_deploy
+intake_refused public_intake_bootstrap_unavailable
+check "says the cookies are wrong" "1" "$(grep -c 'public intake bootstrap cookies are invalid' /rehearsal/state/stderr.log)"
 
 # ---------------------------------------------------------------- scenario 10
 echo "[10] COLD stack, backup gate unavailable -- deployment refuses to migrate"

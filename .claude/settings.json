@@ -14,11 +14,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/cdk-synth.sh",
-            "timeout": 120
-          },
-          {
-            "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/terraform-check.sh",
             "timeout": 120
           }
