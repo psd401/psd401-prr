@@ -55,6 +55,7 @@ const readyRecord = {
 /** Split the two list endpoints the Releases tab reads. */
 function listFor(input: RequestInfo | URL, installments: unknown[]) {
   const url = String(input)
+  if (url.includes('/closure-readiness/')) return response({ ready: true, counts: {}, blockers: [] })
   if (url.startsWith('/api/staff/record-items/')) {
     return response({
       count: 1, next: null, previous: null, results: [readyRecord],

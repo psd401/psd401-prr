@@ -2,7 +2,7 @@
 # ABOUTME: a person approves or rejects in the staff application.
 from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Q
 from drf_spectacular.utils import (
     OpenApiParameter,
     extend_schema,
@@ -23,6 +23,7 @@ from apps.records.decision_batches import (
     reject_decision_batch,
 )
 from apps.records.models import DecisionBatch, DecisionBatchDecision, RecordItem
+from apps.records.release_approvals import may_approve_releases
 
 
 class DecisionBatchSerializer(serializers.ModelSerializer):
@@ -134,6 +135,12 @@ class DecisionBatchViewSet(
             raise serializers.ValidationError({"state": "Use proposed, approved, or rejected."})
         if state == "proposed":
             queryset = queryset.filter(~Exists(decided))
+            # The queue holds what this person can answer: nobody answers their
+            # own release request, and only an approver answers another's.
+            release = Q(kind=DecisionBatch.Kind.RELEASE)
+            if may_approve_releases(user):
+                release &= Q(proposed_by=user)
+            queryset = queryset.exclude(release)
         elif state in DecisionBatchDecision.Outcome.values:
             queryset = queryset.filter(Exists(decided.filter(outcome=state)))
         number = self.request.query_params.get("request", "").strip()

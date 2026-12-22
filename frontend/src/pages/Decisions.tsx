@@ -8,7 +8,7 @@ import { PageHeader } from '../layout/AppLayout'
 import { Badge, Button, Card, EmptyState, ErrorNote, Field, Select, Spinner, Textarea } from '../ui'
 import { formatDay } from '../date'
 
-type Kind = 'review' | 'supersede' | 'scope_and_collect' | 'redaction_group' | 'intake_label'
+type Kind = 'review' | 'supersede' | 'scope_and_collect' | 'redaction_group' | 'intake_label' | 'release'
 type State = 'proposed' | 'approved' | 'rejected'
 
 interface DecisionBatch {
@@ -33,6 +33,7 @@ const KIND_LABELS: Record<Kind, string> = {
   scope_and_collect: 'Collect a scope',
   redaction_group: 'Redaction group',
   intake_label: 'Intake label',
+  release: 'Release records',
 }
 
 /** The case tab where a batch's evidence lives. */
@@ -42,6 +43,7 @@ const KIND_TABS: Record<Kind, string> = {
   scope_and_collect: 'scope',
   redaction_group: 'redact',
   intake_label: 'intake',
+  release: 'release',
 }
 
 const MIN_REJECTION_REASON = 10
@@ -67,6 +69,12 @@ function proposalText(batch: DecisionBatch) {
       return p.label === 'duplicate_of'
         ? `Merge this case into ${String(p.target_case_number)}: ${String(p.reason)}`
         : `Close as not a records request (no requester mail): ${String(p.reason)}`
+    case 'release': {
+      const count = Array.isArray(p.record_item_ids) ? p.record_item_ids.length : 0
+      return `Release installment ${String(p.sequence)}, ${count} record${count === 1 ? '' : 's'}, to the requester. `
+        + `${p.is_final ? 'It is the final installment, and the closure letter follows it. ' : ''}`
+        + `Approving sends nothing; ${batch.proposed_by_username} sends it.`
+    }
   }
 }
 
@@ -89,6 +97,7 @@ function BatchCard({ batch }: { batch: DecisionBatch }) {
     }),
     onSuccess: refresh,
   })
+  const sendBack = batch.kind === 'release'
   const busy = approve.isPending || reject.isPending
   return (
     <Card title={KIND_LABELS[batch.kind]} className="mb-4">
@@ -105,19 +114,29 @@ function BatchCard({ batch }: { batch: DecisionBatch }) {
           </span>
           {batch.state !== 'proposed' && (
             <Badge tone={batch.state === 'approved' ? 'green' : 'neutral'}>
-              {batch.state === 'approved' ? 'Approved' : 'Rejected'} by {batch.decided_by_username}
+              {batch.state === 'approved' ? 'Approved' : sendBack ? 'Sent back' : 'Rejected'} by {batch.decided_by_username}
             </Badge>
           )}
         </p>
         <p>{proposalText(batch)}</p>
-        <details>
-          <summary className="cursor-pointer font-semibold">Evidence</summary>
+        <details open={batch.kind === 'release'}>
+          <summary className="cursor-pointer font-semibold">
+            {batch.kind === 'release' ? 'Note and records' : 'Evidence'}
+          </summary>
           <p className="mt-2 whitespace-pre-wrap">{batch.evidence_summary}</p>
           {batch.records.length > 0 && (
             <ul className="mt-2 list-disc pl-5 text-ink-muted" aria-label="Records in this batch">
               {batch.records.map((record) => (
                 <li key={record.id}>
-                  {record.original_filename || record.id} — now {record.review_state.replace('_', '-')}
+                  {batch.kind === 'release' ? (
+                    <Link
+                      className="text-accent underline-offset-2 hover:underline"
+                      to={`/requests/${batch.request_number}/review?view=records&item=${record.id}`}
+                    >
+                      {record.original_filename || record.id}
+                    </Link>
+                  ) : (record.original_filename || record.id)}
+                  {batch.kind === 'release' ? ' — ' : ' — now '}{record.review_state.replace('_', '-')}
                 </li>
               ))}
             </ul>
@@ -131,7 +150,7 @@ function BatchCard({ batch }: { batch: DecisionBatch }) {
         {batch.state === 'proposed' && (
           rejecting ? (
             <div className="space-y-2">
-              <Field label={`Why reject it (at least ${MIN_REJECTION_REASON} characters)`}>
+              <Field label={`${sendBack ? 'What needs to change' : 'Why reject it'} (at least ${MIN_REJECTION_REASON} characters)`}>
                 <Textarea rows={2} value={reason} onChange={(event) => setReason(event.target.value)} />
               </Field>
               <div className="flex gap-2">
@@ -140,7 +159,7 @@ function BatchCard({ batch }: { batch: DecisionBatch }) {
                   disabled={reason.trim().length < MIN_REJECTION_REASON || busy}
                   onClick={() => reject.mutate()}
                 >
-                  Reject batch
+                  {sendBack ? 'Send back' : 'Reject batch'}
                 </Button>
                 <Button type="button" variant="secondary" onClick={() => setRejecting(false)}>Cancel</Button>
               </div>
@@ -149,7 +168,7 @@ function BatchCard({ batch }: { batch: DecisionBatch }) {
             <div className="flex gap-2">
               <Button type="button" disabled={busy} onClick={() => approve.mutate()}>Approve</Button>
               <Button type="button" variant="secondary" disabled={busy} onClick={() => setRejecting(true)}>
-                Reject
+                {sendBack ? 'Send back' : 'Reject'}
               </Button>
             </div>
           )
@@ -170,7 +189,7 @@ export function Decisions() {
     <>
       <PageHeader
         title="Decisions"
-        subtitle="Batches an agent or colleague proposed. Approving runs the same action as doing it by hand, in your name."
+        subtitle="What an agent or colleague asked you to approve. Each one says what approving does."
       />
       <div className="mb-4 max-w-xs">
         <Field label="Show">

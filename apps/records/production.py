@@ -24,6 +24,7 @@ from apps.configuration import runtime
 from .exemption_logs import current_exemption_log_manifest_sha256
 from .fees import assert_deposit_gate_clear
 from .models import FeeDepositGate, Installment, RecordItem, RequestStatus
+from .release_approvals import require_release_approval
 from .services import CLOSED_STATUSES, _require_current_records_officer
 from .storage import (
     READ_CHUNK_SIZE,
@@ -439,6 +440,7 @@ def release_installment(
             installment.request,
             scope=FeeDepositGate.Scope.PRODUCTION,
         )
+        require_release_approval(installment)
     now = timezone.now()
     if installment.released_at is not None:
         if (
@@ -514,6 +516,15 @@ def release_installment_with_notice(
     """Release one package and atomically create its human-approval notice."""
     if not isinstance(is_final, bool):
         raise ValidationError("The final-installment flag must be a boolean.")
+    pending = Installment.objects.get(pk=installment_id)
+    if pending.released_at is None:
+        approved = require_release_approval(pending)
+        if approved is not None and approved.payload["is_final"] is not is_final:
+            raise ValidationError(
+                "This package was approved as "
+                + ("the final installment." if approved.payload["is_final"] else "not the final installment.")
+                + " Release it that way, or ask for approval again."
+            )
     installment, download_url = release_installment(
         installment_id,
         actor=actor,

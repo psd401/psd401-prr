@@ -1373,6 +1373,21 @@ SETTINGS: tuple[SettingSpec, ...] = (
         ),
     ),
     SettingSpec(
+        key="PRR_RELEASE_APPROVERS",
+        type=values.EMAIL_LIST,
+        default=(),
+        allow_blank=True,
+        max_items=25,
+        category=CATEGORY_DOMAINS,
+        label="Release approvers",
+        consequence=(
+            "Who is emailed, and who may answer, when a Records Officer asks "
+            "for approval before releasing a package. Each must be a Records "
+            "Officer. Empty, every other Records Officer is asked. Nobody "
+            "approves their own request."
+        ),
+    ),
+    SettingSpec(
         key="PRR_STAFF_NOTIFICATION_SUPPRESSION_SECONDS",
         type=values.INTEGER,
         default=86400,

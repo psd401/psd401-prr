@@ -48,9 +48,8 @@ AGENT_ONLY_CAPABILITIES = frozenset({
     "requesters.update",
     "correspondence.approve",
     "installments.release",
-    # Agents propose decision batches and read one by id (#43); people
-    # decide them from the /decisions list, which already carries the batch.
-    "decision_batches.propose",
+    # Agents read one decision batch by id (#43); people read and decide them
+    # from the /decisions list, which already carries the batch.
     "decision_batches.retrieve",
 })
 

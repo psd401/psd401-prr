@@ -1320,11 +1320,13 @@ CAPABILITIES = (
     _capability(
         "decision_batches.propose",
         "Propose a batch of decisions (review, supersede, scope-and-collect, "
-        "redaction group, intake label) with its evidence for a person to "
-        "approve. Records the proposal only; nothing else changes.",
+        "redaction group, intake label), or ask for approval of one prepared "
+        "release package, with its evidence for a person to approve. Records "
+        "the proposal only; a release request also holds that package and "
+        "emails the release approvers.",
         "POST",
         "/api/staff/decision-batches/",
-        [],
+        ["/requests/:number/release"],
         risk="low",
         mcp_tool="psd_prr_decision_batch_propose",
         constraints=["append_only_audit", "accountable_human_actor"],
@@ -1900,6 +1902,18 @@ CAPABILITIES = (
             "immutable_artifact",
             "append_only_audit",
         ],
+    ),
+    _capability(
+        "installments.reopen_package",
+        "Undo one prepared package that was never released, so its records "
+        "can be corrected and it can be built again. Refused while the "
+        "package is waiting for approval.",
+        "POST",
+        "/api/staff/installments/{id}/reopen-package/",
+        ["/requests/:number/release"],
+        execution="human_confirmation",
+        risk="moderate",
+        constraints=["records_officer_authority", "append_only_audit"],
     ),
     _capability(
         "installments.build_package",

@@ -6,6 +6,9 @@ import type { StaffRole } from '../api/auth'
 import { Link } from 'react-router'
 import { api, ApiError, unwrap, type Page } from '../api/client'
 import { caseTabPath, stageLabel } from '../nav'
+import { ClosureLetterStep } from '../case/ClosureLetterStep'
+import { ReleaseApproval } from '../case/ReleaseApproval'
+import { releaseHeld, type ReleaseApprovalStatus } from '../case/releaseApproval'
 import {
   Badge,
   Button,
@@ -107,6 +110,7 @@ interface Installment {
   revocation_reason: string
   record_item_ids: string[]
   contents_locked: boolean
+  release_approval?: ReleaseApprovalStatus | null
 }
 
 interface ReleasedInstallment extends Installment {
@@ -353,6 +357,17 @@ export function Installments({
       await refreshReleaseState()
     },
   })
+  // A prepared package is fixed. Reopening undoes the preparation, never a
+  // release, so a package that was sent back can be corrected and rebuilt.
+  const reopenPackage = useMutation({
+    mutationFn: (id: number) => api<Installment>(
+      `/api/staff/installments/${id}/reopen-package/`,
+      { method: 'POST', body: {} },
+    ),
+    onSuccess: async () => {
+      await refreshReleaseState()
+    },
+  })
   // One action, because it was always one decision. The server releases the
   // package, drafts the notice from the installment, and sends it under the
   // same officer's name; nothing here is automated in the rule 6 sense.
@@ -552,6 +567,10 @@ export function Installments({
     ? (buildPackage.error.data as { blocker?: { code: string; tab: string } } | null)?.blocker
     : undefined
 
+  // The closure letter follows the final installment once nothing is open.
+  const live = rows.filter((row) => row.released_at && !row.revoked_at)
+  const finalReleased = !openPackage && live.some((row) => row.released_as_final)
+
   function toggleRecord(id: string) {
     setSelected((current) => (
       current.includes(id)
@@ -628,6 +647,24 @@ export function Installments({
                     </li>
                   ))}
                 </ul>
+                {openPackage.release_approval?.state !== 'waiting' && (
+                  <div className="mt-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      disabled={reopenPackage.isPending}
+                      onClick={() => reopenPackage.mutate(openPackage.id)}
+                    >
+                      Change this package
+                    </Button>
+                    {reopenPackage.isError && <ErrorNote error={reopenPackage.error} />}
+                  </div>
+                )}
+              </li>
+            )}
+            {openPackage && !packageReady && openPackage.release_approval && (
+              <li>
+                <ReleaseApproval installment={openPackage} onChanged={refreshReleaseState} />
               </li>
             )}
             {openPackage && packageReady && (
@@ -637,7 +674,7 @@ export function Installments({
                   <p className="mt-1 text-sm font-semibold text-warning-ink">
                     Record the fee payment before releasing.
                   </p>
-                ) : (
+                ) : !releaseHeld(openPackage.release_approval) && (
                   <Button
                     type="button"
                     className="mt-2"
@@ -645,14 +682,22 @@ export function Installments({
                       release.reset()
                       setReleasedLink('')
                       setReleasedNoticeId('')
-                      setIsFinal(false)
+                      setIsFinal(openPackage.release_approval?.is_final ?? false)
                       setReleasing(openPackage)
                     }}
                   >
                     Release and send
                   </Button>
                 )}
+                <ReleaseApproval installment={openPackage} onChanged={refreshReleaseState} />
               </li>
+            )}
+            {finalReleased && (
+              <ClosureLetterStep
+                requestNumber={requestNumber}
+                recordCount={live.reduce((total, row) => total + row.item_count, 0)}
+                installmentCount={live.length}
+              />
             )}
           </ol>
         </Card>
@@ -1068,6 +1113,10 @@ export function Installments({
                       </Button>
                       ) : feeBalance > 0 && !r.fee_paid_at ? (
                         <span className="self-center text-xs font-semibold text-warning-ink">Payment required</span>
+                      ) : releaseHeld(r.release_approval) ? (
+                        <span className="self-center text-xs font-semibold text-warning-ink">
+                          {r.release_approval?.state === 'waiting' ? 'Waiting for approval' : 'Needs approval'}
+                        </span>
                       ) : (
                         <Button
                           type="button"
@@ -1075,7 +1124,7 @@ export function Installments({
                             release.reset()
                             setReleasedLink('')
                             setReleasedNoticeId('')
-                            setIsFinal(false)
+                            setIsFinal(r.release_approval?.is_final ?? false)
                             setReleasing(r)
                           }}
                         >
@@ -1830,6 +1879,7 @@ export function Installments({
               <input
                 type="checkbox"
                 checked={isFinal}
+                disabled={releasing?.release_approval?.state === 'approved' && !releasing.released_at}
                 onChange={(event) => setIsFinal(event.target.checked)}
               />
               <span>
