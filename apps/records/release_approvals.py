@@ -198,6 +198,11 @@ def reopen_package(installment_id, *, actor) -> Installment:
         raise ValidationError(
             "A fee payment is recorded for this package, so its records cannot be changed."
         )
+    if installment.fee_amount > 0:
+        raise ValidationError(
+            f"A ${installment.fee_amount:.2f} fee was assessed for these records. Use Assess "
+            "fee to set it to $0.00 first, then assess it again once the package is rebuilt."
+        )
     previous = {
         "package_sha256": installment.package_sha256,
         "package_storage_key": installment.package_storage_key,

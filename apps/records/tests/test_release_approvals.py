@@ -203,7 +203,7 @@ class ReleaseApprovalTests(_Fixture):
         with self.assertRaisesMessage(ValidationError, "released package"):
             reopen_package(self.package.pk, actor=self.asker)
 
-    def test_a_package_with_a_recorded_payment_cannot_be_changed(self):
+    def test_a_package_with_an_assessed_or_paid_fee_cannot_be_changed(self):
         schedule = activate_fee_schedule(
             actor=self.asker, name="Adopted schedule", basis=FeeSchedule.Basis.STATUTORY_DEFAULT,
             effective_on=date(2026, 8, 1), counsel_approval_reference="Legal memo 1",
@@ -213,6 +213,8 @@ class ReleaseApprovalTests(_Fixture):
             self.package.pk, actor=self.asker, schedule_id=str(schedule.pk), photocopy_pages=20,
             reason="Twenty requested paper pages.",
         )
+        with self.assertRaisesMessage(ValidationError, "A $3.00 fee was assessed"):
+            reopen_package(self.package.pk, actor=self.asker)
         record_fee_payment(
             self.package.pk, actor=self.asker, amount=Decimal("3.00"), method=FeePayment.Method.CHECK,
             reference="Check 1001", received_on=date(2026, 8, 2),
@@ -221,6 +223,19 @@ class ReleaseApprovalTests(_Fixture):
             reopen_package(self.package.pk, actor=self.asker)
         self.package.refresh_from_db()
         self.assertIsNotNone(self.package.package_prepared_at)
+
+    def test_an_unpaid_fee_revised_to_zero_lets_the_package_change(self):
+        schedule = activate_fee_schedule(
+            actor=self.asker, name="Adopted schedule", basis=FeeSchedule.Basis.STATUTORY_DEFAULT,
+            effective_on=date(2026, 8, 1), counsel_approval_reference="Legal memo 1",
+            adoption_reference="Policy 4040",
+        )
+        for pages in (20, 0):
+            assess_installment_fee(
+                self.package.pk, actor=self.asker, schedule_id=str(schedule.pk),
+                photocopy_pages=pages, reason="Pages in the package as it stands.",
+            )
+        self.assertIsNone(reopen_package(self.package.pk, actor=self.asker).package_prepared_at)
 
     def test_reopening_is_audited_with_the_package_it_dropped(self):
         digest = self.package.package_sha256
