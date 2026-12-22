@@ -545,7 +545,7 @@ selection (`redaction_batches.decide_selected`). It works in either mode, and
 on a group a sampled check blocked, because each proposal decided was listed to
 the reviewer and chosen by them. Selecting a whole group this way, without the
 sampled check, is allowed for every group in both modes, one a sampled check
-blocked included (decision by Kris, @krishagel, 2026-12-22). Each acceptance is its own redaction with the
+blocked included (CIO decision, 2026-12-22). Each acceptance is its own redaction with the
 proposal's own box and citation; a dismissal needs one reason, kept on each. A
 note typed for the selection goes on every accepted redaction and prints on the
 exemption log; the AI's rationale never does. A proposal that can no longer be
