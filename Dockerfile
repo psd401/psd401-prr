@@ -47,10 +47,13 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.1@sha256:4a1f3666816dafadd20ceb71eac9a7d56
 # being papered over by uv installing a different Python. The environment goes
 # to /opt/venv rather than the default /app/.venv so that the `COPY . .` below
 # cannot reach it. UV_NO_CACHE keeps uv's cache out of the layer.
+# UV_COMPILE_BYTECODE ships compiled packages: the unprivileged processes cannot
+# write them, and the renderer sandbox starts a new Python for every page.
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     UV_PYTHON=/usr/local/bin/python3.12 \
     UV_PYTHON_DOWNLOADS=never \
     UV_NO_CACHE=1 \
+    UV_COMPILE_BYTECODE=1 \
     PATH=/opt/venv/bin:$PATH
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev

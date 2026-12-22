@@ -7,7 +7,6 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
-import pymupdf as fitz
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
@@ -16,6 +15,7 @@ from apps.configuration import runtime
 
 from .advisory_ai import (
     AdvisoryOutputInvalid,
+    AdvisoryProviderError,
     AdvisoryUnsearchableRecord,
     _canonical_json,
     _require_actor,
@@ -28,7 +28,8 @@ from .models import (
     RedactionProposal,
     RedactionProposalDecision,
 )
-from .preview import _open_verified_pdf
+from .pdf_engine import PdfEngineUnavailable, words_by_page
+from .preview import verified_pdf
 from .review import create_redaction
 
 
@@ -47,32 +48,31 @@ def _normalized(value: float, origin: float, length: float) -> float:
     return round(max(0.0, min(1.0, (value - origin) / length)), 6)
 
 
-def _page_spans(page, page_number: int) -> list[_GroundedSpan]:
-    """Extract provider-addressable lines while retaining coordinates locally."""
-    bounds = page.rect
+def _page_spans(page: dict[str, Any], page_number: int) -> list[_GroundedSpan]:
+    """Extract provider-addressable lines while retaining coordinates locally.
+
+    ``page`` is one entry of ``pdf_engine.words_by_page``: each word is its
+    displayed box, its text, and its block and line numbers.
+    """
     spans = []
     lines: dict[tuple[int, int], list[tuple]] = {}
-    for word in page.get_text("words", sort=True):
-        if len(word) < 8 or not str(word[4]).strip():
+    for word in page["words"]:
+        if not str(word[4]).strip():
             continue
         lines.setdefault((int(word[5]), int(word[6])), []).append(word)
     for ordinal, words in enumerate(lines.values(), start=1):
         text = " ".join(str(word[4]).strip() for word in words)
-        display_rectangles = [
-            fitz.Rect(word[:4]) * page.rotation_matrix
-            for word in words
-        ]
         # A small local padding covers glyph edges without asking the model to
         # manufacture geometry.
-        x0 = min(rectangle.x0 for rectangle in display_rectangles) - 1.5
-        y0 = min(rectangle.y0 for rectangle in display_rectangles) - 1.5
-        x1 = max(rectangle.x1 for rectangle in display_rectangles) + 1.5
-        y1 = max(rectangle.y1 for rectangle in display_rectangles) + 1.5
+        x0 = min(word[0] for word in words) - 1.5
+        y0 = min(word[1] for word in words) - 1.5
+        x1 = max(word[2] for word in words) + 1.5
+        y1 = max(word[3] for word in words) + 1.5
         normalized = (
-            _normalized(x0, bounds.x0, bounds.width),
-            _normalized(y0, bounds.y0, bounds.height),
-            _normalized(x1, bounds.x0, bounds.width),
-            _normalized(y1, bounds.y0, bounds.height),
+            _normalized(x0, page["x0"], page["width"]),
+            _normalized(y0, page["y0"], page["height"]),
+            _normalized(x1, page["x0"], page["width"]),
+            _normalized(y1, page["y0"], page["height"]),
         )
         if normalized[0] >= normalized[2] or normalized[1] >= normalized[3]:
             continue
@@ -223,48 +223,49 @@ def generate_redaction_proposals(
     if expected_ids != set(exemption_map):
         raise ValueError("The exemption taxonomy changed during analysis.")
 
-    document = _open_verified_pdf(item)
+    try:
+        pages = words_by_page(verified_pdf(item))
+    except PdfEngineUnavailable as exc:
+        # An outage of ours, not a verdict on the record or the model.
+        raise AdvisoryProviderError("provider_unavailable") from exc
     grounded = []
     searchable_span_count = 0
-    try:
-        page_count = document.page_count
-        for page_index, page in enumerate(document):
-            page_number = page_index + 1
-            spans = _page_spans(page, page_number)
-            searchable_span_count += len(spans)
-            if not spans:
-                continue
-            page_base = {
-                "kind": run.kind,
-                "request_description": advisory_payload["request_description"],
-                "page_number": page_number,
-                "available_exemptions": advisory_payload["available_exemptions"],
-            }
-            for chunk in _span_chunks(page_base, spans):
-                span_map = {span.id: span for span in chunk}
-                raw = invoke_advisory_model(
-                    run.kind,
-                    {
-                        **page_base,
-                        "text_spans": [
-                            {"id": span.id, "text": span.text} for span in chunk
-                        ],
-                    },
-                    model_identifier=run.model_identifier,
+    page_count = len(pages)
+    for page_index, page in enumerate(pages):
+        page_number = page_index + 1
+        spans = _page_spans(page, page_number)
+        searchable_span_count += len(spans)
+        if not spans:
+            continue
+        page_base = {
+            "kind": run.kind,
+            "request_description": advisory_payload["request_description"],
+            "page_number": page_number,
+            "available_exemptions": advisory_payload["available_exemptions"],
+        }
+        for chunk in _span_chunks(page_base, spans):
+            span_map = {span.id: span for span in chunk}
+            raw = invoke_advisory_model(
+                run.kind,
+                {
+                    **page_base,
+                    "text_spans": [
+                        {"id": span.id, "text": span.text} for span in chunk
+                    ],
+                },
+                model_identifier=run.model_identifier,
+            )
+            grounded.extend(
+                _validate_candidates(
+                    raw,
+                    span_map=span_map,
+                    exemption_map=exemption_map,
                 )
-                grounded.extend(
-                    _validate_candidates(
-                        raw,
-                        span_map=span_map,
-                        exemption_map=exemption_map,
-                    )
+            )
+            if len(grounded) > 1000:
+                raise AdvisoryOutputInvalid(
+                    "The model returned too many redaction candidates."
                 )
-                if len(grounded) > 1000:
-                    raise AdvisoryOutputInvalid(
-                        "The model returned too many redaction candidates."
-                    )
-    finally:
-        document.close()
     if searchable_span_count == 0:
         raise AdvisoryUnsearchableRecord
 

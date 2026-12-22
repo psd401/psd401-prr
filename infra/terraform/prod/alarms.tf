@@ -1,4 +1,4 @@
-# The app's four alarms, adopted from CDK. Each notifies the shared alerts
+# The app's alarms, the first four adopted from CDK. Each notifies the shared alerts
 # topic in psd-aws-infra (standard 08, "Connect to the shared tiers"); the
 # stack's own topic and its email subscription went with the stack.
 
@@ -21,6 +21,7 @@ locals {
       period      = 86400
       evaluations = 1
       datapoints  = null
+      missing     = "breaching"
     }
     root_disk = {
       name        = "root-disk-filling"
@@ -33,6 +34,7 @@ locals {
       period      = 300
       evaluations = 2
       datapoints  = null
+      missing     = "breaching"
     }
     gmail_inbound = {
       name        = "gmail-inbound-missing-or-failed"
@@ -46,6 +48,7 @@ locals {
       period      = 60
       evaluations = 2
       datapoints  = 2
+      missing     = "breaching"
     }
     audit_stream = {
       name        = "audit-stream-behind"
@@ -58,6 +61,21 @@ locals {
       period      = 1800
       evaluations = 2
       datapoints  = null
+      missing     = "breaching"
+    }
+    backup_pq_tls = {
+      name        = "backup-not-post-quantum"
+      description = "The host's AWS CLI is too old to send backups over post-quantum TLS. Backups still run. The next release updates it (docs/backups.md)."
+      metric      = "BackupPostQuantumTls"
+      environment = "prod"
+      statistic   = "Minimum"
+      comparison  = "LessThanThreshold"
+      threshold   = 1
+      period      = 86400
+      evaluations = 1
+      datapoints  = null
+      # app_backup already pages when no backup reports at all.
+      missing = "notBreaching"
     }
   }
 }
@@ -76,8 +94,9 @@ resource "aws_cloudwatch_metric_alarm" "app" {
   period              = each.value.period
   evaluation_periods  = each.value.evaluations
   datapoints_to_alarm = each.value.datapoints
-  # Silence is a failure: a stopped reporter must page like a failed one.
-  treat_missing_data = "breaching"
+  # Silence is a failure: a stopped reporter must page like a failed one,
+  # unless another alarm already covers the silence.
+  treat_missing_data = each.value.missing
   alarm_actions      = [local.alerts_topic_arn]
   ok_actions         = [local.alerts_topic_arn]
 }

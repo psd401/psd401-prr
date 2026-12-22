@@ -4,6 +4,8 @@ Each test pins one control in the versioned deployment files, so a later edit
 that quietly removes it fails here rather than in production.
 """
 
+import subprocess
+import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -91,6 +93,98 @@ class ConverterSandboxDeploymentTests(SimpleTestCase):
         self.assertIn("useradd --system --uid 10001", dockerfile)
         self.assertIn("useradd --system --uid 10002", dockerfile)
         self.assertIn("install -d -o 10002 -g 10002 -m 700 /work", dockerfile)
+
+
+class RendererSandboxDeploymentTests(SimpleTestCase):
+    """H1: PDFs and images are opened in a sandbox just as closed."""
+
+    def setUp(self):
+        self.deploy = _compose("docker-compose.deploy.yml")
+        self.renderer = self.deploy["services"]["renderer"]
+        self.converter = self.deploy["services"]["converter"]
+
+    def test_it_is_as_locked_down_as_the_converter(self):
+        for key in (
+            "image", "entrypoint", "user", "read_only", "cap_drop",
+            "security_opt", "healthcheck",
+        ):
+            self.assertEqual(self.renderer[key], self.converter[key], key)
+        self.assertIn("pids_limit", self.renderer)
+        self.assertIn("mem_limit", self.renderer)
+        self.assertNotIn("env_file", self.renderer)
+        self.assertEqual(self.renderer["volumes"], ["rendererwork:/work"])
+        self.assertNotIn("renderer", _compose("docker-compose.aws.yml")["services"])
+
+    def test_the_two_sandboxes_cannot_reach_each_other_or_out(self):
+        self.assertEqual(self.renderer["networks"], ["renderer"])
+        self.assertIs(self.deploy["networks"]["renderer"]["internal"], True)
+
+    def test_each_sandbox_offers_only_its_own_tools(self):
+        tools = self.renderer["environment"]["CONVERTER_TOOLS"]
+        self.assertEqual(tools, "pdf_tool")
+        self.assertNotIn(tools, self.converter["environment"]["CONVERTER_TOOLS"])
+        self.assertEqual(self.renderer["environment"]["CONVERTER_MAX_JOBS"], "1")
+
+    def test_every_application_process_reaches_it(self):
+        for name in APP_SERVICES:
+            self.assertEqual(
+                self.deploy["services"][name]["environment"]["PRR_RENDERER_SANDBOX_URL"],
+                "http://renderer:8100",
+            )
+        for name in ("web", "worker", "beat"):
+            self.assertIn("renderer", self.deploy["services"][name]["networks"])
+
+    def test_the_release_starts_it_before_web_is_replaced(self):
+        script = (ROOT / "deploy/release.sh").read_text()
+        self.assertLess(
+            script.index("renderer healthy replacement_renderer_unavailable"),
+            script.index("\ncompose_runtime up -d --no-deps --force-recreate web\n"),
+        )
+
+
+class NoAccountFromTheEnvironmentTests(SimpleTestCase):
+    """M6: production never makes an administrator out of a variable."""
+
+    def test_no_deployed_service_is_given_a_superuser(self):
+        for name in ("docker-compose.deploy.yml", "docker-compose.aws.yml"):
+            self.assertNotIn("DJANGO_SUPERUSER", (ROOT / name).read_text())
+
+    def _entrypoint(self, mode):
+        """Run the real entrypoint with python replaced by a recorder."""
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / "calls"
+            stub = Path(folder) / "python"
+            stub.write_text(f'#!/bin/bash\necho "$*" >>"{log}"\n')
+            stub.chmod(0o755)
+            subprocess.run(
+                ["/bin/bash", str(ROOT / "docker/entrypoint.sh"), "true"],
+                check=True,
+                capture_output=True,
+                env={
+                    "PATH": f"{folder}:/usr/bin:/bin",
+                    "PRR_DEPLOYMENT_MODE": mode,
+                    "DJANGO_SUPERUSER_USERNAME": "someone",
+                    "DJANGO_SUPERUSER_EMAIL": "someone@example.org",
+                    "DJANGO_SUPERUSER_PASSWORD": "not-a-real-one",
+                },
+            )
+            return log.read_text()
+
+    def test_the_entrypoint_ignores_one_in_production(self):
+        self.assertNotIn("createsuperuser", self._entrypoint("production"))
+        self.assertIn("createsuperuser", self._entrypoint("development"))
+
+
+class ContinuousOpenSslCheckTests(SimpleTestCase):
+    def test_ci_asks_the_base_image_the_dockerfile_names(self):
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        self.assertIn("ssl.OPENSSL_VERSION_INFO[:2] < (3, 5)", workflow)
+        bases = [
+            line for line in (ROOT / "Dockerfile").read_text().splitlines()
+            if line.startswith("FROM python:")
+        ]
+        self.assertEqual(len(bases), 1)
+        self.assertNotIn(" ", bases[0].removeprefix("FROM "))
 
 
 class NonRootApplicationTests(SimpleTestCase):

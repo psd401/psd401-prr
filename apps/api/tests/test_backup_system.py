@@ -607,8 +607,7 @@ source "$1"
     def test_backup_startup_does_not_emit_the_deprecated_fitz_warning(self):
         for relative_path in (
             "apps/records/exemption_logs.py",
-            "apps/records/preview.py",
-            "apps/records/review.py",
+            "apps/records/pdf_tool.py",
             "apps/records/vault_ingest.py",
         ):
             source = (self.root / relative_path).read_text()
@@ -687,8 +686,15 @@ class BackupUploadPostQuantumTests(SimpleTestCase):
         text = (
             Path(settings.BASE_DIR) / "infra" / "aws" / "run-app-backup.sh"
         ).read_text(encoding="utf-8")
-        self.assertIn("aws_cli_pq_tls_ready || true", text)
+        check = (
+            "if aws_cli_pq_tls_ready; then\n"
+            "  publish_metric 1 BackupPostQuantumTls || true\n"
+            "else\n"
+            "  publish_metric 0 BackupPostQuantumTls || true\n"
+            "fi\n"
+        )
+        self.assertIn(check, text)
         self.assertLess(
-            text.index("aws_cli_pq_tls_ready || true"),
+            text.index(check),
             text.index("upload \"$audit_path\""),
         )

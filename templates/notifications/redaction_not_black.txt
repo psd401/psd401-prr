@@ -1,0 +1,15 @@
+{% if readable %}In these redacted files a redaction box is not solid black where it should be, so the text under it may be readable:
+
+{% for row in readable %}- Request {{ row.request }}: {{ row.problem }}. {% if row.released %}ALREADY RELEASED.{% else %}Not released.{% endif %}
+  {{ row.link }}
+{% endfor %}
+Not released: open the record and render its redactions again. The new file is checked before it is saved.
+
+Already released: compare the released file with the redactions, and decide with the Records Officer what to do next.
+
+{% endif %}{% if unchecked %}The system tried three times to check these redacted files and could not. This says nothing either way about their redactions, so open each one and look:
+
+{% for row in unchecked %}- Request {{ row.request }}: {{ row.problem }}. {% if row.released %}Already released.{% else %}Not released.{% endif %}
+  {{ row.link }}
+{% endfor %}
+{% endif %}Nothing has been changed or sent.

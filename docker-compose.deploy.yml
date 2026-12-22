@@ -36,6 +36,8 @@ x-google-identity: &google-identity
 # production without it (api.E020).
 x-converter-sandbox: &converter-sandbox
   PRR_CONVERTER_SANDBOX_URL: http://converter:8100
+  # The second sandbox, for PDFs and images (api.E021).
+  PRR_RENDERER_SANDBOX_URL: http://renderer:8100
 
 # The application processes run as the image's unprivileged `prr` user with
 # every capability dropped. The deployment hands /srv/prr/secrets to that
@@ -139,9 +141,6 @@ services:
       RUN_MIGRATIONS: "${PRR_RUN_MIGRATIONS:-false}"
       AUTO_SEED: "${PRR_AUTO_SEED:-false}"
       DATABASE_URL: "postgres://prr:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/prr"
-      DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME:-}
-      DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL:-}
-      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-}
     depends_on:
       db-role-init:
         condition: service_completed_successfully
@@ -152,7 +151,7 @@ services:
   web:
     image: "${PRR_RELEASE_IMAGE:?Set PRR_RELEASE_IMAGE to the exact reviewed release tag}"
     <<: *unprivileged
-    networks: [default, converter]
+    networks: [default, converter, renderer]
     # Includes the complete PRR_GMAIL_* set and bare ADC path. Store overlays
     # mount the corresponding keyless external-account file read-only.
     env_file: .env.app
@@ -185,7 +184,7 @@ services:
   worker:
     image: "${PRR_RELEASE_IMAGE:?Set PRR_RELEASE_IMAGE to the exact reviewed release tag}"
     <<: *unprivileged
-    networks: [default, converter]
+    networks: [default, converter, renderer]
     command: celery -A config worker -l info
     # Keep transport switches identical across every long-running process.
     env_file: .env.app
@@ -203,7 +202,7 @@ services:
   beat:
     image: "${PRR_RELEASE_IMAGE:?Set PRR_RELEASE_IMAGE to the exact reviewed release tag}"
     <<: *unprivileged
-    networks: [default, converter]
+    networks: [default, converter, renderer]
     command: celery -A config beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
     # Application-managed switches (Gmail, correspondence, staff alerts, the
     # safety net, advisory AI) live in the in-app settings store, changed by an
@@ -236,6 +235,7 @@ services:
       # One job at a time: every job runs as uid 10002, so a converter
       # exploited by one file could otherwise read another job's inputs.
       CONVERTER_MAX_JOBS: "1"
+      CONVERTER_TOOLS: soffice,ffmpeg,ffprobe,ocrmypdf
     networks: [converter]
     read_only: true
     tmpfs:
@@ -253,12 +253,48 @@ services:
       retries: 6
       start_period: 10s
 
+  # The renderer sandbox (apps/records/pdf_engine.py): MuPDF opens untrusted
+  # PDFs and images here for page previews, redaction burn-in, and the text
+  # positions AI redaction uses. The same limits as `converter`, on its own
+  # network so neither sandbox can reach the other. Separate because each runs
+  # one job at a time and a reviewer turning a page must not wait behind an
+  # hour of video.
+  renderer:
+    image: "${PRR_RELEASE_IMAGE:?Set PRR_RELEASE_IMAGE to the exact reviewed release tag}"
+    entrypoint: ["python", "/app/docker/converter/server.py"]
+    user: "10002:10002"
+    environment:
+      CONVERTER_PORT: "8100"
+      CONVERTER_WORK_ROOT: /work
+      CONVERTER_MAX_JOBS: "1"
+      CONVERTER_TOOLS: pdf_tool
+    networks: [renderer]
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    volumes:
+      - rendererwork:/work
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # The largest previewable record (500 MiB) is held several times over.
+    mem_limit: 3g
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
 networks:
   default: {}
   converter:
+    internal: true
+  renderer:
     internal: true
 
 volumes:
   pgdata:
   clamavdata:
   converterwork:
+  rendererwork:

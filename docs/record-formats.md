@@ -39,7 +39,18 @@ Redaction of a converted record burns into the rendition, and that is what the
 requester receives. Releasing the original `.docx` would ship tracked changes,
 comments, and author metadata that no box on a page ever covered.
 
-Images and text render with PyMuPDF. Office formats go through headless
+Burn-in checks the finished picture: every box must be solid black, or the
+redacted file is refused. Until December 2026 a page both rotated and cropped was
+burned in the wrong place, which left the text under the box readable.
+The worker checks every redacted PDF already on record, once each
+(`apps/records/burned_redactions.py`), and emails the records team the request,
+record, and page of any bad one and whether it was released. A file it cannot
+check in three tries is listed separately, for a person to open. The audit log
+records each check as `record.redaction_checked`. Rendering an unreleased file
+again rebuilds it correctly.
+
+Images render with PyMuPDF in the `renderer` sandbox, and text renders with
+PyMuPDF in the worker. Office formats go through headless
 LibreOffice (`libreoffice-core/-writer/-calc/-impress` in the image) in a
 throwaway user profile, so concurrent conversions cannot collide. Email renders
 through the same searchable-PDF converter Vault ingest uses. Outlook `.msg` is

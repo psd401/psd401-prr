@@ -272,6 +272,9 @@ await_container_health() {
     sleep 5
   done
 }
+# Backups need a CLI new enough for post-quantum TLS (run-app-backup.sh). An
+# old one still uploads, so a failed update never stops a release.
+if ! /usr/bin/timeout --signal=TERM --kill-after=15s 300s snap refresh aws-cli >/dev/null; then echo "aws_cli_refresh_failed" >&2; fi
 if test "$deployment_start_mode" = warm; then run_application_backup; fi
 export PRR_RELEASE_IMAGE="$image"
 export PRR_RUN_MIGRATIONS=false
@@ -294,6 +297,8 @@ compose_runtime up -d --no-deps clamav
 await_container_health "$gmail_inbound_mode" clamav healthy replacement_scanner_unavailable
 compose_runtime up -d --no-deps converter
 await_container_health "$gmail_inbound_mode" converter healthy replacement_converter_unavailable
+compose_runtime up -d --no-deps renderer
+await_container_health "$gmail_inbound_mode" renderer healthy replacement_renderer_unavailable
 compose_runtime up -d --no-deps --force-recreate web
 web_id="$(compose_runtime ps -q web)"
 test -n "$web_id"

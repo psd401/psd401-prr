@@ -603,6 +603,16 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
+      # Outbound TLS (Google, S3, Aware) offers the post-quantum X25519MLKEM768
+      # key exchange only from OpenSSL 3.5. Ask the base image the Dockerfile
+      # names, so a base-image change that drops it can't merge.
+      - name: Prove the app's base image has OpenSSL 3.5 or later
+        run: |
+          base="$(sed -n 's/^FROM \(python:[^ ]*\)$/\1/p' Dockerfile)"
+          test -n "$base"
+          docker run --rm --network none "$base" python -c \
+            'import ssl, sys; print(ssl.OPENSSL_VERSION); sys.exit(ssl.OPENSSL_VERSION_INFO[:2] < (3, 5))'
+
       # Compose interpolates every file it is given before merging them, so a
       # value missing from one deployment's overlay breaks the other's parse.
       - name: Validate both object-store overlays

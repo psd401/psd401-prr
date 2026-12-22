@@ -61,8 +61,14 @@ fi
 # Idempotent superuser provisioning: Django's createsuperuser --noinput reads
 # DJANGO_SUPERUSER_USERNAME/EMAIL/PASSWORD from the environment on its own.
 # Tolerate "already exists" so re-runs (restarts, redeploys) don't fail;
-# any other CommandError still aborts the entrypoint.
-if [ -n "${DJANGO_SUPERUSER_USERNAME:-}" ] && [ -n "${DJANGO_SUPERUSER_EMAIL:-}" ] && [ -n "${DJANGO_SUPERUSER_PASSWORD:-}" ]; then
+# any other CommandError still aborts the entrypoint. Development only:
+# production staff sign in with Google, and an account made from a variable
+# would be one nobody granted (security audit M6).
+if [ "${PRR_DEPLOYMENT_MODE:-}" = "production" ]; then
+  if [ -n "${DJANGO_SUPERUSER_USERNAME:-}${DJANGO_SUPERUSER_PASSWORD:-}" ]; then
+    echo "DJANGO_SUPERUSER_* is ignored in production." >&2
+  fi
+elif [ -n "${DJANGO_SUPERUSER_USERNAME:-}" ] && [ -n "${DJANGO_SUPERUSER_EMAIL:-}" ] && [ -n "${DJANGO_SUPERUSER_PASSWORD:-}" ]; then
   if ! output=$(python manage.py createsuperuser --noinput 2>&1); then
     if echo "$output" | grep -qi "already taken"; then
       echo "Superuser ${DJANGO_SUPERUSER_USERNAME} already exists, skipping."

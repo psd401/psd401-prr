@@ -1,0 +1,4 @@
+#!/bin/bash
+# Rehearsal stub: the release updates the host's AWS CLI before its backup.
+echo "snap $*" >> "${REHEARSAL_STATE:?}/calls.log"
+[ "${REHEARSAL_SNAP_FAILS:-0}" = 0 ]
