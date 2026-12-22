@@ -206,8 +206,9 @@ exceptions:
     rule: "Checkov CKV_GCP_125: the workload identity provider restricts the CI repository in its subject condition"
     reason: >-
       This is an AWS provider, not a CI OIDC provider. Its attribute_condition pins the
-      AWS account and the runtime role names, and test_google_identity_infrastructure.py
-      enforces that no CI platform is federated here.
+      AWS account and the runtime
+      role names. No CI platform is federated here; a contract test
+      (test_google_identity_infrastructure.py) checks that for GitHub.
     scope: "infra/terraform/google-identity/main.tf#google_iam_workload_identity_pool_provider.aws_runtime"
     approved_by: "CIO"
     status: active
