@@ -137,8 +137,10 @@ A named reviewer can load its box into the normal editor, change the bounds,
 exemption, and explanation, and explicitly accept it through the existing
 redaction service, or reject it with a substantive reason. That append-only
 decision links the proposal to the resulting exemption-backed `Redaction` when
-accepted. There is no accept-all path: proposals are accepted one at a time,
-or a group at a time after a sampled check under the trust policy below.
+accepted. Nothing is accepted unseen outside the trust policy: a reviewer
+decides proposals one at a time, decides together the ones they selected from a
+list that shows each on its page, or accepts a group after the sampled check
+below.
 The raster burn-in gate still applies to the final human-created redaction.
 
 The provider has no path to change request status, scope, collection tasks,
@@ -531,7 +533,21 @@ Each redaction proposal now carries a `pattern` (phone, email, address,
 student identifier, government ID, financial account, medical, person's
 name, other); proposals made before that are `other`. The Redact stage's
 **Redaction proposals** card groups a case's pending proposals by exemption
-and pattern (`redaction_batches.groups`). With `PRR_TRUST_REDACTION_MODE` set
+and pattern (`redaction_batches.groups`). A completed newer analysis of a
+record replaces the undecided proposals of the older one.
+
+**Review together** opens a group (`redaction_batches.proposals`): every
+pending proposal in it, across records, each shown on its own page with the box
+in blue. The reviewer selects some or all of them and accepts or dismisses the
+selection (`redaction_batches.decide_selected`). It works in either mode, and
+on a group a sampled check blocked, because each proposal decided was listed to
+the reviewer and chosen by them. Each acceptance is its own redaction with the
+proposal's own box and citation; a dismissal needs one reason, kept on each. A
+note typed for the selection goes on every accepted redaction and prints on the
+exemption log; the AI's rationale never does. A proposal that can no longer be
+decided is named with the reason and does not stop the others.
+
+With `PRR_TRUST_REDACTION_MODE` set
 to `batch` (choices `suggest`, `batch`; no automatic mode), **Accept all in
 group** opens a `RedactionBatch` and draws a random sample of
 `PRR_TRUST_BATCH_SAMPLE_SIZE`. The reviewer accepts or rejects each sampled
@@ -540,7 +556,8 @@ accepted are the rest accepted, each through `accept_redaction_proposal` ->
 `create_redaction` with its own box and exemption citation (rule 3); one
 rejection blocks the group and leaves the rest pending. **Build redacted PDFs**
 (`redaction_batches.build`) renders every responsive record whose redactions
-are approved. Deciding a group and building PDFs are human-only.
+are approved. Deciding a group or a selection and building PDFs are
+human-only.
 
 The privilege queue follows the same rule. `counsel_domain` and
 `privilege_marker` are deterministic tags derived from stored message
@@ -568,8 +585,8 @@ the model work ahead of the reviewer:
 Automatic results remain proposals. Responsiveness still needs a named human
 decision: one record at a time, or a sampled batch under the trust policy
 above. Each redaction candidate still needs an individual
-named human accept/edit/reject decision with an active exemption citation, one
-at a time or as a sampled group (below); no accept-all path exists. Immutable raster burn-in remains
+named human accept/edit/reject decision with an active exemption citation: one
+at a time, as a selection from an open group, or as a sampled group (above). Immutable raster burn-in remains
 unchanged.
 
 Request-intent proposals distinguish exact subject identifiers from topical

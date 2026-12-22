@@ -6,12 +6,13 @@ import {
   useRef,
   useState,
 } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { api, unwrap, type Page } from '../api/client'
 import type { StaffRole } from '../api/auth'
 import { DiscardBatchCard } from '../case/BatchReview'
 import { RecordClusters } from '../case/RecordClusters'
 import { RedactionProposals } from '../case/RedactionProposals'
+import { redactionGroupPath } from '../case/redactionGroup'
 import { RecordHandlingPanel } from '../case/RecordHandlingPanel'
 import {
   type Exemption,
@@ -329,6 +330,7 @@ export function RecordItems({
   roles?: StaffRole[]
   requestNumber?: string
 }) {
+  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const urlRequest = scopedRequestNumber ?? searchParams.get('request')?.trim() ?? ''
   const itemTarget = searchParams.get('item')?.trim() ?? ''
@@ -1352,7 +1354,11 @@ export function RecordItems({
       )}
       {/* Inside a case, redaction proposals are the Redact stage's (#45). */}
       {canReview && request !== '' && !scopedRequestNumber && (
-        <RedactionProposals request={request} onOpen={(id) => updateListParams({ item: id })} />
+        <RedactionProposals
+          request={request}
+          onOpen={(id) => updateListParams({ item: id })}
+          onReview={(group) => navigate(redactionGroupPath(request, group))}
+        />
       )}
       {activeCollection && (
         <div className="flex flex-wrap items-center gap-3 rounded-md border border-line bg-surface-raised px-4 py-2 text-sm text-ink">
