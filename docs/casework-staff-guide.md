@@ -179,6 +179,9 @@ lines; **Show full request** shows all of it. The text is never edited.
 - **Scope** (Records Officer): the scoping trail with **Re-scope**, then the
   request-intent advisory and the Vault count. Once a collection exists the
   advisory and count fold under one "Scope" step; open it to scope again.
+  A Vault search can take up to four hours. To change its terms while it runs,
+  choose **Stop search**, or edit the terms and choose **Stop and count these
+  terms**. Stopping collects nothing, and the stop is written to the audit log.
 - **Collect**: one card per collection naming its source (for example
   "Google Workspace (Gmail)"), its state, the records it created, and how many
   are still unreviewed, with **View records**, **Supersede**, and **Re-scope**
@@ -203,7 +206,10 @@ lines; **Show full request** shows all of it. The text is never edited.
   above the redaction workspace: the case's responsive records on the left,
   the selected record's page in the centre, and the legal basis, note, and
   **Add redaction** on the right. Drag a box over what to hide, pick the basis
-  (it stays chosen for the next record), and press **Enter**. **j**/**k** move
+  (it stays chosen for the next record), and press **Enter**. Until you add it,
+  you can drag from inside the box to move it, or drag a corner or side to
+  resize it; this works on an AI suggestion too. To draw a new box where one
+  already sits, press **Esc** first or start outside it. **j**/**k** move
   between records, **←**/**→** turn pages, **Esc** clears a draft; zoom goes
   to 200%. The record's redactions are listed under the form with **Remove**
   (a reason is required) and **Build redacted PDF**. There is no second
