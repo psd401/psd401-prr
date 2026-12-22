@@ -38,7 +38,7 @@ plans and applies cannot both write the shared state. Operators authenticate
 with short-lived AWS IAM Identity Center sessions; no AWS credentials belong
 in this root or its backend configuration.
 
-Install Terraform 1.16.x. Stable, non-secret inputs—including the
+Install Terraform 1.17.x. Stable, non-secret inputs—including the
 project and exact production AWS role—are committed in
 `identity.auto.tfvars`. This is deliberate: shared state alone is unsafe if two
 operators supply different runtime allowlists. Do not create a local
