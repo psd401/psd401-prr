@@ -1,7 +1,8 @@
 # ADR 0005: Move the production stack from CDK to Terraform
 
 - **Status:** Accepted. Production runs from Terraform and deploys from
-  GitHub since 2026-12-21; only step 8 is open.
+  GitHub since 2026-12-21, and the CDK leftovers were deleted on 2026-12-22.
+  Only the Google identity state move (the last row of the table) is left.
 - **Date:** 2026-12-18
 - **Decision:** the CIO, 2026-12-18: move the app to Terraform first, then
   deploy from GitHub, instead of a CDK deploy role with a written exception.
@@ -113,6 +114,10 @@ are done by a person; agents never apply, import or deploy against the account.
    Before the deletion, the role leaves the Google trust
    (`infra/terraform/google-identity`), so a recreated role of that name is
    never trusted.
+   Done 2026-12-22. The role and its instance profile are deleted, and the
+   old secret can be restored until 2027-01-21. Going back to the CDK role is
+   no longer a rollback: Google doesn't trust it and it doesn't exist. Release
+   rollback is unchanged (`docs/aws-deploy.md`).
 9. This repo: delete `infra/cdk/` and `imports.tf`, and finish the docs.
    Done. The stack `psd401-prr-terraform-state` still exists in CloudFormation
    and has no code here: its bucket holds the Google identity root's state
