@@ -16,11 +16,16 @@ Groups Administrator, or domain-wide delegation. The Gmail identity receives
 only the two Workspace domain-wide delegation scopes in the operator runbook.
 
 The production AWS runtime has its own restricted provider in the shared
-Workload Identity pool and may impersonate only the read-only group reader and
-the dedicated `prr-gmail` identity. The Gmail account alone grants the exact
-production runtime principal Service Account Token Creator so google-auth can
-sign its domain-delegated Workspace JWT. `aws_runtimes` accepts only the
-`prod` key; adding another runtime means changing that validation in review.
+Workload Identity pool. Its condition pins the production account and the exact
+role names in `aws_runtimes.prod.role_names`: the EC2 host role
+`psd401-prr-prod-host`, and the CDK runtime role `psd401-prr-prod-runtime`
+until that role is deleted (ADR 0005, step 8). Each listed role gets the same
+bindings: it may impersonate only the read-only group reader, the directory
+reader, and the dedicated `prr-gmail` and `prr-vault` identities. The Gmail
+account grants those exact principals Service Account Token Creator so
+google-auth can sign its domain-delegated Workspace JWT. `aws_runtimes`
+accepts only the `prod` key; adding another runtime means changing that
+validation in review.
 
 Terraform does **not** create service-account keys, OAuth client secret
 versions, DNS records, TLS certificates, GitHub Workload Identity Federation,

@@ -69,7 +69,8 @@ roles.
 6. Provide production a Google external-account/ADC credential file and set
    its path as the **Google group reader credential file** setting. Terraform
    never creates a private key.
-   Keep the production AWS runtime role in the Terraform `aws_runtimes` map.
+   Keep the production host role (`psd401-prr-prod-host`) in
+   `aws_runtimes.prod.role_names` in Terraform.
    Generate the production
    non-secret external-account configuration with
    `gcloud iam workload-identity-pools create-cred-config`, targeting

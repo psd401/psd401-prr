@@ -21,10 +21,10 @@ variable "labels" {
 }
 
 variable "aws_runtimes" {
-  description = "The production AWS runtime, the only one allowed to impersonate the dedicated group-reader, Gmail, and Vault identities without Google private keys."
+  description = "The production AWS account and the roles in it allowed to impersonate the dedicated group-reader, Gmail, Vault, and directory-reader identities without Google private keys."
   type = map(object({
     account_id = string
-    role_name  = string
+    role_names = list(string)
   }))
   default = {}
 
@@ -33,8 +33,9 @@ variable "aws_runtimes" {
       for name, runtime in var.aws_runtimes :
       contains(["prod"], name) &&
       can(regex("^[0-9]{12}$", runtime.account_id)) &&
-      can(regex("^[A-Za-z0-9+=,.@_-]{1,64}$", runtime.role_name))
+      length(runtime.role_names) > 0 &&
+      alltrue([for role in runtime.role_names : can(regex("^[A-Za-z0-9+=,.@_-]{1,64}$", role))])
     ])
-    error_message = "aws_runtimes may contain only the production AWS account/role pair."
+    error_message = "aws_runtimes may contain only the production AWS account and its runtime role names."
   }
 }

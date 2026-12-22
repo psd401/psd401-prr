@@ -181,8 +181,8 @@ resource "google_iam_workload_identity_pool_provider" "aws_runtime" {
   # not an OIDC one, and no CI platform is federated here at all - the
   # contract test in apps/api/tests/test_google_identity_infrastructure.py
   # enforces that. It carries the equivalent control: attribute_condition
-  # pins both the exact AWS account and the exact runtime role name, and
-  # var.aws_runtimes is validated to the single production pair.
+  # pins the exact AWS account and the exact runtime role names, and
+  # var.aws_runtimes is validated to the single production account.
   for_each = var.aws_runtimes
 
   project                            = google_project.identity.project_id
@@ -195,7 +195,7 @@ resource "google_iam_workload_identity_pool_provider" "aws_runtime" {
     "attribute.aws_account" = "assertion.account"
     "attribute.aws_role"    = "assertion.arn.extract('assumed-role/{role_name}/')"
   }
-  attribute_condition = "attribute.aws_account == '${each.value.account_id}' && attribute.aws_role == '${each.value.role_name}'"
+  attribute_condition = "attribute.aws_account == '${each.value.account_id}' && attribute.aws_role in [${join(", ", [for role in each.value.role_names : "'${role}'"])}]"
 
   aws {
     account_id = each.value.account_id
@@ -204,8 +204,51 @@ resource "google_iam_workload_identity_pool_provider" "aws_runtime" {
   depends_on = [google_project_service.security_token_service]
 }
 
+# One binding per (environment, role) pair. The EC2 host role
+# (psd401-prr-prod-host) took over from the CDK runtime role at the Terraform
+# cutover (ADR 0005); the runtime role stays trusted until it is retired, so
+# reverting the instance profile still reaches Google.
+locals {
+  aws_runtime_roles = merge([
+    for name, runtime in var.aws_runtimes : {
+      for role in runtime.role_names : "${name}/${role}" => role
+    }
+  ]...)
+}
+
+# The runtime role's bindings keep their objects under the new keys.
+moved {
+  from = google_service_account_iam_member.aws_runtime_group_reader["prod"]
+  to   = google_service_account_iam_member.aws_runtime_group_reader["prod/psd401-prr-prod-runtime"]
+}
+
+moved {
+  from = google_service_account_iam_member.aws_runtime_gmail["prod"]
+  to   = google_service_account_iam_member.aws_runtime_gmail["prod/psd401-prr-prod-runtime"]
+}
+
+moved {
+  from = google_service_account_iam_member.aws_runtime_vault["prod"]
+  to   = google_service_account_iam_member.aws_runtime_vault["prod/psd401-prr-prod-runtime"]
+}
+
+moved {
+  from = google_service_account_iam_member.aws_runtime_gmail_token_creator["prod"]
+  to   = google_service_account_iam_member.aws_runtime_gmail_token_creator["prod/psd401-prr-prod-runtime"]
+}
+
+moved {
+  from = google_service_account_iam_member.aws_runtime_vault_token_creator["prod"]
+  to   = google_service_account_iam_member.aws_runtime_vault_token_creator["prod/psd401-prr-prod-runtime"]
+}
+
+moved {
+  from = google_service_account_iam_member.aws_runtime_directory_reader_token_creator["prod"]
+  to   = google_service_account_iam_member.aws_runtime_directory_reader_token_creator["prod/psd401-prr-prod-runtime"]
+}
+
 resource "google_service_account_iam_member" "aws_runtime_group_reader" {
-  for_each = var.aws_runtimes
+  for_each = local.aws_runtime_roles
 
   service_account_id = google_service_account.group_reader.name
   role               = "roles/iam.workloadIdentityUser"
@@ -213,12 +256,12 @@ resource "google_service_account_iam_member" "aws_runtime_group_reader" {
     "principalSet://iam.googleapis.com/projects/%s/locations/global/workloadIdentityPools/%s/attribute.aws_role/%s",
     google_project.identity.number,
     google_iam_workload_identity_pool.aws_runtime["shared"].workload_identity_pool_id,
-    each.value.role_name,
+    each.value,
   )
 }
 
 resource "google_service_account_iam_member" "aws_runtime_gmail" {
-  for_each = var.aws_runtimes
+  for_each = local.aws_runtime_roles
 
   service_account_id = google_service_account.gmail.name
   role               = "roles/iam.workloadIdentityUser"
@@ -226,12 +269,12 @@ resource "google_service_account_iam_member" "aws_runtime_gmail" {
     "principalSet://iam.googleapis.com/projects/%s/locations/global/workloadIdentityPools/%s/attribute.aws_role/%s",
     google_project.identity.number,
     google_iam_workload_identity_pool.aws_runtime["shared"].workload_identity_pool_id,
-    each.value.role_name,
+    each.value,
   )
 }
 
 resource "google_service_account_iam_member" "aws_runtime_vault" {
-  for_each = var.aws_runtimes
+  for_each = local.aws_runtime_roles
 
   service_account_id = google_service_account.vault.name
   role               = "roles/iam.workloadIdentityUser"
@@ -239,7 +282,7 @@ resource "google_service_account_iam_member" "aws_runtime_vault" {
     "principalSet://iam.googleapis.com/projects/%s/locations/global/workloadIdentityPools/%s/attribute.aws_role/%s",
     google_project.identity.number,
     google_iam_workload_identity_pool.aws_runtime["shared"].workload_identity_pool_id,
-    each.value.role_name,
+    each.value,
   )
 }
 
@@ -248,7 +291,7 @@ resource "google_service_account_iam_member" "aws_runtime_vault" {
 # include. Token Creator is scoped to this dedicated Gmail account and the two
 # exact AWS runtime-role principals; it is never granted on the group reader.
 resource "google_service_account_iam_member" "aws_runtime_gmail_token_creator" {
-  for_each = var.aws_runtimes
+  for_each = local.aws_runtime_roles
 
   service_account_id = google_service_account.gmail.name
   role               = "roles/iam.serviceAccountTokenCreator"
@@ -256,12 +299,12 @@ resource "google_service_account_iam_member" "aws_runtime_gmail_token_creator" {
     "principalSet://iam.googleapis.com/projects/%s/locations/global/workloadIdentityPools/%s/attribute.aws_role/%s",
     google_project.identity.number,
     google_iam_workload_identity_pool.aws_runtime["shared"].workload_identity_pool_id,
-    each.value.role_name,
+    each.value,
   )
 }
 
 resource "google_service_account_iam_member" "aws_runtime_vault_token_creator" {
-  for_each = var.aws_runtimes
+  for_each = local.aws_runtime_roles
 
   service_account_id = google_service_account.vault.name
   role               = "roles/iam.serviceAccountTokenCreator"
@@ -269,14 +312,14 @@ resource "google_service_account_iam_member" "aws_runtime_vault_token_creator" {
     "principalSet://iam.googleapis.com/projects/%s/locations/global/workloadIdentityPools/%s/attribute.aws_role/%s",
     google_project.identity.number,
     google_iam_workload_identity_pool.aws_runtime["shared"].workload_identity_pool_id,
-    each.value.role_name,
+    each.value,
   )
 }
 
 # The runtime mints this account's own access token (no Workspace subject),
 # so Token Creator on this one account is the whole grant.
 resource "google_service_account_iam_member" "aws_runtime_directory_reader_token_creator" {
-  for_each = var.aws_runtimes
+  for_each = local.aws_runtime_roles
 
   service_account_id = google_service_account.directory_reader.name
   role               = "roles/iam.serviceAccountTokenCreator"
@@ -284,7 +327,7 @@ resource "google_service_account_iam_member" "aws_runtime_directory_reader_token
     "principalSet://iam.googleapis.com/projects/%s/locations/global/workloadIdentityPools/%s/attribute.aws_role/%s",
     google_project.identity.number,
     google_iam_workload_identity_pool.aws_runtime["shared"].workload_identity_pool_id,
-    each.value.role_name,
+    each.value,
   )
 }
 
