@@ -24,7 +24,8 @@ proposal decided was listed to the person and chosen by them, so it needs no
 trust setting, and a group a sampled check blocked can be finished this way.
 
 ``build_ready_redacted_records`` renders the redacted PDF for every responsive
-record on the case whose active redactions are not yet rendered.
+record on the case whose active redactions are not yet rendered. A record with
+no redactions is not part of it.
 """
 
 import random
@@ -43,6 +44,7 @@ from .models import (
     AdvisoryRun,
     PublicRecordsRequest,
     RecordItem,
+    Redaction,
     RedactionBatch,
     RedactionProposal,
     RedactionProposalDecision,
@@ -344,29 +346,40 @@ def decide_redaction_batch(batch_id, *, actor, judgments: dict) -> RedactionBatc
     return batch
 
 
-def build_ready_redacted_records(request, *, actor) -> dict[str, int]:
-    """Render the redacted PDF for every record on the case that is ready."""
-    _require_reviewer(actor)
-    built = current = failed = 0
-    candidates = (
-        RecordItem.objects.filter(
-            request=request,
-            review_state=RecordItem.ReviewState.RESPONSIVE,
-            redactions__voided_at__isnull=True,
-        )
-        .distinct()
-        .order_by("pk")
+def records_with_redactions(request: PublicRecordsRequest):
+    """Responsive records on this case with at least one active redaction.
+
+    Asked of the redactions themselves: filtering records on
+    ``redactions__voided_at__isnull=True`` also matches every record that has
+    no redaction at all. Those need no redacted PDF and ship as they are.
+    """
+    return RecordItem.objects.filter(
+        Exists(Redaction.objects.filter(record_item=OuterRef("pk"), voided_at__isnull=True)),
+        request=request,
+        review_state=RecordItem.ReviewState.RESPONSIVE,
     )
+
+
+def build_ready_redacted_records(request, *, actor) -> dict[str, Any]:
+    """Render the redacted PDF for every record on the case with redactions,
+    naming each one that could not be rendered and why."""
+    _require_reviewer(actor)
+    built = current = 0
+    not_built: list[dict[str, str]] = []
     try:
-        for item in candidates:
+        for item in records_with_redactions(request).order_by("pk"):
             before = item.redacted_manifest_sha256
             try:
                 with transaction.atomic():
                     rendered = render_redacted_record(item.pk, actor=actor)
-            except ValidationError:
+            except ValidationError as exc:
                 # One record that cannot be rendered (no reviewable PDF, a
-                # page limit) does not stop the others; it is counted.
-                failed += 1
+                # page limit) does not stop the others; it is named.
+                not_built.append({
+                    "id": str(item.pk),
+                    "original_filename": item.original_filename,
+                    "detail": " ".join(exc.messages),
+                })
                 continue
             if rendered.redacted_manifest_sha256 == before and before:
                 current += 1
@@ -381,10 +394,11 @@ def build_ready_redacted_records(request, *, actor) -> dict[str, int]:
             actor=actor,
             built=built,
             already_current=current,
-            failed=failed,
+            failed=len(not_built),
         )
     return {
         "built": built,
         "already_current": current,
-        "failed": failed,
+        "failed": len(not_built),
+        "not_built": not_built,
     }

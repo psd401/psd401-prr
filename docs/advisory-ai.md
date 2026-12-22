@@ -559,8 +559,9 @@ proposal (a rejection needs a reason). Only if every sampled proposal is
 accepted are the rest accepted, each through `accept_redaction_proposal` ->
 `create_redaction` with its own box and exemption citation (rule 3); one
 rejection blocks the group and leaves the rest pending. **Build redacted PDFs**
-(`redaction_batches.build`) renders every responsive record whose redactions
-are approved. Deciding a group or a selection and building PDFs are
+(`redaction_batches.build`) renders every responsive record that has active
+redactions, and names any it could not build and why. A record with no
+redactions needs no redacted PDF: it is left out and ships as its original. Deciding a group or a selection and building PDFs are
 human-only.
 
 The privilege queue follows the same rule. `counsel_domain` and
