@@ -1,7 +1,7 @@
 // ABOUTME: Routing, role, lazy-load, caching, and focus contracts for the case
 // ABOUTME: stage rail (#45); legacy tab URLs redirect without broadening authority.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -160,6 +160,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  sessionStorage.clear()
 })
 
 describe('CaseWorkspace', () => {
@@ -1072,6 +1073,20 @@ describe('CaseWorkspace stage rail (#45)', () => {
     renderCase('/requests/PRR-2026-0001/scope', ['records_officer'], withCollections([VAULT_TASK]))
     const folded = await screen.findByText('Scope: request intent and Vault count')
     expect(folded.closest('details')).not.toHaveAttribute('open')
+  })
+
+  it('opens the scoping inputs when the officer left an uncounted Vault search there', async () => {
+    const scoped = withCollections([VAULT_TASK])
+    const first = renderCase('/requests/PRR-2026-0001/scope', ['records_officer'], scoped)
+    fireEvent.change(await screen.findByLabelText('Vault search query'), {
+      target: { value: '"field trip"' },
+    })
+    first.unmount()
+
+    renderCase('/requests/PRR-2026-0001/scope', ['records_officer'], scoped)
+    const scope = await screen.findByText('Scope: request intent and Vault count')
+    expect(scope.closest('details')).toHaveAttribute('open')
+    expect(await screen.findByLabelText('Vault search query')).toHaveValue('"field trip"')
   })
 
   it.each([

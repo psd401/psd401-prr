@@ -113,6 +113,7 @@ class CaseworkVerificationFoundationTests(SimpleTestCase):
                 "officer-one-step-release",
                 "officer-approve-decision-batch",
                 "officer-intake-auto-apply-undo",
+                "officer-vault-search-draft",
             ],
         )
         self.assertEqual(

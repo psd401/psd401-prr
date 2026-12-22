@@ -139,6 +139,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  sessionStorage.clear()
 })
 
 describe('RequestDetail', () => {
@@ -663,6 +664,112 @@ describe('RequestDetail', () => {
         }),
       }),
     )
+  })
+
+  describe('keeping an uncounted Vault search', () => {
+    const COUNTED = {
+      id: 'count-a', state: 'complete', corpus: 'MAIL', search_scope: 'accounts',
+      terms: '"bus route"', custodian_emails: ['transport@psd401.net'],
+      date_range_start: null, date_range_end: '2026-07-01',
+      input_sha256: 'f'.repeat(64), trigger: 'automatic', requested_by_username: null,
+      collection_task_id: null, collection_task_state: null, collection_task_retryable: false,
+      total_count: 3, queried_accounts_count: 1, matching_accounts_count: 1,
+      non_queryable_accounts_count: 0, accounts_with_errors_count: 0,
+      failure_code: '', failure_detail: '',
+      created_at: '2026-12-14T12:00:00Z', started_at: null, completed_at: null,
+    }
+
+    // `server.latest` is what the next read of the counts returns.
+    function stubCounts(server: { latest: Record<string, unknown> | null }) {
+      const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input)
+        if (url === '/api/staff/requests/PRR-2026-0001/') return fakeResponse(DETAIL)
+        if (url.endsWith('/advisory-intent/')) return fakeResponse({ enabled: true, latest: null })
+        if (url.endsWith('/vault-counts/')) {
+          if (init?.method === 'POST') {
+            server.latest = { ...COUNTED, id: 'count-mine', ...JSON.parse(String(init.body)) }
+            return fakeResponse(server.latest, 202)
+          }
+          return fakeResponse({ enabled: true, corpus: 'MAIL', latest: server.latest })
+        }
+        return fakeResponse({ count: 0, next: null, previous: null, results: [] })
+      })
+      vi.stubGlobal('fetch', fetchMock)
+    }
+    const queryBox = () => screen.findByLabelText('Vault search query')
+
+    it('still holds what was pasted when the officer leaves and comes back', async () => {
+      stubCounts({ latest: COUNTED })
+      const user = userEvent.setup()
+      const first = renderScope()
+      await waitFor(async () => expect(await queryBox()).toHaveValue('"bus route"'))
+      await user.click(await queryBox())
+      await user.paste(' OR "field trip"')
+      first.unmount()
+
+      renderScope()
+      expect(await queryBox()).toHaveValue('"bus route" OR "field trip"')
+      expect(await screen.findByText(/have not been counted yet/)).toBeInTheDocument()
+
+      await user.click(screen.getByRole('button', { name: 'Discard my changes' }))
+      expect(await queryBox()).toHaveValue('"bus route"')
+      expect(screen.queryByText(/have not been counted yet/)).not.toBeInTheDocument()
+      expect(sessionStorage).toHaveLength(0)
+    })
+
+    it('is not replaced by an automatic count that arrives while the officer edits', async () => {
+      const server = { latest: COUNTED as Record<string, unknown> }
+      stubCounts(server)
+      const user = userEvent.setup()
+      const { queryClient } = renderScope()
+      await waitFor(async () => expect(await queryBox()).toHaveValue('"bus route"'))
+      await user.type(await queryBox(), ' contractor')
+
+      server.latest = {
+        ...COUNTED, id: 'count-b', terms: '"bell schedule"', total_count: 88,
+        search_scope: 'entire_org', custodian_emails: [], date_range_end: '2026-03-31',
+      }
+      await queryClient.invalidateQueries({ queryKey: ['vault-counts'] })
+
+      expect(await screen.findByText('88 possible Gmail messages')).toBeInTheDocument()
+      expect(await queryBox()).toHaveValue('"bus route" contractor')
+      expect(screen.getByLabelText('Custodian accounts')).toHaveValue('transport@psd401.net')
+      expect(screen.getByRole('radio', { name: 'Specific district accounts' })).toBeChecked()
+      expect(screen.getByLabelText('End date')).toHaveValue('2026-07-01')
+    })
+
+    it('stops being a draft once those terms are counted', async () => {
+      const server = { latest: COUNTED as Record<string, unknown> }
+      stubCounts(server)
+      const user = userEvent.setup()
+      const { queryClient } = renderScope()
+      await waitFor(async () => expect(await queryBox()).toHaveValue('"bus route"'))
+      await user.type(await queryBox(), ' contractor')
+      await user.click(screen.getByRole('button', { name: 'Count possible items' }))
+
+      await waitFor(() => expect(sessionStorage).toHaveLength(0))
+      expect(await queryBox()).toHaveValue('"bus route" contractor')
+      expect(screen.queryByText(/have not been counted yet/)).not.toBeInTheDocument()
+
+      // With nothing unsaved, a newer count fills the form as it always has.
+      server.latest = { ...COUNTED, id: 'count-c', terms: '"bell schedule"' }
+      await queryClient.invalidateQueries({ queryKey: ['vault-counts'] })
+      await waitFor(async () => expect(await queryBox()).toHaveValue('"bell schedule"'))
+    })
+
+    it('keeps a paste past the limit whole and says it is too long', async () => {
+      stubCounts({ latest: COUNTED })
+      const user = userEvent.setup()
+      renderScope()
+      await waitFor(async () => expect(await queryBox()).toHaveValue('"bus route"'))
+      await user.clear(await queryBox())
+      await user.click(await queryBox())
+      await user.paste('x'.repeat(1001))
+
+      expect(await queryBox()).toHaveValue('x'.repeat(1001))
+      expect(screen.getByRole('alert')).toHaveTextContent('This search is 1,001 characters')
+      expect(screen.getByRole('button', { name: 'Count possible items' })).toBeDisabled()
+    })
   })
 
   describe('stopping a running search', () => {
