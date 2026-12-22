@@ -56,6 +56,8 @@ SIGNAL_TYPES: Final = frozenset(
         "intake.surge",
         "api.credential_ceiling",
         "record.redaction_not_black",
+        "release.approval_requested",
+        "release.approval_decided",
     }
 )
 #: Routine, per-case alerts that the weekday morning summary carries instead
@@ -738,6 +740,54 @@ def notify_intake_auto_applied(applied) -> bool | None:
             "confidence_percent": round(applied.confidence * 100),
         },
         condition_key=str(applied.pk),
+    )
+
+
+def notify_release_approval_requested(batch) -> bool | None:
+    """Ask the release approvers to approve one prepared package."""
+    from .release_approvals import approvers_for
+
+    payload = batch.payload
+    return enqueue_staff_notification(
+        signal_type="release.approval_requested",
+        request=batch.request,
+        recipients=[user.email for user in approvers_for(batch.proposed_by)],
+        subject=f"[APPROVAL NEEDED] {batch.request.number}: release of installment {payload['sequence']}",
+        template_name="notifications/release_approval_requested.txt",
+        context={
+            "asked_by": batch.proposed_by.get_full_name() or batch.proposed_by.username,
+            "note": batch.evidence_summary,
+            "sequence": payload["sequence"],
+            "record_count": len(payload["record_item_ids"]),
+            "is_final": payload["is_final"],
+            "decisions_url": f"{runtime.get('PORTAL_BASE_URL')}/decisions",
+        },
+        condition_key=str(batch.pk),
+    )
+
+
+def notify_release_approval_decided(decision) -> bool | None:
+    """Tell the officer who asked that their package was approved or sent back."""
+    batch = decision.batch
+    approved = decision.outcome == decision.Outcome.APPROVED
+    return enqueue_staff_notification(
+        signal_type="release.approval_decided",
+        request=batch.request,
+        recipients=[batch.proposed_by.email],
+        subject=(
+            f"[{'APPROVED' if approved else 'SENT BACK'}] {batch.request.number}: "
+            f"release of installment {batch.payload['sequence']}"
+        ),
+        template_name="notifications/release_approval_decided.txt",
+        context={
+            "approved": approved,
+            "decided_by": decision.decided_by.get_full_name() or decision.decided_by.username,
+            "reason": decision.reason,
+            "sequence": batch.payload["sequence"],
+            "is_final": batch.payload["is_final"],
+            "release_url": f"{runtime.get('PORTAL_BASE_URL')}/requests/{batch.request.number}/release",
+        },
+        condition_key=str(decision.pk),
     )
 
 

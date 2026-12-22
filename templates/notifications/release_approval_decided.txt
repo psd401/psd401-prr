@@ -1,0 +1,9 @@
+{% autoescape off %}{% if approved %}{{ decided_by }} approved the release of installment {{ sequence }} for request {{ request_number }}.
+
+It has not been sent. Open the case and choose Release and send.{% if is_final %} Once the release is delivered, send the closure letter from the same page.{% endif %}{% else %}{{ decided_by }} sent back the release of installment {{ sequence }} for request {{ request_number }}.
+
+Reason: {{ reason }}
+
+Correct the package if it needs it, then ask for approval again.{% endif %}
+
+Open the release: {{ release_url }}{% endautoescape %}

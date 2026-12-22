@@ -17,6 +17,7 @@ from apps.api.handoffs import human_only_handoff
 from apps.api.identity import WORKFLOW_STAFF_ROLES, StaffRole, has_staff_role
 from apps.audit.models import audit
 from apps.configuration import runtime
+from apps.records import release_approvals
 from apps.records.advisory_ai import (
     request_record_redaction_advisory,
     request_record_responsiveness_advisory,
@@ -1898,6 +1899,10 @@ class FeePaymentInputSerializer(serializers.Serializer):
     received_on = serializers.DateField()
 
 
+def _display_name(user):
+    return user.get_full_name() or user.username
+
+
 class InstallmentSerializer(serializers.ModelSerializer):
     request_number = serializers.CharField(source="request.number", read_only=True)
     item_count = serializers.IntegerField(source="items.count", read_only=True)
@@ -1930,6 +1935,9 @@ class InstallmentSerializer(serializers.ModelSerializer):
     #: installment called it the final one. None before any notice. Reopening
     #: an expired link starts its new notice from this.
     released_as_final = serializers.SerializerMethodField()
+    #: The latest approval asked for on this package, or None when nobody
+    #: asked. Anything but ``approved`` holds the release.
+    release_approval = serializers.SerializerMethodField()
 
     class Meta:
         model = Installment
@@ -1955,7 +1963,48 @@ class InstallmentSerializer(serializers.ModelSerializer):
             "fee_paid_amount",
             "fee_balance",
             "released_as_final",
+            "release_approval",
         ]
+
+    @extend_schema_field(
+        inline_serializer(
+            "ReleaseApproval",
+            allow_null=True,
+            fields={
+                "state": serializers.ChoiceField(choices=["waiting", "approved", "sent_back", "outdated"]),
+                "is_final": serializers.BooleanField(),
+                "note": serializers.CharField(),
+                "requested_by": serializers.CharField(),
+                "requested_at": serializers.DateTimeField(),
+                "waiting_on": serializers.ListField(child=serializers.CharField()),
+                "decided_by": serializers.CharField(allow_null=True),
+                "decided_at": serializers.DateTimeField(allow_null=True),
+                "reason": serializers.CharField(),
+                "can_answer": serializers.BooleanField(),
+            },
+        )
+    )
+    def get_release_approval(self, obj):
+        batch = release_approvals.latest_request(obj)
+        if batch is None:
+            return None
+        decision = release_approvals.decision_for(batch)
+        state = release_approvals.approval_state(obj, batch, decision)
+        waiting = state == release_approvals.WAITING
+        approvers = release_approvals.approvers_for(batch.proposed_by) if waiting else []
+        request = self.context.get("request")
+        return {
+            "state": state,
+            "is_final": batch.payload["is_final"],
+            "note": batch.evidence_summary,
+            "requested_by": _display_name(batch.proposed_by),
+            "requested_at": batch.created_at,
+            "waiting_on": [_display_name(user) for user in approvers],
+            "decided_by": _display_name(decision.decided_by) if decision else None,
+            "decided_at": decision.decided_at if decision else None,
+            "reason": decision.reason if decision else "",
+            "can_answer": bool(request and request.user in approvers),
+        }
 
     @extend_schema_field(serializers.BooleanField(allow_null=True))
     def get_released_as_final(self, obj):
@@ -2098,6 +2147,7 @@ class InstallmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         "create": {StaffRole.RECORDS_OFFICER},
         "set_items": {StaffRole.RECORDS_OFFICER},
         "prepare": {StaffRole.RECORDS_OFFICER},
+        "reopen_package": {StaffRole.RECORDS_OFFICER},
         "generate_exemption_log": {StaffRole.RECORDS_OFFICER},
         "assess_fee": {StaffRole.RECORDS_OFFICER},
         "record_payment": {StaffRole.RECORDS_OFFICER},
@@ -2283,6 +2333,17 @@ class InstallmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         except DjangoValidationError as exc:
             _raise_api_validation(exc)
         return Response(self.get_serializer(installment).data)
+
+    @extend_schema(request=None, responses={200: InstallmentSerializer})
+    @action(detail=True, methods=["post"], url_path="reopen-package")
+    def reopen_package(self, request, pk=None):
+        """Undo a prepared, unreleased package so its records can change."""
+        installment_id = self.get_object().pk
+        try:
+            release_approvals.reopen_package(installment_id, actor=request.user)
+        except DjangoValidationError as exc:
+            _raise_api_validation(exc)
+        return Response(self.get_serializer(self.get_queryset().get(pk=installment_id)).data)
 
     @action(detail=True, methods=["post"], url_path="generate-exemption-log")
     def generate_exemption_log(self, request, pk=None):

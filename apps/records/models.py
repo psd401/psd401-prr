@@ -3694,6 +3694,7 @@ class DecisionBatch(AppendOnlyModelMixin, models.Model):
         SCOPE_AND_COLLECT = "scope_and_collect", "Collect a scope"
         REDACTION_GROUP = "redaction_group", "Redaction group"
         INTAKE_LABEL = "intake_label", "Intake label"
+        RELEASE = "release", "Approve a release"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     kind = models.CharField(max_length=30, choices=Kind.choices)

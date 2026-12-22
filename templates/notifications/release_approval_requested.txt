@@ -1,0 +1,14 @@
+{% autoescape off %}{{ asked_by }} asks you to approve a release for request {{ request_number }}.
+
+Installment {{ sequence }} holds {{ record_count }} record{{ record_count|pluralize }}.{% if is_final %} It is the final installment; the closure letter follows it.{% endif %}
+
+Note: {{ note }}
+
+Approve it or send it back: {{ decisions_url }}
+
+Nothing goes to the requester until you approve and {{ asked_by }} sends it.
+
+Request:
+{{ request_description|truncatechars:800 }}
+
+Open the case: {{ status_url }}{% endautoescape %}

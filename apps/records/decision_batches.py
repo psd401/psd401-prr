@@ -15,7 +15,10 @@ Approval runs the same service the staff UI runs for that outcome:
   own decision in the Review tab (``redaction_batches.decide`` is human-only);
 - ``intake_label``: ``services.merge_requests`` for ``duplicate_of`` and
   ``services.close_email_non_request`` for ``non_request``. Neither sends
-  requester mail (rule 6). Labels that change no state are not proposable.
+  requester mail (rule 6). Labels that change no state are not proposable;
+- ``release``: ``release_approvals.confirm_release_approval``. Approving only
+  lets the officer who asked release that exact package; it releases and sends
+  nothing, and nobody answers their own request.
 
 Both the proposal and the decision are append-only rows, so a decided batch
 is never rewritten. A service that refuses leaves the batch proposed.
@@ -39,6 +42,11 @@ from .models import (
     VaultCountRun,
 )
 from .redaction_batches import create_redaction_batch
+from .release_approvals import (
+    confirm_release_approval,
+    may_approve_releases,
+    validate_release_request,
+)
 from .review import BULK_REVIEW_STATES, bulk_review_records
 
 #: Most items one batch may carry; a proposal is one reviewable decision.
@@ -51,6 +59,7 @@ _KIND_ROLES = {
     DecisionBatch.Kind.SUPERSEDE: (StaffRole.RECORDS_OFFICER,),
     DecisionBatch.Kind.SCOPE_AND_COLLECT: (StaffRole.RECORDS_OFFICER,),
     DecisionBatch.Kind.INTAKE_LABEL: (StaffRole.RECORDS_OFFICER,),
+    DecisionBatch.Kind.RELEASE: (StaffRole.RECORDS_OFFICER,),
 }
 _STATE_CHANGING_INTAKE_LABELS = ("duplicate_of", "non_request")
 
@@ -156,6 +165,7 @@ _VALIDATORS = {
 }
 
 
+@transaction.atomic
 def propose_decision_batch(kind, payload, *, actor, evidence_summary) -> DecisionBatch:
     """Record a proposed batch. Changes nothing but this row and its audit."""
     if kind not in DecisionBatch.Kind.values:
@@ -168,7 +178,10 @@ def propose_decision_batch(kind, payload, *, actor, evidence_summary) -> Decisio
     _require_kind_role(kind, actor)
     if not isinstance(payload, dict):
         raise ValidationError("A decision batch's payload is an object.")
-    request, clean = _VALIDATORS[kind](payload)
+    if kind == DecisionBatch.Kind.RELEASE:
+        request, clean = validate_release_request(payload, actor=actor)
+    else:
+        request, clean = _VALIDATORS[kind](payload)
     batch = DecisionBatch.objects.create(
         kind=kind, request=request, payload=clean, evidence_summary=evidence, proposed_by=actor,
     )
@@ -179,6 +192,10 @@ def propose_decision_batch(kind, payload, *, actor, evidence_summary) -> Decisio
         batch_id=str(batch.pk),
         kind=kind,
     )
+    if kind == DecisionBatch.Kind.RELEASE:
+        from .notifications import notify_release_approval_requested
+
+        transaction.on_commit(lambda: notify_release_approval_requested(batch), robust=True)
     return batch
 
 
@@ -212,6 +229,8 @@ def _execute(batch: DecisionBatch, actor) -> dict:
             batch.request, exemption_id=payload["exemption_id"], pattern=payload["pattern"], actor=actor,
         )
         return {"redaction_batch_id": redaction_batch.pk}
+    if kind == DecisionBatch.Kind.RELEASE:
+        return confirm_release_approval(batch)
     from .services import close_email_non_request, merge_requests
 
     if payload["label"] == "duplicate_of":
@@ -227,7 +246,7 @@ def _decide(batch_id, *, actor, outcome, reason="", result=None) -> DecisionBatc
         batch = DecisionBatch.objects.select_for_update().get(pk=batch_id)
         if DecisionBatchDecision.objects.filter(batch=batch).exists():
             raise ValidationError("This batch was already decided.")
-        DecisionBatchDecision.objects.create(
+        decision = DecisionBatchDecision.objects.create(
             batch=batch, outcome=outcome, decided_by=actor, reason=reason, result=result or {},
         )
         audit(
@@ -239,6 +258,10 @@ def _decide(batch_id, *, actor, outcome, reason="", result=None) -> DecisionBatc
             reason=reason,
             result=result or {},
         )
+        if batch.kind == DecisionBatch.Kind.RELEASE:
+            from .notifications import notify_release_approval_decided
+
+            transaction.on_commit(lambda: notify_release_approval_decided(decision), robust=True)
     return batch
 
 
@@ -247,6 +270,11 @@ def _undecided(batch_id, actor) -> DecisionBatch:
     if DecisionBatchDecision.objects.filter(batch=batch).exists():
         raise ValidationError("This batch was already decided.")
     _require_kind_role(batch.kind, actor)
+    if batch.kind == DecisionBatch.Kind.RELEASE:
+        if batch.proposed_by_id == actor.pk:
+            raise ValidationError("You asked for this approval, so someone else must answer it.")
+        if not may_approve_releases(actor):
+            raise ValidationError("You are not one of the release approvers in District settings.")
     return batch
 
 
