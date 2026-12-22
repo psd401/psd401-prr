@@ -34,7 +34,7 @@ roles.
 
 - Apply `infra/terraform/google-identity` with Terraform as a district Google Cloud
   organization operator and confirm a zero-change follow-up plan.
-- Run `AWS_PROFILE=psd401-prr-prod terraform output oidc_callback_urls`; register the
+- Run `terraform output oidc_callback_urls`; register the
   production value exactly.
 - Identify the existing Workspace groups that will map to Records Officer,
   Intake Clerk, Department Liaison, Reviewer, and Application Admin. The application assumes
@@ -86,7 +86,7 @@ This is a second, deliberately separate identity. Never reuse the Vault or
 group-reader service account for Gmail.
 
 1. Copy the numeric client ID from
-   `AWS_PROFILE=psd401-prr-prod terraform output -raw gmail_service_account_unique_id`.
+   `terraform output -raw gmail_service_account_unique_id`.
    The corresponding service-account email is available from
    `terraform output -raw gmail_service_account`.
 2. Open **Google Admin → Security → Access and data control → API controls →

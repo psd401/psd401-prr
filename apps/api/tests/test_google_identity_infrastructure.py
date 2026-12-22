@@ -76,21 +76,24 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
         self.assertIn('resource "google_service_account" "group_reader"', main)
         self.assertIn('resource "google_secret_manager_secret" "oidc_client_secret"', main)
 
-    def test_identity_state_is_shared_encrypted_versioned_and_locked(self):
+    def test_identity_state_lives_in_its_own_google_bucket(self):
         versions = (self.root / "versions.tf").read_text()
         readme = (self.root / "README.md").read_text()
 
-        self.assertIn('backend "s3"', versions)
-        # Named for the account that owns it; not spelled out here.
-        self.assertRegex(
-            versions, r'bucket       = "psd401-prr-terraform-state-\d{12}"'
+        # No Google root keeps its state in S3 (psd-dev-standards
+        # standards/08). psd-gcp-infra makes this bucket and holds its
+        # versioning and access settings (modules/system-project).
+        self.assertIn('backend "gcs"', versions)
+        self.assertIn('bucket = "psd-prr-identity-tfstate"', versions)
+        self.assertIn('prefix = "google-identity"', versions)
+        self.assertNotIn('backend "s3"', versions)
+        self.assertIn("\nterraform init\n", readme)
+        self.assertNotIn("AWS_PROFILE", readme)
+        # An empty state would plan to create everything, which the delete
+        # gate below lets through, so the state is checked before planning.
+        self.assertIn(
+            'terraform state list | grep -q "^google_project.identity$" && terraform plan', readme
         )
-        self.assertIn('key          = "google-identity/terraform.tfstate"', versions)
-        self.assertIn('region       = "us-west-2"', versions)
-        self.assertIn("encrypt      = true", versions)
-        self.assertIn("use_lockfile = true", versions)
-        self.assertNotIn("dynamodb_table", versions)
-        self.assertIn("AWS_PROFILE=psd401-prr-prod terraform init", readme)
         self.assertIn(
             "terraform plan -out=production-identity.tfplan",
             readme,
@@ -106,7 +109,7 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
             readme,
         )
         self.assertNotIn(
-            "AWS_PROFILE=psd401-prr-prod terraform apply\n",
+            "\nterraform apply\n",
             readme,
         )
 
