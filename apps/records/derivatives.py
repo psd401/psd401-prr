@@ -32,10 +32,12 @@ import io
 import subprocess
 from pathlib import Path
 
+from django.core.exceptions import ValidationError
+
 from apps.audit.models import audit
 from apps.configuration import runtime
 
-from . import converter_sandbox
+from . import converter_sandbox, pdf_engine
 from .handling import CONVERT, MEDIA, OPAQUE, PREVIEW, handling_for_item
 from .models import RecordItem
 from .storage import (
@@ -75,20 +77,14 @@ def _suffix(item) -> str:
 
 def _image_to_pdf(payload: bytes, item) -> bytes:
     """Wrap one image in a single-page PDF at its natural size."""
-    import pymupdf as fitz
-
     try:
-        picture = fitz.open(stream=payload, filetype=_suffix(item).lstrip("."))
-    except Exception as exc:
-        raise DerivativeError(f"The image could not be opened: {exc}") from exc
-    with picture:
-        try:
-            pdf_bytes = picture.convert_to_pdf()
-        except Exception as exc:
-            raise DerivativeError(
-                f"The image could not be rendered to PDF: {exc}"
-            ) from exc
-    return pdf_bytes
+        return pdf_engine.image_to_pdf(
+            payload, filetype=_suffix(item).lstrip(".")
+        )
+    except pdf_engine.PdfEngineUnavailable as exc:
+        raise DerivativeError(exc.messages[0], permanent=False) from exc
+    except ValidationError as exc:
+        raise DerivativeError(exc.messages[0]) from exc
 
 
 def _text_to_pdf(payload: bytes, item) -> bytes:

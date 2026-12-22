@@ -2,7 +2,7 @@
 # ABOUTME: sent, in a throwaway workspace, and returns only the named outputs.
 """Converter sandbox server (standard library only).
 
-Runs in the ``converter`` service, which has no network route out, no
+Runs in the ``converter`` and ``renderer`` services, which have no route out, no
 metadata service, no secrets, and no capabilities. See
 ``apps/records/converter_sandbox.py`` for why it exists and for the client.
 
@@ -44,13 +44,21 @@ MAX_ARGS = 64
 MAX_ARG_LENGTH = 4096
 MAX_OUTPUT_FILES = 8
 
-#: The only programs the sandbox will run, by the name a job uses.
+#: The only programs the sandbox will run, by the name a job uses. A list is a
+#: program with its fixed leading arguments, which a job cannot change.
 DEFAULT_TOOLS = {
     "soffice": "soffice",
     "ffmpeg": "ffmpeg",
     "ffprobe": "ffprobe",
     "ocrmypdf": "/opt/venv/bin/ocrmypdf",
+    "pdf_tool": ["/opt/venv/bin/python", "-I", "/app/apps/records/pdf_tool.py"],
 }
+
+
+def offered_tools(names: str) -> dict:
+    """The allowlist cut down to ``names`` (comma-separated); blank offers all."""
+    wanted = [name.strip() for name in names.split(",") if name.strip()]
+    return {name: DEFAULT_TOOLS[name] for name in wanted or DEFAULT_TOOLS}
 
 
 class JobRefused(ValueError):
@@ -126,14 +134,19 @@ def run_job(body: bytes, tools, work_root=None) -> bytes:
         tool, args, outputs, timeout = _validate(_read_job(body, root), tools)
         result = {"returncode": -1, "timed_out": False, "missing_tool": False}
         stdout = stderr = b""
-        binary = tools[tool]
+        command = tools[tool]
+        binary, *leading = [command] if isinstance(command, str) else command
         resolved = binary if "/" in binary else shutil.which(binary, path=JOB_PATH)
         if not resolved or not Path(resolved).is_file():
             result["missing_tool"] = True
         else:
             try:
                 completed = subprocess.run(
-                    [resolved, *[a.replace(WORKSPACE_TOKEN, workspace) for a in args]],
+                    [
+                        resolved,
+                        *leading,
+                        *[a.replace(WORKSPACE_TOKEN, workspace) for a in args],
+                    ],
                     capture_output=True,
                     timeout=timeout,
                     env={
@@ -239,6 +252,7 @@ def main():
     server = make_server(
         os.environ.get("CONVERTER_BIND", "0.0.0.0"),
         int(os.environ.get("CONVERTER_PORT", "8100")),
+        tools=offered_tools(os.environ.get("CONVERTER_TOOLS", "")),
         max_body_bytes=int(
             os.environ.get("CONVERTER_MAX_BODY_BYTES", str(2 * 1024**3))
         ),

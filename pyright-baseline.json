@@ -1,6 +1,6 @@
 {
   "pyright": "1.1.414",
-  "total": 1800,
+  "total": 1799,
   "files": {
     "apps/api/access_tokens.py": 2,
     "apps/api/advisory.py": 1,
@@ -153,7 +153,7 @@
     "apps/records/production.py": 10,
     "apps/records/public_views.py": 2,
     "apps/records/record_uploads.py": 1,
-    "apps/records/redaction_ai.py": 7,
+    "apps/records/redaction_ai.py": 6,
     "apps/records/requester_downloads.py": 1,
     "apps/records/response_due.py": 3,
     "apps/records/review.py": 7,

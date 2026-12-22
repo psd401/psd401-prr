@@ -1,8 +1,8 @@
-# ABOUTME: Runs the converters that parse untrusted files (LibreOffice, ffmpeg,
-# ABOUTME: OCRmyPDF) in a sandbox with no credentials, or locally in development.
+# ABOUTME: Runs the tools that parse untrusted files (LibreOffice, ffmpeg, OCRmyPDF,
+# ABOUTME: MuPDF) in a sandbox with no credentials, or locally in development.
 """One door for every external converter of untrusted bytes.
 
-LibreOffice, ffmpeg, Ghostscript, and Tesseract read files that arrive from
+LibreOffice, ffmpeg, Ghostscript, Tesseract, and MuPDF read files that arrive from
 the public form, inbound mail, and Vault exports. Each has a long history of
 memory-safety bugs. In the application containers a bug in one of them would
 reach the instance role (every record in S3, the signing keys in Secrets
@@ -18,6 +18,11 @@ output files back; nothing else crosses.
 ``PRR_CONVERTER_SANDBOX_URL`` names the sandbox. Blank runs the tool here,
 which is what development and the test suite do; production refuses to start
 without it (``api.E020``).
+
+MuPDF (``pdf_tool``) runs in a second sandbox built the same way, the
+``renderer`` service at ``PRR_RENDERER_SANDBOX_URL`` (``api.E021``). Each
+sandbox runs one job at a time, and a reviewer turning a page must not wait
+behind a long video.
 
 Both modes share one contract:
 
@@ -80,8 +85,18 @@ def _check_names(names) -> None:
             raise SandboxRefused(f"Unsafe sandbox file name: {name!r}")
 
 
-def _sandbox_url() -> str:
-    return str(getattr(settings, "PRR_CONVERTER_SANDBOX_URL", "") or "").rstrip("/")
+#: Tools with their own sandbox; every other tool runs in the converter's.
+SANDBOX_SETTINGS = {"pdf_tool": "PRR_RENDERER_SANDBOX_URL"}
+#: Our own scripts, as run without a sandbox. ``-I`` keeps the script's folder
+#: and the environment off the import path.
+LOCAL_COMMANDS = {
+    "pdf_tool": [sys.executable, "-I", str(Path(__file__).with_name("pdf_tool.py"))],
+}
+
+
+def _sandbox_url(tool) -> str:
+    name = SANDBOX_SETTINGS.get(tool, "PRR_CONVERTER_SANDBOX_URL")
+    return str(getattr(settings, name, "") or "").rstrip("/")
 
 
 def run_tool(
@@ -101,13 +116,15 @@ def run_tool(
     """
     _check_names(inputs)
     _check_names(outputs)
-    url = _sandbox_url()
+    url = _sandbox_url(tool)
     if url:
         return _run_remote(url, tool, args, inputs, outputs, timeout)
-    return _run_local(local_binary or tool, args, inputs, outputs, timeout)
+    command = LOCAL_COMMANDS.get(tool) or [local_binary or tool]
+    return _run_local(command, args, inputs, outputs, timeout)
 
 
-def _run_local(binary, args, inputs, outputs, timeout) -> SandboxResult:
+def _run_local(command, args, inputs, outputs, timeout) -> SandboxResult:
+    binary, *leading = command
     resolved = binary if "/" in binary else shutil.which(binary, path=LOCAL_PATH)
     if not resolved or not Path(resolved).is_file():
         raise FileNotFoundError(binary)
@@ -118,7 +135,7 @@ def _run_local(binary, args, inputs, outputs, timeout) -> SandboxResult:
         for name, payload in inputs.items():
             (root / name).write_bytes(payload)
         completed = subprocess.run(
-            [resolved, *[a.replace(WORKSPACE_TOKEN, workspace) for a in args]],
+            [resolved, *leading, *[a.replace(WORKSPACE_TOKEN, workspace) for a in args]],
             capture_output=True,
             timeout=timeout,
             env={

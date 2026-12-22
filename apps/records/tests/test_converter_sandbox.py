@@ -319,6 +319,21 @@ class ProductionRequiresTheSandboxTests(SimpleTestCase):
         self.assertNotIn("api.E020", ids)
 
 
+class ProductionRequiresTheRendererTests(SimpleTestCase):
+    def test_production_needs_the_renderer_address_too(self):
+        from apps.api.checks import production_security_checks
+
+        for url, refused in (("", True), ("http://renderer:8100", False)):
+            with self.subTest(url=url), override_settings(
+                PRR_DEPLOYMENT_MODE="production",
+                DEBUG=False,
+                PRR_CONVERTER_SANDBOX_URL="http://converter:8100",
+                PRR_RENDERER_SANDBOX_URL=url,
+            ):
+                ids = {error.id for error in production_security_checks(None)}
+                self.assertEqual("api.E021" in ids, refused)
+
+
 class CallersUseTheSandboxTests(TestCase):
     """Every converter of untrusted bytes goes through run_tool."""
 

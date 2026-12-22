@@ -8,7 +8,6 @@ import json
 import math
 from dataclasses import dataclass
 
-import pymupdf as fitz
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
@@ -17,13 +16,14 @@ from apps.api.identity import StaffRole, has_staff_role
 from apps.audit.models import AuditLog, audit
 from apps.configuration import runtime
 
+from . import pdf_engine
 from .models import (
     ExemptionCitation,
     RecordItem,
     RecordItemWithholdingExemption,
     Redaction,
 )
-from .preview import _open_verified_pdf
+from .preview import verified_pdf, verified_pdf_page_count
 from .storage import generated_record_storage_key, store_immutable_object
 
 _HUMAN_REVIEW_STATES = {
@@ -692,16 +692,13 @@ def create_redaction(
     if exemption is None:
         raise ValidationError("An active exemption citation is required.")
 
-    document = _open_verified_pdf(item, _client=_client)
+    page_count = verified_pdf_page_count(item, _client=_client)
     try:
-        try:
-            page_number = int(page_number)
-        except (TypeError, ValueError) as exc:
-            raise ValidationError("A valid PDF page number is required.") from exc
-        if page_number < 1 or page_number > document.page_count:
-            raise ValidationError("The redaction page does not exist in the retained PDF.")
-    finally:
-        document.close()
+        page_number = int(page_number)
+    except (TypeError, ValueError) as exc:
+        raise ValidationError("A valid PDF page number is required.") from exc
+    if page_number < 1 or page_number > page_count:
+        raise ValidationError("The redaction page does not exist in the retained PDF.")
 
     redaction = Redaction(
         record_item=item,
@@ -792,44 +789,6 @@ def _redaction_manifest(item, redactions):
     ).hexdigest()
 
 
-def _redaction_source_rectangle(page, redaction):
-    """Convert preview-normalized display coordinates to PDF source space."""
-    bounds = page.rect
-    display_rectangle = fitz.Rect(
-        bounds.x0 + redaction.x0 * bounds.width,
-        bounds.y0 + redaction.y0 * bounds.height,
-        bounds.x0 + redaction.x1 * bounds.width,
-        bounds.y0 + redaction.y1 * bounds.height,
-    )
-    return display_rectangle * page.derotation_matrix
-
-
-def _rasterize_redactions(document, redactions):
-    by_page = {}
-    for redaction in redactions:
-        by_page.setdefault(redaction.page_number - 1, []).append(redaction)
-    output = fitz.open()
-    # Read once: every page of one release burns in at the same resolution,
-    # and a store read per page would be a cache round trip per page.
-    dpi = runtime.get("PRR_REDACTION_DPI")
-    try:
-        for page_index, page in enumerate(document):
-            for redaction in by_page.get(page_index, ()):
-                rectangle = _redaction_source_rectangle(page, redaction)
-                page.add_redact_annot(rectangle, fill=(0, 0, 0))
-            if by_page.get(page_index):
-                page.apply_redactions()
-            pixmap = page.get_pixmap(dpi=dpi, alpha=False)
-            output_page = output.new_page(
-                width=page.rect.width,
-                height=page.rect.height,
-            )
-            output_page.insert_image(output_page.rect, stream=pixmap.tobytes("png"))
-        return output.tobytes(garbage=4, deflate=True)
-    finally:
-        output.close()
-
-
 @transaction.atomic
 def render_redacted_record(record_item_id, *, actor, _client=None):
     _require_reviewer(actor)
@@ -854,11 +813,11 @@ def render_redacted_record(record_item_id, *, actor, _client=None):
     ):
         return item
 
-    document = _open_verified_pdf(item, _client=_client)
-    try:
-        output = _rasterize_redactions(document, redactions)
-    finally:
-        document.close()
+    output = pdf_engine.burn_in(
+        verified_pdf(item, _client=_client),
+        [(r.page_number, r.x0, r.y0, r.x1, r.y1) for r in redactions],
+        dpi=runtime.get("PRR_REDACTION_DPI"),
+    )
     output_sha256 = hashlib.sha256(output).hexdigest()
     storage_key = generated_record_storage_key(
         item.request_id,

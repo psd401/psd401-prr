@@ -522,13 +522,8 @@ class SourceProjectionTests(TestCase):
             active=True,
             requires_second_review=True,
         )
-        document = type(
-            "DocumentStub",
-            (),
-            {"page_count": 1, "close": lambda self: None},
-        )()
         with (
-            patch("apps.records.review._open_verified_pdf", return_value=document),
+            patch("apps.records.review.verified_pdf_page_count", return_value=1),
             self.captureOnCommitCallbacks(execute=True),
         ):
             redaction = create_redaction(

@@ -557,6 +557,9 @@ PRR_AI_AUTOMATIC_REQUEST_INTENT_ENABLED = _parse_strict_boolean(
 # address, so it stays here rather than in the settings store. Blank runs
 # the converters in-process, which only development may do (api.E020).
 PRR_CONVERTER_SANDBOX_URL = os.environ.get("PRR_CONVERTER_SANDBOX_URL", "").strip()
+# The same for the sandbox that opens PDFs and images with MuPDF
+# (apps/records/pdf_engine.py, api.E021).
+PRR_RENDERER_SANDBOX_URL = os.environ.get("PRR_RENDERER_SANDBOX_URL", "").strip()
 
 # The app's own Bedrock application inference profiles, by the model ID each
 # stands for (config/bedrock_profiles.py; ADR 0005). Blank calls models by

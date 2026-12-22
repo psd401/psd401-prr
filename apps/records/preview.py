@@ -2,12 +2,12 @@
 
 from dataclasses import dataclass
 
-import pymupdf as fitz
 from django.core.exceptions import ValidationError
 
 from apps.audit.models import audit
 from apps.configuration import runtime
 
+from . import pdf_engine
 from .models import RecordItem
 from .storage import load_verified_object
 
@@ -70,7 +70,11 @@ def _previewed_object(item):
     return item.storage_key, item.content_length, item.sha256
 
 
-def _open_verified_pdf(item, *, _client=None):
+def verified_pdf(item, *, _client=None) -> bytes:
+    """The bytes of the PDF a reviewer reads, checked against their digest.
+
+    They are still a stranger's file: only ``pdf_engine`` may open them.
+    """
     storage_key, content_length, sha256 = _previewed_object(item)
     maximum = runtime.get("PRR_RECORD_PREVIEW_MAX_BYTES")
     if content_length > maximum:
@@ -90,29 +94,18 @@ def _open_verified_pdf(item, *, _client=None):
         _client=_client,
     )
     try:
-        payload = source.read()
+        return source.read()
     finally:
         source.close()
-    try:
-        document = fitz.open(stream=payload, filetype="pdf")
-    except (fitz.FileDataError, RuntimeError) as exc:
-        raise ValidationError("The retained record is not a valid PDF.") from exc
-    if document.page_count < 1:
-        document.close()
-        raise ValidationError("The retained PDF contains no pages.")
-    if document.page_count > runtime.get("PRR_RECORD_PREVIEW_MAX_PAGES"):
-        document.close()
-        raise ValidationError("The retained PDF exceeds the configured page limit.")
-    return document
+
+
+def verified_pdf_page_count(item, *, _client=None) -> int:
+    return pdf_engine.page_count(verified_pdf(item, _client=_client))
 
 
 def preview_pdf_metadata(record_item_id, *, actor=None, _client=None):
     item = RecordItem.objects.select_related("request").get(pk=record_item_id)
-    document = _open_verified_pdf(item, _client=_client)
-    try:
-        result = {"page_count": document.page_count}
-    finally:
-        document.close()
+    result = {"page_count": verified_pdf_page_count(item, _client=_client)}
     if actor is not None:
         audit(
             "record.preview.opened",
@@ -154,32 +147,27 @@ def render_pdf_preview_page(
     zoom=100,
 ):
     item = RecordItem.objects.select_related("request").get(pk=record_item_id)
-    document = _open_verified_pdf(item, _client=_client)
+    if isinstance(page_number, bool):
+        raise ValidationError("A valid PDF page number is required.")
     try:
-        if isinstance(page_number, bool):
-            raise ValidationError("A valid PDF page number is required.")
-        try:
-            page_number = int(page_number)
-        except (TypeError, ValueError) as exc:
-            raise ValidationError("A valid PDF page number is required.") from exc
-        if page_number < 1 or page_number > document.page_count:
-            raise ValidationError("The requested PDF page does not exist.")
-        page = document[page_number - 1]
-        dpi = preview_dpi(zoom)
-        longest_inches = max(page.rect.width, page.rect.height) / 72 or 1
+        page_number = int(page_number)
+    except (TypeError, ValueError) as exc:
+        raise ValidationError("A valid PDF page number is required.") from exc
+    drawn = pdf_engine.draw_page(
+        verified_pdf(item, _client=_client),
+        page_number=page_number,
+        dpi=preview_dpi(zoom),
+        base_dpi=int(runtime.get("PRR_RECORD_PREVIEW_DPI")),
         # A poster-sized page must not become a 100-megapixel image.
-        base = int(runtime.get("PRR_RECORD_PREVIEW_DPI"))
-        dpi = min(dpi, max(base, int(PREVIEW_MAX_PIXELS / longest_inches)))
-        pixmap = page.get_pixmap(dpi=dpi, alpha=False)
-        result = PdfPreviewPage(
-            content=pixmap.tobytes("png"),
-            page_number=page_number,
-            page_count=document.page_count,
-            width=pixmap.width,
-            height=pixmap.height,
-        )
-    finally:
-        document.close()
+        max_pixels=PREVIEW_MAX_PIXELS,
+    )
+    result = PdfPreviewPage(
+        content=drawn.content,
+        page_number=page_number,
+        page_count=drawn.page_count,
+        width=drawn.width,
+        height=drawn.height,
+    )
     if actor is not None:
         audit(
             "record.preview.page_rendered",

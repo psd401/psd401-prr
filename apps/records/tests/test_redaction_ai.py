@@ -2,7 +2,6 @@
 
 import hashlib
 import io
-from types import SimpleNamespace
 from unittest.mock import patch
 
 import pymupdf as fitz
@@ -28,12 +27,12 @@ from apps.records.models import (
     RedactionProposalDecision,
     Requester,
 )
+from apps.records.pdf_tool import page_words, redaction_source_rectangle
 from apps.records.redaction_ai import (
     _page_spans,
     accept_redaction_proposal,
     reject_redaction_proposal,
 )
-from apps.records.review import _redaction_source_rectangle
 
 
 def _pdf_with_text(*pages):
@@ -100,15 +99,9 @@ class RedactionAITests(TestCase):
         page.insert_text((72, 96), "Rotated student identifier", fontsize=12)
         page.set_rotation(90)
 
-        proposal = _page_spans(page, 1)[0]
-        source_rectangle = _redaction_source_rectangle(
-            page,
-            SimpleNamespace(
-                x0=proposal.x0,
-                y0=proposal.y0,
-                x1=proposal.x1,
-                y1=proposal.y1,
-            ),
+        proposal = _page_spans(page_words(page), 1)[0]
+        source_rectangle = redaction_source_rectangle(
+            page, (proposal.x0, proposal.y0, proposal.x1, proposal.y1)
         )
         word_rectangle = fitz.Rect(page.get_text("words", sort=True)[0][:4])
 
@@ -337,9 +330,8 @@ class RedactionAITests(TestCase):
             source_text_sha256="b" * 64,
         )
 
-    @patch("apps.records.review._open_verified_pdf")
-    def test_human_can_edit_and_accept_proposal_once(self, open_pdf):
-        open_pdf.return_value = fitz.open(stream=self.pdf, filetype="pdf")
+    @patch("apps.records.review.verified_pdf_page_count", return_value=1)
+    def test_human_can_edit_and_accept_proposal_once(self, _page_count):
         proposal = self._proposal()
 
         decision = accept_redaction_proposal(

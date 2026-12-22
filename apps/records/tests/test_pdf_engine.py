@@ -1,0 +1,300 @@
+# ABOUTME: Untrusted PDFs and images are opened by pdf_tool in the renderer sandbox,
+# ABOUTME: never in the application, and its answers are checked before use.
+import importlib.util
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+from pathlib import Path
+from unittest.mock import patch
+
+import pymupdf as fitz
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.test import SimpleTestCase, TestCase, override_settings
+
+from apps.records import converter_sandbox, pdf_engine, pdf_tool
+from apps.records.converter_sandbox import SandboxResult
+
+ROOT = Path(settings.BASE_DIR)
+PNG = b"\x89PNG\r\n\x1a\n"
+
+
+def _pdf(*texts, rotation=0):
+    with fitz.open() as document:
+        for text in texts:
+            page = document.new_page(width=300, height=200)
+            page.insert_text((60, 105), text, fontsize=14)
+            page.set_rotation(rotation)
+        return document.tobytes()
+
+
+def _png():
+    pixmap = fitz.Pixmap(fitz.csRGB, fitz.IRect(0, 0, 40, 30))
+    pixmap.set_rect(pixmap.irect, (200, 40, 40))
+    return pixmap.tobytes("png")
+
+
+def _load_server():
+    path = ROOT / "docker" / "converter" / "server.py"
+    spec = importlib.util.spec_from_file_location("prr_renderer_server", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class NothingInTheApplicationParsesARecordTests(SimpleTestCase):
+    """H1: MuPDF reads a stranger's file only in pdf_tool."""
+
+    def test_no_application_module_opens_an_existing_document(self):
+        # ``fitz.open()`` with no argument starts an empty document of ours.
+        opens = re.compile(r"(?:fitz|pymupdf)\.(?:open|Document|Pixmap)\((?!\s*\))")
+        for path in (ROOT / "apps").rglob("*.py"):
+            if "tests" in path.parts or path.name == "pdf_tool.py":
+                continue
+            with self.subTest(module=str(path.relative_to(ROOT))):
+                self.assertNotRegex(path.read_text(encoding="utf-8"), opens)
+
+    def test_the_tool_imports_nothing_of_the_application(self):
+        source = (ROOT / "apps/records/pdf_tool.py").read_text(encoding="utf-8")
+        self.assertNotRegex(source, r"(?m)^\s*(?:from|import) (?:django|apps|\.)")
+
+
+class PdfToolTests(SimpleTestCase):
+    LIMIT = {"max_pages": 10}
+
+    def _refused(self, code, operation, payload, **request):
+        with self.assertRaises(pdf_tool.Refused) as caught:
+            operation(payload, {**self.LIMIT, **request})
+        self.assertEqual(caught.exception.code, code)
+
+    def test_counts_pages_and_refuses_what_is_not_a_usable_pdf(self):
+        self.assertEqual(
+            pdf_tool.count(_pdf("a", "b"), self.LIMIT), ({"page_count": 2}, None)
+        )
+        self._refused("not_a_pdf", pdf_tool.count, b"not a pdf")
+        self._refused("too_many_pages", pdf_tool.count, _pdf("a", "b"), max_pages=1)
+
+    def test_draws_one_page_within_the_pixel_limit(self):
+        request = {**self.LIMIT, "page_number": 1, "dpi": 400, "base_dpi": 72}
+        answer, png = pdf_tool.draw(_pdf("a"), {**request, "max_pixels": 600})
+        self.assertEqual((answer["width"], answer["height"]), (600, 400))
+        self.assertTrue(png.startswith(PNG))
+        # The base resolution is a floor, however large the page.
+        answer, _ = pdf_tool.draw(_pdf("a"), {**request, "max_pixels": 10})
+        self.assertEqual(answer["width"], 300)
+        for number in (0, 2, -1):
+            self._refused(
+                "no_such_page", pdf_tool.draw, _pdf("a"),
+                page_number=number, dpi=72, base_dpi=72, max_pixels=600,
+            )
+
+    def test_words_are_placed_where_a_reader_sees_them(self):
+        answer, _ = pdf_tool.words(_pdf("SECRET", rotation=90), self.LIMIT)
+        page = answer["pages"][0]
+        self.assertEqual((page["width"], page["height"]), (200, 300))
+        x0, y0, x1, y1, text, _block, _line = page["words"][0]
+        self.assertEqual(text, "SECRET")
+        self.assertGreater(y1 - y0, x1 - x0)  # reads down the turned page
+
+    def test_burn_in_removes_the_text_and_blackens_the_box(self):
+        answer, output = pdf_tool.burn_in(
+            _pdf("SECRET VALUE", "second"),
+            {**self.LIMIT, "dpi": 96, "boxes": [[1, 0.1, 0.3, 0.9, 0.7]]},
+        )
+        self.assertEqual(answer, {"page_count": 2, "boxes_applied": 1})
+        with fitz.open(stream=output, filetype="pdf") as document:
+            self.assertEqual("".join(str(page.get_text()) for page in document.pages()), "")
+            pixels = document[0].get_pixmap(dpi=96, alpha=False)
+            self.assertLess(max(pixels.pixel(pixels.width // 2, pixels.height // 2)), 30)
+
+    def test_pages_are_packed_as_they_are_drawn(self):
+        """Uncompressed, a 300-page record would outgrow the sandbox's memory."""
+        held = []
+        real = fitz.Document.tobytes
+
+        def write(document, **kwargs):
+            held.extend(
+                len(document.xref_stream_raw(page.get_images()[0][0]) or b"")
+                for page in document.pages()
+            )
+            return real(document, **kwargs)
+
+        source = _pdf("a", "b")
+        with patch.object(fitz.Document, "tobytes", write):
+            _, output = pdf_tool.burn_in(
+                source, {**self.LIMIT, "dpi": 96, "boxes": []}
+            )
+        self.assertEqual(len(held), 2)
+        self.assertLess(max(held), 400 * 267 * 3 // 10)
+        with fitz.open(stream=output, filetype="pdf") as document:
+            for page in document.pages():
+                image = document.extract_image(page.get_images()[0][0])
+                self.assertEqual((image["width"], image["height"]), (400, 267))
+
+    def test_a_box_on_a_missing_page_is_refused_not_dropped(self):
+        self._refused(
+            "no_such_page", pdf_tool.burn_in, _pdf("a"),
+            dpi=96, boxes=[[2, 0.1, 0.1, 0.2, 0.2]],
+        )
+
+    def test_wraps_an_image_and_refuses_a_broken_one(self):
+        _, output = pdf_tool.image_to_pdf(_png(), {"filetype": "png"})
+        assert output is not None
+        self.assertTrue(output.startswith(b"%PDF-"))
+        self._refused("not_an_image", pdf_tool.image_to_pdf, b"nope", filetype="png")
+
+    def _main(self, request, payload):
+        with tempfile.TemporaryDirectory() as folder:
+            paths = [Path(folder) / n for n in ("request", "input", "answer", "output")]
+            paths[0].write_text(json.dumps(request))
+            paths[1].write_bytes(payload)
+            self.assertEqual(pdf_tool.main([str(p) for p in paths]), 0)
+            produced = paths[3].read_bytes() if paths[3].exists() else None
+            return json.loads(paths[2].read_text()), produced
+
+    def test_a_run_answers_in_files(self):
+        answer, produced = self._main(
+            {"operation": "count", "max_pages": 5}, _pdf("a")
+        )
+        self.assertEqual((answer, produced), ({"page_count": 1}, None))
+        answer, _ = self._main({"operation": "count", "max_pages": 5}, b"junk")
+        self.assertEqual(answer["error"], "not_a_pdf")
+        answer, _ = self._main({"operation": "count"}, _pdf("a"))
+        self.assertEqual(answer["error"], "failed")
+        _, produced = self._main(
+            {"operation": "image_to_pdf", "filetype": "png"}, _png()
+        )
+        assert produced is not None
+        self.assertTrue(produced.startswith(b"%PDF-"))
+
+
+class PdfEngineTests(TestCase):
+    def _answering(self, answer, output=b"", returncode=0):
+        return patch.object(
+            converter_sandbox,
+            "run_tool",
+            return_value=SandboxResult(
+                returncode=returncode,
+                stdout=b"",
+                stderr=b"",
+                outputs={
+                    "answer.json": json.dumps(answer).encode(),
+                    "output.bin": output,
+                },
+            ),
+        )
+
+    def test_each_refusal_has_words_for_a_reviewer(self):
+        with self.assertRaisesMessage(ValidationError, "not a valid PDF"):
+            pdf_engine.page_count(b"junk")
+        with override_settings(PRR_RECORD_PREVIEW_MAX_PAGES=1), self._answering(
+            {"error": "too_many_pages"}
+        ), self.assertRaisesMessage(ValidationError, "page limit"):
+            pdf_engine.page_count(b"")
+
+    def test_a_crash_of_the_parser_is_a_refused_record(self):
+        for answer, code in (({"page_count": 1}, -11), ([], 0), ({}, 0), ({"page_count": True}, 0)):
+            with self.subTest(answer=answer, code=code), self._answering(
+                answer, returncode=code
+            ), self.assertRaisesMessage(ValidationError, "could not be opened"):
+                pdf_engine.page_count(b"")
+
+    def test_an_outage_is_not_a_verdict_on_the_record(self):
+        for fault in (
+            converter_sandbox.SandboxUnavailable("down"),
+            FileNotFoundError("pdf_tool"),
+        ):
+            with self.subTest(fault=fault), patch.object(
+                converter_sandbox, "run_tool", side_effect=fault
+            ), self.assertRaises(pdf_engine.PdfEngineUnavailable):
+                pdf_engine.page_count(b"")
+
+    def test_a_hung_parser_is_reported(self):
+        with patch.object(
+            converter_sandbox,
+            "run_tool",
+            side_effect=subprocess.TimeoutExpired("pdf_tool", 60),
+        ), self.assertRaisesMessage(ValidationError, "too long"):
+            pdf_engine.page_count(b"")
+
+    def test_a_lost_redaction_never_looks_finished(self):
+        box = (1, 0.1, 0.1, 0.2, 0.2)
+        with self._answering(
+            {"page_count": 1, "boxes_applied": 1}, b"%PDF-1.7"
+        ), self.assertRaisesMessage(ValidationError, "Not every redaction"):
+            pdf_engine.burn_in(b"", [box, box], dpi=96)
+
+    def test_a_file_of_the_wrong_kind_is_refused(self):
+        with self._answering(
+            {"page_count": 1, "width": 1, "height": 1}, b"<script>"
+        ), self.assertRaisesMessage(ValidationError, "could not be drawn"):
+            pdf_engine.draw_page(
+                b"", page_number=1, dpi=96, base_dpi=96, max_pixels=100
+            )
+
+    def test_an_empty_word_list_is_refused(self):
+        with self._answering({"pages": []}), self.assertRaises(ValidationError):
+            pdf_engine.words_by_page(b"")
+
+    def test_an_image_fault_names_the_image(self):
+        with self._answering(
+            {"error": "failed", "detail": "bad"}
+        ), self.assertRaisesMessage(
+            pdf_engine.UnreadableImage, "could not be rendered to PDF: bad"
+        ):
+            pdf_engine.image_to_pdf(b"", filetype="png")
+
+
+class RendererSandboxTests(TestCase):
+    """The real server, the real tool, and the real client, over HTTP."""
+
+    def setUp(self):
+        server = _load_server()
+        self.assertEqual(
+            server.offered_tools("pdf_tool"),
+            {"pdf_tool": server.DEFAULT_TOOLS["pdf_tool"]},
+        )
+        self.assertEqual(server.offered_tools(""), server.DEFAULT_TOOLS)
+        _python, *arguments = server.DEFAULT_TOOLS["pdf_tool"]
+        script = str(ROOT / "apps/records/pdf_tool.py")
+        self.assertEqual(arguments, ["-I", "/app/apps/records/pdf_tool.py"])
+        self.httpd = server.make_server(
+            "127.0.0.1", 0,
+            tools={"pdf_tool": [sys.executable, "-I", script]},
+            max_body_bytes=8 * 1024 * 1024,
+            max_concurrent_jobs=1,
+        )
+        thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(self.httpd.server_close)
+        self.addCleanup(self.httpd.shutdown)
+        self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+
+    def test_records_are_opened_in_the_renderer(self):
+        # The converter's address is dead: MuPDF must not be sent there.
+        with override_settings(
+            PRR_RENDERER_SANDBOX_URL=self.url,
+            PRR_CONVERTER_SANDBOX_URL="http://127.0.0.1:9",
+        ):
+            self.assertEqual(pdf_engine.page_count(_pdf("a", "b")), 2)
+            page = pdf_engine.draw_page(
+                _pdf("a"), page_number=1, dpi=72, base_dpi=72, max_pixels=6000
+            )
+            self.assertEqual((page.width, page.height), (300, 200))
+            self.assertTrue(page.content.startswith(PNG))
+            burned = pdf_engine.burn_in(_pdf("a"), [(1, 0, 0, 1, 1)], dpi=72)
+            self.assertTrue(burned.startswith(b"%PDF-"))
+            with self.assertRaisesMessage(ValidationError, "does not exist"):
+                pdf_engine.draw_page(
+                    _pdf("a"), page_number=9, dpi=72, base_dpi=72, max_pixels=6000
+                )
+
+    def test_a_renderer_that_is_down_never_falls_back_to_this_process(self):
+        with override_settings(
+            PRR_RENDERER_SANDBOX_URL="http://127.0.0.1:9"
+        ), self.assertRaises(pdf_engine.PdfEngineUnavailable):
+            pdf_engine.page_count(_pdf("a"))

@@ -93,6 +93,15 @@ def production_security_checks(app_configs, **kwargs):
                 id="api.E020",
             )
         )
+    if not getattr(settings, "PRR_RENDERER_SANDBOX_URL", ""):
+        errors.append(
+            Error(
+                "PRR_RENDERER_SANDBOX_URL must name the renderer sandbox in "
+                "production: untrusted PDFs and images are never opened next "
+                "to the application's credentials.",
+                id="api.E021",
+            )
+        )
     return errors
 
 

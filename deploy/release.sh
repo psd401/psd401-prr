@@ -294,6 +294,8 @@ compose_runtime up -d --no-deps clamav
 await_container_health "$gmail_inbound_mode" clamav healthy replacement_scanner_unavailable
 compose_runtime up -d --no-deps converter
 await_container_health "$gmail_inbound_mode" converter healthy replacement_converter_unavailable
+compose_runtime up -d --no-deps renderer
+await_container_health "$gmail_inbound_mode" renderer healthy replacement_renderer_unavailable
 compose_runtime up -d --no-deps --force-recreate web
 web_id="$(compose_runtime ps -q web)"
 test -n "$web_id"
