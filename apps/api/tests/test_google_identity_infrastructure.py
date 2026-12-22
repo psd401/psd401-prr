@@ -76,19 +76,24 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
         self.assertIn('resource "google_service_account" "group_reader"', main)
         self.assertIn('resource "google_secret_manager_secret" "oidc_client_secret"', main)
 
-    def test_identity_state_is_shared_encrypted_versioned_and_locked(self):
+    def test_identity_state_lives_in_its_own_google_bucket(self):
         versions = (self.root / "versions.tf").read_text()
         readme = (self.root / "README.md").read_text()
 
-        # The bucket psd-gcp-infra makes for this system: versioned, private,
-        # encrypted by Google, and locked by the backend itself. No Google
-        # root keeps its state in S3 (psd-dev-standards standards/08).
+        # No Google root keeps its state in S3 (psd-dev-standards
+        # standards/08). psd-gcp-infra makes this bucket and holds its
+        # versioning and access settings (modules/system-project).
         self.assertIn('backend "gcs"', versions)
         self.assertIn('bucket = "psd-prr-identity-tfstate"', versions)
         self.assertIn('prefix = "google-identity"', versions)
         self.assertNotIn('backend "s3"', versions)
         self.assertIn("\nterraform init\n", readme)
         self.assertNotIn("AWS_PROFILE", readme)
+        # An empty state would plan to create everything, which the delete
+        # gate below lets through, so the state is checked before planning.
+        self.assertIn(
+            'terraform state list | grep -q "^google_project.identity$"\nterraform plan', readme
+        )
         self.assertIn(
             "terraform plan -out=production-identity.tfplan",
             readme,

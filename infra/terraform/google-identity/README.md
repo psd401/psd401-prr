@@ -53,11 +53,15 @@ Then sign in to Google as a member of that group:
 ```text
 gcloud auth application-default login
 terraform init
+terraform state list | grep -q "^google_project.identity$"
 terraform plan -out=production-identity.tfplan
 terraform show -no-color production-identity.tfplan
 terraform show -json production-identity.tfplan | jq -e '[.resource_changes[]? | select(.change.actions | index("delete"))] | length == 0'
 terraform apply production-identity.tfplan
 ```
+
+The `state list` line must succeed before you plan. If it fails, you are reading
+an empty or wrong state, and a plan would offer to create everything again: stop.
 
 Review the complete saved plan, run the `jq` gate, and apply exactly that plan
 file. The gate fails on any delete or replace: routine work never destroys a
