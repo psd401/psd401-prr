@@ -86,7 +86,7 @@ jobs:
   prod:
     needs: changes
     # yamllint disable-line rule:line-length
-    uses: PSD401/.github/.github/workflows/reusable-iac-checks.yml@c911a6a7e23f5a9fa4673576f164b7b6f2149ffd # v1.27.0
+    uses: PSD401/.github/.github/workflows/reusable-iac-checks.yml@6ef9719baed9b9c7c46bc4009864ba681dd53d42 # v1.28.2
     # A called workflow can only narrow this grant: id-token for OIDC,
     # pull-requests for the plan comment, issues for the drift issue,
     # security-events for Checkov's SARIF upload.
@@ -150,7 +150,7 @@ jobs:
           echo "Release archive $sha256 for $GITHUB_SHA"
 
       - name: Configure AWS credentials (OIDC, deploy role)
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN_PROD }}
           aws-region: us-west-2
