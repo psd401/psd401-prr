@@ -1843,6 +1843,8 @@ def build_record_derivative(self, record_item_id: str):
 #: transfer grace, so 25 failing records once held a worker slot for over an
 #: hour and a release's warm worker stop timed out behind it (2026-12-22).
 PENDING_DERIVATIVE_BATCH_BUDGET_SECONDS = 120
+#: Where the batch remembers the last record it started (created_at, pk).
+PENDING_DERIVATIVE_BATCH_CURSOR_KEY = "records:pending-derivative-batch:cursor"
 
 
 @shared_task
@@ -1854,9 +1856,14 @@ def build_pending_record_derivatives(*, limit: int = 25) -> int:
     converter existed, or whose conversion failed while it was unavailable.
 
     It starts no conversion once PENDING_DERIVATIVE_BATCH_BUDGET_SECONDS have
-    passed, so one batch ends within that budget plus one conversion; the
-    next run, ten minutes on, picks up the rest.
+    passed, so one batch ends within that budget plus one conversion. Each
+    run resumes after the last record the previous run started and wraps to
+    the oldest, so a record that fails slowly every time can't hold back the
+    ones behind it.
     """
+    from django.core.cache import cache
+    from django.db.models import Q
+
     from .derivatives import build_derivative
     from .handling import CONVERT, handling_for_item
     from .models import RecordItem
@@ -1871,13 +1878,32 @@ def build_pending_record_derivatives(*, limit: int = 25) -> int:
         derivative_storage_key="",
     ).order_by("created_at", "pk")
 
+    try:
+        cursor = cache.get(PENDING_DERIVATIVE_BATCH_CURSOR_KEY)
+    except Exception:  # noqa: BLE001 - a cache outage only loses the rotation
+        cursor = None
+    ordered = [candidates]
+    if isinstance(cursor, dict) and cursor.get("created_at") and cursor.get("pk"):
+        after = Q(created_at__gt=cursor["created_at"]) | Q(
+            created_at=cursor["created_at"], pk__gt=cursor["pk"]
+        )
+        ordered = [candidates.filter(after), candidates.exclude(after)]
+
     started = time.monotonic()
     built = 0
-    for item in candidates.iterator():
+    for item in (row for queryset in ordered for row in queryset.iterator()):
         if handling_for_item(item) != CONVERT:
             continue
         if time.monotonic() - started >= PENDING_DERIVATIVE_BATCH_BUDGET_SECONDS:
             break
+        try:
+            cache.set(
+                PENDING_DERIVATIVE_BATCH_CURSOR_KEY,
+                {"created_at": item.created_at, "pk": str(item.pk)},
+                timeout=None,
+            )
+        except Exception:  # noqa: BLE001 - a cache outage only loses the rotation
+            pass
         build_derivative(item.pk)
         built += 1
         if built >= limit:

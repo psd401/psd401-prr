@@ -314,6 +314,8 @@ if test "$deployment_start_mode" = warm; then
   # Warm shutdown waits for running tasks. Ten minutes covers the longest
   # (build_pending_record_derivatives' two-minute budget plus one conversion
   # at the default converter timeout); the 300s limit timed out on 2026-12-22.
+  # Raising PRR_OFFICE_CONVERTER_TIMEOUT_SECONDS past about 420s needs a
+  # longer stop here too.
   if ! /usr/bin/timeout --signal=TERM --kill-after=15s 600s docker stop --signal=TERM -t -1 "$previous_worker_id" >/dev/null; then echo "previous_worker_stop_timeout" >&2; false; fi
 fi
 gmail_store_mode="$(docker exec "$web_id" python manage.py shell --no-imports -c 'from apps.configuration import runtime; print("enabled" if runtime.get("PRR_GMAIL_ENABLED", raise_on_store_error=True) and runtime.get("PRR_GMAIL_INBOUND_POLL_ENABLED", raise_on_store_error=True) else "disabled")')"
