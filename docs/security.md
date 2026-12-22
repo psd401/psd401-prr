@@ -121,18 +121,11 @@ has a read-only disk, no capabilities, no credential in its environment, its
 own unprivileged user, bounded memory and processes, and one job at a time.
 Production refuses to start without both addresses (`api.E020`, `api.E021`),
 and a sandbox that is down is reported, never bypassed. The application checks
-every answer: burn-in fails unless every box was applied.
+every answer: burn-in fails unless every
+box is solid black in the finished picture of its page.
 
 One job at a time has a cost. A page preview waits for a burn-in that is already
 running, about 30 seconds for a 200-page record.
-
-### Unusual use of a staff account
-
-Every ten minutes `warn_of_heavy_openers` (`apps/records/access_watch.py`)
-counts the different record files each account opened in the past hour. An
-account past `PRR_FILE_OPENING_ALERT_PER_HOUR` (300 by default, under
-Configuration > District settings) emails the records team and the
-supervisor. It blocks nobody: a large request can need that many.
 
 ### Accounts from the environment
 

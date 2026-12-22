@@ -1,5 +1,0 @@
-The account {{ username }} opened {{ count }} different record files in the past hour. The alert is set at {{ threshold }}.
-
-Nothing was blocked. A person working through a large case can do this honestly. So can someone using a stolen password or token to copy records.
-
-If the person can't explain it: revoke the account's tokens in Settings > Identity, sign the person out, and tell technology services. The audit log lists every file that was opened. If this is normal work, an Application Admin can raise the number in Settings.
