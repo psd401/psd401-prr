@@ -33,7 +33,7 @@ any of those things.
 
 State lives in the Google Cloud Storage bucket `psd-prr-identity-tfstate`,
 which `psd-gcp-infra` creates: versioned, with uniform access and public access
-prevention. Only `gcp-organization-admins@psd401.net` can read or write it
+prevention. Only the Google Cloud organization admins group can read or write it
 until this repository has its own keyless CI account there
 (psd-dev-standards standards 08 and 14). The backend locks the state, so
 simultaneous plans and applies cannot both write it. No AWS credentials are
