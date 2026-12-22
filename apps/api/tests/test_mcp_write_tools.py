@@ -435,10 +435,7 @@ class MCPWriteToolAcceptanceTests(TransactionTestCase):
         )
 
         self.assertFalse(results[0].is_error, rendered_result(results[0]))
-        self.assertIn(
-            '"applied": false',
-            rendered_result(results[0]).lower(),
-        )
+        self.assertIs(json.loads(rendered_result(results[0]))["applied"], False)
         self.task.refresh_from_db()
         self.assertEqual(
             self.task.instructions,
@@ -482,9 +479,9 @@ class MCPWriteToolAcceptanceTests(TransactionTestCase):
         task_proposal = rendered_result(results[0])
         citation_proposal = rendered_result(results[1])
         self.assertIn("superintendent", task_proposal)
-        self.assertIn('"applied": false', task_proposal.lower())
+        self.assertIs(json.loads(task_proposal)["applied"], False)
         self.assertIn(self.student_citation.citation, citation_proposal)
-        self.assertIn('"applied": false', citation_proposal.lower())
+        self.assertIs(json.loads(citation_proposal)["applied"], False)
         # The record's filename can name a student; it stays in the staff UI.
         self.assertNotIn("student-record.pdf", citation_proposal)
 
