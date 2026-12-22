@@ -1,12 +1,12 @@
 terraform {
   required_version = "~> 1.16.0"
 
-  backend "s3" {
-    bucket       = "psd401-prr-terraform-state-338414773271"
-    key          = "google-identity/terraform.tfstate"
-    region       = "us-west-2"
-    encrypt      = true
-    use_lockfile = true
+  # This system's own state bucket, made by psd-gcp-infra (pipeline.tf,
+  # "prr-identity"): no Google root keeps its state in S3
+  # (psd-dev-standards standards 08 and 14).
+  backend "gcs" {
+    bucket = "psd-prr-identity-tfstate"
+    prefix = "google-identity"
   }
 
   required_providers {

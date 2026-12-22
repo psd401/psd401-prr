@@ -80,17 +80,15 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
         versions = (self.root / "versions.tf").read_text()
         readme = (self.root / "README.md").read_text()
 
-        self.assertIn('backend "s3"', versions)
-        # Named for the account that owns it; not spelled out here.
-        self.assertRegex(
-            versions, r'bucket       = "psd401-prr-terraform-state-\d{12}"'
-        )
-        self.assertIn('key          = "google-identity/terraform.tfstate"', versions)
-        self.assertIn('region       = "us-west-2"', versions)
-        self.assertIn("encrypt      = true", versions)
-        self.assertIn("use_lockfile = true", versions)
-        self.assertNotIn("dynamodb_table", versions)
-        self.assertIn("AWS_PROFILE=psd401-prr-prod terraform init", readme)
+        # The bucket psd-gcp-infra makes for this system: versioned, private,
+        # encrypted by Google, and locked by the backend itself. No Google
+        # root keeps its state in S3 (psd-dev-standards standards/08).
+        self.assertIn('backend "gcs"', versions)
+        self.assertIn('bucket = "psd-prr-identity-tfstate"', versions)
+        self.assertIn('prefix = "google-identity"', versions)
+        self.assertNotIn('backend "s3"', versions)
+        self.assertIn("\nterraform init\n", readme)
+        self.assertNotIn("AWS_PROFILE", readme)
         self.assertIn(
             "terraform plan -out=production-identity.tfplan",
             readme,
@@ -106,7 +104,7 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
             readme,
         )
         self.assertNotIn(
-            "AWS_PROFILE=psd401-prr-prod terraform apply\n",
+            "\nterraform apply\n",
             readme,
         )
 
