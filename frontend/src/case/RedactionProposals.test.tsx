@@ -32,7 +32,10 @@ function stub(decideResult: unknown) {
     if (init?.method === 'POST') {
       posts.push({ url, body: JSON.parse(String(init.body)) })
       body = url.endsWith('/decide/') ? decideResult
-        : url.endsWith('/build/') ? { built: 2, already_current: 0, failed: 1 }
+        : url.endsWith('/build/') ? {
+            built: 2, already_current: 0, failed: 1,
+            not_built: [{ id: 'r9', original_filename: 'plan.pdf', detail: 'A page is too large to redact.' }],
+          }
         : BATCH
     }
     return { ok: true, status: 200, text: async () => JSON.stringify(body) } as Response
@@ -87,11 +90,15 @@ it('opens a group to review its proposals together', async () => {
 
 it('builds every ready redacted PDF in one action', async () => {
   const posts = stub(BATCH)
-  setup()
+  const { onOpen } = setup()
   await userEvent.click(await screen.findByRole('button', { name: 'Build redacted PDFs' }))
   expect(await screen.findByText(/^Built 2\./)).toBeInTheDocument()
   expect(screen.queryByText(/second review/i)).not.toBeInTheDocument()
   expect(screen.getByText(/1 could not be built/)).toBeInTheDocument()
+  // A real failure is named, with its reason, and opens from here.
+  expect(screen.getByText(/A page is too large to redact/)).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'plan.pdf' }))
+  expect(onOpen).toHaveBeenCalledWith('r9')
   await waitFor(() => expect(posts).toEqual([{
     url: '/api/staff/redaction-batches/build/', body: { request: 'PRR-2026-0001' },
   }]))

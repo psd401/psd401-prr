@@ -16,6 +16,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
+from django.utils import timezone
 
 from apps.api import service_tokens
 from apps.api.identity import apply_staff_roles
@@ -32,6 +33,7 @@ from apps.records.models import (
     RedactionProposalDecision,
     Requester,
 )
+from apps.records.production import _artifact_for_item
 from apps.records.redaction_batches import (
     MAX_SELECTED_PROPOSALS,
     build_ready_redacted_records,
@@ -41,7 +43,9 @@ from apps.records.redaction_batches import (
     group_proposals,
     pending_proposal_count,
     proposal_groups,
+    records_with_redactions,
 )
+from apps.records.review import void_redaction
 from apps.secure_files import _FilesystemObjectStore
 
 STORE = tempfile.mkdtemp(prefix="prr-redaction-batches-")
@@ -240,11 +244,37 @@ class RedactionBatchTests(TestCase):
         result = build_ready_redacted_records(self.prr, actor=self.reviewer)
 
         self.assertEqual((result["built"], result["failed"]), (1, 1))
+        [problem] = result["not_built"]
+        self.assertEqual(
+            (problem["id"], problem["original_filename"]),
+            (str(bad.record_item_id), bad.record_item.original_filename),
+        )
+        self.assertIn("no reviewable rendition", problem["detail"])
         good.record_item.refresh_from_db()
         self.assertTrue(good.record_item.redacted_storage_key)
         self.assertEqual(
             AuditLog.objects.get(action="redaction.ready_records_built").detail["failed"], 1,
         )
+
+    def test_a_record_with_nothing_to_redact_is_not_a_failed_build(self):
+        redacted, untouched, undone = (self._proposal(self.phone, "phone") for _ in range(3))
+        decide_selected_proposals(
+            self.prr, proposal_ids=[redacted.pk, undone.pk], accept=True, actor=self.reviewer,
+        )
+        void_redaction(
+            undone.decision.redaction.pk, actor=self.reviewer, reason="Not a personal number.",
+        )
+
+        result = build_ready_redacted_records(self.prr, actor=self.reviewer)
+
+        self.assertEqual(
+            result, {"built": 1, "already_current": 0, "failed": 0, "not_built": []},
+        )
+        self.assertEqual(records_with_redactions(self.prr).count(), 1)
+        # A record that needed no redaction ships as its original.
+        untouched.record_item.reviewed_at = timezone.now()
+        artifact, _ = _artifact_for_item(untouched.record_item, 1)
+        self.assertEqual((artifact["included"], artifact["artifact"]), (True, "original"))
 
     @override_settings(PRR_TRUST_REDACTION_MODE="suggest")
     def test_suggest_mode_allows_no_group_acceptance(self):

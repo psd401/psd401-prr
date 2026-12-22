@@ -44,6 +44,7 @@ interface Built {
   built: number
   already_current: number
   failed: number
+  not_built: { id: string; original_filename: string; detail: string }[]
 }
 
 const counted = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
@@ -259,8 +260,24 @@ export function RedactionProposals({
             <span role="status" className="text-sm text-ink">
               Built {build.data.built}.
               {build.data.already_current > 0 && ` ${build.data.already_current} already current.`}
-              {build.data.failed > 0 && ` ${build.data.failed} could not be built; open them to see why.`}
+              {build.data.failed > 0 && ` ${build.data.failed} could not be built and cannot be released yet:`}
             </span>
+          )}
+          {build.data && build.data.not_built.length > 0 && (
+            <ul className="w-full space-y-1 text-sm text-ink" aria-label="Records that could not be built">
+              {build.data.not_built.map((row) => (
+                <li key={row.id}>
+                  <button
+                    type="button"
+                    className="break-all text-left font-semibold text-accent underline-offset-2 hover:underline"
+                    onClick={() => onOpen(row.id)}
+                  >
+                    {row.original_filename}
+                  </button>
+                  : {row.detail}
+                </li>
+              ))}
+            </ul>
           )}
           {build.isError && <ErrorNote error={build.error} />}
         </div>

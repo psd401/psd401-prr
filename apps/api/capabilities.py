@@ -1306,7 +1306,8 @@ CAPABILITIES = (
     _capability(
         "redaction_batches.build",
         "Build the immutable redacted PDF for every responsive record on a "
-        "case whose redactions are approved.",
+        "case that has active redactions, naming any that could not be built "
+        "and why. Records without redactions are left out.",
         "POST",
         "/api/staff/redaction-batches/build/",
         ["/requests/:number/redact"],

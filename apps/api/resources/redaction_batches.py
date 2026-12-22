@@ -15,7 +15,6 @@ from apps.configuration import runtime
 from apps.records.models import (
     ExemptionCitation,
     PublicRecordsRequest,
-    RecordItem,
     RedactionBatch,
     RedactionProposal,
 )
@@ -28,6 +27,7 @@ from apps.records.redaction_batches import (
     decide_selected_proposals,
     group_proposals,
     proposal_groups,
+    records_with_redactions,
 )
 
 BATCH_SCHEMA = inline_serializer(
@@ -173,11 +173,7 @@ class RedactionBatchViewSet(viewsets.GenericViewSet):
             "mode": runtime.get("PRR_TRUST_REDACTION_MODE"),
             "sample_size": runtime.get("PRR_TRUST_BATCH_SAMPLE_SIZE"),
             "groups": proposal_groups(case),
-            "records_with_redactions": RecordItem.objects.filter(
-                request=case,
-                review_state=RecordItem.ReviewState.RESPONSIVE,
-                redactions__voided_at__isnull=True,
-            ).distinct().count(),
+            "records_with_redactions": records_with_redactions(case).count(),
         })
 
     @extend_schema(
@@ -296,6 +292,15 @@ class RedactionBatchViewSet(viewsets.GenericViewSet):
                     "built": serializers.IntegerField(),
                     "already_current": serializers.IntegerField(),
                     "failed": serializers.IntegerField(),
+                    "not_built": inline_serializer(
+                        "RedactedRecordNotBuilt",
+                        many=True,
+                        fields={
+                            "id": serializers.UUIDField(),
+                            "original_filename": serializers.CharField(),
+                            "detail": serializers.CharField(),
+                        },
+                    ),
                 },
             )
         },
