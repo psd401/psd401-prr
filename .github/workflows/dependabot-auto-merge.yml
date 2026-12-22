@@ -10,6 +10,6 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: PSD401/.github/.github/workflows/reusable-dependabot-auto-merge.yml@c911a6a7e23f5a9fa4673576f164b7b6f2149ffd # v1.27.0
+    uses: PSD401/.github/.github/workflows/reusable-dependabot-auto-merge.yml@6ef9719baed9b9c7c46bc4009864ba681dd53d42 # v1.28.2
     with:
       merge_method: merge
