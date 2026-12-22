@@ -409,7 +409,7 @@ PY
     if scheduled_poll_task_id="$(find_new_scheduled_poll 2>/dev/null)" && test -n "$scheduled_poll_task_id"; then break; fi
     sleep 2
   done
-  if test -z "$scheduled_poll_task_id"; then echo "gmail_post_deploy_poll_unavailable" >&2; false; fi
+  if test -z "$scheduled_poll_task_id"; then echo "gmail_post_deploy_poll_not_queued" >&2; false; fi
   printf "%s\n" "$scheduled_poll_task_id" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
   scheduled_poll_baseline="$(docker exec "$web_id" python manage.py shell --no-imports -c 'from django.conf import settings; from apps.configuration import runtime; from apps.correspondence.models import GmailSyncState; state = GmailSyncState.objects.filter(mailbox=runtime.get("PRR_GMAIL_MAILBOX"), environment=settings.PRR_ENVIRONMENT).first(); ready = state is not None and state.last_synced_at is not None; print(state.last_synced_at.isoformat() if ready else ""); raise SystemExit(0 if ready else 1)')"
   printf "%s\n" "$scheduled_poll_baseline" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?\+00:00$'
@@ -420,7 +420,13 @@ PY
     if docker exec -e PRR_GMAIL_SCHEDULE_BASELINE="$scheduled_poll_baseline" -e PRR_GMAIL_SCHEDULE_TASK_ID="$scheduled_poll_task_id" "$web_id" python manage.py shell --no-imports -c 'import datetime as dt; import os; from django.conf import settings; from apps.configuration import runtime; from apps.correspondence.models import GmailSyncState; from config.celery import app; baseline = dt.datetime.fromisoformat(os.environ["PRR_GMAIL_SCHEDULE_BASELINE"]); task_id = os.environ["PRR_GMAIL_SCHEDULE_TASK_ID"]; result = app.AsyncResult(task_id); payload = result.result if result.successful() else None; state = GmailSyncState.objects.filter(mailbox=runtime.get("PRR_GMAIL_MAILBOX"), environment=settings.PRR_ENVIRONMENT).first(); completed = bool(isinstance(payload, dict) and payload.get("status") == "ok"); advanced = bool(completed and state is not None and state.last_synced_at is not None and state.last_synced_at > baseline); raise SystemExit(0 if advanced else 1)' >/dev/null 2>&1; then gmail_post_deploy_poll_ready=1; break; fi
     sleep 5
   done
-  if test "$gmail_post_deploy_poll_ready" -ne 1; then echo "gmail_post_deploy_poll_unavailable" >&2; false; fi
+  if test "$gmail_post_deploy_poll_ready" -ne 1; then
+    # Name the tracked poll's state, so the public log says why it never
+    # counted: still queued, running, failed, returned a non-ok status, or
+    # succeeded without moving the checkpoint.
+    docker exec -e PRR_GMAIL_SCHEDULE_BASELINE="$scheduled_poll_baseline" -e PRR_GMAIL_SCHEDULE_TASK_ID="$scheduled_poll_task_id" "$web_id" python manage.py shell --no-imports -c 'import datetime as dt; import os; from django.conf import settings; from apps.configuration import runtime; from apps.correspondence.models import GmailSyncState; from config.celery import app; baseline = dt.datetime.fromisoformat(os.environ["PRR_GMAIL_SCHEDULE_BASELINE"]); result = app.AsyncResult(os.environ["PRR_GMAIL_SCHEDULE_TASK_ID"]); state = result.state; payload = result.result if state == "SUCCESS" else None; sync = GmailSyncState.objects.filter(mailbox=runtime.get("PRR_GMAIL_MAILBOX"), environment=settings.PRR_ENVIRONMENT).first(); known = {"PENDING": "pending", "STARTED": "started", "FAILURE": "failure", "RETRY": "retry", "REVOKED": "revoked"}; code = known.get(state, "unknown_state") if state != "SUCCESS" else ("not_ok" if not (isinstance(payload, dict) and payload.get("status") == "ok") else ("not_advanced" if sync is None or sync.last_synced_at is None or sync.last_synced_at <= baseline else "advanced_late")); print("gmail_post_deploy_poll_" + code)' 2>/dev/null | grep -E '^gmail_post_deploy_poll_[a-z_]+$' >&2 || true
+    echo "gmail_post_deploy_poll_not_completed" >&2; false
+  fi
 else
   compose_runtime up -d --no-deps --force-recreate worker beat caddy
   verify_runtime_switches "$gmail_inbound_mode"

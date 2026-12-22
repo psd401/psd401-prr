@@ -247,6 +247,20 @@ class ReleaseScriptTests(SimpleTestCase):
                 self.assertIn(marker, text)
 
 
+    def test_a_failed_gmail_poll_check_says_which_wait_ran_out(self):
+        """Both post-deploy Gmail waits used to print one code, so a failed
+        release (2026-12-22, run 50935952907) could not say whether beat never
+        queued a poll or the new worker never finished it. Each wait now
+        names itself, and the second reports the tracked task's state."""
+        source = self.script.read_text()
+        self.assertNotIn("gmail_post_deploy_poll_unavailable", source)
+        self.assertIn('echo "gmail_post_deploy_poll_not_queued" >&2', source)
+        self.assertIn("gmail_post_deploy_poll_not_completed", source)
+        self.assertIn('print("gmail_post_deploy_poll_" + code)', source)
+        for state in ("pending", "started", "failure", "retry", "revoked", "not_ok", "not_advanced"):
+            self.assertIn(f'"{state}"', source)
+
+
 class TerraformRootTests(SimpleTestCase):
     def test_the_host_can_never_be_replaced_or_destroyed_by_an_apply(self):
         host = _resource(_tf("host.tf"), "aws_instance", "host")
