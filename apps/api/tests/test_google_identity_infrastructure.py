@@ -92,7 +92,7 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
         # An empty state would plan to create everything, which the delete
         # gate below lets through, so the state is checked before planning.
         self.assertIn(
-            'terraform state list | grep -q "^google_project.identity$"\nterraform plan', readme
+            'terraform state list | grep -q "^google_project.identity$" && terraform plan', readme
         )
         self.assertIn(
             "terraform plan -out=production-identity.tfplan",
