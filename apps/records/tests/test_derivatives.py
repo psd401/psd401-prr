@@ -377,3 +377,58 @@ class RequeueDeclinedOutlookMessagesTests(TestCase):
         self.assertEqual(declined.derivative_detail, "")
         self.assertEqual(other.derivative_state, RecordItem.DerivativeState.UNSUPPORTED)
         self.assertEqual(ready.derivative_state, RecordItem.DerivativeState.READY)
+
+
+class PendingDerivativeBatchBudgetTests(TestCase):
+    """The ten-minute safety net stops starting conversions once its time
+    budget is spent. Each conversion may run for the converter timeout plus
+    its transfer grace (four minutes by default), so 25 failing records kept
+    one batch running for over an hour. That saturated the two worker slots
+    and held a release's warm worker stop past its five-minute limit
+    (2026-12-22)."""
+
+    def setUp(self):
+        requester = Requester.objects.create(name="R", email="r@example.org")
+        request = PublicRecordsRequest.objects.create(
+            requester=requester, description="d", received_at=timezone.now()
+        )
+        self.items = [
+            RecordItem.objects.create(
+                request=request,
+                source_system="nextrequest_legacy",
+                original_filename=f"memo-{n}.docx",
+                storage_key=f"records/memo-{n}.docx",
+                sha256="a" * 64,
+                content_length=1,
+                content_type=(
+                    "application/vnd.openxmlformats-officedocument."
+                    "wordprocessingml.document"
+                ),
+                derivative_state=RecordItem.DerivativeState.FAILED,
+            )
+            for n in range(5)
+        ]
+
+    def test_it_starts_no_conversion_after_its_budget(self):
+        from apps.records import tasks
+
+        clock = iter([0, 0, 100, 130, 200, 300])
+        built = []
+        with patch("apps.records.tasks.time") as fake_time, patch(
+            "apps.records.derivatives.build_derivative", side_effect=built.append
+        ):
+            fake_time.monotonic.side_effect = lambda: next(clock)
+            count = tasks.build_pending_record_derivatives(limit=25)
+        self.assertEqual(count, 2)
+        self.assertEqual(built, [self.items[0].pk, self.items[1].pk])
+
+    def test_a_fast_batch_still_reaches_its_limit(self):
+        from apps.records import tasks
+
+        built = []
+        with patch("apps.records.tasks.time") as fake_time, patch(
+            "apps.records.derivatives.build_derivative", side_effect=built.append
+        ):
+            fake_time.monotonic.return_value = 0
+            count = tasks.build_pending_record_derivatives(limit=3)
+        self.assertEqual(count, 3)

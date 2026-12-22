@@ -6,6 +6,7 @@ acknowledgment is the district's most expensive possible bug.
 import datetime as dt
 import logging
 import re
+import time
 from importlib import import_module
 from typing import NamedTuple
 
@@ -1837,6 +1838,13 @@ def build_record_derivative(self, record_item_id: str):
     return item.derivative_state
 
 
+#: How long one safety-net batch keeps starting conversions. A conversion
+#: may run for PRR_OFFICE_CONVERTER_TIMEOUT_SECONDS plus the converter's
+#: transfer grace, so 25 failing records once held a worker slot for over an
+#: hour and a release's warm worker stop timed out behind it (2026-12-22).
+PENDING_DERIVATIVE_BATCH_BUDGET_SECONDS = 120
+
+
 @shared_task
 def build_pending_record_derivatives(*, limit: int = 25) -> int:
     """Render records that still have no reviewable copy, in bounded batches.
@@ -1844,6 +1852,10 @@ def build_pending_record_derivatives(*, limit: int = 25) -> int:
     A safety net rather than the main path: records are normally converted
     when they are created. This catches anything that arrived before the
     converter existed, or whose conversion failed while it was unavailable.
+
+    It starts no conversion once PENDING_DERIVATIVE_BATCH_BUDGET_SECONDS have
+    passed, so one batch ends within that budget plus one conversion; the
+    next run, ten minutes on, picks up the rest.
     """
     from .derivatives import build_derivative
     from .handling import CONVERT, handling_for_item
@@ -1859,10 +1871,13 @@ def build_pending_record_derivatives(*, limit: int = 25) -> int:
         derivative_storage_key="",
     ).order_by("created_at", "pk")
 
+    started = time.monotonic()
     built = 0
     for item in candidates.iterator():
         if handling_for_item(item) != CONVERT:
             continue
+        if time.monotonic() - started >= PENDING_DERIVATIVE_BATCH_BUDGET_SECONDS:
+            break
         build_derivative(item.pk)
         built += 1
         if built >= limit:
