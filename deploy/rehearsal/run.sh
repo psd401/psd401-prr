@@ -254,6 +254,29 @@ check "exit status is non-zero" "yes" "$([ "$status" -ne 0 ] && echo yes || echo
 check "rollback ran exactly once" 1 "$(restore_attempted)"
 check "web restored onto the previous release dir" "$old_release" "$(svc_field web working_dir)"
 
+# --------------------------------------------------------------- scenario 9e
+# The release answers, but its public request page is not the built form.
+intake_refused() { # stderr code
+  check "exit status is non-zero" "yes" "$([ "$status" -ne 0 ] && echo yes || echo no)"
+  check "names the failure" "1" "$(grep -cx "$1" /rehearsal/state/stderr.log)"
+  check "web restored onto the previous release dir" "$old_release" "$(svc_field web working_dir)"
+  check "cdk-current not advanced" "$old_release" "$(readlink /srv/prr/cdk-current)"
+}
+echo "[9e] WARM, the request page is the missing-frontend fallback -- release stops"
+reset_world cdk-current; seed_warm_stack disabled; REHEARSAL_INTAKE_PAGE=fallback run_deploy
+intake_refused public_intake_asset_unavailable
+check "says the fallback page is live" "1" "$(grep -c 'public intake frontend fallback is active' /rehearsal/state/stderr.log)"
+
+echo "[9f] WARM, the request page loads a script from elsewhere -- release stops"
+reset_world cdk-current; seed_warm_stack disabled; REHEARSAL_INTAKE_PAGE=foreign-asset run_deploy
+intake_refused public_intake_asset_unavailable
+check "says the entry script is wrong" "1" "$(grep -c 'public intake frontend entry asset is invalid' /rehearsal/state/stderr.log)"
+
+echo "[9g] WARM, the request page sets no form cookie -- release stops"
+reset_world cdk-current; seed_warm_stack disabled; REHEARSAL_INTAKE_COOKIES=no-form run_deploy
+intake_refused public_intake_bootstrap_unavailable
+check "says the cookies are wrong" "1" "$(grep -c 'public intake bootstrap cookies are invalid' /rehearsal/state/stderr.log)"
+
 # ---------------------------------------------------------------- scenario 10
 echo "[10] COLD stack, backup gate unavailable -- deployment refuses to migrate"
 reset_world cdk-current; REHEARSAL_BACKUP_FAILS=1 run_deploy

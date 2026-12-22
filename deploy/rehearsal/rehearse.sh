@@ -9,16 +9,17 @@ docker info >/dev/null 2>&1 || {
   exit 69
 }
 
-work="$(mktemp -d)"
-trap 'rm -rf -- "$work"' EXIT
-cp -R "$here/bin" "$work/bin"
-cp "$here/run.sh" "$work/run.sh"
-
-cp "$here/../release.sh" "$work/release.sh"
-
 # The script targets Ubuntu: bash 5 array expansion, flock, /srv/prr, and an
 # `ubuntu` account all have to be real for the rehearsal to mean anything.
-docker run --rm -v "$work:/rehearsal" "${PRR_REHEARSAL_IMAGE:-ubuntu:24.04}" bash -c '
-  apt-get update -qq >/dev/null 2>&1
-  apt-get install -y -qq python3 >/dev/null 2>&1
+# The scripts are mounted read-only and copied, so everything the rehearsal
+# writes stays in the container and goes with it.
+docker run --rm -v "$here/..:/src:ro" "${PRR_REHEARSAL_IMAGE:-ubuntu:24.04}" bash -c '
+  set -eu
+  { apt-get update && apt-get install -y python3; } >/tmp/apt.log 2>&1 || {
+    cat /tmp/apt.log >&2
+    echo "rehearsal could not install python3" >&2
+    exit 69
+  }
+  mkdir /rehearsal
+  cp -R /src/rehearsal/bin /src/rehearsal/run.sh /src/release.sh /rehearsal/
   exec bash /rehearsal/run.sh'

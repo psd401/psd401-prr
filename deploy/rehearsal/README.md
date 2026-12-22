@@ -32,7 +32,7 @@ minimal stand-ins for the host commands it calls:
 | --- | --- |
 | `docker` | container/service state, compose `up`/`ps`/`run`, `inspect`, `exec`, `stop`, rollback `tag`, the post-deploy prune (`images`/`rmi`/`builder`), and the in-app settings store's Gmail mode (it agrees with the container's activation overlay) |
 | `systemctl` | `daemon-reload`/`enable` succeed; the pre-deploy backup gate — enforces `run-app-backup.sh`'s real precondition that exactly one `web`, `db`, `worker` and `beat` container is running |
-| `curl` | a valid public-intake bootstrap page and cookie jar (the script's own Python validators still parse them for real) |
+| `curl` | a public-intake bootstrap page and cookie jar, valid unless a scenario asks for a bad one (the script's own Python validators still parse them for real) |
 | `aws` | fails loudly; the SSM command downloads the release, so the script should never call it |
 | `sleep` | no-op, so retry loops finish quickly |
 
@@ -48,7 +48,8 @@ file; stderr assertions only ever see the script's own messages.
 
 Failure injection is by environment variable: `REHEARSAL_MIGRATE_FAILS`,
 `REHEARSAL_BACKUP_FAILS`, `REHEARSAL_STOP_FAILS`,
-`REHEARSAL_VERIFY_GMAIL_FAILS`.
+`REHEARSAL_VERIFY_GMAIL_FAILS`, `REHEARSAL_INTAKE_PAGE`,
+`REHEARSAL_INTAKE_COOKIES`.
 
 ## Scenarios
 
@@ -63,6 +64,9 @@ Failure injection is by environment variable: `REHEARSAL_MIGRATE_FAILS`,
    8b. Cold, top-level failure after mutation — reports that no rollback exists.
 9. Warm, top-level failure after mutation — previous runtime restored.
    9b. Warm, failure inside a compose function — see below.
+   9e to 9g. Warm, the public request page is the missing-frontend fallback,
+   loads a script from elsewhere, or sets no form cookie — release stops and
+   the previous runtime is restored.
 10. Cold, backup gate unavailable — refuses to migrate.
 
 ## The ERR trap, errtrace, and the subshell guard

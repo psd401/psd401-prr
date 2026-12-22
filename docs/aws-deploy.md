@@ -51,7 +51,8 @@ CloudWatch alarm
 `psd401-prr-prod-gmail-inbound-missing-or-failed` treats either two consecutive
 failed health values or two minutes of missing poll telemetry as a breach.
 Every alarm notifies the account's shared `psd-alerts` SNS topic, which
-psd-aws-infra owns, when it fires and when it clears.
+psd-aws-infra owns, when it fires and when it clears. Who receives them is set
+by that topic's subscriptions in psd-aws-infra, not in this repository.
 
 ## District settings are not a deployment
 
