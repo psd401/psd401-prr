@@ -110,6 +110,9 @@ are done by a person; agents never apply, import or deploy against the account.
    From here a merge deploys from GitHub.
 8. psd-aws-infra: take the old runtime role out of `hand_built_resources`
    once a person has deleted it, its instance profile and the old secret.
+   Before the deletion, the role leaves the Google trust
+   (`infra/terraform/google-identity`), so a recreated role of that name is
+   never trusted.
 9. This repo: delete `infra/cdk/` and `imports.tf`, and finish the docs.
    Done. The stack `psd401-prr-terraform-state` still exists in CloudFormation
    and has no code here: its bucket holds the Google identity root's state

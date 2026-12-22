@@ -17,9 +17,8 @@ only the two Workspace domain-wide delegation scopes in the operator runbook.
 
 The production AWS runtime has its own restricted provider in the shared
 Workload Identity pool. Its condition pins the production account and the exact
-role names in `aws_runtimes.prod.role_names`: the EC2 host role
-`psd401-prr-prod-host`, and the CDK runtime role `psd401-prr-prod-runtime`
-until that role is deleted (ADR 0005, step 8). Each listed role gets the same
+role names in `aws_runtimes.prod.role_names`: only the EC2 host role,
+`psd401-prr-prod-host`. Each listed role gets the same
 bindings: it may impersonate only the read-only group reader, the directory
 reader, and the dedicated `prr-gmail` and `prr-vault` identities. The Gmail
 account grants those exact principals Service Account Token Creator so
@@ -63,7 +62,7 @@ Review the complete saved plan, run the `jq` gate, and apply exactly that plan
 file. The gate fails on any delete or replace: routine work never destroys a
 production identity resource. A destroy is its own reviewed change: replace
 this gate with one that fails on any delete outside the approved addresses and
-on any change to a `["prod"]` address, and record both gates in the PR. Treat the
+on any change to a `["prod/psd401-prr-prod-host"]` address, and record both gates in the PR. Treat the
 plan as sensitive operator material and remove it from the protected workstation after the apply and evidence capture; `*.tfplan` is
 gitignored.
 
