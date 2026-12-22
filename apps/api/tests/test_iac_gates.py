@@ -162,9 +162,9 @@ class IacToolVersionTests(SimpleTestCase):
         return setup["with"]["terraform_version"]
 
     def test_ci_terraform_satisfies_the_roots_required_version(self):
-        """standards/08: Terraform 1.16.x, `required_version = "~> 1.16.0"`."""
+        """standards/08: Terraform 1.17.x, `required_version = "~> 1.17.0"`."""
         versions = (self.terraform_root / "versions.tf").read_text(encoding="utf-8")
-        self.assertIn('required_version = "~> 1.16.0"', versions)
+        self.assertIn('required_version = "~> 1.17.0"', versions)
         self.assertRegex(self._ci_terraform_version(), r"^1\.16\.\d+$")
 
     def test_every_infrastructure_action_is_pinned_to_a_commit(self):
