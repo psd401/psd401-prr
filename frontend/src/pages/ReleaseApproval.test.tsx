@@ -22,7 +22,7 @@ const prepared = {
   released_as_final: null as boolean | null,
   download_expires_at: null,
   package_prepared_at: '2026-12-21T18:00:00Z',
-  package_prepared_by_username: 'dawn',
+  package_prepared_by_username: 'asking-officer',
   package_size: 4096,
   has_exemptions: false,
   exemption_log_ready: false,
@@ -43,15 +43,15 @@ const waiting = {
   state: 'waiting',
   is_final: true,
   note: 'Small one.',
-  requested_by: 'Dawn',
+  requested_by: 'Asking Officer',
   requested_at: '2026-12-21T19:00:00Z',
-  waiting_on: ['Kris', 'Stephanie'],
+  waiting_on: ['First Approver', 'Second Approver'],
   decided_by: null,
   decided_at: null,
   reason: '',
   can_answer: false,
 }
-const answered = { ...waiting, waiting_on: [], decided_by: 'Kris', decided_at: '2026-12-21T20:00:00Z' }
+const answered = { ...waiting, waiting_on: [], decided_by: 'First Approver', decided_at: '2026-12-21T20:00:00Z' }
 
 function response(payload: unknown, status = 200) {
   return { ok: status < 400, status, text: async () => JSON.stringify(payload) }
@@ -118,7 +118,7 @@ it('offers no release anywhere while the package waits', async () => {
   stub({ ...prepared, release_approval: waiting })
   showReleases()
 
-  expect(await screen.findByText('Waiting for approval from Kris or Stephanie.')).toBeInTheDocument()
+  expect(await screen.findByText('Waiting for approval from First Approver or Second Approver.')).toBeInTheDocument()
   expect(screen.getByText('Waiting for approval')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Release and send' })).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Change this package' })).not.toBeInTheDocument()
@@ -138,7 +138,7 @@ it('releases an approved package the way it was approved', async () => {
   )
   const user = showReleases()
 
-  expect(await screen.findByText(/Approved by Kris/)).toBeInTheDocument()
+  expect(await screen.findByText(/Approved by First Approver/)).toBeInTheDocument()
   await user.click(within(screen.getByRole('list', { name: 'Release steps' })).getByRole('button', { name: 'Release and send' }))
   const dialog = screen.getByRole('dialog', { name: 'Release installment' })
   expect(within(dialog).getByRole('checkbox')).toBeChecked()
@@ -228,7 +228,7 @@ it('lets an approver open each record and send a release back in plain words', a
   const batch = {
     id: 'b1', kind: 'release', request_number: NUMBER,
     payload: { installment_id: 7, sequence: 1, is_final: true, record_item_ids: [RECORD] },
-    evidence_summary: 'Small one.', proposed_by_username: 'dawn', created_at: '2026-12-21T19:00:00Z',
+    evidence_summary: 'Small one.', proposed_by_username: 'asking-officer', created_at: '2026-12-21T19:00:00Z',
     state: 'proposed', decided_by_username: null, decided_at: null, decision_reason: '', result: {},
     records: [{ id: RECORD, original_filename: 'minutes.pdf', review_state: 'responsive' }],
   }
@@ -238,7 +238,7 @@ it('lets an approver open each record and send a release back in plain words', a
   vi.stubGlobal('fetch', fetchMock)
   const user = show(<Decisions />)
 
-  expect(await screen.findByText(/Release installment 1, 1 record, to the requester.*Approving sends nothing; dawn sends it/)).toBeInTheDocument()
+  expect(await screen.findByText(/Release installment 1, 1 record, to the requester.*Approving sends nothing; asking-officer sends it/)).toBeInTheDocument()
   expect(screen.getByText('Small one.')).toBeVisible()
   expect(screen.getByRole('link', { name: 'minutes.pdf' })).toHaveAttribute('href', `/requests/${NUMBER}/review?view=records&item=${RECORD}`)
   await user.click(screen.getByRole('button', { name: 'Send back' }))

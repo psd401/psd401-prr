@@ -26,7 +26,7 @@ from apps.api.models import StaffRole
 from apps.audit.models import audit
 from apps.configuration import runtime
 
-from .models import DecisionBatch, DecisionBatchDecision, Installment
+from .models import DecisionBatch, DecisionBatchDecision, FeePayment, Installment
 from .services import CLOSED_STATUSES, _require_current_records_officer
 
 WAITING = "waiting"
@@ -192,6 +192,12 @@ def reopen_package(installment_id, *, actor) -> Installment:
     batch = latest_request(installment)
     if batch is not None and decision_for(batch) is None:
         raise ValidationError("This package is waiting for approval, so it cannot be changed.")
+    # An assessment cannot be revised once paid, so different records would go
+    # out under the fee the requester paid for these.
+    if FeePayment.objects.filter(installment=installment).exists():
+        raise ValidationError(
+            "A fee payment is recorded for this package, so its records cannot be changed."
+        )
     previous = {
         "package_sha256": installment.package_sha256,
         "package_storage_key": installment.package_storage_key,
