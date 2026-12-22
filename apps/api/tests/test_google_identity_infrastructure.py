@@ -66,19 +66,8 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
             "attribute.aws_account == '${each.value.account_id}' && attribute.aws_role in [",
             main,
         )
-        for binding in (
-            "aws_runtime_group_reader",
-            "aws_runtime_gmail",
-            "aws_runtime_vault",
-            "aws_runtime_gmail_token_creator",
-            "aws_runtime_vault_token_creator",
-            "aws_runtime_directory_reader_token_creator",
-        ):
-            self.assertIn(
-                f'from = google_service_account_iam_member.{binding}["prod"]\n'
-                f'  to   = google_service_account_iam_member.{binding}["prod/psd401-prr-prod-runtime"]',
-                main,
-            )
+        # The CDK runtime role left the trust with ADR 0005, step 8.
+        self.assertNotIn("psd401-prr-prod-runtime", main)
 
         # Production is the only environment (ADR 0002); the retired dev box's
         # host and federated role were removed on 2026-10-13.
@@ -164,7 +153,7 @@ class GoogleIdentityTerraformTests(SimpleTestCase):
         self.assertIn("ignore_changes = [billing_account]", main)
         self.assertNotIn("psd401-prr-dev-runtime", shared_inputs)
         self.assertIn(
-            'role_names = ["psd401-prr-prod-host", "psd401-prr-prod-runtime"]',
+            'role_names = ["psd401-prr-prod-host"]',
             shared_inputs,
         )
         self.assertIn(
