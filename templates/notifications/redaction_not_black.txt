@@ -7,9 +7,9 @@ Not released: open the record and render its redactions again. The new file is c
 
 Already released: compare the released file with the redactions, and decide with the Records Officer what to do next.
 
-{% endif %}{% if unchecked %}The system tried three times to check these redacted files and could not. That does not mean anything is wrong with them. Open each one and look at its redactions:
+{% endif %}{% if unchecked %}The system tried three times to check these redacted files and could not. This says nothing either way about their redactions, so open each one and look:
 
-{% for row in unchecked %}- Request {{ row.request }}. {% if row.released %}Already released.{% else %}Not released.{% endif %}
+{% for row in unchecked %}- Request {{ row.request }}: {{ row.problem }}. {% if row.released %}Already released.{% else %}Not released.{% endif %}
   {{ row.link }}
 {% endfor %}
 {% endif %}Nothing has been changed or sent.

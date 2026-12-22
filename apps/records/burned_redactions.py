@@ -12,8 +12,8 @@ applies no statute or clock.
 The audit log remembers each file checked, so a file is checked once and a run
 picks up where the last one stopped. A bad file is remembered only once the
 email about it was really sent; until then every run finds it again. A file that
-could not be checked (the sandbox died on it, or ran out of time) is tried again,
-and after ``MAX_TRIES`` the email says so without claiming its text shows. Nothing about a record is changed: an
+could not be checked, for any reason, is tried in ``MAX_TRIES`` runs, and then the
+email gives the reason without claiming its text shows. Nothing about a record is changed: an
 officer renders an unreleased file again, and a person decides what a released
 one calls for.
 """
@@ -22,7 +22,6 @@ from __future__ import annotations
 import hashlib
 import logging
 import time
-from collections import Counter
 from typing import Any
 
 from django.core.exceptions import ValidationError
@@ -39,7 +38,17 @@ logger = logging.getLogger(__name__)
 ACTION = "record.redaction_checked"
 FAILED_ACTION = "record.redaction_check_failed"
 MAX_TRIES = 3
-NOT_CHECKED = "not checked"
+#: Why a file could not be checked, in the words the email uses.
+UNFINISHED = "The check did not finish"
+CHANGED = (
+    "The stored file does not match the one on record, so it may be damaged or altered"
+)
+UNREAD = "The stored file is missing or could not be read"
+UNANSWERED = "The service that opens PDFs did not answer"
+REASONS = frozenset({UNFINISHED, CHANGED, UNREAD, UNANSWERED})
+#: Reasons that may be an outage, not this file: they end the run, so an outage
+#: spends one file's try and not everyone's, and one bad file never blocks the rest.
+OUTAGES = frozenset({UNREAD, UNANSWERED})
 SIGNAL = "record.redaction_not_black"
 BUDGET_SECONDS = 120
 
@@ -65,9 +74,14 @@ def _problem(item, boxes, dpi) -> str:
     try:
         pages = pdf_engine.pages_not_black(_artifact(item), boxes, dpi=dpi)
     except pdf_engine.PdfEngineUnavailable:
-        raise
-    except (ValidationError, ObjectIntegrityError):
-        return NOT_CHECKED
+        return UNANSWERED
+    except ObjectIntegrityError:
+        return CHANGED
+    except ValidationError:
+        return UNFINISHED
+    except Exception:
+        logger.warning("Redacted file of record %s could not be read", item.pk, exc_info=True)
+        return UNREAD
     return f"check page {', '.join(map(str, pages))}" if pages else ""
 
 
@@ -76,9 +90,13 @@ def check_burned_redactions(*, budget_seconds: int = BUDGET_SECONDS) -> int:
     checked = set(
         AuditLog.objects.filter(action=ACTION).values_list("target", flat=True)
     )
-    tries = Counter(
-        AuditLog.objects.filter(action=FAILED_ACTION).values_list("target", flat=True)
-    )
+    failures: dict[str, list[str]] = {}
+    for target, detail in (
+        AuditLog.objects.filter(action=FAILED_ACTION)
+        .order_by("at", "pk")
+        .values_list("target", "detail")
+    ):
+        failures.setdefault(target, []).append(detail["reason"])
     items: Any = (
         RecordItem.objects.filter(redacted_content_type="application/pdf")
         .exclude(redacted_storage_key="")
@@ -100,25 +118,23 @@ def check_burned_redactions(*, budget_seconds: int = BUDGET_SECONDS) -> int:
             if r.voided_at is None
         ]
         key = _key(item)
-        if tries[key] >= MAX_TRIES:
-            findings.append((item, NOT_CHECKED))  # Its email has yet to go out.
+        reasons = failures.get(key, [])
+        if len(reasons) >= MAX_TRIES:
+            findings.append((item, reasons[-1]))  # Its email has yet to go out.
             continue
-        try:
-            problem = _problem(item, boxes, dpi) if boxes else ""
-        except pdf_engine.PdfEngineUnavailable:
-            break  # The renderer is down; the next run carries on from here.
-        except Exception:
-            logger.warning("Redacted file of record %s could not be read", item.pk, exc_info=True)
+        problem = _problem(item, boxes, dpi) if boxes else ""
+        if problem in REASONS:
+            audit(FAILED_ACTION, target=key, reason=problem)
+            if len(reasons) + 1 >= MAX_TRIES:
+                findings.append((item, problem))
+            if problem in OUTAGES:
+                break
             continue
         count += 1
-        if problem == NOT_CHECKED:
-            audit(FAILED_ACTION, target=key)
-            if tries[key] + 1 >= MAX_TRIES:
-                findings.append((item, problem))
-        elif problem:
+        if problem:
             findings.append((item, problem))
         else:
-            audit(ACTION, target=_key(item), result="black")
+            audit(ACTION, target=_key(item), result="black" if boxes else "no redactions")
     if findings:
         _report(findings)
     return count
@@ -136,7 +152,7 @@ def _report(findings) -> None:
             "record": item.pk,
             "link": f"{runtime.get('PORTAL_BASE_URL')}/requests/{item.request.number}/records?item={item.pk}",
             "problem": problem,
-            "checked": problem != NOT_CHECKED,
+            "checked": problem not in REASONS,
             "released": any(i.released_at for i in item.installments.all()),
         }
         for item, problem in findings

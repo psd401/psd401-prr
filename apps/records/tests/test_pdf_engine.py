@@ -13,6 +13,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pymupdf as fitz
+from botocore.exceptions import ClientError
 from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
@@ -39,6 +40,7 @@ from apps.records.models import (
     Redaction,
     Requester,
 )
+from apps.records.storage import ObjectIntegrityError
 from apps.records.tasks import check_burned_redactions
 from config.celery import app
 
@@ -567,17 +569,54 @@ class CheckBurnedRedactionsTests(TestCase):
                 item = self._record(number, kind=kind)
                 self.assertEqual(self._check({item.pk: self._good()})[0], 1)
 
-    def test_an_outage_leaves_the_file_for_the_next_run(self):
-        item, other = self._record(1), self._record(2)
-        count, _ = self._check({item.pk: OSError("storage"), other.pk: self._good()})
-        self.assertEqual(count, 1)
-        with patch.object(
-            pdf_engine,
-            "pages_not_black",
-            side_effect=pdf_engine.PdfEngineUnavailable("down"),
-        ):
-            self.assertEqual(self._check({item.pk: b""})[0], 0)
-        self.assertEqual(self._check({item.pk: self._good()})[0], 1)
+    def test_a_file_the_renderer_always_refuses_does_not_block_the_rest(self):
+        self._record(1)
+        self._record(2)
+        first, second = RecordItem.objects.order_by("pk")
+        files = {first.pk: b"refused", second.pk: self._good()}
+        real = pdf_engine.pages_not_black
+
+        def refuse(payload, boxes, *, dpi):
+            if payload == b"refused":
+                raise pdf_engine.PdfEngineUnavailable("413")
+            return real(payload, boxes, dpi=dpi)
+
+        with patch.object(pdf_engine, "pages_not_black", refuse):
+            runs = [self._check(files) for _ in range(3)]
+            self.assertEqual([count for count, _notify in runs], [0, 0, 0])
+            row = runs[-1][1].call_args.kwargs["context"]["unchecked"][0]
+            self.assertEqual(row["problem"], burned_redactions.UNANSWERED)
+            self.assertEqual(self._check(files)[0], 1)
+
+    def _after_three_tries(self, fault):
+        item = self._record(1)
+        for _ in range(2):
+            self._check({item.pk: fault})[1].assert_not_called()
+        _, notify = self._check({item.pk: fault})
+        context = notify.call_args.kwargs["context"]
+        self.assertEqual(context["readable"], [])
+        self.assertEqual([row["record"] for row in context["unchecked"]], [item.pk])
+        self._check({item.pk: fault})[1].assert_not_called()  # Told once.
+        return render_to_string("notifications/redaction_not_black.txt", context)
+
+    def test_a_missing_file_is_reported(self):
+        text = self._after_three_tries(
+            ClientError({"Error": {"Code": "NoSuchKey"}}, "GetObject")
+        )
+        self.assertIn("missing or could not be read", text)
+
+    def test_a_file_that_was_altered_is_reported_as_that(self):
+        text = self._after_three_tries(ObjectIntegrityError("digest"))
+        self.assertIn("may be damaged or altered", text)
+        self.assertNotIn("nothing is wrong", text)
+        self.assertNotIn("does not mean", text)
+
+    def test_a_storage_outage_does_not_flag_every_file(self):
+        items = [self._record(number) for number in range(1, 5)]
+        self._check({item.pk: OSError("storage") for item in items})
+        failed = AuditLog.objects.filter(action=burned_redactions.FAILED_ACTION)
+        self.assertEqual(failed.count(), 1)
+        self.assertEqual(self._check({item.pk: self._good() for item in items})[0], 4)
 
     def test_a_run_stops_at_its_budget(self):
         item = self._record(1)
