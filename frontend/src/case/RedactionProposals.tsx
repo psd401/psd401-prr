@@ -1,11 +1,11 @@
-// ABOUTME: Case-level redaction proposals (#40): pending proposals grouped by
-// ABOUTME: exemption and pattern, sampled group acceptance, and one-click build.
+// ABOUTME: Case-level redaction proposals (#40): pending proposals grouped by exemption
+// ABOUTME: and pattern, each group openable, sampled acceptance, and one-click build.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api } from '../api/client'
 import { Button, Card, ErrorNote, Field, Select, Textarea } from '../ui'
 
-interface ProposalGroup {
+export interface ProposalGroup {
   exemption_id: number
   exemption_citation: string
   exemption_name: string
@@ -45,6 +45,8 @@ interface Built {
   already_current: number
   failed: number
 }
+
+const counted = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
 
 type Judgment = { accept: boolean | null; reason: string }
 
@@ -169,9 +171,11 @@ function RedactionBatchPanel({
 export function RedactionProposals({
   request,
   onOpen,
+  onReview,
 }: {
   request: string
   onOpen: (recordItemId: string) => void
+  onReview: (group: ProposalGroup) => void
 }) {
   const qc = useQueryClient()
   const [batch, setBatch] = useState<RedactionBatch | null>(null)
@@ -216,10 +220,19 @@ export function RedactionProposals({
               key={`${group.exemption_id}:${group.pattern}`}
               className="flex flex-wrap items-center gap-3 rounded-lg border border-line px-3 py-2"
             >
-              <span className="text-sm font-semibold text-ink">{group.pattern_label}</span>
-              <span className="text-sm text-ink-muted">
-                {group.exemption_citation} · {group.pending} proposals on {group.records} records
-              </span>
+              <button
+                type="button"
+                className="group flex min-w-0 flex-1 flex-wrap items-center gap-3 text-left"
+                onClick={() => onReview(group)}
+              >
+                <span className="text-sm font-semibold text-accent underline-offset-2 group-hover:underline">
+                  {group.pattern_label}
+                </span>
+                <span className="text-sm text-ink-muted">
+                  {group.exemption_citation} · {counted(group.pending, 'proposal')} on {counted(group.records, 'record')}
+                </span>
+                <span className="ml-auto text-sm font-semibold text-accent">Review together</span>
+              </button>
               {data.mode === 'batch' && (
                 <Button
                   type="button"

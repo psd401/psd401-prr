@@ -33,9 +33,13 @@ from apps.records.models import (
     Requester,
 )
 from apps.records.redaction_batches import (
+    MAX_SELECTED_PROPOSALS,
     build_ready_redacted_records,
     create_redaction_batch,
     decide_redaction_batch,
+    decide_selected_proposals,
+    group_proposals,
+    pending_proposal_count,
     proposal_groups,
 )
 from apps.secure_files import _FilesystemObjectStore
@@ -250,8 +254,173 @@ class RedactionBatchTests(TestCase):
                 self.prr, exemption_id=self.phone.pk, pattern="phone", actor=self.reviewer,
             )
 
+    def test_a_group_lists_every_pending_proposal_in_it_and_nothing_else(self):
+        wanted = [self._proposal(self.phone, "phone") for _ in range(3)]
+        self._proposal(self.ferpa, "phone")
+        self._proposal(self.phone, "email")
+
+        rows, total = group_proposals(self.prr, exemption_id=self.phone.pk, pattern="phone", limit=100)
+
+        self.assertEqual(total, proposal_groups(self.prr)[0]["pending"])
+        self.assertCountEqual([row.pk for row in rows], [p.pk for p in wanted])
+        rows, total = group_proposals(self.prr, exemption_id=self.phone.pk, pattern="phone", limit=2)
+        self.assertEqual((len(rows), total), (2, 3))
+
+    @override_settings(PRR_TRUST_REDACTION_MODE="suggest")
+    def test_selected_proposals_are_accepted_together_one_redaction_each(self):
+        chosen = [self._proposal(self.phone, "phone") for _ in range(2)]
+        left = self._proposal(self.phone, "phone")
+
+        result = decide_selected_proposals(
+            self.prr, proposal_ids=[p.pk for p in chosen], accept=True, actor=self.reviewer,
+        )
+
+        self.assertEqual((result["decided"], result["not_decided"]), (2, []))
+        for proposal in chosen:
+            redaction = RedactionProposalDecision.objects.get(proposal=proposal).redaction
+            self.assertEqual(redaction.exemption, self.phone)
+            self.assertEqual((redaction.x0, redaction.y1), (proposal.x0, proposal.y1))
+            self.assertEqual(redaction.created_by, self.reviewer)
+            # The model's rationale would print on the requester's exemption
+            # log; only a note a person typed may.
+            self.assertEqual(redaction.explanation, "")
+        self.assertFalse(RedactionProposalDecision.objects.filter(proposal=left).exists())
+        detail = AuditLog.objects.get(action="redaction.selection_decided").detail
+        self.assertEqual((detail["outcome"], detail["decided"]), ("accepted", 2))
+
+    def test_a_typed_note_goes_on_every_accepted_redaction(self):
+        chosen = [self._proposal(self.phone, "phone") for _ in range(2)]
+        decide_selected_proposals(
+            self.prr, proposal_ids=[p.pk for p in chosen], accept=True,
+            explanation="Personal phone number.", actor=self.reviewer,
+        )
+        self.assertEqual(
+            {d.redaction.explanation for d in RedactionProposalDecision.objects.all()},
+            {"Personal phone number."},
+        )
+
+    def test_selected_proposals_are_dismissed_together_with_one_reason(self):
+        chosen = [self._proposal(self.phone, "phone") for _ in range(2)]
+        ids = [p.pk for p in chosen]
+        with self.assertRaises(ValidationError):
+            decide_selected_proposals(
+                self.prr, proposal_ids=ids, accept=False, reason="no", actor=self.reviewer,
+            )
+        self.assertFalse(RedactionProposalDecision.objects.exists())
+
+        result = decide_selected_proposals(
+            self.prr, proposal_ids=ids, accept=False,
+            reason="These are the district main line.", actor=self.reviewer,
+        )
+
+        self.assertEqual(result["decided"], 2)
+        for decision in RedactionProposalDecision.objects.all():
+            self.assertEqual(decision.outcome, RedactionProposalDecision.Outcome.REJECTED)
+            self.assertEqual(decision.reason, "These are the district main line.")
+            self.assertIsNone(decision.redaction)
+
+    def test_a_selected_proposal_that_cannot_be_decided_is_named_and_the_rest_go_through(self):
+        good, decided, changed = (self._proposal(self.phone, "phone") for _ in range(3))
+        decide_selected_proposals(
+            self.prr, proposal_ids=[decided.pk], accept=True, actor=self.reviewer,
+        )
+        AdvisoryRun.objects.filter(pk=changed.advisory_run_id).update(input_sha256="f" * 64)
+
+        result = decide_selected_proposals(
+            self.prr, proposal_ids=[decided.pk, changed.pk, good.pk], accept=True,
+            actor=self.reviewer,
+        )
+
+        self.assertEqual(result["decided"], 1)
+        reasons = {row["id"]: row["detail"] for row in result["not_decided"]}
+        self.assertEqual(set(reasons), {str(decided.pk), str(changed.pk)})
+        self.assertIn("taxonomy changed", reasons[str(changed.pk)])
+
+    def test_a_selection_is_bounded_and_stays_on_its_own_case(self):
+        mine = self._proposal(self.phone, "phone")
+        other = PublicRecordsRequest.objects.create(
+            requester=self.prr.requester, description="Another synthetic request.",
+        )
+        for request, ids in (
+            (other, [mine.pk]), (self.prr, []), (self.prr, [mine.pk] * (MAX_SELECTED_PROPOSALS + 1)),
+        ):
+            with self.subTest(request=request.number, n=len(ids)), self.assertRaises(ValidationError):
+                decide_selected_proposals(request, proposal_ids=ids, accept=True, actor=self.reviewer)
+        self.assertFalse(RedactionProposalDecision.objects.exists())
+
+    def test_deciding_a_selection_needs_a_reviewer(self):
+        proposal = self._proposal(self.phone, "phone")
+        outsider = get_user_model().objects.create(username="not-a-reviewer", is_staff=True)
+        apply_staff_roles(outsider, [StaffRole.LIAISON])
+        with self.assertRaises(ValidationError):
+            decide_selected_proposals(
+                self.prr, proposal_ids=[proposal.pk], accept=True, actor=outsider,
+            )
+
+    def test_proposals_a_newer_analysis_replaced_are_no_longer_pending(self):
+        old = self._proposal(self.phone, "phone")
+        run = AdvisoryRun.objects.get(pk=old.advisory_run_id)
+        newer = AdvisoryRun.objects.create(
+            kind=run.kind, request=run.request, record_item=run.record_item,
+            model_identifier="synthetic", input_sha256=run.input_sha256,
+            state=AdvisoryRun.State.FAILED, requested_by=self.reviewer,
+        )
+        # A run that produced nothing replaces nothing.
+        self.assertEqual(pending_proposal_count(self.prr), 1)
+
+        AdvisoryRun.objects.filter(pk=newer.pk).update(state=AdvisoryRun.State.COMPLETE)
+
+        # Accepting both sets would redact the same line twice.
+        self.assertEqual(pending_proposal_count(self.prr), 0)
+        self.assertEqual(
+            decide_selected_proposals(
+                self.prr, proposal_ids=[old.pk], accept=True, actor=self.reviewer,
+            )["decided"], 0,
+        )
+
 
 class RedactionBatchApiTests(RedactionBatchTests):
+    def test_a_reviewer_lists_a_group_and_decides_a_selection_through_the_api(self):
+        from rest_framework.test import APIClient
+
+        api = APIClient()
+        api.force_authenticate(self.reviewer)
+        for _ in range(3):
+            self._proposal(self.phone, "phone")
+        group = {"request": self.prr.number, "exemption_id": self.phone.pk, "pattern": "phone"}
+
+        listed = api.get("/api/staff/redaction-batches/proposals/", group)
+        self.assertEqual(listed.status_code, 200, listed.content)
+        self.assertEqual(listed.json()["total"], 3)
+        self.assertEqual(
+            (listed.json()["exemption_citation"], listed.json()["pattern_label"]),
+            ("RCW 42.56.250(4)", "Phone number"),
+        )
+        first, second, third = listed.json()["proposals"]
+        self.assertEqual(
+            (first["page_number"], first["x0"], first["rationale"], first["original_filename"]),
+            (1, 0.1, "A personal phone number.", "batch-1.pdf"),
+        )
+        self.assertEqual(
+            api.get("/api/staff/redaction-batches/proposals/", {**group, "pattern": "nope"}).status_code,
+            400,
+        )
+
+        accepted = api.post(
+            "/api/staff/redaction-batches/decide-selected/",
+            {"request": self.prr.number, "proposal_ids": [first["id"], second["id"]], "accept": True},
+            format="json",
+        )
+        self.assertEqual(accepted.status_code, 200, accepted.content)
+        self.assertEqual(accepted.json(), {"decided": 2, "not_decided": []})
+        refused = api.post(
+            "/api/staff/redaction-batches/decide-selected/",
+            {"request": self.prr.number, "proposal_ids": [third["id"]], "accept": False},
+            format="json",
+        )
+        self.assertEqual(refused.status_code, 400, refused.content)
+        self.assertEqual(api.get("/api/staff/redaction-batches/proposals/", group).json()["total"], 1)
+
     def test_a_reviewer_groups_accepts_and_builds_through_the_api(self):
         from rest_framework.test import APIClient
 
@@ -289,7 +458,7 @@ class RedactionBatchApiTests(RedactionBatchTests):
         self.assertEqual(built.status_code, 200, built.content)
         self.assertEqual(built.json()["built"], 3)
 
-    def test_token_callers_are_handed_off_for_decide_and_build(self):
+    def test_token_callers_are_handed_off_for_every_decision_and_build(self):
 
         from rest_framework.test import APIClient
 
@@ -302,6 +471,8 @@ class RedactionBatchApiTests(RedactionBatchTests):
             (f"/api/staff/redaction-batches/{batch.pk}/decide/",
              {"judgments": {pk: {"accept": True} for pk in batch.sample_ids}}),
             ("/api/staff/redaction-batches/build/", {"request": self.prr.number}),
+            ("/api/staff/redaction-batches/decide-selected/",
+             {"request": self.prr.number, "proposal_ids": batch.sample_ids, "accept": True}),
         ):
             with self.subTest(url=url):
                 response = APIClient().post(

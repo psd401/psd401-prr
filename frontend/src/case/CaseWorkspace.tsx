@@ -24,7 +24,9 @@ import { CollectionCards } from './CollectionCards'
 import { useCaseCollections } from './caseCollections'
 import { EstimateLetterCard } from './EstimateLetterCard'
 import { RecordUploadPanel } from './RecordUploadPanel'
+import { RedactionGroupReview } from './RedactionGroupReview'
 import { RedactionProposals } from './RedactionProposals'
+import { groupParam, parseGroupParam } from './redactionGroup'
 import { RedactWorkspace } from './RedactWorkspace'
 import { AskForRecords, HowCollectionWorks, SuggestedTasks } from './CollectionHelp'
 import { AiFirstPass, type FirstPassProgress } from './AiFirstPass'
@@ -453,11 +455,32 @@ function ReviewStage({
 
 function RedactStage({ number, firstPass }: { number: string; firstPass?: FirstPassProgress }) {
   const [params, setParams] = useSearchParams()
+  // An open group takes the workspace's place: one thing to decide at a time,
+  // and the workspace's Enter key never answers for a checkbox.
+  const open = parseGroupParam(params.get('group'))
+  const showGroup = (value: string | null) => {
+    const next = new URLSearchParams(params)
+    if (value === null) next.delete('group')
+    else next.set('group', value)
+    setParams(next)
+  }
+  if (open) {
+    return (
+      <RedactionGroupReview
+        key={groupParam(open)}
+        request={number}
+        exemptionId={open.exemption_id}
+        pattern={open.pattern}
+        onClose={() => showGroup(null)}
+      />
+    )
+  }
   return (
     <div className="space-y-5">
       {firstPass && <AiFirstPass progress={firstPass} />}
       <RedactionProposals
         request={number}
+        onReview={(group) => showGroup(groupParam(group))}
         onOpen={(id) => {
           const next = new URLSearchParams(params)
           next.set('item', id)

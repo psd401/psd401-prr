@@ -1250,6 +1250,33 @@ CAPABILITIES = (
         ["/requests/:number/redact"],
     ),
     _capability(
+        "redaction_batches.proposals",
+        "List the pending redaction proposals in one group (one exemption and "
+        "pattern on one case) with each one's record, page, box, confidence, "
+        "and rationale.",
+        "GET",
+        "/api/staff/redaction-batches/proposals/",
+        ["/requests/:number/redact"],
+    ),
+    _capability(
+        "redaction_batches.decide_selected",
+        "Accept the redaction proposals the reviewer selected, each as its own "
+        "exemption-backed redaction, or dismiss them with one reason. Names "
+        "any that could not be decided and why.",
+        "POST",
+        "/api/staff/redaction-batches/decide-selected/",
+        ["/requests/:number/redact"],
+        execution="human_only",
+        risk="high",
+        constraints=[
+            "human_legal_judgment",
+            "exemption_citation_required",
+            "substantive_reason",
+            "interactive_staff_session",
+            "append_only_audit",
+        ],
+    ),
+    _capability(
         "redaction_batches.create",
         "Open a group of pending redaction proposals (one exemption and "
         "pattern on one case) and draw a random sample for the reviewer. "

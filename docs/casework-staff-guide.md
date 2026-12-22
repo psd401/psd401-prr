@@ -207,7 +207,9 @@ lines; **Show full request** shows all of it. The text is never edited.
   Redact** (and **Nothing to redact: go to Release**). In the record
   dialog nothing is chosen until you pick an outcome, unless the AI has a
   completed suggestion.
-- **Redact**: the case's AI redaction proposal groups, when there are any,
+- **Redact**: the case's AI redaction proposal groups, when there are any
+  (click one to see every proposal in it on its page, select some or all, and
+  accept or dismiss them together; a dismissal needs one reason),
   above the redaction workspace: the case's responsive records on the left,
   the selected record's page in the centre, and the legal basis, note, and
   **Add redaction** on the right. Drag a box over what to hide, pick the basis

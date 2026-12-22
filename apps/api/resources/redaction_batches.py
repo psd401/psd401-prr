@@ -1,5 +1,5 @@
-# ABOUTME: Staff API for group acceptance of redaction proposals (#40) and the
-# ABOUTME: one action that builds every ready redacted PDF on a case.
+# ABOUTME: Staff API for redaction proposals a group at a time (#40): list, decide
+# ABOUTME: the selected ones, accept by sample, and build every ready redacted PDF.
 from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.shortcuts import get_object_or_404
@@ -13,15 +13,20 @@ from apps.api.handoffs import human_only_handoff
 from apps.api.identity import StaffRole
 from apps.configuration import runtime
 from apps.records.models import (
+    ExemptionCitation,
     PublicRecordsRequest,
     RecordItem,
     RedactionBatch,
     RedactionProposal,
 )
 from apps.records.redaction_batches import (
+    MAX_GROUP_PROPOSALS,
+    MAX_SELECTED_PROPOSALS,
     build_ready_redacted_records,
     create_redaction_batch,
     decide_redaction_batch,
+    decide_selected_proposals,
+    group_proposals,
     proposal_groups,
 )
 
@@ -68,6 +73,35 @@ class DecideRedactionBatchInputSerializer(serializers.Serializer):
     judgments = serializers.DictField(child=RedactionJudgmentSerializer())
 
 
+class GroupProposalsQuerySerializer(OpenRedactionBatchInputSerializer):
+    limit = serializers.IntegerField(
+        required=False, default=100, min_value=1, max_value=MAX_GROUP_PROPOSALS,
+    )
+
+
+class GroupProposalSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    record_item = serializers.UUIDField(source="record_item_id")
+    original_filename = serializers.CharField(source="record_item.original_filename")
+    page_number = serializers.IntegerField()
+    x0 = serializers.FloatField()
+    y0 = serializers.FloatField()
+    x1 = serializers.FloatField()
+    y1 = serializers.FloatField()
+    confidence = serializers.FloatField()
+    rationale = serializers.CharField()
+
+
+class DecideSelectedInputSerializer(serializers.Serializer):
+    request = serializers.CharField()
+    proposal_ids = serializers.ListField(
+        child=serializers.UUIDField(), min_length=1, max_length=MAX_SELECTED_PROPOSALS,
+    )
+    accept = serializers.BooleanField()
+    reason = serializers.CharField(required=False, allow_blank=True, default="", max_length=500)
+    explanation = serializers.CharField(required=False, allow_blank=True, default="", max_length=500)
+
+
 class BuildInputSerializer(serializers.Serializer):
     request = serializers.CharField()
 
@@ -112,8 +146,8 @@ def _service_call(fn, *args, **kwargs):
 
 
 class RedactionBatchViewSet(viewsets.GenericViewSet):
-    """Group acceptance of redaction proposals. Nothing is accepted until a
-    reviewer has accepted every sampled proposal in the group."""
+    """Redaction proposals a group at a time. A reviewer decides the proposals
+    they select, or accepts a group after accepting every sampled one."""
 
     allowed_roles = {StaffRole.RECORDS_OFFICER, StaffRole.REVIEWER}
     queryset = RedactionBatch.objects.select_related("request", "exemption")
@@ -145,6 +179,79 @@ class RedactionBatchViewSet(viewsets.GenericViewSet):
                 redactions__voided_at__isnull=True,
             ).distinct().count(),
         })
+
+    @extend_schema(
+        parameters=[GroupProposalsQuerySerializer],
+        responses={
+            200: inline_serializer(
+                "RedactionGroupProposals",
+                fields={
+                    "exemption_citation": serializers.CharField(),
+                    "pattern_label": serializers.CharField(),
+                    "total": serializers.IntegerField(),
+                    "proposals": GroupProposalSerializer(many=True),
+                },
+            )
+        },
+    )
+    @action(detail=False, methods=["get"], url_path="proposals")
+    def proposals(self, request):
+        query = GroupProposalsQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        case = get_object_or_404(PublicRecordsRequest, number=query.validated_data["request"])
+        exemption = get_object_or_404(ExemptionCitation, pk=query.validated_data["exemption_id"])
+        rows, total = group_proposals(
+            case,
+            exemption_id=exemption.pk,
+            pattern=query.validated_data["pattern"],
+            limit=query.validated_data["limit"],
+        )
+        return Response({
+            "exemption_citation": exemption.citation,
+            "pattern_label": RedactionProposal.Pattern(query.validated_data["pattern"]).label,
+            "total": total,
+            "proposals": GroupProposalSerializer(rows, many=True).data,
+        })
+
+    @extend_schema(
+        request=DecideSelectedInputSerializer,
+        responses={
+            200: inline_serializer(
+                "RedactionSelectionDecided",
+                fields={
+                    "decided": serializers.IntegerField(),
+                    "not_decided": inline_serializer(
+                        "RedactionProposalNotDecided",
+                        many=True,
+                        fields={"id": serializers.UUIDField(), "detail": serializers.CharField()},
+                    ),
+                },
+            )
+        },
+    )
+    @action(detail=False, methods=["post"], url_path="decide-selected")
+    def decide_selected(self, request):
+        handoff = human_only_handoff(
+            request,
+            capability_id="redaction_batches.decide_selected",
+            action="decide_selected_redaction_proposals",
+            required_role="reviewer",
+        )
+        if handoff is not None:
+            return handoff
+        payload = DecideSelectedInputSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+        data = payload.validated_data
+        case = get_object_or_404(PublicRecordsRequest, number=data["request"])
+        return Response(_service_call(
+            decide_selected_proposals,
+            case,
+            proposal_ids=data["proposal_ids"],
+            accept=data["accept"],
+            reason=data["reason"],
+            explanation=data["explanation"],
+            actor=request.user,
+        ))
 
     @extend_schema(request=OpenRedactionBatchInputSerializer, responses={201: BATCH_SCHEMA})
     def create(self, request):

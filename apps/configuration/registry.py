@@ -379,10 +379,13 @@ SETTINGS: tuple[SettingSpec, ...] = (
         category=CATEGORY_ADVISORY_AI,
         label="Trust ladder: redaction proposals",
         consequence=(
-            "Suggest: a reviewer accepts or rejects each proposed redaction. "
-            "Batch: a reviewer may accept every pending proposal with one "
+            "Suggest: a reviewer accepts or rejects each proposed redaction, one "
+            "at a time or selected together, up to a whole group, from a "
+            "group they opened and viewed; no sample is needed. "
+            "Batch: that, and a reviewer may accept every pending proposal with one "
             "exemption and pattern on a case after accepting a random sample "
-            "of them; one rejection blocks the group. Each accepted proposal "
+            "of them; one rejection ends acceptance by sample for that group, "
+            "and the rest can still be selected and decided. Each accepted proposal "
             "is still its own redaction with its exemption citation. There is "
             "no automatic mode."
         ),

@@ -1302,6 +1302,7 @@ def _seed_redaction_proposal_case(officer):
         document = fitz.open()
         page = document.new_page(width=612, height=792)
         page.insert_text((72, 96), f"Coach roster {index}: cell 555-01{index:02d}.", fontsize=12)
+        page.insert_text((72, 240), f"Personal email: coach{index}@example.org", fontsize=12)
         pdf = document.tobytes()
         document.close()
         # A fresh generated key per seed, as ingest would make, so a store
@@ -1346,6 +1347,19 @@ def _seed_redaction_proposal_case(officer):
             rationale="An employee's personal cell number.",
             source_span_ids=["p1s1"],
             source_text_sha256=hashlib.sha256(label.encode()).hexdigest(),
+        )
+        # A second group on the same records, for reviewing a group together.
+        RedactionProposal.objects.create(
+            advisory_run=run,
+            record_item=item,
+            page_number=1,
+            x0=0.25, y0=0.285, x1=0.5, y1=0.31,
+            exemption=exemption,
+            pattern=RedactionProposal.Pattern.EMAIL,
+            confidence=0.88,
+            rationale="An employee's personal email address.",
+            source_span_ids=["p1s2"],
+            source_text_sha256=hashlib.sha256(f"{label}-email".encode()).hexdigest(),
         )
     return request
 

@@ -42,17 +42,18 @@ function stub(decideResult: unknown) {
 
 function setup() {
   const onOpen = vi.fn()
+  const onReview = vi.fn()
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <RedactionProposals request="PRR-2026-0001" onOpen={onOpen} />
+      <RedactionProposals request="PRR-2026-0001" onOpen={onOpen} onReview={onReview} />
     </QueryClientProvider>,
   )
-  return onOpen
+  return { onOpen, onReview }
 }
 
 it('accepts a group only after every sampled proposal is decided, with a reason to reject', async () => {
   const posts = stub({ ...BATCH, outcome: 'blocked' })
-  const onOpen = setup()
+  const { onOpen } = setup()
 
   expect(await screen.findByText('Phone number')).toBeInTheDocument()
   expect(screen.getByText(/RCW 42.56.250\(4\) · 5 proposals on 3 records/)).toBeInTheDocument()
@@ -75,6 +76,13 @@ it('accepts a group only after every sampled proposal is decided, with a reason 
       p2: { accept: false, reason: 'District main office line.' },
     } },
   })
+})
+
+it('opens a group to review its proposals together', async () => {
+  stub(BATCH)
+  const { onReview } = setup()
+  await userEvent.click(await screen.findByRole('button', { name: /Phone number.*Review together/ }))
+  expect(onReview).toHaveBeenCalledWith(GROUPS.groups[0])
 })
 
 it('builds every ready redacted PDF in one action', async () => {

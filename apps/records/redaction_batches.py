@@ -1,5 +1,5 @@
-# ABOUTME: Group acceptance of redaction proposals after a sampled check (#40),
-# ABOUTME: and one action that builds every ready redacted PDF on a case.
+# ABOUTME: Redaction proposals a group at a time: decide the selected ones together, or
+# ABOUTME: accept a group after a sampled check (#40); and build every ready redacted PDF.
 """Redaction proposals, a group at a time.
 
 A group is the pending proposals on one case with one exemption and one
@@ -16,6 +16,12 @@ rest stay pending, and no new batch may cover them; they are decided one at a
 time. A proposal that became undecidable since
 the batch opened (decided, record no longer responsive, source changed) is
 skipped and counted, never forced.
+
+A reviewer may also open a group, see every pending proposal in it on its own
+page, and accept or dismiss the ones they select in one action
+(``decide_selected_proposals``). That is not acceptance by sample: each
+proposal decided was listed to the person and chosen by them, so it needs no
+trust setting, and a group a sampled check blocked can be finished this way.
 
 ``build_ready_redacted_records`` renders the redacted PDF for every responsive
 record on the case whose active redactions are not yet rendered.
@@ -34,6 +40,7 @@ from apps.audit.models import audit
 from apps.configuration import runtime
 
 from .models import (
+    AdvisoryRun,
     PublicRecordsRequest,
     RecordItem,
     RedactionBatch,
@@ -44,16 +51,30 @@ from .redaction_ai import accept_redaction_proposal, reject_redaction_proposal
 from .review import _require_reviewer, render_redacted_record
 
 MAX_GROUP_PROPOSALS = 2000
+#: Each acceptance opens the retained PDF, so one call stays well inside the
+#: web request timeout; the staff screen sends a larger selection in parts.
+MAX_SELECTED_PROPOSALS = 50
 _random = random.SystemRandom()
 
 
 def pending_proposals():
     """Proposals on responsive records that no person has decided yet, on
-    any case. The stage rail counts these per case from the same rule."""
+    any case. The stage rail counts these per case from the same rule.
+
+    A completed newer analysis of the same record replaces the older one's
+    undecided proposals, as it does in the record's own workspace: accepting
+    both would redact the same line twice."""
     return RedactionProposal.objects.filter(
         record_item__review_state=RecordItem.ReviewState.RESPONSIVE,
     ).exclude(
         Exists(RedactionProposalDecision.objects.filter(proposal=OuterRef("pk")))
+    ).exclude(
+        Exists(AdvisoryRun.objects.filter(
+            record_item=OuterRef("record_item"),
+            kind=AdvisoryRun.Kind.RECORD_REDACTIONS,
+            state=AdvisoryRun.State.COMPLETE,
+            created_at__gt=OuterRef("advisory_run__created_at"),
+        ))
     )
 
 
@@ -86,6 +107,22 @@ def proposal_groups(request: PublicRecordsRequest) -> list[dict[str, Any]]:
     for key, group in groups.items():
         group["records"] = len(records[key])
     return sorted(groups.values(), key=lambda g: (-g["pending"], g["exemption_citation"], g["pattern"]))
+
+
+def group_proposals(
+    request, *, exemption_id, pattern, limit,
+) -> tuple[list[RedactionProposal], int]:
+    """The first ``limit`` pending proposals in one group, in reading order
+    record by record, and how many the group holds."""
+    rows = (
+        _pending(request)
+        .filter(exemption_id=exemption_id, pattern=pattern)
+        .select_related("record_item")
+        .order_by(
+            "record_item__original_filename", "record_item_id", "page_number", "y0", "x0", "pk",
+        )
+    )
+    return list(rows[:limit]), rows.count()
 
 
 @transaction.atomic
@@ -150,24 +187,93 @@ def create_redaction_batch(request, *, exemption_id, pattern, actor) -> Redactio
     return batch
 
 
+def _accept_as_proposed(proposal, actor, explanation="") -> None:
+    accept_redaction_proposal(
+        proposal.pk,
+        actor=actor,
+        page_number=proposal.page_number,
+        x0=proposal.x0,
+        y0=proposal.y0,
+        x1=proposal.x1,
+        y1=proposal.y1,
+        exemption_id=proposal.exemption_id,
+        explanation=explanation,
+    )
+
+
 def _accept(proposal_id, actor) -> bool:
     """Accept one proposal as proposed; False if it is no longer decidable."""
     proposal = RedactionProposal.objects.get(pk=proposal_id)
     try:
         with transaction.atomic():
-            accept_redaction_proposal(
-                proposal_id,
-                actor=actor,
-                page_number=proposal.page_number,
-                x0=proposal.x0,
-                y0=proposal.y0,
-                x1=proposal.x1,
-                y1=proposal.y1,
-                exemption_id=proposal.exemption_id,
-            )
+            _accept_as_proposed(proposal, actor)
     except ValidationError:
         return False
     return True
+
+
+def decide_selected_proposals(
+    request, *, proposal_ids, accept: bool, actor, reason="", explanation="",
+) -> dict[str, Any]:
+    """Accept, or dismiss with one reason, the proposals a reviewer selected.
+
+    Each is its own decision through the one-at-a-time service, so one that can
+    no longer be decided is named with why and does not stop the others.
+    ``explanation`` prints on the requester's exemption log, so it is only ever
+    what the reviewer typed, never the model's rationale.
+    """
+    _require_reviewer(actor)
+    ids = list(dict.fromkeys(str(pk) for pk in proposal_ids))
+    if not ids:
+        raise ValidationError("Select at least one proposal.")
+    if len(proposal_ids) > MAX_SELECTED_PROPOSALS:
+        raise ValidationError(f"Decide at most {MAX_SELECTED_PROPOSALS} proposals at a time.")
+    reason = str(reason or "").strip()
+    if not accept and len(reason) < 10:
+        raise ValidationError("A substantive reason is required to dismiss proposals.")
+    on_case = {
+        str(proposal.pk): proposal
+        for proposal in RedactionProposal.objects.filter(
+            pk__in=ids, record_item__request=request,
+        )
+    }
+    if len(on_case) != len(ids):
+        raise ValidationError("A selected proposal is not on this case.")
+    pending = {str(pk) for pk in _pending(request).filter(pk__in=ids).values_list("pk", flat=True)}
+
+    decided: list[str] = []
+    not_decided: list[dict[str, str]] = []
+    try:
+        for pk in ids:
+            if pk not in pending:
+                not_decided.append({
+                    "id": pk,
+                    "detail": "This proposal was already decided or replaced by a newer analysis.",
+                })
+                continue
+            try:
+                with transaction.atomic():
+                    if accept:
+                        _accept_as_proposed(on_case[pk], actor, explanation)
+                    else:
+                        reject_redaction_proposal(pk, actor=actor, reason=reason)
+            except ValidationError as exc:
+                not_decided.append({"id": pk, "detail": " ".join(exc.messages)})
+                continue
+            decided.append(pk)
+    finally:
+        # Written even if a storage error ends the run early: what was decided
+        # before it stands.
+        audit(
+            "redaction.selection_decided",
+            target=request.number,
+            actor=actor,
+            outcome="accepted" if accept else "rejected",
+            selected=len(ids),
+            decided=len(decided),
+            proposal_ids=decided,
+        )
+    return {"decided": len(decided), "not_decided": not_decided}
 
 
 @transaction.atomic

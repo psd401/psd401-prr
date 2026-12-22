@@ -68,7 +68,7 @@ class FixturePdfCaseTests(TestCase):
             })
             self.assertEqual(
                 RedactionProposal.objects.filter(record_item__request=redaction).count(),
-                FIXTURE_REDACTION_RECORD_COUNT,
+                2 * FIXTURE_REDACTION_RECORD_COUNT,
             )
             # A second seed finds the cases and adds nothing.
             _seed_review_flight_case(self.officer)
