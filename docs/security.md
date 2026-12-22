@@ -18,7 +18,7 @@ headers, dependency audits, and GitHub Actions workflows.
 |---|---|---|
 | SPA shell and static assets | Unauthenticated browser | Contains no request data; CSP, clickjacking protection, no indexing, and same-origin assets only. Issue #70 will make `/request` a purpose-built public page. |
 | Staff login | Unauthenticated browser | Production uses Google OIDC authorization code flow with nonce and PKCE, exact callback URI, verified hosted domain/email, and immutable `sub`; local-only password login is CSRF-protected, throttled, absent in Google mode, and refused on a production deployment even if the store says local (standard 19 rule 1) |
-| Public request intake | Unauthenticated browser | Exactly one write-only POST; same-origin CSRF, signed HttpOnly form token, minimum/maximum fill age, honeypot, Redis-backed per-IP and global hard ceilings, minimal PII, content-bounded quarantine attachments, one-request idempotency receipt, and a request-number-only success response |
+| Public request intake | Unauthenticated browser | Exactly one write-only POST; same-origin CSRF, signed HttpOnly form token, minimum/maximum fill age, honeypot, Redis-backed per-network hard ceilings with a global ceiling that only alerts (so one sender cannot close the form to everyone), minimal PII, content-bounded quarantine attachments, one-request idempotency receipt, and a request-number-only success response |
 | Staff API and API documentation | Staff session/token | Authenticated by default; sessions require CSRF; every resource declares a role policy; Liaison querysets are assignment-scoped; sensitive responses are `no-store` |
 | Hosted attributed MCP at `/mcp` | Personal staff token or dedicated nonstaff service identity | Streamable HTTP preflights the caller's `Authorization: Token` through Django before handshake/tool execution, then forwards that same credential to the staff REST primitives; both identities may use the eight reads, while four role-gated record and decision-batch reads and exactly five gated draft/proposal tools require a personal token; current roles, expiry, revocation, attribution, resource policy, and human handoffs remain Django-owned; stateless workers, no token logging, and noncacheable responses |
 | Stdio read-only MCP | Personal token or dedicated nonstaff service identity | Shared tool registry; the service identity has exact `records.read_staff_api`, safe HTTP methods only, and cannot submit intake, mutate staff resources, or read role mappings or the requester directory |
@@ -102,6 +102,62 @@ client headers.
 The MCP SDK's DNS-rebinding allowlist is derived from Django's non-wildcard
 `ALLOWED_HOSTS`; Caddy's existing catch-all proxy therefore needs no new route
 or public port.
+
+### Untrusted files
+
+A record, attachment, or upload is written by a stranger, and the libraries
+that read such files are the likeliest way in. No application process opens
+one. Two sandboxes do (`apps/records/converter_sandbox.py`,
+`docker/converter/server.py`):
+
+| Service | Opens | Tools |
+|---|---|---|
+| `converter` | Office files, audio and video, scans | LibreOffice, FFmpeg, OCRmyPDF |
+| `renderer` | PDFs and images: page previews, redaction burn-in, text positions for AI redaction | MuPDF, through `apps/records/pdf_tool.py` |
+
+Each sits alone on an internal Docker network with no route out, so it cannot
+reach the instance metadata address, the database, or the other sandbox. Each
+has a read-only disk, no capabilities, no credential in its environment, its
+own unprivileged user, bounded memory and processes, and one job at a time.
+Production refuses to start without both addresses (`api.E020`, `api.E021`),
+and a sandbox that is down is reported, never bypassed. The application checks
+every answer: burn-in fails unless every box was applied.
+
+One job at a time has a cost. A page preview waits for a burn-in that is already
+running, about 30 seconds for a 200-page record.
+
+### Unusual use of a staff account
+
+Every ten minutes `warn_of_heavy_openers` (`apps/records/access_watch.py`)
+counts the different record files each account opened in the past hour. An
+account past `PRR_FILE_OPENING_ALERT_PER_HOUR` (300 by default, under
+Configuration > District settings) emails the records team and the
+supervisor. It blocks nobody: a large request can need that many.
+
+### Accounts from the environment
+
+`docker/entrypoint.sh` ignores `DJANGO_SUPERUSER_*` in production, and no
+deployed service is given them. Production has no password sign-in.
+
+## Encryption inventory
+
+What protects each path, and whether recorded traffic or stolen copies would
+survive a future quantum computer. Symmetric encryption with 256-bit keys and
+SHA-256 hashing are not considered at risk; key exchange is, because traffic
+recorded today can be opened later.
+
+| Path or store | Protection | Post-quantum |
+|---|---|---|
+| Browser to Caddy | TLS 1.3 only, X25519MLKEM768 preferred | Yes, for browsers that offer it |
+| Application to AWS and Google | TLS through the image's OpenSSL, 3.5 or later (checked in CI) | Offered; used when the far end accepts it |
+| Nightly backup upload to S3 | TLS through the host's AWS CLI | From CLI 2.34.54; the `backup-not-post-quantum` alarm reports an older one |
+| Application to Avigilon Aware | TLS through the same OpenSSL | Depends on the Aware server |
+| Between containers on the host | None; the traffic never leaves the host | Not applicable |
+| Records and backups in S3 | AES-256 at rest | Not at risk |
+| Host disk and snapshots | EBS encryption (AES-256) | Not at risk |
+| Secrets in the settings store | AES-256-GCM (`apps/configuration/secrets.py`) | Not at risk |
+| Staff tokens, upload links, download links | Stored as hashes only | Not at risk |
+| Google sign-in and AWS signatures | RSA, ECDSA, and HMAC, chosen by Google and AWS | Theirs to change; a signature cannot be forged after the fact |
 
 ## Identity and secret separation
 

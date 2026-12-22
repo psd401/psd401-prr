@@ -39,7 +39,8 @@ Redaction of a converted record burns into the rendition, and that is what the
 requester receives. Releasing the original `.docx` would ship tracked changes,
 comments, and author metadata that no box on a page ever covered.
 
-Images and text render with PyMuPDF. Office formats go through headless
+Images render with PyMuPDF in the `renderer` sandbox, and text renders with
+PyMuPDF in the worker. Office formats go through headless
 LibreOffice (`libreoffice-core/-writer/-calc/-impress` in the image) in a
 throwaway user profile, so concurrent conversions cannot collide. Email renders
 through the same searchable-PDF converter Vault ingest uses. Outlook `.msg` is

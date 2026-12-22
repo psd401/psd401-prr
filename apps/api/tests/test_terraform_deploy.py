@@ -463,14 +463,23 @@ class TerraformRootTests(SimpleTestCase):
             "for_each = local.alarms",
             "alarm_actions = [local.alerts_topic_arn]",
             "ok_actions = [local.alerts_topic_arn]",
-            'treat_missing_data = "breaching"',
+            "treat_missing_data = each.value.missing",
         ):
             self.assertIn(line, alarm)
         self.assertRegex(text, r'alerts_topic_arn = "arn:[^"]*:\$\{var\.alerts_topic_name\}"')
         alarms = _tf("alarms.tf")
         self.assertEqual(
             set(re.findall(r'^      metric\s+= "(\w+)"', alarms, flags=re.MULTILINE)),
-            {"AppBackupSuccess", "RootDiskUsedPercent", "GmailInboundPollHealth", "AuditStreamLagSeconds"},
+            {"AppBackupSuccess", "RootDiskUsedPercent", "GmailInboundPollHealth", "AuditStreamLagSeconds",
+             "BackupPostQuantumTls"},
+        )
+        # Silence pages, except where the backup alarm already covers it.
+        self.assertEqual(
+            re.findall(r'^      missing\s+= "(\w+)"', alarms, flags=re.MULTILINE),
+            ["breaching"] * 4 + ["notBreaching"],
+        )
+        self.assertLess(
+            alarms.index('"BackupPostQuantumTls"'), alarms.index('"notBreaching"')
         )
 
     def test_the_secret_value_is_never_in_terraform(self):

@@ -57,9 +57,10 @@ fi
 
 publish_metric() {
   local value="$1"
+  local name="${2:-AppBackupSuccess}"
   aws cloudwatch put-metric-data \
     --namespace PSD401/PRR \
-    --metric-data "MetricName=AppBackupSuccess,Dimensions=[{Name=Environment,Value=${environment}}],Value=${value},Unit=Count" \
+    --metric-data "MetricName=${name},Dimensions=[{Name=Environment,Value=${environment}}],Value=${value},Unit=Count" \
     --no-cli-pager >/dev/null
 }
 
@@ -179,7 +180,11 @@ upload() {
     --no-cli-pager >/dev/null
 }
 
-aws_cli_pq_tls_ready || true
+if aws_cli_pq_tls_ready; then
+  publish_metric 1 BackupPostQuantumTls || true
+else
+  publish_metric 0 BackupPostQuantumTls || true
+fi
 upload "$audit_path" application/gzip
 upload "$database_path" application/vnd.postgresql.custom
 upload "$manifest_path" application/json

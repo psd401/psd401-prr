@@ -73,7 +73,7 @@ These are the non-negotiables the system must encode. Verify each against curren
 | Object storage | S3 for production; MinIO for isolated storage-contract tests through the same API | Exercises the portable integrity boundary without creating another deployment target; use S3 encryption/versioning in production, apply legal-hold object lock only where it cannot block verified cleanup, and govern adopted raw-message retention from database evidence rather than a blanket quarantine lifecycle |
 | Email in/out | Gmail API (ingest a records@psd401.net inbox) + transactional out | Requests arrive by email constantly; auto-create cases from inbox |
 | OCR | ocrmypdf (Tesseract) | Makes scanned docs searchable pre-review |
-| Redaction | pikepdf/PyMuPDF pipeline that **burns redactions in** (rasterize redacted pages) + exemption metadata sidecar | Never ship "black box overlay" redactions — flatten to image so text is unrecoverable |
+| Redaction | PyMuPDF pipeline, run in the `renderer` sandbox, that **burns redactions in** (rasterize redacted pages) + exemption metadata sidecar | Never ship "black box overlay" redactions — flatten to image so text is unrecoverable |
 | Auth | Direct Google OIDC (staff), local-only developer auth, magic links (future requesters) | Zero new production staff passwords; developers need no cloud access |
 | Infra | Docker Compose locally and on one production EC2 host defined in `infra/terraform/prod` | Local/CI validation precedes one serialized deployment to the production host; ~$59/month (t3a.large, sized for ClamAV's in-memory signature database) beats ECS/RDS at this volume |
 
