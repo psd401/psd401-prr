@@ -31,12 +31,13 @@ versions, DNS records, TLS certificates, GitHub Workload Identity Federation,
 or GitHub Actions deployment access. Developers run and test locally without
 any of those things.
 
-The encrypted, versioned, private S3 backend belongs to the CloudFormation stack
-`psd401-prr-terraform-state`, whose CDK source is gone; it is retired when this
-state moves (ADR 0005). Terraform uses S3-native conditional locking, so simultaneous
-plans and applies cannot both write the shared state. Operators authenticate
-with short-lived AWS IAM Identity Center sessions; no AWS credentials belong
-in this root or its backend configuration.
+State lives in the Google Cloud Storage bucket `psd-prr-identity-tfstate`,
+which `psd-gcp-infra` creates: versioned, with uniform access and public access
+prevention. Only the Google Cloud organization admins group can read or write it
+until this repository has its own keyless CI account there
+(psd-dev-standards standards 08 and 14). The backend locks the state, so
+simultaneous plans and applies cannot both write it. No AWS credentials are
+needed here.
 
 Install Terraform 1.17.x. Stable, non-secret inputs—including the
 project and exact production AWS role—are committed in
@@ -47,16 +48,19 @@ operators supply different runtime allowlists. Do not create a local
 The project's billing link is not managed here: Terraform ignores
 `billing_account`, so the link stays as set in GCP. Billing IDs belong to
 `psd-gcp-infra` (psd-dev-standards standard 14).
-Then select an AWS profile with access to the state bucket:
+Then sign in to Google as a member of that group:
 
 ```text
-aws sso login --profile psd401-prr-prod
-AWS_PROFILE=psd401-prr-prod terraform init
-AWS_PROFILE=psd401-prr-prod terraform plan -out=production-identity.tfplan
-AWS_PROFILE=psd401-prr-prod terraform show -no-color production-identity.tfplan
-AWS_PROFILE=psd401-prr-prod terraform show -json production-identity.tfplan | jq -e '[.resource_changes[]? | select(.change.actions | index("delete"))] | length == 0'
-AWS_PROFILE=psd401-prr-prod terraform apply production-identity.tfplan
+gcloud auth application-default login
+terraform init
+terraform state list | grep -q "^google_project.identity$" && terraform plan -out=production-identity.tfplan
+terraform show -no-color production-identity.tfplan
+terraform show -json production-identity.tfplan | jq -e '[.resource_changes[]? | select(.change.actions | index("delete"))] | length == 0'
+terraform apply production-identity.tfplan
 ```
+
+If the third line makes no plan file, you are reading an empty or wrong state, and
+a plan would offer to create everything again: stop.
 
 Review the complete saved plan, run the `jq` gate, and apply exactly that plan
 file. The gate fails on any delete or replace: routine work never destroys a
@@ -71,7 +75,7 @@ Never use `-lock=false` during routine work. If a failed operation leaves a
 lock behind, verify no other operator is running before using the exact lock ID
 reported by Terraform with `terraform force-unlock`.
 
-Use `AWS_PROFILE=psd401-prr-prod terraform output oidc_callback_urls` for the
+Use `terraform output oidc_callback_urls` for the
 redirect URIs. The Workspace operator also needs
 `terraform output -raw gmail_service_account_unique_id` as the numeric OAuth client
 ID for the Gmail delegation grant. Continue with
