@@ -204,47 +204,13 @@ resource "google_iam_workload_identity_pool_provider" "aws_runtime" {
   depends_on = [google_project_service.security_token_service]
 }
 
-# One binding per (environment, role) pair. The EC2 host role
-# (psd401-prr-prod-host) took over from the CDK runtime role at the Terraform
-# cutover (ADR 0005); the runtime role stays trusted until it is retired, so
-# reverting the instance profile still reaches Google.
+# One binding per (environment, role) pair.
 locals {
   aws_runtime_roles = merge([
     for name, runtime in var.aws_runtimes : {
       for role in runtime.role_names : "${name}/${role}" => role
     }
   ]...)
-}
-
-# The runtime role's bindings keep their objects under the new keys.
-moved {
-  from = google_service_account_iam_member.aws_runtime_group_reader["prod"]
-  to   = google_service_account_iam_member.aws_runtime_group_reader["prod/psd401-prr-prod-runtime"]
-}
-
-moved {
-  from = google_service_account_iam_member.aws_runtime_gmail["prod"]
-  to   = google_service_account_iam_member.aws_runtime_gmail["prod/psd401-prr-prod-runtime"]
-}
-
-moved {
-  from = google_service_account_iam_member.aws_runtime_vault["prod"]
-  to   = google_service_account_iam_member.aws_runtime_vault["prod/psd401-prr-prod-runtime"]
-}
-
-moved {
-  from = google_service_account_iam_member.aws_runtime_gmail_token_creator["prod"]
-  to   = google_service_account_iam_member.aws_runtime_gmail_token_creator["prod/psd401-prr-prod-runtime"]
-}
-
-moved {
-  from = google_service_account_iam_member.aws_runtime_vault_token_creator["prod"]
-  to   = google_service_account_iam_member.aws_runtime_vault_token_creator["prod/psd401-prr-prod-runtime"]
-}
-
-moved {
-  from = google_service_account_iam_member.aws_runtime_directory_reader_token_creator["prod"]
-  to   = google_service_account_iam_member.aws_runtime_directory_reader_token_creator["prod/psd401-prr-prod-runtime"]
 }
 
 resource "google_service_account_iam_member" "aws_runtime_group_reader" {
