@@ -86,7 +86,7 @@ jobs:
   prod:
     needs: changes
     # yamllint disable-line rule:line-length
-    uses: PSD401/.github/.github/workflows/reusable-iac-checks.yml@6ef9719baed9b9c7c46bc4009864ba681dd53d42 # v1.28.2
+    uses: PSD401/.github/.github/workflows/reusable-iac-checks.yml@da9c52565ae1703b9389d08151581dcfb03632f2 # test build
     # A called workflow can only narrow this grant: id-token for OIDC,
     # pull-requests for the plan comment, issues for the drift issue,
     # security-events for Checkov's SARIF upload.
@@ -101,6 +101,7 @@ jobs:
       platform: aws
       tier: a-production
       environment: prod
+      terraform_version: "1.17.3"
       account_alias: prod
       # Repository variables: role ARNs and the plan's public key are not
       # secret. The plan role is read-only; the deploy role is trusted only
