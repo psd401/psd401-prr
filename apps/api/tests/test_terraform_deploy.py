@@ -247,6 +247,20 @@ class ReleaseScriptTests(SimpleTestCase):
                 self.assertIn(marker, text)
 
 
+    def test_a_slow_old_worker_stop_names_itself(self):
+        """The release of 2026-12-22 (run 50942933679) ended in timeout's bare
+        exit 124 while it waited for the old worker's warm shutdown. The
+        stop now gets ten minutes, which covers the derivative batch's
+        two-minute budget plus one conversion, and a timeout prints a code."""
+        source = self.script.read_text()
+        line = next(
+            row
+            for row in source.splitlines()
+            if '"$previous_worker_id" >/dev/null' in row and "docker stop" in row
+        )
+        self.assertIn("600s docker stop --signal=TERM -t -1", line)
+        self.assertIn('echo "previous_worker_stop_timeout" >&2', line)
+
     def test_a_failed_gmail_poll_check_says_which_wait_ran_out(self):
         """Both post-deploy Gmail waits used to print one code, so a failed
         release (2026-12-22, run 50935952907) could not say whether beat never
