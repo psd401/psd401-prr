@@ -44,7 +44,8 @@ redacted file is refused. Until December 2026 a page both rotated and cropped wa
 burned in the wrong place, which left the text under the box readable.
 The worker checks every redacted PDF already on record, once each
 (`apps/records/burned_redactions.py`), and emails the records team the request,
-record, and page of any bad one and whether it was released. The audit log
+record, and page of any bad one and whether it was released. A file it cannot
+check in three tries is listed separately, for a person to open. The audit log
 records each check as `record.redaction_checked`. Rendering an unreleased file
 again rebuilds it correctly.
 

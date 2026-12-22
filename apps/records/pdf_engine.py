@@ -187,7 +187,7 @@ def pages_not_black(payload: bytes, boxes, *, dpi) -> list[int]:
     answer, _ = _run(
         "not_black",
         payload,
-        timeout=BURN_IN_TIMEOUT_SECONDS,
+        timeout=WORKER_TIMEOUT_SECONDS,
         max_pages=_max_pages(),
         boxes=[list(box) for box in boxes],
         dpi=dpi,

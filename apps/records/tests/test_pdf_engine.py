@@ -16,6 +16,7 @@ import pymupdf as fitz
 from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
+from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 
@@ -467,25 +468,52 @@ class CheckBurnedRedactionsTests(TestCase):
 
     def test_a_bad_file_is_reported_once_and_whether_it_went_out(self):
         out, held, good = self._record(1, released=True), self._record(2), self._record(3)
-        broken = self._record(4)
         files = {
             out.pk: self._old_burn_in(), held.pk: self._old_burn_in(),
-            good.pk: self._good(), broken.pk: b"junk",
+            good.pk: self._good(),
         }
         count, notify = self._check(files)
-        self.assertEqual(count, 4)
-        rows = {
-            row["record"]: (row["problem"], row["released"])
-            for row in notify.call_args.kwargs["context"]["rows"]
-        }
-        self.assertEqual(rows, {
-            out.pk: ("check page 1", True),
-            held.pk: ("check page 1", False),
-            broken.pk: ("could not be checked", False),
-        })
+        self.assertEqual(count, 3)
+        context = notify.call_args.kwargs["context"]
+        self.assertEqual(
+            {r["record"]: (r["problem"], r["released"]) for r in context["readable"]},
+            {out.pk: ("check page 1", True), held.pk: ("check page 1", False)},
+        )
+        self.assertEqual(context["unchecked"], [])
         count, notify = self._check(files)
         self.assertEqual(count, 0)
         notify.assert_not_called()
+
+    def test_a_sandbox_that_dies_is_not_a_verdict_on_the_file(self):
+        """Tried again, and after three tries the email says only that."""
+        item = self._record(1)
+        checked = AuditLog.objects.filter(action=burned_redactions.ACTION)
+        died = SandboxResult(returncode=-9, stdout=b"", stderr=b"", outputs={})
+        with patch.object(converter_sandbox, "run_tool", return_value=died) as run:
+            for _ in range(2):
+                self._check({item.pk: b"x"})[1].assert_not_called()
+                self.assertFalse(checked.exists())
+            _, notify = self._check({item.pk: b"x"}, sent=False)
+            self.assertFalse(checked.exists())
+            # Not run a fourth time while its email waits to go out.
+            _, notify = self._check({item.pk: b"x"})
+            self.assertEqual(run.call_count, 3)
+        context = notify.call_args.kwargs["context"]
+        text = render_to_string("notifications/redaction_not_black.txt", context)
+        self.assertNotIn("may be readable", text)
+        self.assertIn("could not", text)
+        self.assertEqual(checked.count(), 1)
+
+    def test_a_sandbox_that_recovers_gives_the_real_answer(self):
+        item = self._record(1)
+        with patch.object(
+            converter_sandbox,
+            "run_tool",
+            side_effect=subprocess.TimeoutExpired("pdf_tool", 300),
+        ):
+            self._check({item.pk: b"x"})
+        self._check({item.pk: self._good()})[1].assert_not_called()
+        self.assertEqual(self._check({})[0], 0)
 
     def test_a_file_rendered_again_is_checked_again(self):
         item = self._record(1)
