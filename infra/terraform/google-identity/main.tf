@@ -1,13 +1,14 @@
 # ABOUTME: One Google project serving production OIDC/group/Gmail identity.
 # ABOUTME: Production (prr.psd401.net) is the only federated AWS runtime.
 resource "google_project" "identity" {
-  # checkov:skip=CKV_GCP_27:auto_create_network is a create-time field on an
-  # existing project, so setting it now would force project replacement -
-  # which deletion_policy = PREVENT exists to block. This project runs no
+  # checkov:skip=CKV_GCP_27:exceptions.yml#prr-identity-default-network
+  # auto_create_network is a create-time field on an existing project, so
+  # setting it now would force project replacement - which deletion_policy =
+  # PREVENT exists to block. This project runs no
   # compute: it holds service-account identities and one Secret Manager
   # container, and nothing is attached to the default network.
-  # checkov:skip=CKV2_GCP_5:Admin Activity audit logs are always on and
-  # cannot be disabled. Data Access logs for allServices would record every
+  # checkov:skip=CKV2_GCP_5:exceptions.yml#prr-identity-data-access-logs
+  # Admin Activity audit logs are always on and cannot be disabled. Data Access logs for allServices would record every
   # group-membership read the production runtime makes - several per staff
   # sign-in - in a project with no log reader and no retention budget, and
   # the identity decisions those reads feed are already recorded in the
@@ -176,8 +177,8 @@ resource "google_iam_workload_identity_pool" "aws_runtime" {
 }
 
 resource "google_iam_workload_identity_pool_provider" "aws_runtime" {
-  # checkov:skip=CKV_GCP_125:The rule targets CI-platform OIDC providers and
-  # looks for a repository-scoped subject condition. This is an AWS provider,
+  # checkov:skip=CKV_GCP_125:exceptions.yml#prr-identity-aws-provider
+  # The rule targets CI-platform OIDC providers and looks for a repository-scoped subject condition. This is an AWS provider,
   # not an OIDC one, and no CI platform is federated here at all - the
   # contract test in apps/api/tests/test_google_identity_infrastructure.py
   # enforces that. It carries the equivalent control: attribute_condition

@@ -1,10 +1,10 @@
 ---
 # schemas/iac/exceptions.schema.json (PSD401/.github) backs this file
 # (psd-dev-standards standards/08-iac.md, "Exceptions file"). One entry per
-# deviation of infra/terraform/prod; each inline checkov:skip cites its entry.
-# These cover the production host as CDK built it, adopted in place
-# (docs/decisions/0005-terraform-migration.md), and expire a year out so
-# each is looked at again.
+# deviation of infra/terraform; each inline checkov:skip cites its entry.
+# The entries for infra/terraform/prod cover the production host as CDK built
+# it, adopted in place (docs/decisions/0005-terraform-migration.md). Entries
+# expire within a year so each is looked at again.
 exceptions:
   - id: prr-http-redirect
     standard: "08-iac.md#inbound-from-the-internet"
@@ -175,3 +175,41 @@ exceptions:
     approved_by: "CIO"
     status: active
     expires: "2027-01-21"
+
+  - id: prr-identity-default-network
+    standard: "08-iac.md#checkov-baseline"
+    rule: "Checkov CKV_GCP_27: the project does not create the default network"
+    reason: >-
+      auto_create_network applies only when a project is created. Setting it on this
+      existing project would force a replacement, which deletion_policy PREVENT blocks.
+      The project runs no compute and nothing is attached to the default network.
+    scope: "infra/terraform/google-identity/main.tf#google_project.identity"
+    approved_by: "CIO"
+    status: active
+    expires: "2027-12-17"
+
+  - id: prr-identity-data-access-logs
+    standard: "08-iac.md#checkov-baseline"
+    rule: "Checkov CKV2_GCP_5: Data Access audit logging is configured for all services"
+    reason: >-
+      Admin Activity logs are always on. Data Access logs would record several
+      group-membership reads for every staff sign-in, in a project with no log reader or
+      retention budget. The app records the identity decisions those reads feed in its
+      own append-only audit log.
+    scope: "infra/terraform/google-identity/main.tf#google_project.identity"
+    approved_by: "CIO"
+    status: active
+    expires: "2027-12-17"
+
+  - id: prr-identity-aws-provider
+    standard: "08-iac.md#checkov-baseline"
+    rule: "Checkov CKV_GCP_125: the workload identity provider restricts the CI repository in its subject condition"
+    reason: >-
+      This is an AWS provider, not a CI OIDC provider. Its attribute_condition pins the
+      AWS account and the runtime
+      role names. No CI platform is federated here; a contract test
+      (test_google_identity_infrastructure.py) checks that for GitHub.
+    scope: "infra/terraform/google-identity/main.tf#google_iam_workload_identity_pool_provider.aws_runtime"
+    approved_by: "CIO"
+    status: active
+    expires: "2027-12-17"
