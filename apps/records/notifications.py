@@ -28,7 +28,7 @@ from django.core.validators import validate_email
 from django.template.loader import render_to_string
 from django.utils import timezone
 
-from apps.audit.models import audit
+from apps.audit.models import AuditLog, audit
 from apps.configuration import runtime
 from apps.integrations.gmail import client as gmail_client
 
@@ -172,6 +172,7 @@ def build_notification(
         "subject": normalized_subject,
         "body": body,
         "fingerprint": fingerprint,
+        "condition_key": str(condition_key),
         "html": str(html_body or ""),
         "eyebrow": str(eyebrow or ""),
     }
@@ -306,6 +307,7 @@ def _send_notification(payload: Mapping[str, object]) -> dict[str, object]:
         payload,
         provider_message_id=sent.message_id,
         provider_thread_id=sent.thread_id,
+        condition_key=str(payload.get("condition_key") or ""),
     )
     if not sent_audited:
         logger.error(
@@ -833,6 +835,15 @@ def notify_collection_task(task) -> bool | None:
         condition_key=str(task.pk),
         immediate=urgent,
     )
+
+
+def was_sent(signal_type: str, condition_key: str) -> bool:
+    """Whether Gmail accepted this alert, not merely whether it was queued."""
+    return AuditLog.objects.filter(
+        action="staff_notification.sent",
+        detail__signal_type=signal_type,
+        detail__condition_key=condition_key,
+    ).exists()
 
 
 def notify_inbound_mailbox(

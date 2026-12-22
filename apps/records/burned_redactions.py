@@ -4,8 +4,14 @@
 place, so the text under the box stayed readable (``pdf_tool.redact``). This
 finds those files without anyone running a command on the server.
 
+It covers every matter kind (rule 13): review, redaction, and production are
+shared by all of them, and a readable redaction is as wrong in a litigation or
+FERPA production as in a public records one. The email goes to staff only and
+applies no statute or clock.
+
 The audit log remembers each file checked, so a file is checked once and a run
-picks up where the last one stopped. Nothing about a record is changed: an
+picks up where the last one stopped. A bad file is remembered only once the
+email about it was really sent; until then every run finds it again. Nothing about a record is changed: an
 officer renders an unreleased file again, and a person decides what a released
 one calls for.
 """
@@ -28,6 +34,7 @@ from .storage import load_verified_object
 logger = logging.getLogger(__name__)
 
 ACTION = "record.redaction_checked"
+SIGNAL = "record.redaction_not_black"
 BUDGET_SECONDS = 120
 
 
@@ -101,7 +108,11 @@ def check_burned_redactions(*, budget_seconds: int = BUDGET_SECONDS) -> int:
 
 
 def _report(findings) -> None:
-    """Email the records team, and only then record the files as checked."""
+    """Email the records team, and record the files once that email was sent.
+
+    A queued email can still fail, so being queued is not enough. The next run
+    then reports the same files again, or records them if it went out since.
+    """
     rows = [
         {
             "request": item.request.number,
@@ -113,18 +124,18 @@ def _report(findings) -> None:
         for item, problem in findings
     ]
     keys = ",".join(_key(item) for item, _problem_text in findings)
-    if (
+    condition = f"redaction:{hashlib.sha256(keys.encode()).hexdigest()}"
+    if not notifications.was_sent(SIGNAL, condition):
         notifications.notify_inbound_mailbox(
-            signal_type="record.redaction_not_black",
+            signal_type=SIGNAL,
             subject="[URGENT] Text may be showing in redacted files",
             template_name="notifications/redaction_not_black.txt",
             context={"rows": rows},
-            condition_key=f"redaction:{hashlib.sha256(keys.encode()).hexdigest()}",
+            condition_key=condition,
             include_supervisor=True,
             immediate=True,
         )
-        is False
-    ):
-        return  # Not sent, so the next run finds and reports them again.
+        if not notifications.was_sent(SIGNAL, condition):
+            return
     for (item, problem), row in zip(findings, rows, strict=True):
         audit(ACTION, target=_key(item), result=problem, released=row["released"])

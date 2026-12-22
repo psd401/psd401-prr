@@ -9,15 +9,18 @@ import sys
 import tempfile
 import threading
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pymupdf as fitz
 from django.conf import settings
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 
-from apps.audit.models import AuditLog
+from apps.audit.models import AuditLog, audit
+from apps.integrations.gmail import client as gmail_client
 from apps.records import (
     burned_redactions,
     converter_sandbox,
@@ -29,6 +32,7 @@ from apps.records.converter_sandbox import SandboxResult
 from apps.records.models import (
     ExemptionCitation,
     Installment,
+    MatterKind,
     PublicRecordsRequest,
     RecordItem,
     Redaction,
@@ -404,10 +408,11 @@ class CheckBurnedRedactionsTests(TestCase):
             pdf_engine.pages_not_black(good, [box, (7, *self.BOX)], dpi=200), [7]
         )
 
-    def _record(self, number, *, released=False):
+    def _record(self, number, *, released=False, kind=MatterKind.PUBLIC_RECORDS):
         request = PublicRecordsRequest.objects.create(
             requester=Requester.objects.create(email=f"r{number}@example.org"),
             description="Board records.",
+            matter_kind=kind,
         )
         item = RecordItem.objects.create(
             request=request,
@@ -443,8 +448,17 @@ class CheckBurnedRedactionsTests(TestCase):
                 raise content
             return content
 
+        def deliver(**alert):
+            if sent:
+                audit(
+                    "staff_notification.sent",
+                    signal_type=alert["signal_type"],
+                    condition_key=alert["condition_key"],
+                )
+            return True  # Queued counts as true whether or not it ever goes out.
+
         with patch.object(burned_redactions, "_artifact", artifact), patch.object(
-            notifications, "notify_inbound_mailbox", return_value=sent
+            notifications, "notify_inbound_mailbox", side_effect=deliver
         ) as notify:
             return burned_redactions.check_burned_redactions(**kwargs), notify
 
@@ -482,12 +496,48 @@ class CheckBurnedRedactionsTests(TestCase):
         self.assertEqual(count, 1)
         notify.assert_not_called()
 
-    def test_an_email_that_failed_is_tried_again(self):
+    def test_a_queued_email_that_fails_is_reported_again(self):
+        """Gmail refuses the alert, and so does every retry of the queued copy."""
+        item = self._record(1)
+        checked = AuditLog.objects.filter(action=burned_redactions.ACTION)
+        sent = SimpleNamespace(message_id="m", thread_id="t")
+        down = gmail_client.GmailUnavailable("down", category="provider_unavailable", status_code=503)
+        with patch.object(
+            burned_redactions, "_artifact", lambda _item: self._old_burn_in()
+        ), patch.object(
+            notifications, "_block_notification", return_value=None
+        ), patch.object(
+            notifications, "_records_team_recipients", return_value=("r@example.org",)
+        ), patch.object(notifications.deliver_staff_notification, "delay") as queued:
+            with patch.object(gmail_client, "send_raw", side_effect=down):
+                check_burned_redactions()
+            queued.assert_called_once()
+            self.assertFalse(checked.exists())
+            cache.clear()  # The repeat-alert window has passed.
+            with patch.object(gmail_client, "send_raw", return_value=sent) as send:
+                check_burned_redactions()
+                check_burned_redactions()
+            send.assert_called_once()
+        row = checked.get()
+        self.assertEqual(str(row.target), f"{item.pk}:{item.redacted_sha256}")
+
+    def test_a_queued_email_that_arrives_later_is_not_sent_twice(self):
         item = self._record(1)
         files = {item.pk: self._old_burn_in()}
-        self._check(files, sent=False)
-        self.assertFalse(AuditLog.objects.filter(action=burned_redactions.ACTION).exists())
-        self._check(files)[1].assert_called_once()
+        _, notify = self._check(files, sent=False)
+        audit(
+            "staff_notification.sent",
+            signal_type=burned_redactions.SIGNAL,
+            condition_key=notify.call_args.kwargs["condition_key"],
+        )
+        self._check(files)[1].assert_not_called()
+        self.assertEqual(self._check(files)[0], 0)
+
+    def test_every_matter_kind_is_checked(self):
+        for number, kind in enumerate(MatterKind, start=1):
+            with self.subTest(kind=kind):
+                item = self._record(number, kind=kind)
+                self.assertEqual(self._check({item.pk: self._good()})[0], 1)
 
     def test_an_outage_leaves_the_file_for_the_next_run(self):
         item, other = self._record(1), self._record(2)

@@ -1,8 +1,8 @@
 In the redacted files below, a redaction box is not solid black where it should be, so the text under it may be readable.
 
-{% for row in rows %}- Request {{ row.request }}: {{ row.problem }}. {% if row.released %}ALREADY RELEASED to the requester.{% else %}Not released.{% endif %}
+{% for row in rows %}- Request {{ row.request }}: {{ row.problem }}. {% if row.released %}ALREADY RELEASED.{% else %}Not released.{% endif %}
   {{ row.link }}
 {% endfor %}
 Not released: open the record and render its redactions again. The new file is checked before it is saved.
 
-Already released: compare the released file with the redactions, and talk to the public records officer about what to do next. Nothing has been changed or sent.
+Already released: compare the released file with the redactions, and decide with the Records Officer what to do next. Nothing has been changed or sent.
