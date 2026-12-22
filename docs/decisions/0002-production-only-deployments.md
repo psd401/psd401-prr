@@ -6,7 +6,7 @@
 
 - **Status:** Accepted; the deploy mechanism is amended by
   [ADR 0005](0005-terraform-migration.md): a merge to `main` deploys through
-  GitHub, and the CDK command below is retired.
+  GitHub, and the CDK command below is retired and its app deleted.
 - **Date:** 2026-08-25
 
 ## Decision

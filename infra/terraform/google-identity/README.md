@@ -32,8 +32,9 @@ versions, DNS records, TLS certificates, GitHub Workload Identity Federation,
 or GitHub Actions deployment access. Developers run and test locally without
 any of those things.
 
-The `psd401-prr-terraform-state` CDK stack bootstraps the encrypted, versioned,
-private S3 backend. Terraform uses S3-native conditional locking, so simultaneous
+The encrypted, versioned, private S3 backend belongs to the CloudFormation stack
+`psd401-prr-terraform-state`, whose CDK source is gone; it is retired when this
+state moves (ADR 0005). Terraform uses S3-native conditional locking, so simultaneous
 plans and applies cannot both write the shared state. Operators authenticate
 with short-lived AWS IAM Identity Center sessions; no AWS credentials belong
 in this root or its backend configuration.

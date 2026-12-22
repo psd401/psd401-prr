@@ -11,7 +11,6 @@ import os
 import re
 import shutil
 import subprocess
-import tempfile
 from pathlib import Path
 
 import yaml
@@ -192,50 +191,24 @@ class ReleaseScriptTests(SimpleTestCase):
                 self.assertEqual(result.returncode, 64, result.stderr)
                 self.assertIn("application_release_parameters_invalid", result.stderr)
 
-    def test_a_rollback_to_the_cdk_release_reads_the_terraform_secret(self):
-        """The host role may read only psd401-prr-prod-runtime. A rollback
-        recreates the previous release's containers from its own compose
-        files, which for the last CDK release still name the CDK secret, so
-        the release points that file at the Terraform secret first, and
-        stops if it can't."""
+    def test_a_rollback_uses_a_local_tag_and_pruning_never_forces(self):
+        """Compose tries to pull a bare sha256 image, so a rollback given one
+        restores nothing. Unforced `docker rmi` leaves an image any container
+        still uses."""
         source = self.script.read_text()
-        lines = [
-            line.strip()
-            for line in source.splitlines()
-            if "docker-compose.aws.yml" in line
-            and ("sed -i" in line or "grep -Fqx" in line)
-        ]
-        self.assertEqual(len(lines), 2)
-        self.assertLess(
-            source.index(lines[1]), source.index("run_application_backup; fi")
-        )
-        snippet = "set -eu\n" + "\n".join(lines) + "\n"
-        cases = {
-            "  PRR_RUNTIME_SECRET_ID: psd401-prr/prod/runtime\n": 0,
-            "  PRR_RUNTIME_SECRET_ID: psd401-prr-prod-runtime\n": 0,
-            "  PRR_RUNTIME_SECRET_ID: 'psd401-prr/prod/runtime'\n": 1,
-            "  OTHER: value\n": 1,
-        }
-        for overlay, expected in cases.items():
-            with self.subTest(overlay=overlay), tempfile.TemporaryDirectory() as tmp:
-                path = Path(tmp) / "docker-compose.aws.yml"
-                path.write_text("x-app-runtime: &app-runtime\n" + overlay)
-                result = subprocess.run(
-                    ["bash", "-c", snippet],
-                    env={**os.environ, "previous_working_dir": tmp},
-                    capture_output=True,
-                    text=True,
-                )
-                self.assertEqual(result.returncode, expected, result.stderr)
-                if expected == 0:
-                    self.assertIn(
-                        "  PRR_RUNTIME_SECRET_ID: psd401-prr-prod-runtime\n",
-                        path.read_text(),
-                    )
-                else:
-                    self.assertIn("previous_release_secret_unpatched", result.stderr)
+        self.assertNotIn('PRR_RELEASE_IMAGE="$previous_image"', source)
+        self.assertIn('docker tag "$previous_image" "$rollback_tag"', source)
+        self.assertNotIn("docker image prune -a", source)
+        self.assertNotRegex(source, r"docker rmi (-f|--force)")
 
-    def test_it_keeps_the_cdk_deploys_safety_steps(self):
+    def test_the_settings_import_sees_the_gmail_activation_overlay(self):
+        """The overlay sets the Gmail switches for web, worker and beat only.
+        An import in the migrate service would store Gmail off for good."""
+        source = self.script.read_text()
+        self.assertIn("worker python manage.py import_environment_settings", source)
+        self.assertNotIn("release_manage import_environment_settings", source)
+
+    def test_it_keeps_its_safety_steps(self):
         text = self.script.read_text(encoding="utf-8")
         for marker in (
             "/srv/prr/deployment.lock",
@@ -322,13 +295,6 @@ class TerraformRootTests(SimpleTestCase):
         block = bedrock[bedrock.index("advisory_models = {") :]
         block = block[: block.index("\n  }\n")]
         self.assertEqual(set(re.findall(r'^\s+"(us\.[^"]+)"\s+=', block, flags=re.MULTILINE)), set(BEDROCK_PROFILES))
-
-    def test_every_import_names_a_resource_in_this_root(self):
-        text = "".join(p.read_text(encoding="utf-8") for p in TF.glob("*.tf"))
-        declared = set(re.findall(r'^resource "([a-z0-9_]+)" "([a-z0-9_]+)"', text, flags=re.MULTILINE))
-        for target in re.findall(r"^\s+to\s+=\s+([a-z0-9_]+)\.([a-z0-9_]+)", _tf("imports.tf"), flags=re.MULTILINE):
-            with self.subTest(target=".".join(target)):
-                self.assertIn(target, declared)
 
 
 class ComposeTests(SimpleTestCase):

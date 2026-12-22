@@ -75,8 +75,8 @@ the expiring token download, and MCP/agent parity for all of it.
 
 ## Phases
 
-Each phase is one or more PRs to `main`, deployed with the single CDK command
-in `docs/aws-deploy.md`. Order reflects what blocks delivering records today.
+Each phase is one or more PRs to `main`, deployed as `docs/aws-deploy.md`
+describes. Order reflects what blocks delivering records today.
 Every phase registers its endpoints in `apps/api/capabilities.py` in the same
 change (rule 10) and appends audit rows for every step (rule 4).
 

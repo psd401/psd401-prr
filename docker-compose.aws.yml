@@ -25,7 +25,8 @@ x-app-runtime: &app-runtime
   # secret (infra/terraform/prod/secret.tf); a person copies its value.
   PRR_RUNTIME_SECRET_ID: psd401-prr-prod-runtime
   # PII-free operational metrics let AWS report a stopped/failing Gmail poller
-  # without host access. The runtime role is namespace-scoped in CDK.
+  # without host access. The host role is namespace-scoped
+  # (infra/terraform/prod/iam.tf).
   #
   # Both are application-managed now (the switch since Phase A, the region
   # since Phase C). These lines are the one-time bootstrap seed the settings

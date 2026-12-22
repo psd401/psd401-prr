@@ -371,13 +371,13 @@ second Gmail send.
 
 ## First response when mail stops
 
-For CDK-managed releases under `/srv/prr/cdk-releases/`, the supported repair
-is a tested change merged to `main` followed by the single production CDK
-deployment command in `docs/aws-deploy.md`. That deployment validates and
+For releases under `/srv/prr/cdk-releases/`, the supported repair
+is a tested change merged to `main`, which deploys through GitHub
+(`docs/aws-deploy.md`). That release validates and
 consumes the exact retained activation overlay, immediately replays the durable
 checkpoint, and proves a later scheduled poll. The older fixed activation
 document described below resolves only the retired `runtime-releases/<commit>`
-layout and must not be invoked against a CDK-managed release.
+layout and must not be invoked against a current release.
 
 Start by preserving the durable Django state. Do not delete delivery attempts,
 requeue database rows by hand, relabel Gmail messages manually, or rotate to a
@@ -413,7 +413,7 @@ service-account key.
    exists, and the activation overlay it wrote is no longer what decides
    whether polling runs. Turn inbound polling on or off at Configuration >
    District settings instead.
-   Do not invoke it against a CDK-managed release. Before any separately
+   Do not invoke it against a current release. Before any separately
    reviewed use on its legacy layout,
    require separately retained operator evidence that the one-time initial
    baseline adoption completed and left the private `deployed-release.json`,
@@ -550,9 +550,9 @@ service-account key.
      --query 'Metrics[].Dimensions[?Name==`FailureCategory`].Value[]'
    ```
 
-   The CDK deployment creates the missing-or-failed alarm for this metric and
-   treats missing telemetry as breaching. It emails `techalerts@psd401.net` through
-   the `psd401-prr-prod-alarms` SNS topic when it fires and when it clears. The
+   Terraform (`infra/terraform/prod/alarms.tf`) owns the missing-or-failed
+   alarm for this metric and treats missing telemetry as breaching. It
+   notifies the shared `psd-alerts` SNS topic when it fires and when it clears. The
    fixed Systems Manager diagnostic remains the canonical detailed intake-health
    check.
 4. The diagnostic document runs `verify_gmail` read-only. If it fails before

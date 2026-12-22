@@ -91,23 +91,19 @@ updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
 
-  # The CDK app is a bun workspace (infra/cdk/bun.lock) and every dependency
-  # in it is a devDependency: CDK is a build-time synthesiser, not a runtime.
-  - package-ecosystem: "bun"
-    directory: "/infra/cdk"
+  # The production host (AWS) and Google identity federation, one root each.
+  - package-ecosystem: "terraform"
+    directory: "/infra/terraform/prod"
     schedule:
       interval: "weekly"
       day: "monday"
     cooldown:
-      default-days: 7
+      default-days: 3
     groups:
-      cdk-development:
-        dependency-type: "development"
+      terraform-providers:
         patterns: ["*"]
         update-types: ["minor", "patch"]
 
-  # Google identity federation is the one Terraform-managed surface; AWS is
-  # CDK only (AGENTS.md).
   - package-ecosystem: "terraform"
     directory: "/infra/terraform/google-identity"
     schedule:

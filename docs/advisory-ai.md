@@ -328,7 +328,7 @@ a live advisory uses, sends it to every named model through
 `invoke_advisory_model`, and validates each answer the same way. **Real text
 reaches the provider**, so it refuses to start unless advisory AI is enabled
 and configured, exactly as a live run would. It does not check the named
-models itself: the production grant (`infra/cdk/lib/advisory-bedrock.ts`) is the
+models itself: the production grant (`infra/terraform/prod/bedrock.tf`) is the
 allow-list, so AWS refuses a model it does not name and every example for that
 model scores as an error. Name only the profiles listed below. It stores an `EvaluationRun` with,
 per model: accuracy, a confusion matrix, the **safety recall** (real requests
@@ -766,7 +766,7 @@ worker picks the run up. Output budgets are per kind (`MAX_OUTPUT_TOKENS` in
 1000, redaction 4000); replies are still bounded by the response ceiling and
 validated against their schema.
 
-The production grant (`infra/cdk/lib/advisory-bedrock.ts`) is the real allow
+The production grant (`infra/terraform/prod/bedrock.tf`) is the real allow
 list. A setting naming any other model fails closed as `provider_rejected`.
 Each entry is a US cross-region inference profile whose destination models are
 in `us-east-1`, `us-east-2`, and `us-west-2` only:
@@ -779,7 +779,7 @@ in `us-east-1`, `us-east-2`, and `us-west-2` only:
 - `us.openai.gpt-6.1-sol`
 - `us.openai.gpt-6.1-terra`
 
-Once Terraform owns the host (ADR 0005), its role may invoke a model only
+The host role may invoke a model only
 through the app's own application inference profile for it, one per model
 above, copied from that system profile. The deploy sets
 `PRR_BEDROCK_PROFILE_ARNS`, a JSON map from each model ID to its profile's
@@ -795,8 +795,8 @@ and `us-east-2` (`PutAccountDataRetention`). Under that mode, per AWS, "No
 request or response data is written to durable storage by AWS or shared with
 the model provider" (Amazon Bedrock User Guide, *Data retention*,
 https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html).
-No CDK resource can hold this account setting, so it is an owned exception to
-"CDK is the only provisioning path": the CIO owns it, the runtime role may
+No Terraform resource can hold this account setting, so it is an owned exception to
+"Terraform is the only provisioning path": the CIO owns it, the runtime role may
 only read it (`bedrock:GetAccountDataRetention`), and `verify_advisory_ai`
 refuses to verify any model unless the mode reads `none`. Every live call
 checks it too (`invoke_advisory_model`): if the mode ever reads anything else,

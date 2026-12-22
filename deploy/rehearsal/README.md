@@ -1,19 +1,23 @@
-# Deployment rehearsal
+# Release rehearsal
 
-`bun run rehearse` (from `infra/cdk`) executes the **synthesized** application
-deployment script — the exact shell CDK sends to Systems Manager — against a
-warm, a cold, and a partial production stack. It needs a running Docker daemon.
+`deploy/rehearsal/rehearse.sh` runs `deploy/release.sh`, the script the SSM
+release command starts on the production host, against a warm, a cold, and a
+partial production stack. It needs a running Docker daemon. CI runs it in the
+`release-rehearsal` job.
 
 ```bash
-cd infra/cdk && bun run rehearse
+deploy/rehearsal/rehearse.sh
 ```
+
+`PRR_REHEARSAL_IMAGE` names another Ubuntu 24.04 image, for a machine Docker
+Hub is rate-limiting.
 
 ## Why this exists
 
-`directDeploymentScript` is the only path to production, and most of it cannot
-be reached from `bun test`: the unit tests assert on the script's text, not on
-what it does. The behaviour that matters most — what happens when production is
-already down — has no other way to be exercised before a real deploy.
+`deploy/release.sh` is the only path to production, and unit tests can only
+assert on most of its text, not on what it does. The behaviour that matters
+most, what happens when production is already down, has no other way to be
+exercised before a real release.
 
 The harness runs the script in `ubuntu:24.04` because the script targets Ubuntu:
 bash 5 array expansion, `flock`, a real `/srv/prr`, and an `ubuntu` account all
@@ -21,7 +25,7 @@ have to exist for a rehearsal to mean anything. macOS bash 3.2 cannot run it.
 
 ## What is stubbed, and what is not
 
-The deployment script itself is **not** stubbed or modified. `bin/` holds
+The release script itself is **not** stubbed or modified. `bin/` holds
 minimal stand-ins for the host commands it calls:
 
 | Stub | Models |
@@ -29,7 +33,7 @@ minimal stand-ins for the host commands it calls:
 | `docker` | container/service state, compose `up`/`ps`/`run`, `inspect`, `exec`, `stop`, rollback `tag`, the post-deploy prune (`images`/`rmi`/`builder`), and the in-app settings store's Gmail mode (it agrees with the container's activation overlay) |
 | `systemctl` | `daemon-reload`/`enable` succeed; the pre-deploy backup gate — enforces `run-app-backup.sh`'s real precondition that exactly one `web`, `db`, `worker` and `beat` container is running |
 | `curl` | a valid public-intake bootstrap page and cookie jar (the script's own Python validators still parse them for real) |
-| `aws` | fails loudly; the release is pre-staged, so it should never be called |
+| `aws` | fails loudly; the SSM command downloads the release, so the script should never call it |
 | `sleep` | no-op, so retry loops finish quickly |
 
 The staged release carries every host file the script `install`s from the

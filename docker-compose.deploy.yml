@@ -39,7 +39,7 @@ x-converter-sandbox: &converter-sandbox
 
 # The application processes run as the image's unprivileged `prr` user with
 # every capability dropped. The deployment hands /srv/prr/secrets to that
-# user before anything starts (infra/cdk/lib/prr-hosting-stack.ts).
+# user before anything starts (deploy/release.sh).
 x-unprivileged: &unprivileged
   user: "10001:10001"
   cap_drop: [ALL]

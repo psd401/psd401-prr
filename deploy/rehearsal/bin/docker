@@ -1,5 +1,5 @@
 #!/bin/bash
-# Rehearsal stub: models just enough of the Docker CLI for the CDK deploy script.
+# Rehearsal stub: models just enough of the Docker CLI for deploy/release.sh.
 set -uo pipefail
 S="${REHEARSAL_STATE:?}"
 echo "docker $*" >> "$S/calls.log"

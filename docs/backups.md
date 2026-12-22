@@ -2,14 +2,10 @@
 
 Production has two independent recovery layers:
 
-- AWS Data Lifecycle Manager takes a daily encrypted EBS snapshot and retains
-  14 snapshots. This is whole-host disaster recovery, not records retention.
-  The instance also carries `psd:backup = daily-14d`, so the district's shared
-  AWS Backup plan (psd-aws-infra) backs it up daily and keeps 14. When the CDK
-  stack is deleted for the move to Terraform, the DLM policy, and its hourly
-  snapshots, go with it; a person first checks that AWS Backup has a recovery
-  point for the host (ADR 0005). Snapshots DLM already took stay until someone
-  deletes them.
+- The instance carries `psd:backup = daily-14d`, so the district's shared AWS
+  Backup plan (psd-aws-infra) backs it up daily and keeps 14. This is
+  whole-host disaster recovery, not records retention. Snapshots the earlier
+  Data Lifecycle Manager policy took stay until someone deletes them.
 - `prr-app-backup@prod.timer` creates a daily PostgreSQL custom-format dump and
   a canonical, independently readable audit-ledger export in
   `psd401-prr-backups-prod`.
@@ -61,7 +57,7 @@ artifact is `last-success.json`, which contains no secrets.
 
 ## Initial turn-up only: install the job
 
-Deploy the CDK stack first so the instance role has its conditional S3 write
+Apply `infra/terraform/prod` first so the host role has its conditional S3 write
 and CloudWatch metric permission. After shipping the same release to the host
 and starting its containers:
 
@@ -108,7 +104,7 @@ backup.
 
 Each completed run publishes `PSD401/PRR AppBackupSuccess=1` with the `prod`
 environment dimension. A failed run publishes `0` when the AWS CLI is
-available. The CDK alarm
+available. The alarm
 `psd401-prr-prod-app-backup-missing-or-failed` also treats missing daily data as
 a breach.
 
@@ -118,17 +114,15 @@ For an alarm:
    are not the root cause.
 2. Confirm the web and database containers are healthy and the host has free
    space under `/srv/prr`.
-3. Confirm the instance still has the `psd401-prr-prod-runtime` role and can
+3. Confirm the instance still has the `psd401-prr-prod-host` role and can
    reach S3 and CloudWatch through IMDSv2.
 4. Start the service manually after fixing the cause and require a new
    `manifest.json` URI. Never reuse or alter an incomplete prefix.
 5. Perform the restore drill below if the failure involved PostgreSQL tooling,
    the manifest, checksums, or S3.
 
-The alarm emails `techalerts@psd401.net` through the `psd401-prr-prod-alarms` SNS
-topic, and notifies the account's shared `psd-alerts` topic, when it fires and
-when it clears. The stack's own topic goes when the CDK stack is deleted
-(ADR 0005). Alarm state and service logs remain the
+The alarm notifies the account's shared `psd-alerts` SNS topic when it fires
+and when it clears. Alarm state and service logs remain the
 authoritative checks.
 
 ## Restore drill

@@ -223,13 +223,13 @@ class PerKindModelTests(TestCase):
 
 
 class BedrockGrantMatchesDocumentedModelsTests(TestCase):
-    """The CDK grant is the real allow-list: a model it does not name is an
+    """The Terraform grant is the real allow-list: a model it does not name is an
     AccessDenied in production. The approved list in the docs must match it."""
 
     def test_docs_and_grant_name_the_same_inference_profiles(self):
         root = Path(settings.BASE_DIR)
-        grant = (root / "infra/cdk/lib/advisory-bedrock.ts").read_text()
-        granted = set(re.findall(r'profileId: "([^"]+)"', grant))
+        grant = (root / "infra/terraform/prod/bedrock.tf").read_text()
+        granted = set(re.findall(r'^    "(us\.[^"]+)"\s+=', grant, flags=re.MULTILINE))
         self.assertIn("us.amazon.nova-2-lite-v1:0", granted)
         self.assertIn("us.anthropic.claude-opus-5-5", granted)
         self.assertIn("us.openai.gpt-6.1-terra", granted)

@@ -6,7 +6,7 @@
 #
 # Shape: psd-dev-standards standards/06 §2, "Repo-specific gate jobs". The
 # org reusable can't run this repository's gates (two stacks, a PostgreSQL
-# service, a browser, Terraform, CDK), so they run as the jobs below and the
+# service, a browser, Terraform), so they run as the jobs below and the
 # final `psd-ci` job hands their results to the org reusable
 # (PSD401/.github reusable-psd-ci.yml), which fails unless every one
 # succeeded. That caller job's id `psd-ci` plus the reusable's job name
@@ -51,7 +51,7 @@ env:
   #
   # Only this top-level version is pinned; Checkov's transitive dependencies
   # resolve per run. The blast radius of a compromised one is bounded on
-  # purpose: both lanes that run it declare `permissions: contents: read`,
+  # purpose: the lane that runs it declares `permissions: contents: read`,
   # no job in this workflow reads a secret (nothing here references the
   # `secrets` context, and the `psd-ci` caller passes none to the org
   # reusable; a test in
@@ -488,15 +488,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  infrastructure:
-    name: CDK tests and credential-free synth
+  release-rehearsal:
+    name: Release script rehearsal
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: infra/cdk
+    timeout-minutes: 10
 
     steps:
       - name: Check out repository
@@ -505,59 +502,11 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
-      - name: Set up Bun dependencies
-        uses: ./.github/actions/setup-bun-deps
-        with:
-          bun-version: "1.3.x"
-          working-directory: infra/cdk
-
-      # The deploy asset carries the built staff workspace, and the hosting
-      # stack test proves the deployment's page validator accepts that real
-      # page and rejects a fallback one. Without this build the test reads a
-      # missing frontend/dist/index.html and fails on the environment rather
-      # than on the deployment script.
-      - name: Build the staff workspace the deployment ships
-        working-directory: frontend
-        run: |
-          bun install --frozen-lockfile
-          bun run build
-
-      - name: Typecheck CDK app
-        run: bun run typecheck
-
-      - name: Run CDK stack tests
-        run: bun test
-
-      # No AWS credentials are configured for this job on purpose. The AMI
-      # lookup is cached in the committed cdk.context.json, so a synth that
-      # needs credentials here is a regression.
-      #
-      # This step is also where cdk-nag runs: the v3 AwsSolutions pack is
-      # registered with Validations.of(app) in lib/app.ts, so an
-      # unacknowledged ERROR-level finding fails synthesis here.
-      - name: Synthesize both stacks without AWS credentials
-        run: bunx cdk synth --quiet
-
-      # uv only, no project environment: this lane runs one pinned standalone
-      # tool and never imports the application.
-      - name: Set up uv for the pinned Checkov
-        uses: ./.github/actions/setup-python-deps
-        with:
-          sync: "false"
-
-      # The second layer of psd-dev-standards standards/08's guardrail model:
-      # a different engine, over the synthesized templates rather than the CDK
-      # source, so a rule cdk-nag does not carry still blocks. Suppressions
-      # are per resource, in Metadata.checkov.skip with their evidence
-      # (lib/suppressions.ts); nothing is skipped repository-wide.
-      - name: Check the synthesized templates with Checkov
-        working-directory: ${{ github.workspace }}
-        run: >-
-          uv tool run --from "checkov==${PRR_CHECKOV_VERSION}" checkov
-          --directory infra/cdk/cdk.out
-          --framework cloudformation
-          --compact
-          --quiet
+      # Runs deploy/release.sh, unmodified, against warm, cold and partial
+      # stacks with stubbed host commands (deploy/rehearsal/README.md). It is
+      # the only place a rollback runs before production.
+      - name: Rehearse the release and its rollback
+        run: bash deploy/rehearsal/rehearse.sh
 
   terraform:
     name: Terraform fmt, validate, lint, and Checkov
@@ -693,7 +642,9 @@ jobs:
             scripts/run-casework-acceptance.sh \
             infra/aws/run-app-backup.sh \
             infra/aws/verify-app-backup-restore.sh \
-            infra/aws/install-app-backup.sh
+            infra/aws/install-app-backup.sh \
+            deploy/release.sh \
+            deploy/rehearsal/rehearse.sh
 
   # The combined gate, reported as `psd-ci / psd-ci`. It runs even when an
   # upstream job fails (`if: always()`), so a failure reports as a failure
@@ -715,7 +666,7 @@ jobs:
       - postgres-concurrency
       - frontend
       - acceptance
-      - infrastructure
+      - release-rehearsal
       - terraform
       - deployment-compose
     permissions:

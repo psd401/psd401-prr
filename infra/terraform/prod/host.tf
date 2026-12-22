@@ -1,7 +1,7 @@
 # The production host: one EC2 instance whose root volume holds PostgreSQL,
 # Redis and the append-only audit trail, behind an Elastic IP that answers
 # for the public hostname. Adopted in place from the CDK stack (ADR 0005);
-# see imports.tf. Nothing here may force a replacement of the instance.
+# nothing here may force a replacement of the instance.
 
 # psd-aws-infra owns the VPC and the subnet (standard 08, "Shared network").
 data "aws_subnet" "host" {

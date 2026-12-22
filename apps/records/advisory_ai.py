@@ -394,7 +394,7 @@ def account_data_retention_mode() -> str:
     """The account's Bedrock data retention mode in the advisory Region.
 
     Zero retention (``none``, district decision 2026-11-05) is an account
-    setting no CDK resource holds, so ``verify_advisory_ai`` reads it back.
+    setting no Terraform resource holds, so ``verify_advisory_ai`` reads it back.
     Raises ``AdvisoryProviderError`` when it cannot be read.
     """
     try:

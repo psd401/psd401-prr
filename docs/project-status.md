@@ -5,7 +5,7 @@
 > describe the 2026-08-02 review and have not been maintained since. For what
 > is true now: `bash scripts/verify-fast.sh --full` is the gate, the backend
 > suite is ~1,600 tests, and the release-gate machinery this document refers to
-> was retired — deployment is the single CDK command in `docs/aws-deploy.md`.
+> was retired — deployment is the GitHub workflow in `docs/aws-deploy.md`.
 > Off-repo items must be confirmed with the project team rather than inferred
 > from this file.
 
