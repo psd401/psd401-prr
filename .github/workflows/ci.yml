@@ -87,8 +87,13 @@ jobs:
       # The environment this audits was created from uv.lock, so this audits
       # the locked versions -- including the transitive ones a manifest audit
       # could only guess at -- on the same Linux platform production resolves.
+      # GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940): Pillow ImageMath divide-by--1
+      # crash, published 2026-12-21 with no patched release. Nothing here or
+      # in ocrmypdf, img2pdf, pikepdf or fpdf2 calls ImageMath. Ignored by the
+      # CIO's decision of 2026-12-22 until a fix ships or 2027-01-21, whichever
+      # is first (exceptions.yml#prr-pillow-imagemath-unfixed).
       - name: Audit the locked Python environment
-        run: uv run --frozen pip-audit
+        run: uv run --frozen pip-audit --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
       # `scripts` is in scope because the gate runners live there, matching the
       # decision in pyproject.toml to count their lines against the coverage

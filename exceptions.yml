@@ -161,3 +161,17 @@ exceptions:
     approved_by: "CIO"
     status: active
     expires: "2027-12-17"
+
+  - id: prr-pillow-imagemath-unfixed
+    standard: "04-security.md"
+    rule: "pip-audit in CI: no known vulnerability in the locked Python environment"
+    reason: >-
+      GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) is a crash in Pillow's ImageMath
+      integer divide and modulo, published 2026-12-21 with no patched
+      release. Pillow comes in only through ocrmypdf, img2pdf, pikepdf and
+      fpdf2; neither they nor this repo call ImageMath. Remove the ignore as
+      soon as Pillow ships a fix.
+    scope: ".github/workflows/ci.yml#backend-audit"
+    approved_by: "CIO"
+    status: active
+    expires: "2027-01-21"

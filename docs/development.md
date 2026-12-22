@@ -227,7 +227,7 @@ tflint --init && tflint
 uv tool run --from "checkov==3.3.29" checkov -d . --framework terraform --compact --quiet
 
 cd ../../..
-uv run pip-audit
+uv run pip-audit --ignore-vuln GHSA-rr9w-vmjp-9cg9  # exceptions.yml: prr-pillow-imagemath-unfixed
 ```
 
 Pin Checkov to the version `PRR_CHECKOV_VERSION` holds in
