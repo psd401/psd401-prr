@@ -1859,6 +1859,22 @@ SETTINGS: tuple[SettingSpec, ...] = (
         ),
     ),
     SettingSpec(
+        key="PRR_FILE_OPENING_ALERT_PER_HOUR",
+        type=values.INTEGER,
+        default=300,
+        minimum=20,
+        maximum=100000,
+        unit="files",
+        category=CATEGORY_ACCESS,
+        label="Alert when one account opens this many files in an hour",
+        consequence=(
+            "The records team and the supervisor are emailed when one person "
+            "or token opens more different record files than this in an hour. "
+            "Nothing is blocked. Set too low, a busy review day sends alerts "
+            "people learn to ignore."
+        ),
+    ),
+    SettingSpec(
         key="PRR_SERVICE_TOKEN_MAX_AGE_DAYS",
         type=values.INTEGER,
         default=365,

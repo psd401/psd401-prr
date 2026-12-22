@@ -55,6 +55,7 @@ SIGNAL_TYPES: Final = frozenset(
         "inbound.triage_waiting",
         "intake.surge",
         "api.credential_ceiling",
+        "api.unusual_file_openings",
     }
 )
 #: Routine, per-case alerts that the weekday morning summary carries instead

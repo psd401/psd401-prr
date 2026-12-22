@@ -1992,6 +1992,14 @@ def remind_upload_invites() -> int:
 
 
 @shared_task
+def warn_of_heavy_openers() -> int:
+    """Alert when one account opened an unusual number of files this hour."""
+    from .access_watch import warn_of_heavy_openers as warn
+
+    return warn()
+
+
+@shared_task
 def clear_expired_sessions() -> None:
     """Delete expired staff sessions so stale session rows do not pile up.
 

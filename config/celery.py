@@ -13,6 +13,10 @@ app.conf.beat_schedule = {
         "task": "apps.records.tasks.clear_expired_sessions",
         "schedule": crontab(hour=3, minute=40),
     },
+    "warn-of-heavy-openers": {
+        "task": "apps.records.tasks.warn_of_heavy_openers",
+        "schedule": crontab(minute="*/10"),  # alerts staff; blocks nobody
+    },
     "prepare-missing-request-intents": {
         "task": "apps.records.tasks.prepare_missing_request_intents",
         "schedule": crontab(minute="5,25,45"),  # a few readings at a time
