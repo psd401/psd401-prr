@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1380f0cd8290557f23fe68276a3e686e87dca9bd5980148fdc63e7184d5dba74",
+  "pageVersion": "sha256:35c5c14765204f1ddb71c03be06d40b5c1ecb52b7cc42ca63c9b384ecf6031e2",
   "claims": [
     {
       "id": "claim_452e55ade2c44c57859d4bd8d9ebbd7e",
@@ -204,7 +204,7 @@
       "evidence": [
         {
           "resource": "repo://apps/work_queue/tests/test_source_projections.py",
-          "version": "repo-file-v1:sha256:8137b8cd93a628575aed10a2453e6adbcfb85fb8746cde751b273df67d8ec407"
+          "version": "repo-file-v1:sha256:dfa9d65c5a69b5137ef8507ce33ed5bab5ab245186d94fbde4353a22dc985898"
         },
         {
           "resource": "repo://config/test_settings.py",
@@ -256,7 +256,7 @@
         },
         {
           "resource": "repo://config/celery.py",
-          "version": "repo-file-v1:sha256:98c54eecd601c168462dc845adee0b9b2c9b38884a6f482bcb98147e93cbb7f9"
+          "version": "repo-file-v1:sha256:246f6cc3b881e13075e01e1e2d057b32e99993ed1ab3ebc56b915906eef78813"
         }
       ]
     },
@@ -276,7 +276,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/tasks.py",
-          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+          "version": "repo-file-v1:sha256:44663459dc4c49243f69771e980d641fa8ae00bc619b25f328bd3cb854169e87"
         }
       ]
     },
@@ -290,7 +290,7 @@
         },
         {
           "resource": "repo://config/celery.py",
-          "version": "repo-file-v1:sha256:98c54eecd601c168462dc845adee0b9b2c9b38884a6f482bcb98147e93cbb7f9"
+          "version": "repo-file-v1:sha256:246f6cc3b881e13075e01e1e2d057b32e99993ed1ab3ebc56b915906eef78813"
         }
       ]
     },
@@ -326,7 +326,7 @@
     },
     {
       "id": "claim_091261d823304b2ead1074c74ce3f55c",
-      "statement": "Second review of redactions has been retired (CIO decision, 2026-12-15): record reconciliation never opens a second_review projection and instead retires any still-open legacy second_review projection for the record as source_excluded; the enum value remains so historical rows still read.",
+      "statement": "Second review of redactions has been retired (decided by the CIO, 2026-12-15): record reconciliation never opens a second_review projection and instead retires any still-open legacy second_review projection for the record as source_excluded; the enum value remains so historical rows still read.",
       "evidence": [
         {
           "resource": "repo://apps/work_queue/models.py",
@@ -338,7 +338,7 @@
         },
         {
           "resource": "repo://apps/work_queue/tests/test_source_projections.py",
-          "version": "repo-file-v1:sha256:8137b8cd93a628575aed10a2453e6adbcfb85fb8746cde751b273df67d8ec407"
+          "version": "repo-file-v1:sha256:dfa9d65c5a69b5137ef8507ce33ed5bab5ab245186d94fbde4353a22dc985898"
         }
       ]
     },
@@ -355,6 +355,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

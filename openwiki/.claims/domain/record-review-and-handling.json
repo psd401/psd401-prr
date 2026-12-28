@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7bc98380a1c8e966b5016ca4b3c5396385badce5b3adda01c819a4855b9dc1da",
+  "pageVersion": "sha256:d63362a6b23880b0dec64c96815f7423700a4bfbe76b5c2dfcd09ef3bc48c248",
   "claims": [
     {
       "id": "claim_f6dc0b422a7b43e1ac4ae785da22d404",
@@ -18,7 +18,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/records_misc.py",
-          "version": "repo-file-v1:sha256:dae1704a557ab03f00e6ce474bce5d206ac339d74878424ed51ace6cfe39ef0d"
+          "version": "repo-file-v1:sha256:9ad1f28ecb1c8346452bd750bedae591a3c5113e468c77dce073e65c2c8f610c"
         },
         {
           "resource": "repo://apps/records/handling.py",
@@ -32,7 +32,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/derivatives.py",
-          "version": "repo-file-v1:sha256:bbaf1d6eecc5884a19f9e847c21fda44420d825fc33e4257befd7ea2fb935f2a"
+          "version": "repo-file-v1:sha256:c06a0f13907bf79fffeb4c803a3100ea1aae8df087400774203607262deebeaf"
         }
       ]
     },
@@ -42,7 +42,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/derivatives.py",
-          "version": "repo-file-v1:sha256:bbaf1d6eecc5884a19f9e847c21fda44420d825fc33e4257befd7ea2fb935f2a"
+          "version": "repo-file-v1:sha256:c06a0f13907bf79fffeb4c803a3100ea1aae8df087400774203607262deebeaf"
         }
       ]
     },
@@ -52,27 +52,27 @@
       "evidence": [
         {
           "resource": "repo://apps/records/derivatives.py",
-          "version": "repo-file-v1:sha256:bbaf1d6eecc5884a19f9e847c21fda44420d825fc33e4257befd7ea2fb935f2a"
+          "version": "repo-file-v1:sha256:c06a0f13907bf79fffeb4c803a3100ea1aae8df087400774203607262deebeaf"
         }
       ]
     },
     {
       "id": "claim_407b95736e31485f9922c1235c4c0633",
-      "statement": "Office conversion runs headless LibreOffice through the converter sandbox on an explicit suffix allowlist, under a wall-clock timeout (PRR_OFFICE_CONVERTER_TIMEOUT_SECONDS), with a per-job workspace whose HOME and LibreOffice user profile are private to each conversion so concurrent conversions do not share a profile. A file outside the allowlist is refused rather than passed to the converter.",
+      "statement": "Office conversion runs headless LibreOffice through the converter sandbox only for suffixes on an explicit allowlist, under a wall-clock timeout (PRR_OFFICE_CONVERTER_TIMEOUT_SECONDS), with a per-job workspace whose HOME and LibreOffice user profile are private to that conversion so concurrent conversions do not share a profile. A file whose suffix is outside the allowlist is never handed to LibreOffice and is recorded UNSUPPORTED.",
       "evidence": [
         {
           "resource": "repo://apps/records/converter_sandbox.py",
-          "version": "repo-file-v1:sha256:e119d5696ae3026ee8b5231a4a78a31dd3c4b474948c7943b2f42e101052549b"
+          "version": "repo-file-v1:sha256:75219e85e489d858daa8aca4953c21b9c045b767c4ad5230eb8d7db7459878ba"
         },
         {
           "resource": "repo://apps/records/derivatives.py",
-          "version": "repo-file-v1:sha256:bbaf1d6eecc5884a19f9e847c21fda44420d825fc33e4257befd7ea2fb935f2a"
+          "version": "repo-file-v1:sha256:c06a0f13907bf79fffeb4c803a3100ea1aae8df087400774203607262deebeaf"
         }
       ]
     },
     {
       "id": "claim_0e7b0c88438444558f76b2d6f462ab02",
-      "statement": "Derivative creation is queued, not inline: scanned or uploaded CONVERT records are set to PENDING and build_record_derivative is enqueued, Vault ingest schedules the same call on transaction commit, and build_pending_record_derivatives runs every ten minutes with a limit of 25 to retry CONVERT records in NONE, PENDING, or FAILED states that lack a derivative storage key. UNSUPPORTED records are not retried.",
+      "statement": "Derivative creation is queued, not inline: a CONVERT record is set to PENDING and build_record_derivative is enqueued when it is created (scanned or uploaded) and, for Vault ingest, on transaction commit. build_pending_record_derivatives runs every ten minutes with a limit of 25 and a 120-second batch start budget, retrying only CONVERT records in NONE, PENDING, or FAILED states that lack a derivative storage key; UNSUPPORTED records are not retried.",
       "evidence": [
         {
           "resource": "repo://apps/records/scanned_records.py",
@@ -80,7 +80,7 @@
         },
         {
           "resource": "repo://apps/records/tasks.py",
-          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+          "version": "repo-file-v1:sha256:44663459dc4c49243f69771e980d641fa8ae00bc619b25f328bd3cb854169e87"
         },
         {
           "resource": "repo://apps/records/vault_ingest.py",
@@ -88,7 +88,7 @@
         },
         {
           "resource": "repo://config/celery.py",
-          "version": "repo-file-v1:sha256:98c54eecd601c168462dc845adee0b9b2c9b38884a6f482bcb98147e93cbb7f9"
+          "version": "repo-file-v1:sha256:246f6cc3b881e13075e01e1e2d057b32e99993ed1ab3ebc56b915906eef78813"
         }
       ]
     },
@@ -98,7 +98,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/preview.py",
-          "version": "repo-file-v1:sha256:bf5ea50ef93344dba907bfb22c65496afe6530c514161dc5836a65bd9a619843"
+          "version": "repo-file-v1:sha256:21ec042cc6ab7c63c213e6fce6ce2d1f6de6e04460e1a82e41768bf189b30aee"
         }
       ]
     },
@@ -126,7 +126,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
+          "version": "repo-file-v1:sha256:051dede21d3a6dcb94e8405ed1aa2468cb64064ce87ef064882338945a132a52"
         }
       ]
     },
@@ -136,7 +136,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
+          "version": "repo-file-v1:sha256:051dede21d3a6dcb94e8405ed1aa2468cb64064ce87ef064882338945a132a52"
         }
       ]
     },
@@ -146,17 +146,25 @@
       "evidence": [
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
+          "version": "repo-file-v1:sha256:051dede21d3a6dcb94e8405ed1aa2468cb64064ce87ef064882338945a132a52"
         }
       ]
     },
     {
       "id": "claim_cadb6f11b664490d925984e5d95e9180",
-      "statement": "Burn-in rasterizes each page: each active redaction is applied as a black fill annotation, the redactions are applied to the page, and the page is rendered to an image inserted into a new PDF, so the burned-in copy carries no text layer from the redacted page.",
+      "statement": "Burn-in rasterizes each page in the MuPDF burn_in operation: each active redaction is applied as a black fill annotation, the redactions are applied, and each page is rendered to an image inserted into a new PDF, so the burned-in copy carries no text layer from the redacted page and is non-recoverable output by design.",
       "evidence": [
         {
+          "resource": "repo://apps/records/pdf_engine.py",
+          "version": "repo-file-v1:sha256:f1babbc6b694fc3be68dc4e2433c575b31ace92036fbcf27c723bfe9f37bb626"
+        },
+        {
+          "resource": "repo://apps/records/pdf_tool.py",
+          "version": "repo-file-v1:sha256:4c07c358a3666477630e0141c4afa8c78ffadabbfa7a4fb2e60b820c724e97d8"
+        },
+        {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
+          "version": "repo-file-v1:sha256:051dede21d3a6dcb94e8405ed1aa2468cb64064ce87ef064882338945a132a52"
         }
       ]
     },
@@ -166,7 +174,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
+          "version": "repo-file-v1:sha256:051dede21d3a6dcb94e8405ed1aa2468cb64064ce87ef064882338945a132a52"
         }
       ]
     },
@@ -176,7 +184,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
+          "version": "repo-file-v1:sha256:051dede21d3a6dcb94e8405ed1aa2468cb64064ce87ef064882338945a132a52"
         }
       ]
     },
@@ -186,11 +194,11 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/records_misc.py",
-          "version": "repo-file-v1:sha256:dae1704a557ab03f00e6ce474bce5d206ac339d74878424ed51ace6cfe39ef0d"
+          "version": "repo-file-v1:sha256:9ad1f28ecb1c8346452bd750bedae591a3c5113e468c77dce073e65c2c8f610c"
         },
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
+          "version": "repo-file-v1:sha256:051dede21d3a6dcb94e8405ed1aa2468cb64064ce87ef064882338945a132a52"
         }
       ]
     },
@@ -200,11 +208,11 @@
       "evidence": [
         {
           "resource": "repo://apps/api/resources/records_misc.py",
-          "version": "repo-file-v1:sha256:dae1704a557ab03f00e6ce474bce5d206ac339d74878424ed51ace6cfe39ef0d"
+          "version": "repo-file-v1:sha256:9ad1f28ecb1c8346452bd750bedae591a3c5113e468c77dce073e65c2c8f610c"
         },
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
+          "version": "repo-file-v1:sha256:051dede21d3a6dcb94e8405ed1aa2468cb64064ce87ef064882338945a132a52"
         }
       ]
     },
@@ -214,13 +222,13 @@
       "evidence": [
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
+          "version": "repo-file-v1:sha256:051dede21d3a6dcb94e8405ed1aa2468cb64064ce87ef064882338945a132a52"
         }
       ]
     },
     {
       "id": "claim_abc175724e974f44bbd8ece3671d79b4",
-      "statement": "Redaction proposal groups are accepted only in PRR_TRUST_REDACTION_MODE batch: create_redaction_batch draws a random sample of PRR_TRUST_BATCH_SAMPLE_SIZE proposals sharing one exemption and pattern and decides nothing; a proposal already covered by a blocked batch cannot be resampled.",
+      "statement": "A sampled group acceptance of redaction proposal groups is available only when PRR_TRUST_REDACTION_MODE is batch: create_redaction_batch draws a random sample of PRR_TRUST_BATCH_SAMPLE_SIZE proposals sharing one exemption and pattern and decides nothing, and a proposal already covered by a blocked batch cannot be resampled.",
       "evidence": [
         {
           "resource": "repo://apps/records/models.py#L3484-L3533",
@@ -228,7 +236,7 @@
         },
         {
           "resource": "repo://apps/records/redaction_batches.py",
-          "version": "repo-file-v1:sha256:5089a3a2a625b8507dd9829c484b26959bf37dc584be31dda4be75a13bfd9b09"
+          "version": "repo-file-v1:sha256:6e0c56a60ff6da91cdef52ea44c8e333745d7c5ac5047569ca6612d373c8a3d3"
         }
       ]
     },
@@ -238,7 +246,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/redaction_batches.py",
-          "version": "repo-file-v1:sha256:5089a3a2a625b8507dd9829c484b26959bf37dc584be31dda4be75a13bfd9b09"
+          "version": "repo-file-v1:sha256:6e0c56a60ff6da91cdef52ea44c8e333745d7c5ac5047569ca6612d373c8a3d3"
         }
       ]
     },
@@ -248,7 +256,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/redaction_batches.py",
-          "version": "repo-file-v1:sha256:5089a3a2a625b8507dd9829c484b26959bf37dc584be31dda4be75a13bfd9b09"
+          "version": "repo-file-v1:sha256:6e0c56a60ff6da91cdef52ea44c8e333745d7c5ac5047569ca6612d373c8a3d3"
         }
       ]
     },
@@ -334,7 +342,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
           "resource": "repo://apps/records/migrations/0011_recorditem_withholding_exemption_and_more.py#L218-L242",
@@ -378,7 +386,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/derivatives.py",
-          "version": "repo-file-v1:sha256:bbaf1d6eecc5884a19f9e847c21fda44420d825fc33e4257befd7ea2fb935f2a"
+          "version": "repo-file-v1:sha256:c06a0f13907bf79fffeb4c803a3100ea1aae8df087400774203607262deebeaf"
         },
         {
           "resource": "repo://apps/records/outlook_msg.py",
@@ -412,13 +420,83 @@
       "evidence": [
         {
           "resource": "repo://apps/records/converter_sandbox.py",
-          "version": "repo-file-v1:sha256:e119d5696ae3026ee8b5231a4a78a31dd3c4b474948c7943b2f42e101052549b"
+          "version": "repo-file-v1:sha256:75219e85e489d858daa8aca4953c21b9c045b767c4ad5230eb8d7db7459878ba"
+        }
+      ]
+    },
+    {
+      "id": "claim_d675b021d93a42148e4c71471484155d",
+      "statement": "burn_in refuses to return a burned-in copy unless the renderer reports that every box was applied, and each box counts as applied only when its rendered page picture is solid black inside the box, so a lost redaction is never reported as finished.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/pdf_engine.py#L162-L180",
+          "version": "repo-lines-v1:sha256:fe6eb766a45e09f3a159f8a1f1e9e08ee6f46eb4716ce19a57029c2d0db5d5c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5ZTljOTFlMTNlMzBkMmQwNGFiYTFjZGY0MDA5Mzc2N2NhZmRhZTViMzZmNDZjMzZjMzA2ZGRkZGM1YThhNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiZjEzM2MyZGE5NGY5NjZlZTk5NTViM2I2YzJmNTM0YmJlMzE0MGJlYzdjOGJmOGQwNTZlMzNhYTBmZjQzYWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhYTVkNTVlY2UwMDBhMDQ4ZmZmZmI0YzJiZTk3MjJlNmQ0ODJlNjJlYWUzZWQ1YTkwODc2ODU3NDUxN2E4ZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjM2RlOWNhYWRlZTNkZjdhYTkwNTIxM2VjODYyZTY4NzAzYzMxNzQ4MjUxMWEwMDZkZTJkZmU0ZDIxYTc2N2UifQ"
+        },
+        {
+          "resource": "repo://apps/records/pdf_tool.py",
+          "version": "repo-file-v1:sha256:4c07c358a3666477630e0141c4afa8c78ffadabbfa7a4fb2e60b820c724e97d8"
+        }
+      ]
+    },
+    {
+      "id": "claim_7f701247c19044c8a0d85e89a083e6d6",
+      "statement": "decide_selected_proposals lets a reviewer accept or dismiss up to 50 selected pending proposals in one action without the batch trust setting; each selected proposal is an individual decision through the one-at-a-time service, a proposal that can no longer be decided is named with its reason and does not stop the others, and a dismissal needs a reason of at least ten characters.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/redaction_batches.py",
+          "version": "repo-file-v1:sha256:6e0c56a60ff6da91cdef52ea44c8e333745d7c5ac5047569ca6612d373c8a3d3"
+        }
+      ]
+    },
+    {
+      "id": "claim_7acae89288e74611832edc927cf73b09",
+      "statement": "check_burned_redactions runs from the Celery beat schedule every ten minutes and is read-only for records: it checks each redacted PDF on record once, records each check in the audit log, asks the renderer whether each active box is solid black, and reports failing files in one email to staff. A file that could not be checked because of an outage is retried in up to three runs before the report gives the reason.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/burned_redactions.py",
+          "version": "repo-file-v1:sha256:3eed80ef5f25628b71c54329a5a8397b37e758c9609d5c389e1ea2934476ed28"
+        },
+        {
+          "resource": "repo://apps/records/tasks.py",
+          "version": "repo-file-v1:sha256:44663459dc4c49243f69771e980d641fa8ae00bc619b25f328bd3cb854169e87"
+        },
+        {
+          "resource": "repo://config/celery.py",
+          "version": "repo-file-v1:sha256:246f6cc3b881e13075e01e1e2d057b32e99993ed1ab3ebc56b915906eef78813"
+        }
+      ]
+    },
+    {
+      "id": "claim_e205d58792b1412786b78631a28cfb67",
+      "statement": "The converter sandbox runs one job at a time in production: the converter server keeps its concurrent job limit at one because every job runs as the same uid in one container, so a converter exploited by one file could read another job's workspace.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/converter_sandbox.py",
+          "version": "repo-file-v1:sha256:75219e85e489d858daa8aca4953c21b9c045b767c4ad5230eb8d7db7459878ba"
+        },
+        {
+          "resource": "repo://docker/converter/server.py",
+          "version": "repo-file-v1:sha256:08cc8ec8a5975b6ab6078fa90532b922bc003af8a740aef78090fe8a5e02283a"
+        }
+      ]
+    },
+    {
+      "id": "claim_09fc98e081744a55b9466f9d30593fe9",
+      "statement": "MuPDF operations (the pdf_tool operations for preview rasters, burn-in, and burned-in checks) run in a second sandbox configured by PRR_RENDERER_SANDBOX_URL rather than the converter sandbox; with no URL configured they run as a local child process with only PATH, HOME, and TMPDIR set.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/converter_sandbox.py",
+          "version": "repo-file-v1:sha256:75219e85e489d858daa8aca4953c21b9c045b767c4ad5230eb8d7db7459878ba"
+        },
+        {
+          "resource": "repo://apps/records/pdf_engine.py",
+          "version": "repo-file-v1:sha256:f1babbc6b694fc3be68dc4e2433c575b31ace92036fbcf27c723bfe9f37bb626"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

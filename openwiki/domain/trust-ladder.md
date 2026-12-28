@@ -11,7 +11,7 @@ openwiki:
   test_paths: [apps/records/tests/test_review_batches.py, apps/records/tests/test_redaction_batches.py, apps/records/tests/test_intake_trust.py, apps/records/tests/test_compliance.py, apps/records/tests/test_footage.py, frontend/src/case/BatchReview.test.tsx, frontend/src/case/RedactionProposals.test.tsx]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -53,7 +53,7 @@ sources:
     resource: repo://apps/records/triage.py
   - id: openwiki-source-2d648343e8c3d4b1037aed3b
     resource: repo://apps/records/vault_collections.py
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # Trust Ladder: Sampled Batch Review
@@ -90,7 +90,7 @@ side effect of a batch, an intake run, or an AI proposal.
 
 | Level | Permits | Refuses |
 |---|---|---|
-| `suggest` | A person decides each record, case, or proposed redaction. An AI proposal may be shown and preselected, but it is never submitted on its own. | Any batch, group, staged discard, or unattended outcome for that family. |
+| `suggest` | A person decides each record, case, or proposed redaction. An AI proposal may be shown and preselected, but it is never submitted on its own. A reviewer may still decide proposals they select by hand on a group page. | Any sample-based batch or group acceptance, staged discard, or unattended outcome for that family. |
 | `batch` | After a random sample is judged, one reviewer may apply one outcome to a cluster of records, or accept a redaction group. Only the reviewer's judgments decide, and a disagreement blocks. | Applying an outcome the sample did not match, judging records outside the sample, and changing a record reviewed after the batch opened. Responsive has no automatic path, so a stored `auto` reads as `batch`. |
 | `auto` | Non-responsive: stages Ready to discard records and opens an elusion sample that a reviewer still decides. Scope: starts the Vault collection after automatic scoping completes. Spam or non-request intake labels: closes an email-created case that is still received, as non-request, with no officer. | Responsive, redaction, any other intake label, any denial, any requester-facing message, and any step that is a human-only handoff. |
 
@@ -213,9 +213,14 @@ pattern on one case at a time.
   goes through `reject_redaction_proposal`. Only if every sampled proposal was accepted are
   the rest accepted; any that are no longer decidable are skipped and counted. One rejection
   makes the batch `blocked`, keeps the sample decisions, and leaves the rest pending.
+- **Selected decisions.** `decide_selected_proposals()` accepts, or dismisses with one reason, the
+  proposals a reviewer picked on a group's own page, up to `MAX_SELECTED_PROPOSALS` (50) at a
+  time. This is not acceptance by sample, so it needs no trust setting: every proposal decided
+  was listed to the reviewer and chosen by them. Each one is its own decision, and one that can
+  no longer be decided is named with its reason without stopping the others.
 - **Building.** `build_ready_redacted_records()` renders the redacted PDF for each responsive
-  record on the case that has active redactions. A record awaiting a required second review is
-  counted and skipped.
+  record on the case that has active redactions. A record that cannot be rendered is named with
+  its reason and does not stop the others.
 
 The staff API is `RedactionBatchViewSet` in
 [`apps/api/resources/redaction_batches.py`](../../apps/api/resources/redaction_batches.py).
@@ -224,9 +229,9 @@ Its capabilities are `redaction_batches.groups` (`GET /api/staff/redaction-batch
 `redaction_batches.decide` (`POST /api/staff/redaction-batches/{id}/decide/`, human-only and
 high risk), and `redaction_batches.build` (`POST /api/staff/redaction-batches/build/`). A token
 caller receives the handoff for decide and build. The accept-as-group rule keeps each accepted
-proposal a separate, exemption-backed redaction, and second review still applies, as described
-<!-- openwiki: broken internal link [record-review-and-handling.md#human-review-and-second-review] heading anchor "human-review-and-second-review" does not exist in "record-review-and-handling.md". Fix the href or restore the target, then delete this comment. -->
-in [record review](record-review-and-handling.md#human-review-and-second-review).
+proposal a separate, exemption-backed redaction. The distinct second-review gate no longer
+exists (see [record review](record-review-and-handling.md#the-second-review-gate-has-been-removed)),
+so a group decision is not checked for a second reviewer.
 
 Focused tests are in `apps/records/tests/test_redaction_batches.py`:
 `test_pending_proposals_are_grouped_by_exemption_and_pattern`,
@@ -351,8 +356,8 @@ decision the panel invalidates the record, facet, cluster, and trust-policy quer
 - **The AI applies nothing.** The batch never sets `AdvisoryRun.applied`. A release remains a
   separate human action; see [installments and release](installments-and-release.md).
 - **Reviewer rules still hold.** Each applied record goes through the same review service as a
-  single decision, so [record review](record-review-and-handling.md) rules for redaction, citation,
-  and second review are unchanged.
+  single decision, so the [record review](record-review-and-handling.md) rules for redaction and
+  citation are unchanged.
 - **Trust settings never widen rule 6.** District tuning chooses only which automatic levels are
   offered, within the table above. The batch decide endpoint and the redaction group decide and
   build endpoints still hand a token caller a `human_only_handoff`, whatever the trust mode.

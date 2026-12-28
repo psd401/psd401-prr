@@ -6,7 +6,7 @@ tags: [domain, advisory-ai, evaluation, model-comparison, bedrock, safety, recor
 openwiki:
   roles: [domain, integration, testing]
   change_kinds: [evaluation, advisory-metrics, model-comparison, management-command]
-  source_paths: [apps/records/evaluation.py, apps/records/models.py, apps/records/migrations/0052_evaluation_harness.py, apps/records/management/commands/build_eval_set.py, apps/records/management/commands/evaluate_models.py, apps/api/resources/advisory_evaluations.py, apps/api/capabilities.py, frontend/src/pages/AiEvaluation.tsx, frontend/src/nav.ts, infra/cdk/lib/advisory-bedrock.ts]
+  source_paths: [apps/records/evaluation.py, apps/records/models.py, apps/records/migrations/0052_evaluation_harness.py, apps/records/management/commands/build_eval_set.py, apps/records/management/commands/evaluate_models.py, apps/api/resources/advisory_evaluations.py, apps/api/capabilities.py, frontend/src/pages/AiEvaluation.tsx, frontend/src/nav.ts, infra/terraform/prod/bedrock.tf]
   symbols: [build_evaluation_set, evaluate_models, _predict, _score, _intake_examples, _responsiveness_examples, _SAFE, _INTAKE_COARSE, EvaluationSet, EvaluationRun, EvaluationRunViewSet, _feature_enabled, invoke_advisory_model, _validate_proposal]
   test_paths: [apps/records/tests/test_evaluation.py]
   invariants:
@@ -20,7 +20,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_evaluation --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:18:29.136Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-6b9c15abc9ce4ae0766016c8
     resource: repo://apps/api/resources/advisory_evaluations.py
@@ -34,13 +34,13 @@ sources:
     resource: repo://apps/records/management/commands/evaluate_models.py
   - id: openwiki-source-e6e32cfac675c37c71ae47f7
     resource: repo://apps/records/tests/test_evaluation.py
-  - id: openwiki-source-b29acd87238b24577ade73bb
-    resource: repo://docs/advisory-ai.md
   - id: openwiki-source-454c9bcdde0b77b35e0fc994
     resource: repo://frontend/src/App.tsx
   - id: openwiki-source-55e6902dfe8fb87ecc31fc6a
     resource: repo://frontend/src/pages/AiEvaluation.tsx
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:18:29.136Z" }
+  - id: openwiki-source-e3a15987bb1f45215ec904eb
+    resource: repo://infra/terraform/prod/bedrock.tf
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # Advisory Model Comparison and Evaluation
@@ -119,9 +119,9 @@ Both commands are in `apps/records/management/commands/` and need an accountable
   and record text to the provider, so advisory AI must be on. It refuses an unknown set, and it
   prints one line per model with accuracy, safety recall, errors, cost, and p95 latency.
 
-Only models that the production Bedrock grant names can run. The allow-list is in
-`infra/cdk/lib/advisory-bedrock.ts`, so a candidate outside it scores every example as an error
-rather than failing the command ([AWS production release](../operations/aws-deployment.md)).
+Only models that the production Bedrock grant names can run. The allow-list is the
+`advisory_models` map in `infra/terraform/prod/bedrock.tf`, which the application does not
+check, so a candidate outside it scores every example as an error rather than failing the command ([AWS production release](../operations/aws-deployment.md)).
 
 ## Read path
 
@@ -139,7 +139,7 @@ Its subtitle says runs start from `manage.py evaluate_models`.
 - **Where to start.** Label rules are in `_intake_examples` and `_responsiveness_examples`.
   Metric rules are in `_score`, with the safe-label sets in `_SAFE` and the intake mapping in
   `_INTAKE_COARSE`. An intake label the model may return needs an entry in `_INTAKE_COARSE`, because `_predict`
-maps the model's label through it. A coarse label that counts as kept for safety needs its
+  maps the model's label through it. A coarse label that counts as kept for safety needs its
 entry in `_SAFE`; `_score` has no per-label table of its own.
 - **Keep the measurement boundary.** Do not let an evaluation write a run, proposal, or status.
   `test_nothing_is_sent_while_advisory_ai_is_off` and the audit assertions guard the

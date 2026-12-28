@@ -1,28 +1,32 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8bc066d6ca7b37e2d1ef29a822baecb2c52ef0026510725bce6d3916d9970516",
+  "pageVersion": "sha256:405ccda82dca7c2ca923041459f7cd99e1be41ab87e5843c6679ffa2a43977ef",
   "claims": [
     {
       "id": "claim_9e296e5be5ee486197e7bf507a0648fb",
-      "statement": "In Google mode, staff sign in through a direct Google Workspace OIDC authorization-code flow; the password backend answers only in local mode or while break-glass password sign-in is enabled.",
+      "statement": "In Google mode, staff sign in through a direct Google Workspace OIDC authorization-code flow; the password backend answers only in local mode on a development deployment, and there is no break-glass password sign-in door.",
       "evidence": [
         {
           "resource": "repo://apps/api/auth_backends.py",
-          "version": "repo-file-v1:sha256:b2cc43152480efd8879ad6d0c64b90272a64b59fe423c66c5b66447c766cd330"
+          "version": "repo-file-v1:sha256:74d74cb8ea11c69a5f75ea9cfe9c83c5752e75e1558e4aaee47c82193e34c25c"
         },
         {
           "resource": "repo://apps/api/oidc.py",
-          "version": "repo-file-v1:sha256:b7f09038d94a319607cb62abbf3531ce60d9087db5f89f6861f72601e4fe44c3"
+          "version": "repo-file-v1:sha256:ce8a01817770680ab033395c44a3876e83500762c3a6a19009e3ebf7578af7c2"
+        },
+        {
+          "resource": "repo://apps/configuration/services.py",
+          "version": "repo-file-v1:sha256:3b1922c019888bf35b9c740ae3cbc8ca943600e34e0822537ae99624673657d6"
         }
       ]
     },
     {
       "id": "claim_402f6f48a2d74def9a3dc42e113be011",
-      "statement": "The OIDC backend rejects an ID token unless its issuer is a Google accounts issuer, the configured client ID is in the audience, and the authorized presenter (azp) equals the client ID.",
+      "statement": "The OIDC backend rejects an ID token unless its issuer is a Google accounts issuer and the configured client ID is in the audience; when the token carries an authorized presenter (azp), it must equal the client ID.",
       "evidence": [
         {
-          "resource": "repo://apps/api/oidc.py",
-          "version": "repo-file-v1:sha256:b7f09038d94a319607cb62abbf3531ce60d9087db5f89f6861f72601e4fe44c3"
+          "resource": "repo://apps/api/oidc.py#L44-L56",
+          "version": "repo-lines-v1:sha256:333e7b55b9d7b80552f6c513ebd7c3ac1b33a72826e2aeed952ae6e6308dbe40:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZGE0NmQyNGIxMGEwZGNlOTEyOWM1NDA3NDJlNzk1MTM1ZjIzNWZiNjkzM2Q3NzA3ZDhmM2FmZjFiNTFkYmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkODBkN2IzMWM4MjAxYWRkN2QyZjA3YjI2MjhjNzFjMmNlY2FlMzA1N2JlZTMzZWI1MmFjNGIwNmIwODgwOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliYTBmOWQ2MGRjZWExNzY0NzM5YmFjMTcwYjA3OTcxMGI4NzUxMTcwOWY5NjFhMTg0YTIwMWNlYjI1Zjk0MmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2NTlmMzY2YzE0ZTFiMTExYzIxMjM2ZGUyZGM0MmM1OGE5ZTUxM2RkYTg0ZTdhYTA3ZDE1YTIxODA2NWI1MGEifQ"
         }
       ]
     },
@@ -38,7 +42,7 @@
     },
     {
       "id": "claim_01e73677ec7949f5a1a0ab7b0847fa80",
-      "statement": "The immutable Google sub claim is the identity key (unique on StaffIdentity); email is never used to identify a person, and an existing local account is linked to a Google subject only after a one-use administrator link approval, with two or more email matches refused.",
+      "statement": "The immutable Google sub claim is the identity key (unique on StaffIdentity) and returning users are matched by subject only; email is used just to find an existing local account for a one-time link, which requires an administrator-set allow_next_google_link approval that is consumed on use, and two or more email matches are refused.",
       "evidence": [
         {
           "resource": "repo://apps/api/identity.py",
@@ -46,7 +50,7 @@
         },
         {
           "resource": "repo://apps/api/models.py",
-          "version": "repo-file-v1:sha256:9e90f1c7ce77768c3f41dfed1723a4e1be526a394f72ae184692d5fe32c62539"
+          "version": "repo-file-v1:sha256:3c7fa8ab5e449baa3a6f4e54b4a64d2862608e141d99d14a85c5c44c9ecc1818"
         }
       ]
     },
@@ -70,7 +74,7 @@
         },
         {
           "resource": "repo://apps/api/models.py",
-          "version": "repo-file-v1:sha256:9e90f1c7ce77768c3f41dfed1723a4e1be526a394f72ae184692d5fe32c62539"
+          "version": "repo-file-v1:sha256:3c7fa8ab5e449baa3a6f4e54b4a64d2862608e141d99d14a85c5c44c9ecc1818"
         }
       ]
     },
@@ -80,7 +84,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/models.py",
-          "version": "repo-file-v1:sha256:9e90f1c7ce77768c3f41dfed1723a4e1be526a394f72ae184692d5fe32c62539"
+          "version": "repo-file-v1:sha256:3c7fa8ab5e449baa3a6f4e54b4a64d2862608e141d99d14a85c5c44c9ecc1818"
         },
         {
           "resource": "repo://apps/api/resources/identity_config.py",
@@ -118,7 +122,7 @@
         },
         {
           "resource": "repo://apps/api/models.py",
-          "version": "repo-file-v1:sha256:9e90f1c7ce77768c3f41dfed1723a4e1be526a394f72ae184692d5fe32c62539"
+          "version": "repo-file-v1:sha256:3c7fa8ab5e449baa3a6f4e54b4a64d2862608e141d99d14a85c5c44c9ecc1818"
         },
         {
           "resource": "repo://apps/api/resources/identity_config.py",
@@ -136,7 +140,7 @@
         },
         {
           "resource": "repo://apps/api/models.py",
-          "version": "repo-file-v1:sha256:9e90f1c7ce77768c3f41dfed1723a4e1be526a394f72ae184692d5fe32c62539"
+          "version": "repo-file-v1:sha256:3c7fa8ab5e449baa3a6f4e54b4a64d2862608e141d99d14a85c5c44c9ecc1818"
         }
       ]
     },
@@ -160,17 +164,17 @@
         },
         {
           "resource": "repo://apps/api/resources/requests.py",
-          "version": "repo-file-v1:sha256:0921dc41e966f2354ed394624a082156dfa795e943b168de75b1b2f0b5e79834"
+          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
         }
       ]
     },
     {
       "id": "claim_e94555d1f91e476eaed99b73f4b9f5b6",
-      "statement": "The StaffOIDC revalidation middleware re-resolves a Google user's roles when the last check is older than PRR_GOOGLE_GROUP_RECHECK_SECONDS; an empty result revokes the user's sessions and returns 403.",
+      "statement": "StaffIdentityRevalidationMiddleware re-resolves a Google user's roles when the last check is older than PRR_GOOGLE_GROUP_RECHECK_SECONDS; an empty result revokes the user's sessions and returns 403.",
       "evidence": [
         {
           "resource": "repo://apps/api/middleware.py",
-          "version": "repo-file-v1:sha256:b5816b262435e1709b163348bc4155fa8742cc061347abd2a28c45169e8d3e0f"
+          "version": "repo-file-v1:sha256:9b6f77e1cfbe5312aa0009d0c4fd25ad9c37442e20aaafc0c14f7072e37b51ff"
         }
       ]
     },
@@ -186,15 +190,19 @@
     },
     {
       "id": "claim_4d0d221d6e4a4e96841d68e815577633",
-      "statement": "When the directory is unavailable and the last successful membership check is older than PRR_GOOGLE_GROUP_MAX_STALE_SECONDS, the session is ended with a 503 instead of trusting stale roles; the registry requires max staleness not to be shorter than the recheck interval.",
+      "statement": "When the directory is unavailable and the last successful membership check is older than PRR_GOOGLE_GROUP_MAX_STALE_SECONDS, the revalidation middleware ends the session with a 503 and the DRF permission layer refuses the call with a 503 without ending the session; the registry requires max staleness not to be shorter than the recheck interval.",
       "evidence": [
         {
           "resource": "repo://apps/api/middleware.py",
-          "version": "repo-file-v1:sha256:b5816b262435e1709b163348bc4155fa8742cc061347abd2a28c45169e8d3e0f"
+          "version": "repo-file-v1:sha256:9b6f77e1cfbe5312aa0009d0c4fd25ad9c37442e20aaafc0c14f7072e37b51ff"
+        },
+        {
+          "resource": "repo://apps/api/permissions.py",
+          "version": "repo-file-v1:sha256:40bd0ba13207df028287c1ad4712fbba37c466e7a01a6b0ecc259aa31fe2b488"
         },
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
+          "version": "repo-file-v1:sha256:e0b830f8119e66c678e9a5aa81a96aead7d7ba71655a8ace079e858eff97e1a5"
         }
       ]
     },
@@ -256,7 +264,7 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
+          "version": "repo-file-v1:sha256:e0b830f8119e66c678e9a5aa81a96aead7d7ba71655a8ace079e858eff97e1a5"
         },
         {
           "resource": "repo://apps/configuration/runtime.py",
@@ -266,47 +274,55 @@
     },
     {
       "id": "claim_cce2ec693f6047fb88ff8be9716807a1",
-      "statement": "Any change to a sign-in key, in either direction, is refused if it would leave no Application Admin able to sign in through local mode, Google mode, or the break-glass route.",
+      "statement": "Any change to a sign-in key, in either direction, is refused if it would leave no Application Admin able to sign in through local mode or Google mode; there is no break-glass door in the check.",
       "evidence": [
         {
           "resource": "repo://apps/configuration/signin.py",
-          "version": "repo-file-v1:sha256:1bdb893d07257a227b446a6fbe25a1d73b276af7c9eb0142dc0dec2f7d2c57b6"
+          "version": "repo-file-v1:sha256:67fe3ae2489e4d4bee8bd9fb4101677d52f1d2c69bb1309738d39ecdbafa960b"
         }
       ]
     },
     {
       "id": "claim_1f6b9c78667048f8b81303f303bd4e4d",
-      "statement": "The break-glass Django admin route returns 404 for every /admin/ path while PRR_ENABLE_ADMIN is off, and password sign-in while Google is the mode requires PRR_BREAK_GLASS_PASSWORD_AUTH; both read the settings store and fail closed if it cannot be read.",
+      "statement": "The Django admin route returns 404 for every /admin/ path unless password sign-in is allowed (local mode on a development deployment), and the former PRR_ENABLE_ADMIN and PRR_BREAK_GLASS_PASSWORD_AUTH switches were retired and their stored rows deleted by migration 0004; both gates read the settings store and fail closed if it cannot be read.",
       "evidence": [
         {
           "resource": "repo://apps/api/auth_backends.py",
-          "version": "repo-file-v1:sha256:b2cc43152480efd8879ad6d0c64b90272a64b59fe423c66c5b66447c766cd330"
+          "version": "repo-file-v1:sha256:74d74cb8ea11c69a5f75ea9cfe9c83c5752e75e1558e4aaee47c82193e34c25c"
         },
         {
           "resource": "repo://apps/api/middleware.py",
-          "version": "repo-file-v1:sha256:b5816b262435e1709b163348bc4155fa8742cc061347abd2a28c45169e8d3e0f"
+          "version": "repo-file-v1:sha256:9b6f77e1cfbe5312aa0009d0c4fd25ad9c37442e20aaafc0c14f7072e37b51ff"
         },
         {
-          "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
+          "resource": "repo://apps/api/tests/test_no_password_sign_in_outside_local.py",
+          "version": "repo-file-v1:sha256:1b9ddd8466a9076a146624c892ab24bd12867f74752cba11fbb8751cc4840018"
+        },
+        {
+          "resource": "repo://apps/configuration/migrations/0004_retire_break_glass_switches.py",
+          "version": "repo-file-v1:sha256:d93bbdb12cb23f89e1e8922ea79c3d65c5daf3d4e9844a4e40eeccf121bc1aef"
         }
       ]
     },
     {
       "id": "claim_5088e068499542cdb6b82752ddbd5457",
-      "statement": "Local development mode grants implicit roles from PRR_LOCAL_IMPLICIT_STAFF_ROLES only to users with no managed group roles, and production rejects local mode.",
+      "statement": "Local development mode grants implicit roles from PRR_LOCAL_IMPLICIT_STAFF_ROLES only to users with no managed group roles, which default to all five roles only under DEBUG; production refuses local mode in the password gate, the admin route, and the settings save and import paths.",
       "evidence": [
+        {
+          "resource": "repo://apps/api/auth_backends.py",
+          "version": "repo-file-v1:sha256:74d74cb8ea11c69a5f75ea9cfe9c83c5752e75e1558e4aaee47c82193e34c25c"
+        },
         {
           "resource": "repo://apps/api/identity.py",
           "version": "repo-file-v1:sha256:c48704418490afaa4df4820e4f0c20163408880f92cd4c38469bf1c447b3f87f"
         },
         {
-          "resource": "repo://config/settings.py",
-          "version": "repo-file-v1:sha256:bc56b6d99e73ee60ff47ed9dff2498cdaadde4e78cbbd242efdfdbab98de0e9f"
+          "resource": "repo://apps/configuration/signin.py",
+          "version": "repo-file-v1:sha256:67fe3ae2489e4d4bee8bd9fb4101677d52f1d2c69bb1309738d39ecdbafa960b"
         },
         {
-          "resource": "repo://docs/security.md",
-          "version": "repo-file-v1:sha256:12dfbc08ed2af05b4759212964257e6601fa96b130943644649ab9869224317a"
+          "resource": "repo://config/settings.py",
+          "version": "repo-file-v1:sha256:7b301040ddcd4adf38ac272aba8ded8e34881937968e1b7a6d4e048961d9884f"
         }
       ]
     },
@@ -316,11 +332,11 @@
       "evidence": [
         {
           "resource": "repo://docs/compliance-rules.md",
-          "version": "repo-file-v1:sha256:fab003774b283de5794ec1d268aa1ad87f561f31d6535ae240fdee4e28e41dee"
+          "version": "repo-file-v1:sha256:6311cd140487425ca3626fb40dab6bbd95d84f1ceff5441bca57aae4f988cb52"
         },
         {
           "resource": "repo://infra/terraform/google-identity/main.tf",
-          "version": "repo-file-v1:sha256:24fdef7906641b9d0fb1f9991a3bc68b4054ebf36f80e05c7889a7f1ed0fc7ee"
+          "version": "repo-file-v1:sha256:fab487b0c47550319e029cb18732dee88f1ff8bea0267dd3e0c9f445fbea58ed"
         }
       ]
     },
@@ -344,35 +360,73 @@
       "evidence": [
         {
           "resource": "repo://docs/compliance-rules.md",
-          "version": "repo-file-v1:sha256:fab003774b283de5794ec1d268aa1ad87f561f31d6535ae240fdee4e28e41dee"
+          "version": "repo-file-v1:sha256:6311cd140487425ca3626fb40dab6bbd95d84f1ceff5441bca57aae4f988cb52"
         },
         {
           "resource": "repo://docs/security.md",
-          "version": "repo-file-v1:sha256:12dfbc08ed2af05b4759212964257e6601fa96b130943644649ab9869224317a"
+          "version": "repo-file-v1:sha256:d9b6540dde60df2fcac945718e508e3043ee05c653f4e48a88991834f25b4946"
         }
       ]
     },
     {
       "id": "claim_3123d83bcccc445e8c0c995fa0823d5b",
-      "statement": "A static contract test (apps/api/tests/test_google_identity_infrastructure.py) holds the google-identity Terraform root to its boundary: it asserts production-only federation, no Secret Manager secret version and no roles/owner binding, an encrypted and locked S3 remote-state backend, and Terraform 1.16 with no OpenTofu references.",
+      "statement": "A static contract test (apps/api/tests/test_google_identity_infrastructure.py) holds the google-identity Terraform root to its boundary: it asserts production-only federation, no Secret Manager secret version and no roles/owner binding, a Google Cloud Storage remote-state backend rather than S3, and Terraform 1.17 with no OpenTofu references.",
       "evidence": [
         {
           "resource": "repo://apps/api/tests/test_google_identity_infrastructure.py",
-          "version": "repo-file-v1:sha256:f1ac6d07166a4989a35150162e5944f2a34d32b44130b2b08f2b6a3479338ea3"
+          "version": "repo-file-v1:sha256:f9168446c0e8c047fcefdb10d953f33ee1f0676c2c54bcbf80143e7ca720d80b"
         },
         {
           "resource": "repo://infra/terraform/google-identity/main.tf",
-          "version": "repo-file-v1:sha256:24fdef7906641b9d0fb1f9991a3bc68b4054ebf36f80e05c7889a7f1ed0fc7ee"
+          "version": "repo-file-v1:sha256:fab487b0c47550319e029cb18732dee88f1ff8bea0267dd3e0c9f445fbea58ed"
         },
         {
           "resource": "repo://infra/terraform/google-identity/versions.tf",
-          "version": "repo-file-v1:sha256:d5d2f951bcb840a9693f3c343bb47b588ae99f41d9e6ca4eb84d9cea5cbfcab9"
+          "version": "repo-file-v1:sha256:ce5fdf7c29c42b4351064d12d9e66d5938ca6f1e2cb00d61ce1808b8ed7d51eb"
+        }
+      ]
+    },
+    {
+      "id": "claim_75cdc81101c4455292d3ed774b7be72f",
+      "statement": "A keyless directory reader, a separate service account impersonated by the production runtime with the Admin SDK user read-only scope, supplies staff names and addresses for lookup; it holds no private key and no domain-wide delegation, and a Workspace administrator grants it only a custom Users > Read admin role.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/directory.py",
+          "version": "repo-file-v1:sha256:fef014a4e95c2f39d88ba40ebccb71ccbfc9790dc9c57eb38d596d759706ef40"
+        },
+        {
+          "resource": "repo://infra/terraform/google-identity/main.tf",
+          "version": "repo-file-v1:sha256:fab487b0c47550319e029cb18732dee88f1ff8bea0267dd3e0c9f445fbea58ed"
+        }
+      ]
+    },
+    {
+      "id": "claim_4d748a7be593430aac198c3997eb5fb6",
+      "statement": "The staff directory never grants a role: it stores only addresses in the district's sign-in domain, marks Google-sourced rows inactive when Google no longer lists the account, and on a Google error logs the failure and leaves the existing rows unchanged rather than emptying them.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/directory.py",
+          "version": "repo-file-v1:sha256:fef014a4e95c2f39d88ba40ebccb71ccbfc9790dc9c57eb38d596d759706ef40"
+        }
+      ]
+    },
+    {
+      "id": "claim_aaf13f9180a84204ad817779bc44237e",
+      "statement": "The host-side command manage.py recover_sign_in_setting changes exactly one sign-in key through the same save path as the Settings page, with the lockout rule and audit, attributed to a named active Application Admin and reading any secret from stdin.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/management/commands/recover_sign_in_setting.py",
+          "version": "repo-file-v1:sha256:83e272f996b9513be3918c9feb3c28bc55ba486c6326c053b4210d8b4150213c"
+        },
+        {
+          "resource": "repo://apps/configuration/signin.py",
+          "version": "repo-file-v1:sha256:67fe3ae2489e4d4bee8bd9fb4101677d52f1d2c69bb1309738d39ecdbafa960b"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:21:12.744Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

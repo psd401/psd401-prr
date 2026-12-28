@@ -6,7 +6,7 @@ tags: [domain, record-review, redaction, derivatives, handling, media, opaque-re
 openwiki:
   roles: [domain, workflow]
   change_kinds: [review-workflow, rendering, handling-paths]
-  source_paths: [apps/records/handling.py, apps/records/derivatives.py, apps/records/outlook_msg.py, apps/records/converter_sandbox.py, apps/records/preview.py, apps/records/readable.py, apps/records/review.py, apps/records/redaction_batches.py, apps/records/opaque_review.py, apps/records/media_review.py, apps/records/clusters.py, apps/records/review_batches.py, apps/records/exemption_logs.py, apps/records/tasks.py, apps/records/scanned_records.py, apps/api/resources/records_misc.py, apps/api/resources/redaction_batches.py, frontend/src/case/RecordClusters.tsx, frontend/src/case/BatchReview.tsx, frontend/src/case/ReviewFlight.tsx, frontend/src/case/RedactWorkspace.tsx, frontend/src/case/redactionCanvas.ts, frontend/src/case/RedactionProposals.tsx]
+  source_paths: [apps/records/handling.py, apps/records/derivatives.py, apps/records/outlook_msg.py, apps/records/converter_sandbox.py, apps/records/preview.py, apps/records/readable.py, apps/records/review.py, apps/records/redaction_batches.py, apps/records/burned_redactions.py, apps/records/opaque_review.py, apps/records/media_review.py, apps/records/clusters.py, apps/records/review_batches.py, apps/records/exemption_logs.py, apps/records/tasks.py, apps/records/scanned_records.py, apps/records/pdf_engine.py, apps/records/pdf_tool.py, apps/api/resources/records_misc.py, apps/api/resources/redaction_batches.py, frontend/src/case/RecordClusters.tsx, frontend/src/case/BatchReview.tsx, frontend/src/case/ReviewFlight.tsx, frontend/src/case/RedactWorkspace.tsx, frontend/src/case/redactionCanvas.ts, frontend/src/case/RedactionProposals.tsx]
   symbols: [handling_for, handling_for_item, build_derivative, readable_text, record_reading_text, review_record, bulk_review_records, bulk_review_selection, bulk_review_confirmed_selection, undo_review, render_redacted_record, record_opaque_disposition, create_media_redaction, render_media_redactions, generate_exemption_log, cluster_records, RecordItemViewSet, create_redaction, void_redaction, create_redaction_batch, decide_redaction_batch, build_ready_redacted_records, RedactWorkspace, RedactStage]
   test_paths: [apps/records/tests/test_handling.py, apps/records/tests/test_derivatives.py, apps/records/tests/test_readable_text.py, apps/records/tests/test_record_review.py, apps/records/tests/test_media_and_opaque_review.py, apps/records/tests/test_review_agreement.py, apps/records/tests/test_undo_review.py, apps/records/tests/test_redaction_batches.py, apps/api/tests/test_records_misc.py, apps/api/tests/test_bulk_review_by_filter.py, apps/api/tests/test_record_review.py, apps/api/tests/test_redaction_ai.py, frontend/src/case/ReviewFlight.test.tsx, frontend/src/case/RedactWorkspace.test.tsx]
   invariants:
@@ -15,12 +15,12 @@ openwiki:
     - Every redaction and media redaction cites an exemption citation, enforced by a non-null foreign key with PROTECT.
     - A filter-driven bulk decision writes only the exact set the reviewer confirmed (same count and digest), or it writes nothing.
     - A reading copy of extracted text is derived for display only; `ocr_text` is never rewritten, and each read is audited.
-    - A redaction group is accepted only as a sampled batch in batch mode, and one sampled rejection blocks the group.
+    - A redaction group is accepted as a sampled batch only in batch mode, and one sampled rejection blocks that group. A reviewer may instead accept or dismiss selected proposals one at a time, each a separate decision.
     - Creating or voiding a redaction, and every review decision, clears the redacted artifact, so a stale burn-in is never released.
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_handling apps.records.tests.test_derivatives --settings=config.test_settings", "PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_bulk_review_by_filter --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -28,6 +28,8 @@ sources:
     resource: repo://apps/api/resources/records_misc.py
   - id: openwiki-source-f2c1a99982982d01ded992db
     resource: repo://apps/api/tests/test_record_review.py
+  - id: openwiki-source-04f6d7a3e80b65fc7e991f0f
+    resource: repo://apps/records/burned_redactions.py
   - id: openwiki-source-a2e373d701488b1fa4055bc9
     resource: repo://apps/records/clusters.py
   - id: openwiki-source-daa242373ff9d0130c3f1c36
@@ -52,6 +54,10 @@ sources:
     resource: repo://apps/records/opaque_review.py
   - id: openwiki-source-d4c5aa8c61bc4a59100cabbc
     resource: repo://apps/records/outlook_msg.py
+  - id: openwiki-source-44f5da89f2cc00c859f4bd9f
+    resource: repo://apps/records/pdf_engine.py
+  - id: openwiki-source-a561f25d7da5404232827c6d
+    resource: repo://apps/records/pdf_tool.py
   - id: openwiki-source-b067b460d1bcf9790c6b4ac9
     resource: repo://apps/records/preview.py
   - id: openwiki-source-814e47c433db7181a3c82ca3
@@ -68,9 +74,11 @@ sources:
     resource: repo://apps/records/vault_ingest.py
   - id: openwiki-source-e199e2170ae23cac761c9ee6
     resource: repo://config/celery.py
+  - id: openwiki-source-4e0aae95aff9f6a8a57595dc
+    resource: repo://docker/converter/server.py
   - id: openwiki-source-e72803ba27db9dc4a25b83c3
     resource: repo://frontend/src/case/RedactWorkspace.test.tsx
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # Record Review and Handling
@@ -167,18 +175,24 @@ its body would read as "nothing to withhold".
 
 Conversion is queued, not run inline. `queue_record_derivative` in
 [`apps/records/scanned_records.py`](../../apps/records/scanned_records.py) sets a `CONVERT`
-record to `PENDING` and enqueues `build_record_derivative`. Vault ingest schedules the same
-call on transaction commit. The safety net is `build_pending_record_derivatives` in
-[`apps/records/tasks.py`](../../apps/records/tasks.py), which the Celery beat schedule in
-[`config/celery.py`](../../config/celery.py) runs every ten minutes with a limit of 25 records. It
-picks `CONVERT` records in states `NONE`, `PENDING`, or `FAILED` that have no derivative storage
-key. `UNSUPPORTED` records are not retried, so a permanent refusal is not re-attempted every ten
-minutes. The `build_record_derivative` task retries only when the call raises an exception;
-conversion outcomes are stored on the record.
+record to `PENDING` and enqueues `build_record_derivative`; a record that is not `CONVERT` is not
+queued. Vault ingest schedules the same call on transaction commit. The safety net is
+`build_pending_record_derivatives` in [`apps/records/tasks.py`](../../apps/records/tasks.py), which
+the Celery beat schedule in [`config/celery.py`](../../config/celery.py) runs every ten minutes with
+a limit of 25 records. It picks only `CONVERT` records in states `NONE`, `PENDING`, or `FAILED`
+that have no derivative storage key. It stops starting new conversions once a 120-second batch
+budget has passed, and each run resumes after the last record the previous run started, wrapping
+to the oldest, so one slow failing record cannot hold back the rest. `UNSUPPORTED` records are not
+retried, so a permanent refusal is not re-attempted every ten minutes. The `build_record_derivative`
+task retries only when the call raises an exception; conversion outcomes are stored on the record.
 
 Converters that parse untrusted files run through `converter_sandbox`. In production they run in a
 separate container with no credentials and no route to the internet, and the application sends the
-job's inputs and receives the named outputs back. Development and tests run the tool locally. See
+job's inputs and receives the named outputs back. The converter sandbox runs one job at a time in
+production, because jobs share one uid and a concurrent job could read another job's workspace.
+MuPDF (`pdf_tool`, which draws preview pages, performs burn-in, and checks burned-in files) runs in
+a second sandbox at `PRR_RENDERER_SANDBOX_URL`, also one job at a time, so a reviewer turning a
+page does not wait behind a long conversion. Development and tests run the tool locally. See
 [object storage and scanning](../architecture/object-storage-and-scanning.md) for the surrounding
 file-handling boundary.
 
@@ -288,10 +302,27 @@ saves. The RCW 42.56.210(3) exemption and withholding log is generated from thes
 withheld-record bases by `apps/records/exemption_logs.py`, so a redaction without a citation has
 no row for the log to record.
 
-Burn-in is a rasterization, not a text overlay. `_rasterize_redactions` applies each active
-redaction as a fill-black annotation on its page, applies the redactions, and renders the page to
-an image that is inserted into a new PDF. The output therefore carries no text layer from the
-original page under a box.
+Burn-in is a rasterization, not a text overlay. `render_redacted_record` calls
+`pdf_engine.burn_in`, which runs the MuPDF `burn_in` operation in the renderer sandbox. Each active
+redaction is applied as a fill-black annotation on its page after the page is turned upright, the
+redactions are applied, and each page is rendered to an image that is inserted into a new PDF. The
+burned-in output is non-recoverable by design: it is a picture of each page, and it carries no text
+layer from the original page, so nothing under a box is carried into the copy the requester
+receives. The burn-in refuses to return a copy unless the renderer reports every box applied, so a
+lost redaction never looks like a finished one. Each box is also proved black in the rendered picture
+before it counts as applied.
+
+### Checking burned-in files
+
+`check_burned_redactions` in [`apps/records/burned_redactions.py`](../../apps/records/burned_redactions.py)
+runs every ten minutes from the Celery beat schedule (`check-burned-redactions`, at minutes 5 through 55
+in steps of ten, in [`config/celery.py`](../../config/celery.py)). It is read-only with respect to records.
+It checks each redacted PDF on record once, using an audit row per file, and asks the renderer whether
+every active box is solid black on its page. A file that fails is named in one email to staff, with
+the request, the record, and a link. A file that could not be checked for an outage is tried again in
+up to three runs before the email gives the reason instead of a verdict. An officer renders an
+unreleased file again; a released file is a person's decision. The run spends a 120-second budget, and an
+outage ends the run early so one unreachable service does not consume every file's tries.
 
 Request descriptions are never edited after intake (AGENTS.md rule 9). Review, redaction, and
 bulk decisions write only review, redaction, and derived-artifact fields on `RecordItem`, and
@@ -452,6 +483,13 @@ pattern. It is available only when the in-app setting `PRR_TRUST_REDACTION_MODE`
   that has active redactions. It counts a record that cannot be rendered (for example, one with no
   reviewable PDF or over the page limit) without stopping the others, and it writes one
   `redaction.ready_records_built` audit row even if the run ends early.
+
+- `decide_selected_proposals` is a separate path that does not use the trust setting. A reviewer opens
+  a group, sees its pending proposals, and accepts or dismisses up to 50 of them in one action. Each
+  selected proposal is its own decision through the same one-at-a-time service, so a proposal that can
+  no longer be decided is named with its reason and does not stop the others. A dismissal needs a reason
+  of at least ten characters. The explanation printed on the requester's exemption log is only what the
+  reviewer typed, never the model's rationale. A group a sampled check blocked can be finished this way.
 
 The staff API exposes these as the `groups`, `decide`, and `build` actions of
 `apps/api/resources/redaction_batches.py`. `decide` and `build` are human-only handoffs for token
@@ -650,7 +688,7 @@ with basename `media-redaction`.
   Keep `test_derivatives.py` passing for both.
 - Keep the citation requirement and the reviewer-side checks on the reviewer side. Do not move
   them into an advisory path. A redaction group may be accepted only through the sampled batch
-  path, not by an advisory run.
+  path or by a reviewer selecting proposals, never by an advisory run.
 - Do not reintroduce a second-review gate without a new decision; the gate was removed in
   migration `0069`.
 - An opaque disposition should not become a convenience for "cannot open". Keep the reasoning

@@ -1,15 +1,17 @@
 ---
 type: "Reference"
-title: "Deployment and Compose Overlays"
-description: "How the PSD401 PRR system is built into one release image, which Compose files describe local development, the production base stack, and the AWS and MinIO overlays, how runtime configuration reaches the app containers, and where the boundary between local development and production sits."
+title: "Deployment"
+description: "How the PSD401 PRR system is built into one release image, which Compose files describe local development and the production stack, how a merged change reaches production through the Deploy workflow and deploy/release.sh, the container entrypoint, and the deployment checks that gate startup and release."
 tags: [deployment, docker-compose, container-image, aws, caddy, release, production, operations]
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
+  - id: openwiki-source-6766b7a0c14857435d2077c9
+    resource: repo://.github/workflows/deploy.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
   - id: openwiki-source-5e4c2110884f4b324e1ea1e0
@@ -18,8 +20,18 @@ sources:
     resource: repo://apps/api/tests/test_security_boundaries.py
   - id: openwiki-source-7fe3f481f62153e0e38f80ce
     resource: repo://apps/api/tests/test_security_hardening.py
+  - id: openwiki-source-c684cd750c73fd40f711d69d
+    resource: repo://apps/api/tests/test_terraform_deploy.py
+  - id: openwiki-source-be72b5a8c365c726d9de0f0e
+    resource: repo://apps/correspondence/gmail_sync.py
   - id: openwiki-source-9c5fc04f7e107f028c450dc9
     resource: repo://config/settings.py
+  - id: openwiki-source-98221cf371eb3ccb21532739
+    resource: repo://deploy/rehearsal/README.md
+  - id: openwiki-source-0cc34ebe943ac9e998cc6348
+    resource: repo://deploy/rehearsal/run.sh
+  - id: openwiki-source-ee35d60fd303c45ef9d1e8ca
+    resource: repo://deploy/release.sh
   - id: openwiki-source-690ec5460510dac28caa1b35
     resource: repo://docker-compose.aws.yml
   - id: openwiki-source-4366f4c245a7441a053392c4
@@ -40,31 +52,35 @@ sources:
     resource: repo://docs/aws-deploy.md
   - id: openwiki-source-99979295602078ea128e65ed
     resource: repo://infra/aws/prr-compose.sh
-  - id: openwiki-source-ecdf6298a0cb124ebc44967d
-    resource: repo://infra/cdk/lib/prr-hosting-stack.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+  - id: openwiki-source-7aaea89ff31dff5373ba4d4c
+    resource: repo://infra/terraform/prod/alarms.tf
+  - id: openwiki-source-80aca1933e9cd486078dd670
+    resource: repo://infra/terraform/prod/ssm.tf
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 
-# Deployment and Compose Overlays
+# Deployment
 
 This page describes how the system is built into an image, which Compose files
-describe each environment, how runtime configuration reaches the app containers, and
-how a merged change reaches production. Production is `prr.psd401.net`, and it is the
-only deployed target. Local development is not a deployment target.
+describe each environment, how a merged change reaches production, how runtime
+configuration reaches the app containers, and which checks gate startup and
+release. Production is `prr.psd401.net`, and it is the only deployed target. Local
+development is not a deployment target.
 
 ## Deployment model at a glance
 
 - **One image.** The [`Dockerfile`](../../Dockerfile) builds a single release image
   that every application service runs: `web`, `worker`, `beat`, the one-shot
-  `migrate` service, and the `converter` sandbox, which runs the same image with a
-  different entrypoint.
+  `migrate` service, and the `converter` and `renderer` sandboxes, which run the same
+  image with a different entrypoint.
 - **Two Compose files form the production stack.** `docker-compose.deploy.yml` is the
   base stack and `docker-compose.aws.yml` is its AWS overlay. The other two root
   Compose files are for local development and CI validation only.
-- **One release path.** After a change merges to `main`, the CDK deploy command in
-  [Production release](#production-release) is the entire path. Nothing runs between
-  merge and that command.
+- **One release path.** A merge to `main` runs the `Deploy` workflow. The workflow
+  uploads the commit's source archive and sends the production host a Run Command
+  that runs `deploy/release.sh` from that archive. Nothing runs between the merge and
+  the workflow.
 
 ## Local development
 
@@ -97,7 +113,7 @@ The image is built from the [`Dockerfile`](../../Dockerfile) in two stages:
   build rather than silently fetching another interpreter. The virtual environment
   lives at `/opt/venv`, outside the `COPY . .` layer.
 - The image creates two unprivileged identities: `prr` (uid 10001) for the application
-  services and `converter` (uid 10002) for the sandbox, whose `/work` scratch directory
+  services and `converter` (uid 10002) for the sandboxes, whose `/work` scratch directory
   only that uid owns. Production runs each service under its user with every capability
   dropped. The base image is Debian 13 (trixie), which ships OpenSSL 3.5 or later and
   so the hybrid post-quantum key exchange on outbound TLS; the `post_quantum_tls_checks`
@@ -115,13 +131,13 @@ The image is built from the [`Dockerfile`](../../Dockerfile) in two stages:
 ## Compose files
 
 The repository root has four Compose files with different jobs. Only the AWS pair is
-a deployment stack, and CDK still owns the release.
+a deployment stack, and the release script runs the containers it describes.
 
 | File | Role |
 |---|---|
 | `docker-compose.yml` | Local developer dependency stack: Postgres, Redis, MinIO, ClamAV, and `web`, `worker`, and `beat` built from the repo with bind mounts of the source tree. Its header says not to deploy it. Backing-service ports bind to loopback. |
-| `docker-compose.deploy.yml` | Base production stack: `db`, `redis`, `db-role-init`, `clamav`, `converter`, `migrate`, `web`, `worker`, and `beat`, all from the one `PRR_RELEASE_IMAGE`. Database and Redis publish no host ports, and the web port binds to loopback behind a TLS proxy. It carries no object-store variable. |
-| `docker-compose.aws.yml` | Overlay for the CDK-provisioned host. It points object storage at the environment's S3 bucket through the instance role, adds the `caddy` TLS front end, and adds restart policy, log caps, and the secrets mount. |
+| `docker-compose.deploy.yml` | Base production stack: `db`, `redis`, `db-role-init`, `clamav`, `converter`, `renderer`, `migrate`, `web`, `worker`, and `beat`, all from the one `PRR_RELEASE_IMAGE`. Database and Redis publish no host ports, and the web port binds to loopback behind a TLS proxy. It carries no object-store variable. |
+| `docker-compose.aws.yml` | Overlay for the production host. It points object storage at the environment's S3 bucket through the instance role, adds the `caddy` TLS front end, and adds restart policy, log caps, and the secrets mount. |
 | `docker-compose.minio.yml` | Object-store overlay for CI configuration validation and storage-policy tests. Its header says it is not a runnable local stack or a deployment destination. |
 
 Compose interpolates every file it is given before merging overlays. The base file
@@ -144,13 +160,16 @@ flowchart LR
   worker --> clamav["clamav: scanner on TCP 3310"]
   web -->|"converter network only"| converter["converter: sandbox, no egress"]
   worker -->|"converter network only"| converter
+  web -->|"renderer network only"| renderer["renderer: PDF and image sandbox, no egress"]
+  worker -->|"renderer network only"| renderer
   web -->|"AWS overlay: instance role"| s3["S3 records bucket"]
   worker -->|"AWS overlay: instance role"| s3
 ```
 
 Caption: the production service topology with the AWS overlay. The base file defines
-`db`, `redis`, `clamav`, the `converter` sandbox, the one-shot `db-role-init` and `migrate`,
-and `web`, `worker`, and `beat`. The overlay adds `caddy` and the S3 object store.
+`db`, `redis`, `clamav`, the `converter` and `renderer` sandboxes, the one-shot
+`db-role-init` and `migrate`, and `web`, `worker`, and `beat`. The overlay adds
+`caddy` and the S3 object store.
 
 Several details of the base file matter when changing it:
 
@@ -169,11 +188,14 @@ Several details of the base file matter when changing it:
   every capability dropped, a 3 GiB memory limit, and 256 processes at most. The sandbox
   server allows one job at a time (`CONVERTER_MAX_JOBS: "1"`) because every job runs as
   the same uid. `web`, `worker`, and `beat` join both networks and receive
-  `PRR_CONVERTER_SANDBOX_URL=http://converter:8100`. The server and its protocol are in
+  `PRR_CONVERTER_SANDBOX_URL=http://converter:8100`. The `renderer` service is the same
+  pattern for PDFs and images (MuPDF through `pdf_tool`), on its own internal network
+  so neither sandbox reaches the other, with `PRR_RENDERER_SANDBOX_URL` set alongside.
+  The server and its protocol are in
   [`docker/converter/server.py`](../../docker/converter/server.py); the client is
   `apps/records/converter_sandbox.py`. The focused tests are
-  `ConverterSandboxDeploymentTests` and `ConverterRunsOneJobAtATimeTests` in
-  `apps/api/tests/test_security_hardening.py`.
+  `ConverterSandboxDeploymentTests`, `RendererSandboxDeploymentTests`, and
+  `ConverterRunsOneJobAtATimeTests` in `apps/api/tests/test_security_hardening.py`.
 - Role separation is part of the stack. `db-role-init` is a one-shot that re-runs the
   idempotent role and grant bootstrap for both new and existing database volumes. The
   owner and application passwords are used only in that one-shot and in the connection
@@ -193,9 +215,10 @@ Several details of the base file matter when changing it:
 MinIO and AWS overlays, with placeholder values for the variables each one requires.
 A second step parses the base and AWS overlay with no MinIO values set, which keeps a
 required MinIO variable from creeping into the base file. The same job runs
-`shellcheck` on the casework acceptance runner and the backup scripts under
-`infra/aws/`. Run the narrow `config -q` form after editing any compose file. Changes
-to `infra/cdk/` or the release path belong to [AWS production release](aws-deployment.md).
+`shellcheck` on the casework acceptance runner, the backup scripts under `infra/aws/`,
+and `deploy/release.sh` with the rehearsal harness. Run the narrow `config -q` form
+after editing any compose file, with the variables CI sets for the overlay you
+changed. Changes to the release path belong to the [AWS production release](aws-deployment.md).
 
 The AWS overlay also refuses to render unless `OBJECT_STORE_BUCKET`, `PRR_HOSTNAME`,
 and `ACME_EMAIL` are set. It sets `OBJECT_STORE_ENDPOINT` and both object-store keys to
@@ -233,10 +256,12 @@ together.
 
 ## Container startup
 
-Every container started from the image runs `docker/entrypoint.sh` before it `exec`s its
-command. The entrypoint's mutating steps are opt-in. In production the release
-deployment sets `RUN_MIGRATIONS` and `AUTO_SEED` to `false` for the long-running services,
-and it runs the schema and settings work through explicit one-shot commands instead.
+Every container started from the image with its default entrypoint runs
+`docker/entrypoint.sh` before it `exec`s its command. The entrypoint's mutating steps
+are opt-in. In production the release deployment sets `RUN_MIGRATIONS` and `AUTO_SEED`
+to `false` for the long-running services, and it runs the schema and settings work
+through explicit one-shot commands instead. Those one-shot commands bypass the
+entrypoint altogether (see [Production release](#production-release)).
 
 1. Wait for the database. `DB_WAIT_ATTEMPTS` (default 30) and `DB_WAIT_DELAY` (default 2
    seconds) bound the wait, and an unreachable database stops startup.
@@ -246,7 +271,8 @@ and it runs the schema and settings work through explicit one-shot commands inst
    `PRR_DEPLOYMENT_MODE` is `production`. It refuses `DEBUG`, a placeholder or short
    `SECRET_KEY`, and any missing `SECURE_SSL_REDIRECT`, `SESSION_COOKIE_SECURE`, or
    `CSRF_COOKIE_SECURE`, and it refuses a `*` entry in `ALLOWED_HOSTS`. It also refuses
-   production without `PRR_CONVERTER_SANDBOX_URL` (`api.E020`). It checks static
+   production without `PRR_CONVERTER_SANDBOX_URL` (`api.E020`) or
+   `PRR_RENDERER_SANDBOX_URL` (`api.E021`). It checks static
    settings only. Sign-in and other saved switches are enforced on the save path, as
    described in the [configuration write path](../architecture/configuration.md#write-path).
    The focused test is `ProductionSecurityCheckTests` in
@@ -257,8 +283,10 @@ and it runs the schema and settings work through explicit one-shot commands inst
 4. When `AUTO_SEED=true`, run `seed_exemptions` and `seed_systems`. The exemption taxonomy is
    described in [compliance](../domain/compliance.md#exemption-taxonomy), and the system
    registry in [collection and Vault](../domain/collection-and-vault.md).
-5. When all three `DJANGO_SUPERUSER_*` variables are set, run `createsuperuser --noinput`.
-   An "already taken" result is tolerated so restarts and redeploys do not fail.
+5. When all three `DJANGO_SUPERUSER_*` variables are set and `PRR_DEPLOYMENT_MODE` is not
+   `production`, run `createsuperuser --noinput`. In production those variables are ignored,
+   because staff sign in with Google. An "already taken" result is tolerated so restarts and
+   redeploys do not fail.
 
 ```mermaid
 flowchart TD
@@ -271,75 +299,138 @@ flowchart TD
     D -->|no| F{AUTO_SEED = true?}
     E --> F
     F -->|yes| G[seed_exemptions, seed_systems]
-    F -->|no| H{Superuser variables set?}
+    F -->|no| H{Superuser variables set outside production?}
     G --> H
     H -->|yes| I[createsuperuser, tolerate already taken]
     H -->|no| J[exec the container command]
     I --> J
 ```
 
-Caption: the entrypoint's branching order. Migrations and seeding run before the superuser step,
-and the deploy check runs before either.
+Caption: the entrypoint's branching order. Migrations and seeding run before the superuser
+step, and the deploy check runs before either.
 
-In production, the CDK deployment does not use the entrypoint's migration branch.
-It runs `migrate`, the settings import, and `verify_settings_secrets` as separate
-commands in the `migrate` and `worker` services, with `--entrypoint /usr/bin/env` and
-`RUN_MIGRATIONS=false`, `AUTO_SEED=false`. The `worker` run is there so the import sees
-the Gmail activation overlay, as the entrypoint's own comment states. The CDK stack that
-owns this is `infra/cdk/lib/prr-hosting-stack.ts`. The focused tests for the Compose
-readiness wiring are in `apps/api/tests/test_deployment_settings.py`
-(`DeploymentReadinessTests`). No test in the suite exercises `docker/entrypoint.sh`
-directly, so review a change to the script against the sequence above.
+The production release does not use the entrypoint's migration branch. The release
+script runs the one-shot commands with `--entrypoint /usr/bin/env` and
+`RUN_MIGRATIONS=false` and `AUTO_SEED=false` in the `migrate` and `worker` services.
+Because the entrypoint is bypassed for those commands, the database wait and
+`check --deploy` do not run there; the long-running `web`, `worker`, and `beat`
+containers started by the same release do run the entrypoint. The `worker` run is there
+so the settings import sees the Gmail activation overlay, as the entrypoint's own
+comment states. The focused tests for the Compose readiness wiring are in
+`apps/api/tests/test_deployment_settings.py` (`DeploymentReadinessTests`). No test in
+the suite exercises `docker/entrypoint.sh` directly, so review a change to the script
+against the sequence above.
 
 ## Production release
 
-The release is one CDK command, run from a checkout of merged `main`:
+Production is released by merging to `main`. The [`Deploy` workflow](../../.github/workflows/deploy.yml)
+has three jobs that matter here:
 
-```bash
-cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod
+1. **Infrastructure plan and apply.** On a push to `main`, the `prod` job plans
+   `infra/terraform/prod`. It carries out the saved plan only when the push changed
+   that root or `exceptions.yml`, and only after a reviewer approves the `prod`
+   environment. Pull requests that touch the root show the plan as a comment.
+2. **Archive upload.** The `release` job, also in the `prod` environment, builds
+   `git archive` of the merged commit, which contains tracked files only, names it by
+   its SHA-256, and uploads it to the release bucket under that name.
+3. **Host release.** The same job finds the one running production host and sends it the
+   Run Command document `psd401-prr-prod-release` with the archive SHA-256 and the commit
+   SHA. It waits for the command and fails the workflow unless the command reports
+   success. The host's output stays in Systems Manager, because the repository is public.
+
+The Run Command document is defined in
+[`infra/terraform/prod/ssm.tf`](../../infra/terraform/prod/ssm.tf). It accepts only hex
+parameters, downloads the archive, checks its SHA-256 before unpacking it into
+`/srv/prr/cdk-releases/<sha256>`, and runs that release's `deploy/release.sh` with
+`PRR_RELEASE_DIR` and `PRR_RELEASE_VERSION` set to the commit SHA. The script refuses to
+run unless those two values are well formed and name the release it sits in (exit 64).
+
+```mermaid
+flowchart TD
+  merge["Merge to main"] --> plan["Deploy workflow plans infra/terraform/prod"]
+  plan --> infra{"Infra changed?"}
+  infra -->|yes| apply["prod environment approval, apply saved plan"]
+  infra -->|no| release["Release job uploads archive by SHA-256"]
+  apply --> release
+  release --> ssm["SSM Run Command psd401-prr-prod-release"]
+  ssm --> unpack["Host checks SHA-256 and unpacks the release"]
+  unpack --> lock["release.sh takes deployment lock"]
+  lock --> mode{"web, worker, and beat running?"}
+  mode -->|all running| warm["Warm: backup before migrate"]
+  mode -->|none running| cold["Cold: start db, redis, clamav, web, worker, beat, then backup"]
+  mode -->|some running| refuse["Refused: partial runtime"]
+  warm --> migrate["migrate --noinput, import settings, verify secrets"]
+  cold --> migrate
+  migrate --> replace["Replace clamav, converter, renderer, web"]
+  replace --> beat["Replace beat, worker, caddy with Gmail proof when enabled"]
+  beat --> probe["Probe public /request over HTTPS"]
+  probe --> current["Point cdk-current at the release"]
 ```
 
-Nothing runs between merge and this command, and no dev environment exists. CDK packages
-the repository as an immutable asset and the host deploy script unpacks it into
-`/srv/prr/cdk-releases/<hash>/`. Inside that deploy the script:
+Caption: the release path from merge to the live pointer, as implemented by the
+`Deploy` workflow, the SSM document, and `deploy/release.sh`. A failure after the
+first container change in a warm deployment restores the previous runtime; a
+cold-start failure is reported without a rollback.
 
-- takes a deployment lock, then builds `psd401-prr:cdk-<hash>` from the release with
-  `PRR_RELEASE_SHA` set to the asset hash;
-- takes an application backup before any schema change. A warm deploy, with all of `web`,
-  `worker`, and `beat` running, takes it before `migrate`. A cold start brings `db`,
-  `redis`, and `clamav` up first, starts `web`, `worker`, and `beat` in the disabled Gmail
-  mode, and then takes it;
-- runs `migrate --noinput` in the `migrate` service, then `import_environment_settings`
-  in the `worker` service, then `verify_settings_secrets`, all with first-start behavior
-  off;
-- replaces `clamav` only when its configuration changed, starts `converter` and waits
-  for it to report healthy, then replaces `web` and waits for it to be healthy or
-  running. It then recreates `beat`, `worker`, and `caddy`; in the Gmail-enabled path
-  `beat` is recreated first, and `worker` and `caddy` follow the scheduled-poll proof;
-  `verify_runtime_switches` then checks each replacement's Gmail mode. A Gmail poll continuity proof runs only when the
-  settings store has both `PRR_GMAIL_ENABLED` and `PRR_GMAIL_INBOUND_POLL_ENABLED`
-  enabled, and it fails the deploy if the poll does not advance;
-- probes the public `/request` form over HTTPS, requires its signed-form bootstrap cookies,
-  and fetches the built JavaScript asset it references, without submitting anything; then
-  points `/srv/prr/cdk-current` at the new release;
-- installs `prr-compose` and the backup and disk-usage units on the host;
-- runs an `ERR` and signal rollback trap that restores the previous image and runtime
-  when a warm deploy fails after mutation.
+What the host script does, in order, inside that one command:
 
-CDK provisions the stack and owns this path. The step list above is the implementation
-inside that one command, not operator gates. The release steps are detailed in
-[AWS production release](aws-deployment.md#what-one-release-does), and the recovery
-layers it relies on are in [backups](backups.md).
+- **Lock and mode.** The script re-executes itself under an exclusive lock on
+  `/srv/prr/deployment.lock` and exits 75 if another deployment holds it. It then
+  classifies the host. A warm start has `web`, `worker`, and `beat` all running. A cold
+  start has none of them running. Any other combination exits with
+  `application_partial_runtime_detected`.
+- **Image.** It installs the release's host files (the backup, disk-usage, audit-ship
+  and `prr-compose` scripts and their systemd units) and builds `psd401-prr:cdk-<sha>`
+  from the release with `PRR_RELEASE_SHA` set to the commit SHA. The `cdk-` tag prefix is
+  historical; the name is still what `prr-compose` falls back to.
+- **Backup.** A warm start takes the application backup through the
+  `prr-app-backup@prod` unit before any schema change. A cold start first brings `db`,
+  `redis`, and `clamav` healthy and starts `web`, `worker`, and `beat` with the Gmail
+  transport disabled, then takes the backup. Backups are described in [backups](backups.md).
+- **Migrate and settings.** It runs `migrate --noinput` in the `migrate` service, then
+  `import_environment_settings` in the `worker` service, then `verify_settings_secrets`,
+  all with `RUN_MIGRATIONS=false` and `AUTO_SEED=false`.
+- **Replacement.** It starts or recreates `clamav` and waits for it to report healthy,
+  then `converter` and `renderer`, each required to report healthy. It then recreates
+  `web` and waits, up to 60 probes five seconds apart, for healthy or running. In a warm
+  start it stops the previous `beat` container, then waits up to 600 seconds for the
+  previous `worker` to finish its running tasks.
+- **Gmail and the rest.** When the settings store has both `PRR_GMAIL_ENABLED` and
+  `PRR_GMAIL_INBOUND_POLL_ENABLED` enabled, the script runs `verify_gmail`, replays the
+  Gmail checkpoint, recreates `beat`, waits for a new scheduled `poll_inbound_gmail`
+  task, and recreates `worker` and `caddy` only after that task advances the checkpoint.
+  A poll that does not complete with status `ok` and advance the checkpoint fails the
+  deployment. When the store has the switches disabled, `worker`, `beat`, and `caddy`
+  are recreated together. In both paths `verify_runtime_switches` then checks that each
+  replacement runs the release image from the release directory with the expected
+  Compose file set and Gmail mode.
+- **Public probe and pointer.** It requests `https://prr.psd401.net/request` up to six
+  times and requires the `csrftoken` and `prr_public_intake` cookies with the expected
+  domain and attributes, and it fetches the one module script the page references. It
+  submits nothing. Only after that does it point `/srv/prr/cdk-current` at the release
+  and write `/srv/prr/cdk-current-version`.
+- **Housekeeping.** It removes superseded image tags that `/srv/prr/deployed-release.json`
+  does not pin, and it prunes release directories, keeping the live one, any directory a
+  container or record references, and the three most recent. If the inventory cannot be
+  read, nothing is pruned and the output says `release prune skipped`.
+
+**Rollback.** The script traps `ERR`, `TERM`, `INT`, and `HUP`. After the first container
+change, a warm deployment re-tags the previous image as `psd401-prr:rollback-<sha>`,
+recreates `clamav`, then `web`, `worker`, `beat`, and `caddy` on the previous release
+directory, and verifies the previous runtime. A cold start has no previous runtime, so the
+trap reports `application_cold_start_rollback_unavailable` and the deployment fails.
+The restored runtime is started with the Compose file set and Gmail mode recorded before
+the deployment, so an enabled previous runtime comes back with its activation overlay.
 
 Do not use the base Compose file as a manual production deployment procedure. The
-retired development environment is not a deployment target.
+release script is the only path that replaces production containers, and operators run
+the host's Compose wrapper described below for everything else.
 
 ## Host Compose wrapper
 
-On the AWS host, operators run Compose through `prr-compose`, not `docker compose`.
-The script is [`infra/aws/prr-compose.sh`](../../infra/aws/prr-compose.sh). The CDK stack
-installs it as `/usr/local/sbin/prr-compose` (`infra/cdk/lib/prr-hosting-stack.ts`). Its
-test is in `infra/cdk/test/prr-hosting-stack.test.ts`. On every call the wrapper:
+On the production host, operators run Compose through `prr-compose`, not `docker compose`.
+The script is [`infra/aws/prr-compose.sh`](../../infra/aws/prr-compose.sh). `deploy/release.sh`
+installs it as `/usr/local/sbin/prr-compose`. On every call the wrapper:
 
 - resolves the live release from the `/srv/prr/cdk-current` symlink and requires
   `docker-compose.deploy.yml` and `docker-compose.aws.yml` in that release;
@@ -350,37 +441,55 @@ test is in `infra/cdk/test/prr-hosting-stack.test.ts`. On every call the wrapper
   unless `PRR_COMPOSE_QUIET=1` is set.
 
 The reason for the wrapper is the failure mode in its header: a Compose call that omits
-the overlay changes inbound mail without any error. The CloudWatch Gmail-inbound alarm for the environment is the signal for that failure
-([AWS production release](aws-deployment.md#what-one-release-does)). The operator
-commands are in [`docs/aws-deploy.md`](../../docs/aws-deploy.md#running-compose-on-the-host).
+the overlay changes the set of Compose files, and the container environment with it,
+without any error. The CloudWatch Gmail-inbound alarm for the environment is the signal
+for that failure ([AWS production release](aws-deployment.md)). The operator commands
+are in [`docs/aws-deploy.md`](../../docs/aws-deploy.md#running-compose-on-the-host).
 
-**Source conflict, unresolved.** The wrapper header and the alarm description treat the
-overlay's presence as the enabled state for Gmail inbound polling, and `prr-compose`
-includes the overlay whenever the file exists. The release script's continuity proof
-reads the settings store for `PRR_GMAIL_ENABLED` and `PRR_GMAIL_INBOUND_POLL_ENABLED`,
-and its comments say the store now decides whether polling is on. The release script
-also derives its `gmail_inbound_mode` from overlay presence to choose the Compose files
-it passes, so the script itself uses both signals. `docs/aws-deploy.md`
-agrees with the store and says the overlay no longer decides anything. The overlay file
-still selects which Compose files a container is started with. The application switch
-that gates polling is `PRR_GMAIL_INBOUND_POLL_ENABLED`
-([correspondence](../domain/correspondence.md#gmail-transport)). Confirm with the release
-owner which description is current, and whether the wrapper header and alarm text should
-be corrected, before relying on either. A change to the wrapper needs the
-`prr-hosting-stack.test.ts` check below, because the wrapper's install and the
-release-pin logic are both asserted there.
+**Gmail polling authority.** The application's inbound poll gate reads
+`PRR_GMAIL_INBOUND_POLL_ENABLED` from the settings store through `runtime.get`
+(`apps/correspondence/gmail_sync.py`), so the store decides whether polling runs. The
+overlay's presence selects which Compose files a container starts with and sets the
+container environment that `verify_runtime_switches` compares against; it does not turn
+polling on by itself. [`docs/aws-deploy.md`](../../docs/aws-deploy.md) says the same.
+The wrapper's header comment and the Gmail-inbound alarm description in
+`infra/terraform/prod/alarms.tf` still say the overlay's presence is the enabled state.
+Those two texts are stale and should be corrected by the release owner. The application
+switch is documented in [correspondence](../domain/correspondence.md#gmail-transport).
 
 Narrow checks: `bash -n infra/aws/prr-compose.sh` for syntax, and
-`cd infra/cdk && bun test test/prr-hosting-stack.test.ts` for the stack wiring.
+`bash -n deploy/release.sh` for the release script.
+
+## Verification
+
+- **Release script tests.** `apps/api/tests/test_terraform_deploy.py` asserts the
+  Run Command document (`ReleaseCommandTests`: hex-only parameters, the POSIX `sh`
+  commands, the archive checksum before unpacking) and the script itself
+  (`ReleaseScriptTests`: `bash -n`, the 64 exit for unnamed releases, and the rule that
+  rollback uses a local tag and pruning never forces). Run the module with the
+  repository's test command, for example
+  `PYTHON_DOTENV_DISABLED=1 uv run python manage.py test apps.api.tests.test_terraform_deploy --settings=config.test_settings`.
+- **Release rehearsal.** `deploy/rehearsal/rehearse.sh` runs the unmodified
+  `deploy/release.sh` inside an `ubuntu:24.04` container against warm, cold, and partial
+  stacks. The harness stubs `docker`, `systemctl`, `curl`, `aws`, and `sleep`, and models
+  the container and settings-store state the script inspects. It needs a running Docker
+  daemon and runs as the `release-rehearsal` job in CI. Its scenarios cover the Gmail
+  modes, the cold-start runtime evidence, the partial-stack refusal, and the rollback
+  behavior in [`deploy/rehearsal/README.md`](../../deploy/rehearsal/README.md). The
+  harness is the only check that exercises what the script does rather than what its text
+  says. Run it with `deploy/rehearsal/rehearse.sh`.
+- **Infrastructure.** Before a change to `infra/terraform/prod`, run the local check from
+  [AWS production deployment](../../docs/aws-deploy.md): `cd infra/terraform/prod && terraform init -backend=false && terraform validate`.
+  Production infrastructure is only ever applied by the `Deploy` workflow.
 
 ## Operational notes
 
-- **Restart and logs.** The AWS overlay gives every stateful and application service
-  `restart: unless-stopped` and a `json-file` log cap of 10 MB across three files,
-  because the host reboots for maintenance and the root volume is 50 GiB.
+- **Restart and logs.** The AWS overlay gives `db`, `redis`, `clamav`, `web`, `worker`,
+  `beat`, and `caddy` `restart: unless-stopped` and a `json-file` log cap of 10 MB across
+  three files, because the host reboots for maintenance and the root volume is limited.
 - **Records bucket.** The AWS overlay must not be layered with `docker-compose.minio.yml`.
   Records belong in the versioned bucket the stack created, not in a container volume.
-- **Retired environments.** The repository no longer contains an on-prem deployment tree
-  (`infra/onprem/` is absent) or a `psd401-prr-dev-identity` stack. `infra/cdk/bin/prr.ts`
-  defines the production target only. Do not look for or recreate them when changing
-  deployment code.
+- **Retired environments.** The repository has no on-prem deployment tree
+  (`infra/onprem/` is absent), no CDK tree, and no development environment stack.
+  `infra/terraform/prod/` is the only production provisioning root. Do not look for or
+  recreate the retired environments when changing deployment code.

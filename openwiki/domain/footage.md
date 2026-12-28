@@ -19,7 +19,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_footage apps.api.tests.test_preservations --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -55,15 +55,15 @@ sources:
     resource: repo://config/celery.py
   - id: openwiki-source-a1a0bba855f0eb10f58fa4ed
     resource: repo://docs/custodian-gap-analysis.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # Footage Preservation
 
 Camera footage requests get preservation-first handling. The guard is
 **auto-hold always, auto-deny never**, as stated in rule 7 of
-[`AGENTS.md`](../../AGENTS.md). A footage request is held automatically. No code path
-denies footage automatically, and none may be added. When a hold cannot be placed,
+[`AGENTS.md`](../../AGENTS.md). A footage request is held automatically. There is no
+auto-denial path: no code path denies footage automatically, and none may be added. When a hold cannot be placed,
 or is narrower than the request, a person is told at once.
 
 Three decisions stay with people. Widening is a direct action by a Records Officer
@@ -257,12 +257,12 @@ it into correspondence, and it is never sent automatically.
 
 ### Cameras without video
 
-A device that Aware reports as recording no video, and as not placed, keeps a
-`NO_VIDEO` row. It has no bookmark and gets no URGENT notice. The row stays on the
-Preservations page and in the status note until a person checks Aware and excludes it
-with a reason. A device flagged as recording no video but reported as placed is still
-held as usual. Both signals must agree before a camera is treated as having nothing to
-bookmark. This rule was set by a Records Officer decision recorded in
+A device that Aware reports as recording no video (`supportsVideo` false) and as not
+placed (live status `UNPLACED`) keeps a `NO_VIDEO` row. It has no bookmark and gets no
+URGENT notice. The row stays on the Preservations page and in the status note until a
+person checks Aware and excludes it with a reason. A device flagged as recording no video
+but reported as placed is still held as usual. Both signals must agree before a camera
+is treated as having nothing to bookmark. Exclusion is never automatic for these rows. This rule was set by a Records Officer decision recorded in
 [`AGENTS.md`](../../AGENTS.md), rule 7.
 
 ## Lifecycle states

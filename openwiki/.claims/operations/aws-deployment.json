@@ -1,138 +1,104 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:883026909ef2e07bdbcbb365c7ffb4347edb31af3f52741c9ed9c54212106442",
+  "pageVersion": "sha256:210a20aea28108dc62cc6436c7d8bfa984aae610dda6efa54ed308a079bf1684",
   "claims": [
     {
       "id": "claim_d2034b0efd264ac18f855cc4e3212b54",
-      "statement": "Production is released only by the single command `cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile psd401-prr-prod` run from merged main, with no step between merge and that command; local and CI test results are not prerequisites for running it.",
+      "statement": "Production is released by the GitHub Deploy workflow on each push to main: its release job uploads the merged commit's git archive and sends the psd401-prr-prod-release Run Command document to the single production host. The only step between merge and that release is the reviewer approval of the prod GitHub environment; local and CI test results are not prerequisites for the release job.",
       "evidence": [
         {
+          "resource": "repo://.github/workflows/deploy.yml",
+          "version": "repo-file-v1:sha256:9237a5ff8c081fe35cdf906678d430e2b2e0395ee5adac24f9e80b47a120bb9f"
+        },
+        {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
           "resource": "repo://docs/aws-deploy.md",
-          "version": "repo-file-v1:sha256:a931ab9fb0d5007dfe564ee6daa444ba488d7abc10bb87042fc26e8fabead80f"
-        }
-      ]
-    },
-    {
-      "id": "claim_b4d0de13e11b44ad9608c3197b8930b4",
-      "statement": "The CDK app defines the production stack `psd401-prr-prod` with termination protection off, because ADR 0005 requires its resources to be Retain-protected and deletable; its instance has API termination disabled. The separate `psd401-prr-terraform-state` stack has termination protection on.",
-      "evidence": [
-        {
-          "resource": "repo://docs/decisions/0005-terraform-migration.md",
-          "version": "repo-file-v1:sha256:537190b88f0ba4369b3ca6951a7119c981a289d04c782c566950818f4a03f8f8"
-        },
-        {
-          "resource": "repo://infra/cdk/lib/app.ts",
-          "version": "repo-file-v1:sha256:b47eb431b8ffbc100f77c688ec5a33c2032259cbace3897789ec053428b9aec7"
-        },
-        {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L36-L50",
-          "version": "repo-lines-v1:sha256:94379c5c9c1b96fbc403408d2d52d7b4683b250ed11a877601dc7112cc6907bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjZjIxNGI5NzYyMTg5OTkzYjMxOWJkMjlmYWQxYjMzNzZiZTliYTMxMDIyZDE0MjY4MTRkZmI0OTVmODU1NjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwMmRmZDMwMWU0MDg4NzNkYmFiZGU1NTQ5YWUwZWQ2Mzg0MWIxZWM3N2E5YjQ3YTQwZGMxODg4M2E5ZDg1MTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkYzI2NTg1YTcyZjEzOWUyZmY0YTJiNTcxMWQxMWQyNGViMDA2YzgwZGMxMTA3NmFjYzM2NWRiY2QzZGU5NDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0NDE3OWNkM2Q5NTVlOTczMmVhMDhhMjIyYzUyOTQwOTVlZGYzNjgzY2Y0MDQwZDc0NzJiYmMzOTczNmYzMmUifQ"
-        },
-        {
-          "resource": "repo://infra/cdk/lib/terraform-state-stack.ts#L20-L30",
-          "version": "repo-lines-v1:sha256:03cde6df7a8b33d528a5171d44f79fb2059a17d4ea1be66d6bfadb010d79a907:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0MDVkODAwYjcxZjNiNDA3ZjcwMjExNmI2Y2MyNTQ3MTg5YzIxOTIyMDA2NTI3NzU0NGNhZWM5NDgxYjU5N2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExY2Y2YTMyNTI1N2U3OWIyYmVlMDk4MTYwOWI4NzBmMjE3YzU3MWNkMmQwOWE4MzY0NzhhZmIzMzcwOTFmMjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZTc4MWE4NzA2YzUwZTg2NTVmNWI5MDFjZDM2YjYwYTE0ZmI5YWRkNWYzNTE1OTBhZjY5OGI0MDQzMjg0NTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhNGJkMWE1NDQ1ODMyNmU1MmVmN2E3YWFlNGQ5ODgwYTBiNzBlMGQ5ZjMzMjBiZmMzMDk0NDY2OTY5NGQyMDkifQ"
+          "version": "repo-file-v1:sha256:079f780b527ef883b997adf29d07e0c77f29aeddd3bbc1129bbbb2cc5cf88266"
         }
       ]
     },
     {
       "id": "claim_f8ce2d9afc554e0a91c67bc3f1fa144f",
-      "statement": "A CDK deploy uploads the repository as an S3 application asset that excludes .env and .env.* files, openwiki, docs screenshots, frontend build output, node_modules, and local agent scratch directories, so operator-held secrets and generated wiki pages never reach the host.",
+      "statement": "The release archive is a git archive of tracked files at the merged commit, so ignored local files such as .env, node_modules, and local scratch directories never reach the production host. The archive is not filtered for docs or openwiki paths, so tracked files in those directories are present on the host.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L790-L845",
-          "version": "repo-lines-v1:sha256:aa0d5ba99dde1400329be47ad3cd0f1ad7990c97ccd260886b1d78e56a488cdf:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZGI0NmRjMjdhZjE5YTFjY2ZmMDRiZTFhMGY5MDM2MzQ4NjRkNmQwNDFkYmQ3NTFhYzY5YmVjN2MyMzYzZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0YzAyMTE3OWQyMmM0ZDFjN2NmOTk1MjhiOWMyYzMyMjkzZjM3NDM4MGI3NmUxYjkxZjA5MzEzZjU4N2MzZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2ZTUzZjhkZGY2ZmVmZTZmMzBhNGY0ZjJkM2JmYTc2ZTM5ODE2NjY5NWM1OTdjMmU3M2Q2ZGE4MWE1NGUxYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3NzVjNDFkOTk4NGI4YWM1ZDA3ZDQ3YmFiODcxZjU3NDUyYTU3ODY2YzIxZTEyNjZkZGVjMWY5YjVlMjJlODcifQ"
+          "resource": "repo://.github/workflows/deploy.yml",
+          "version": "repo-file-v1:sha256:9237a5ff8c081fe35cdf906678d430e2b2e0395ee5adac24f9e80b47a120bb9f"
         }
       ]
     },
     {
       "id": "claim_28b74b2d85fd40649c2a7093296dec17",
-      "statement": "The deployment runs as an SSM AWS-RunShellScript association on the production host with a 3300-second command timeout and a 3600-second wait for success, so the CDK deploy waits for the host script to finish.",
+      "statement": "The release Run Command document has a 3300-second execution timeout, and the Deploy workflow's release job polls the command for up to 3500 seconds and reports its final status, so the workflow waits for the host release script to finish.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1526-L1541",
-          "version": "repo-lines-v1:sha256:cecf363312c3cfb93386b6277ca71f37b26159b80fcc4824a099ef4fdbec7ccf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNzk4MzY1ZThiY2Y3MzU3ODdjZTYxMDFkNDNjY2MyNzNjYTRjOTRhZGZmNzI2ZGJhZjU5ZjFjNDBhZDQyZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjOWQ5NzUzNDJlOTExZDJkYzNlOGIxYjNlYTJhZTQzYWVkMTY4ZTFkZjE1MzE5ZTQ5ZTY3ZWMyZTI5ZWJkOWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyYzgwMzg5ODNhNDA5Y2Q4MGFlMGM5YjJkMGM2MTA1OGNlZjFlNDc4MTBlMGI1YzM3YWU1ZWI2MmEyM2JiNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyOWEzNTJiMzQ3MTkxYTU3MjI4ZTljZDBiNzJjNTE2MmMzNTI1OGE3YzgwMDQ5Nzc0ZTY4OTc3ZGM1YmMyMGYifQ"
+          "resource": "repo://.github/workflows/deploy.yml",
+          "version": "repo-file-v1:sha256:9237a5ff8c081fe35cdf906678d430e2b2e0395ee5adac24f9e80b47a120bb9f"
+        },
+        {
+          "resource": "repo://infra/terraform/prod/ssm.tf",
+          "version": "repo-file-v1:sha256:3d4599d2f2452836dd9edd3376d9f9666c2c55691d81a4496c9a9c2e19d11b87"
         }
       ]
     },
     {
       "id": "claim_29306ee6f57f4b7ebdd580ef73f2218d",
-      "statement": "The host deploy script takes a non-blocking deployment lock and classifies the run as a warm replacement when web, worker, and beat are all running, a cold start when none are running, and a hard failure on a partial runtime.",
+      "statement": "deploy/release.sh takes a non-blocking flock on /srv/prr/deployment.lock and fails with application_deployment_lock_failed when another release holds it. It classifies the start as warm when web, worker, and beat are all running, as cold when none is running, and fails with application_partial_runtime_detected on any partial runtime.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
-        },
-        {
-          "resource": "repo://infra/cdk/rehearsal/README.md",
-          "version": "repo-file-v1:sha256:3738556ef873ff26c1efa737bf368f63034c131c6c917239d1eb28e19338580c"
+          "resource": "repo://deploy/release.sh",
+          "version": "repo-file-v1:sha256:6fddb7f2e0f8604966e2c44dfb25d49eaf371be5443bd73860a1afd076274c1d"
         }
       ]
     },
     {
       "id": "claim_acd58419951c4aafb01ccbe2b14789fc",
-      "statement": "Each deploy takes an application backup before the single Django migrate on both warm and cold starts; a cold start first brings up db, redis, clamav, and web, worker, and beat in the disabled Gmail mode. After migrate the deploy runs the one-time settings import in the worker service and verify_settings_secrets, and only then replaces the ClamAV scanner, the converter sandbox, and the web container.",
+      "statement": "Each release takes the application backup before any migration: on a warm start before any container change, and on a cold start after db, redis, and clamav are up and web, worker, and beat are started with Gmail disabled. Then deploy/release.sh runs manage.py migrate, import_environment_settings in the worker service, and verify_settings_secrets, and only after those replaces clamav, converter, renderer, and web.",
       "evidence": [
         {
-          "resource": "repo://docs/aws-deploy.md",
-          "version": "repo-file-v1:sha256:a931ab9fb0d5007dfe564ee6daa444ba488d7abc10bb87042fc26e8fabead80f"
-        },
-        {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+          "resource": "repo://deploy/release.sh",
+          "version": "repo-file-v1:sha256:6fddb7f2e0f8604966e2c44dfb25d49eaf371be5443bd73860a1afd076274c1d"
         }
       ]
     },
     {
       "id": "claim_881cdf5418ef4fd98bd352f0ab0e840d",
-      "statement": "On a warm start, a failure after the first mutation restores the previous image through a local tag and recreates the previous runtime; on a cold start there is no previous runtime, so the script fails with application_cold_start_rollback_unavailable and leaves the staged release and container state in place.",
+      "statement": "On a warm start, a failure after the first container change restores the previous image through a local rollback tag and recreates clamav, web, worker, beat, and caddy on the previous runtime, then verifies it. On a cold start there is no previous runtime, so the script reports application_cold_start_rollback_unavailable and leaves the staged release, the unchanged cdk-current pointer, and the container state in place.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+          "resource": "repo://deploy/rehearsal/README.md",
+          "version": "repo-file-v1:sha256:7ceda29fc94154c7287fc2d164c42697dc986704943d373be7b8650cbdee4db0"
         },
         {
-          "resource": "repo://infra/cdk/rehearsal/README.md",
-          "version": "repo-file-v1:sha256:3738556ef873ff26c1efa737bf368f63034c131c6c917239d1eb28e19338580c"
-        },
-        {
-          "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts#L467-L477",
-          "version": "repo-lines-v1:sha256:71aa6bcceccba70f9934e6e27d7f9853ef2012ed54aaf1f3c2f92c258e58d74b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMjI1MDk0YWVhMWY1NGVkYTA5NjgzYThmZjQwM2VlYWY1ZTVmMGQ3ZWY5MmU4OTI0ZjYyNjk5MDhhNGUzMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxZGQ2YWNlOThhOWNiZjFjZDUwMzVhNjg1NjlhOTBiYTdjN2RmODJlMDdjMGZmMjRhYTdiZDE2ZDdjMzJmODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhYzFjMDQ5OGFjYjdmOWQyNGYyNGE0M2FlZDhjY2YwOTdhOWMzMzQ1OWExZGNlM2FmZTI2MTk5OWYzMjRjOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5M2ZhZmFjODBjNmY2YWY3ZjVjYTY0OWRkMmE3N2VmMzBkNjIxOTU3MWQ0YWI5ZWQwMWQzMzljYWE5MWRmNjQifQ"
-        },
-        {
-          "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts#L803-L850",
-          "version": "repo-lines-v1:sha256:f0140142db9c082faedf260392c7cd23b7efc55e71325b1be291989588a657e1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyZTcyNTkzMTRlMzY1ZDk2OTc3MTBhNGUzOTg2Yjg1ZThhOWQ4NDhlODcxNjc2NmI1N2EwYWY0ZmViZDYyZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxYmE2OGEwNzNkODkyNWQzMzIwNzVmNzkzOWMxZGQ4MmZlNTk2ZTEyNWI0ZWUwOGM5NGRkNDIzMDZmMGE1YjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3NGQ1NjBiMWI5NzM5ZmJhOWJiNzlhMDUxOTYwMDRiNzIwNTUwNDg2NDBjNTNlMjI3NjFlZGY5MDA2MTE5ZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwMjA4YzZiOGRjNzAwNjIwMjQ2Y2QzM2YwOGI1NGNmNjZhYmE4NDYwYWRiYzJlODM0NjM5YTgxZDk5MWFlNmEifQ"
+          "resource": "repo://deploy/release.sh",
+          "version": "repo-file-v1:sha256:6fddb7f2e0f8604966e2c44dfb25d49eaf371be5443bd73860a1afd076274c1d"
         }
       ]
     },
     {
       "id": "claim_ab33b9bde2b849729a46cd5ae03a443a",
-      "statement": "When inbound Gmail is enabled in the settings store, the release reconciles stored eligible unmatched receipts, replays the durable Gmail checkpoint, enqueues a new scheduled poll, and fails the deployment unless the replacement worker completes that exact poll and advances the checkpoint.",
+      "statement": "When both Gmail switches are enabled in the application settings store, the release verifies the mailbox, reconciles stored eligible unmatched receipts, replays the durable Gmail checkpoint, enqueues a new scheduled poll after beat is recreated, and fails the deployment unless the replacement worker completes that exact poll and advances the checkpoint.",
       "evidence": [
         {
-          "resource": "repo://docs/aws-deploy.md",
-          "version": "repo-file-v1:sha256:a931ab9fb0d5007dfe564ee6daa444ba488d7abc10bb87042fc26e8fabead80f"
+          "resource": "repo://deploy/release.sh",
+          "version": "repo-file-v1:sha256:6fddb7f2e0f8604966e2c44dfb25d49eaf371be5443bd73860a1afd076274c1d"
         },
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L654-L684",
-          "version": "repo-lines-v1:sha256:2463df012a35a9513b307e0415833b3923a800ed0ee56c0ce475b9171d52ca67:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxY2NhMjkyNDZhYjJjYmNhODdhZTJiOTViNGM3NTViNGIyMTMzOTY5YWEzODk4ZTJhYzM0ZDY1OWYwYjUxZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhMDQxYjRmODFhOTJhYjVjZDg0OTc5NTkxZDBlYzA3MDdjOWU4NzliYmRkNjY2YjBjYTQ4YjAwOWRmNzg1NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiODg5MTdlNzEzOWEzOWUxYjZlNzdlNzk2YmNjZDk3MzRkMzczODg2MGQ4NDNmMmRkM2NmMmFkNTg4ZWQzZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyMTAyNDYwNGM5YWFmOGU1Zjg2ZTA5YmUxZDVmMjU3ZDlkMWQ1MGVmNDZiMTkyNTQ2YmRiODc0N2E5YTBjNzYifQ"
+          "resource": "repo://docs/aws-deploy.md",
+          "version": "repo-file-v1:sha256:079f780b527ef883b997adf29d07e0c77f29aeddd3bbc1129bbbb2cc5cf88266"
         }
       ]
     },
     {
       "id": "claim_1c608fb4f28145ff888f3286cd247ac0",
-      "statement": "The release's public-intake check is non-submitting: it fetches /request over HTTPS, requires both signed-form bootstrap cookies, and fetches the built JavaScript asset, and it creates no synthetic public-records request.",
+      "statement": "The release's public-intake check is non-submitting: it fetches /request over HTTPS, requires both signed-form bootstrap cookies, and fetches the built JavaScript entry asset, and it creates no synthetic public-records request.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/README.md",
-          "version": "repo-file-v1:sha256:3f3a29bc9c0b11a0e764623ef73cecb6f910e6f692b4c57c6c2171ee8a9754e5"
-        },
-        {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+          "resource": "repo://deploy/release.sh",
+          "version": "repo-file-v1:sha256:6fddb7f2e0f8604966e2c44dfb25d49eaf371be5443bd73860a1afd076274c1d"
         }
       ]
     },
@@ -141,108 +107,70 @@
       "statement": "Housekeeping after a successful release is non-fatal and runs only after the rollback trap is disarmed. Release-directory pruning deletes nothing when the container inventory or a present but unreadable deployment record cannot be read, and reports `release prune skipped:`; image pruning uses a plain docker rmi, which Docker refuses for any image a container still references, and treats an unreadable deployment record as pinning nothing.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+          "resource": "repo://deploy/release.sh",
+          "version": "repo-file-v1:sha256:6fddb7f2e0f8604966e2c44dfb25d49eaf371be5443bd73860a1afd076274c1d"
         }
       ]
     },
     {
       "id": "claim_9f973483e67f4c3f8ad51f6807a0be16",
-      "statement": "The runtime keys DJANGO_SECRET_KEY and PRR_SETTINGS_ENCRYPTION_KEY live in the Secrets Manager secret psd401-prr/prod/runtime; the stack creates it empty, retains it, never writes its value, and every Django process refuses to start if the secret is missing, unreadable, or malformed.",
+      "statement": "The runtime keys DJANGO_SECRET_KEY and PRR_SETTINGS_ENCRYPTION_KEY are read from the Secrets Manager secret psd401-prr-prod-runtime; Terraform creates that secret empty, retains it with prevent_destroy, and never writes its value, and every Django process refuses to start if the secret is missing, unreadable, or malformed.",
       "evidence": [
         {
           "resource": "repo://config/runtime_secrets.py",
           "version": "repo-file-v1:sha256:e613add84a90a270cfb889f26d07b4dd29ad45144efe2672e7061b78bbe71346"
         },
         {
-          "resource": "repo://docs/aws-deploy.md",
-          "version": "repo-file-v1:sha256:a931ab9fb0d5007dfe564ee6daa444ba488d7abc10bb87042fc26e8fabead80f"
-        },
-        {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L227-L243",
-          "version": "repo-lines-v1:sha256:fb99e3f1a3a7f8cb81ad3b192fc533625b376d1537bae6115f65a3d06e65aa2c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjM2Q1OTg4OWYzMjdjOTk5Yjg0MjRmMWI1YmU2NDdmOGY2MzFjNzIxMDE4NDY4MTQxOTczN2NiZTNmZjJmNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiZDI0ZTVhNmQ4NTJmMzIwM2NlYWVmOGFmNWExZmJjNjU5ZGNmODVjYzdkZmMwMGYwZTgyMGEwZTg3ZGYzYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxMjBlOGEzOTQ0M2ZiZTQ4OTE0YzEwYWU5NGYyNWFiZTE0N2VkYjJlYzkwYTAzNTMwMzA2NDczZDRkNTVmYmIifQ"
+          "resource": "repo://infra/terraform/prod/secret.tf",
+          "version": "repo-file-v1:sha256:112ad593044d948bc02687e4689fa35d0ba29b57855cfe49d45b614c6bc23b26"
         }
       ]
     },
     {
       "id": "claim_47c1edc8991d4fdd9229617698a7d622",
-      "statement": "Four CloudWatch alarms (app backup missing or failed, root disk at or above 80 percent, inbound Gmail missing or failed, and the off-host audit stream more than an hour behind) each notify both the stack's SNS topic and the account's shared psd-alerts topic on ALARM and OK transitions; the stack's topic emails the addresses listed in alarmEmails in config.ts.",
+      "statement": "The production Terraform root defines five CloudWatch alarms: app backup missing or failed, root disk at or above 80 percent, inbound Gmail missing or failed, the off-host audit stream more than an hour behind, and backups not post-quantum TLS. Each sends both its ALARM and OK transitions to the shared psd-alerts topic, and who receives those notifications is set by that topic's subscriptions in psd-aws-infra.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/config.ts",
-          "version": "repo-file-v1:sha256:1d23f09bd4e6fc173799d1ff0e06fb7fd3654033b0b22e9cc4b2c53c3a0dacad"
-        },
-        {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+          "resource": "repo://infra/terraform/prod/alarms.tf",
+          "version": "repo-file-v1:sha256:7a2da826ec3692e2ca7d9d822b6c8eebd2e6b661b1e7e1c25567e107b029b2af"
         }
       ]
     },
     {
       "id": "claim_619b6143b7a646cc965fd02a3d94c9e6",
-      "statement": "The hosting stack does not own the VPC, internet gateway, Route 53 zone, DNS records, Elastic IP allocation, CDK bootstrap, or the production subnet; the subnet is found by its shared tags and synth fails unless exactly one subnet matches.",
+      "statement": "The production Terraform root does not own the VPC, subnet, internet gateway, DNS records, Elastic IP allocation, or CDK bootstrap. It finds the production subnet with a data source on the shared tags psd:shared = network and the name psd401-prr-prod, and its plan fails unless exactly one subnet matches.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/README.md",
-          "version": "repo-file-v1:sha256:3f3a29bc9c0b11a0e764623ef73cecb6f910e6f692b4c57c6c2171ee8a9754e5"
-        },
-        {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L63-L93",
-          "version": "repo-lines-v1:sha256:c23489ed6a4054d33a7797ca6fe43f8f5f857c51a477b6a7372313d306307540:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3YWNkYjFmY2U0YTE4YTIyYTE0YTRhMmJhYjM4NTc5MjhlYjEwOTZjYWQxNjM0ZTJkMzQ1YjIwNGExODc3MDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViYjExODA0NDU0YTlkNDEyZTczNWM3MGFmMGUyMTMyZGZjNzAzNGQxN2JlMjZiNjk4MmNhZmVjM2QxN2ZjZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwMTBlOGQ2MTY5Mzc1MjQ3NDNlMmZkOTU3YjdiZWM2MTBkNzYwZTg1MjU2MmNhMjNlMDhkNTBkODdjMmE4ZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MWYxYmE2ZWFhZDUyYzI4ZDA3YTU2MDQxYjUyYjM2ZDM0ZjhjNTQ3ODllMTc1N2Q0Yzk0MzQ1NzY0YTNlOGMifQ"
-        },
-        {
-          "resource": "repo://infra/cdk/lib/shared-subnet.ts",
-          "version": "repo-file-v1:sha256:0c5ce4af19c9815362378a9b3c5412cb1bcc639398a8399734f7a8ec9df3f84a"
+          "resource": "repo://infra/terraform/prod/host.tf",
+          "version": "repo-file-v1:sha256:f7f2c6507e3e7b2857ec153059af0f86b657db23a14681e4fbb554f6d1ab1154"
         }
       ]
     },
     {
       "id": "claim_25968a8fcc044c6c9af93383de6b6e7d",
-      "statement": "The runtime IAM role's name is a contract: the Terraform google-identity root matches it in its aws_runtimes map, so renaming it or calling as a user rather than the role breaks keyless Google group lookups.",
+      "statement": "The host runtime role's name psd401-prr-prod-host is a contract: the google-identity root's aws_runtimes allowlist names it, so renaming the role, or calling Google as a user rather than as the role, breaks keyless group lookups.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/README.md",
-          "version": "repo-file-v1:sha256:3f3a29bc9c0b11a0e764623ef73cecb6f910e6f692b4c57c6c2171ee8a9754e5"
-        },
-        {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+          "resource": "repo://infra/terraform/google-identity/README.md",
+          "version": "repo-file-v1:sha256:0a85d5c6710d99fedf176c7777f4b07ec735a93f64f3012100ce7ea8729c2885"
         },
         {
           "resource": "repo://infra/terraform/google-identity/variables.tf",
-          "version": "repo-file-v1:sha256:7a34e03b8790cdf3e6966464bb0ef3d823116eed33f6c92ca25fdb7f8e624129"
-        }
-      ]
-    },
-    {
-      "id": "claim_e41706c0441b4ebdb3a01bf75576b273",
-      "statement": "Synthesis is gated by cdk-nag AwsSolutions and CfnGuard rules that treat every unacknowledged finding as an error, so cdk synth fails on new findings, including in credential-free CI synth.",
-      "evidence": [
-        {
-          "resource": "repo://infra/cdk/lib/app.ts",
-          "version": "repo-file-v1:sha256:b47eb431b8ffbc100f77c688ec5a33c2032259cbace3897789ec053428b9aec7"
+          "version": "repo-file-v1:sha256:c2d49087ad99179bd49f9e1c6bd6816755f41694e0ce34968aaeacdc19628e0d"
         },
         {
-          "resource": "repo://infra/cdk/test/app.test.ts#L101-L130",
-          "version": "repo-lines-v1:sha256:43190a7a20803520f6e3655feafeb4cac6acd19ac3b3077678db7eccf808af9c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0NTFhOGVlODhlNDBjOWM4MTkwM2JjMTkwOGRiYjQwZTE5ZGU0NjgzYWFiZWY5YTYyNWE1NmFmMjJjMTA4M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5N2NhMjBjNWNkNTljNDM3NGQxMDA1MjdiODg5ZWE5NTlmNzQwZTM0ZTZkNDI4YmU1NWU0NTM4YmE1NTEwYjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzNDAyY2FmZWRhODJjZmY0MjZiOTQxZThiOTEyYzVhOTg3MDFlOTVhNTYzNTUyOWRiNjUzMTc3YTMwOWY5ZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyMWFjNTc4N2RhYWRmYjYzMmQ2NWMzODAzMzFiMWNhOTJkZGJkNWM4ZWQ4YTdhZTU1MDgxZTllNTM5OGNiZWEifQ"
+          "resource": "repo://infra/terraform/prod/iam.tf",
+          "version": "repo-file-v1:sha256:3289355793bb1ace685a9251c8d035507c7858a6b651e208d4f09a2e5fc27dc4"
         }
       ]
     },
     {
       "id": "claim_cda80a1202484b76b5a7a560b6e82ede",
-      "statement": "The host's security group admits only ports 80 and 443 with no SSH ingress, and AWS Systems Manager is the only management path.",
+      "statement": "The production host's security group admits only ports 80 and 443 and has no SSH ingress, and AWS Systems Manager is the only management path because the instance has no Terraform-managed key pair.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/README.md",
-          "version": "repo-file-v1:sha256:3f3a29bc9c0b11a0e764623ef73cecb6f910e6f692b4c57c6c2171ee8a9754e5"
-        },
-        {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
-        },
-        {
-          "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts#L438-L460",
-          "version": "repo-lines-v1:sha256:58170eae90bee469e9c27359df25dcf951e78083d34ad37f8794ea25180897da:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZWJiMWI2ZGNlMzQyMDcxOTYyMGEwYTgyZGEyYWU5M2JhMGY5Yjc1N2U0MjIzMmQ2NWJlMTVkMWFmYjUzOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhZWM5M2E3MjU4ODRjZDk1MWM5MmVjNjUyZDg2NTBkZjdiODQ0OTI3OWMyZjI5ODgwYjgzZDliZTBhZTdjYmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2ZjExYjFkYTFjMTYwNDk1ZTJmNjJkZTllZjE1M2JmM2JmMTQ4MWI2Mjc3MmNjZjIyNzM1MGQyY2I2ZjlmYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIifQ"
+          "resource": "repo://infra/terraform/prod/host.tf",
+          "version": "repo-file-v1:sha256:f7f2c6507e3e7b2857ec153059af0f86b657db23a14681e4fbb554f6d1ab1154"
         }
       ]
     },
@@ -256,329 +184,349 @@
         },
         {
           "resource": "repo://docs/aws-deploy.md",
-          "version": "repo-file-v1:sha256:a931ab9fb0d5007dfe564ee6daa444ba488d7abc10bb87042fc26e8fabead80f"
+          "version": "repo-file-v1:sha256:079f780b527ef883b997adf29d07e0c77f29aeddd3bbc1129bbbb2cc5cf88266"
         }
       ]
     },
     {
       "id": "claim_f1974e11a6d141758723e82a2457d3ff",
-      "statement": "The CDK unit tests assert the stack template and the deploy script text and cannot prove host behavior; the rehearsal harness runs the synthesized deploy script in an Ubuntu container against stubbed Docker, systemctl, and curl to exercise warm, cold, and partial runtimes.",
+      "statement": "The Python tests assert the Terraform roots, the workflow, and the release script text and cannot prove host behavior; the rehearsal harness runs the real deploy/release.sh in an Ubuntu container against stubbed docker, systemctl, curl, and aws commands to exercise warm, cold, and partial stacks.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/rehearsal/README.md",
-          "version": "repo-file-v1:sha256:3738556ef873ff26c1efa737bf368f63034c131c6c917239d1eb28e19338580c"
+          "resource": "repo://deploy/rehearsal/README.md",
+          "version": "repo-file-v1:sha256:7ceda29fc94154c7287fc2d164c42697dc986704943d373be7b8650cbdee4db0"
         },
         {
-          "resource": "repo://infra/cdk/test/prr-hosting-stack.test.ts",
-          "version": "repo-file-v1:sha256:8fb35ed8277d8fb021c33f9b1acdc893bbbbc0086bcbfaf259996942be57a673"
+          "resource": "repo://deploy/rehearsal/rehearse.sh",
+          "version": "repo-file-v1:sha256:c1ef52ba6bbf1e6c90cd14bcf9188415a615157c4942756b300fe451588688a8"
         }
       ]
     },
     {
       "id": "claim_86be6c286e23490c967634874978c8c9",
-      "statement": "Production is the sole deployed target: the CDK app builds only the production configuration, and the development environment was decommissioned on 2026-10-13.",
+      "statement": "Production is the sole deployed target: the production Terraform root validates its environment to prod only, and the development environment was decommissioned on 2026-10-13.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
-          "resource": "repo://infra/cdk/lib/app.ts",
-          "version": "repo-file-v1:sha256:b47eb431b8ffbc100f77c688ec5a33c2032259cbace3897789ec053428b9aec7"
+          "resource": "repo://docs/aws-deploy.md",
+          "version": "repo-file-v1:sha256:079f780b527ef883b997adf29d07e0c77f29aeddd3bbc1129bbbb2cc5cf88266"
         },
         {
-          "resource": "repo://infra/cdk/lib/config.ts",
-          "version": "repo-file-v1:sha256:1d23f09bd4e6fc173799d1ff0e06fb7fd3654033b0b22e9cc4b2c53c3a0dacad"
-        }
-      ]
-    },
-    {
-      "id": "claim_906cf7ea52614c128020d8ae9cda1653",
-      "statement": "The psd401-prr-terraform-state stack bootstraps one private, versioned, retained S3 bucket for Terraform state, encrypted with S3-managed keys, with termination protection and internal data classification.",
-      "evidence": [
-        {
-          "resource": "repo://infra/cdk/lib/terraform-state-stack.ts",
-          "version": "repo-file-v1:sha256:3e6ea2e833d48ff3fd93d7380cd686c005e155c82b8a4ced819a46f7e4c04f7d"
+          "resource": "repo://infra/terraform/prod/variables.tf",
+          "version": "repo-file-v1:sha256:6d5d9f6a5ee3f42b1b83f4a960afbeed39cc500b1ee14a6e90a14edae99d3a7c"
         }
       ]
     },
     {
       "id": "claim_6a22bdc265e14937be1c79afc9c83b7b",
-      "statement": "The google-identity Terraform root stores its state in the S3 backend under its own key with native S3 lockfile locking, and its aws_runtimes variable accepts only the production account and role pair.",
+      "statement": "The google-identity Terraform root stores its state in a Google Cloud Storage backend under its own prefix and uses no AWS credentials, and its aws_runtimes variable accepts only the prod key with a 12-digit account id and a runtime role name pattern.",
       "evidence": [
         {
           "resource": "repo://infra/terraform/google-identity/variables.tf",
-          "version": "repo-file-v1:sha256:7a34e03b8790cdf3e6966464bb0ef3d823116eed33f6c92ca25fdb7f8e624129"
+          "version": "repo-file-v1:sha256:c2d49087ad99179bd49f9e1c6bd6816755f41694e0ce34968aaeacdc19628e0d"
         },
         {
           "resource": "repo://infra/terraform/google-identity/versions.tf",
-          "version": "repo-file-v1:sha256:d5d2f951bcb840a9693f3c343bb47b588ae99f41d9e6ca4eb84d9cea5cbfcab9"
+          "version": "repo-file-v1:sha256:ce5fdf7c29c42b4351064d12d9e66d5938ca6f1e2cb00d61ce1808b8ed7d51eb"
         }
       ]
     },
     {
       "id": "claim_76a0a608cf614cf0be15adc0b4f5e61b",
-      "statement": "The hosting stack overrides the data classification to student-pii for all its resources because it holds FERPA-covered records, while the district tag set is applied to every resource at the app level.",
+      "statement": "The production root's committed variables set the data classification to student-pii, which the provider applies as the psd:data-classification default tag on every resource, because requester records and FERPA-covered material are stored there.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/app.ts",
-          "version": "repo-file-v1:sha256:b47eb431b8ffbc100f77c688ec5a33c2032259cbace3897789ec053428b9aec7"
+          "resource": "repo://infra/terraform/prod/providers.tf",
+          "version": "repo-file-v1:sha256:4654b0fa294f777e81be5a812e39af943974fbb916f7d3ca5c7b1944323216cf"
         },
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+          "resource": "repo://infra/terraform/prod/psd.auto.tfvars",
+          "version": "repo-file-v1:sha256:bcd73d063cc32636df0293ac0d69a3543693663924f7f171e1bbc5efe5bc46b3"
+        },
+        {
+          "resource": "repo://infra/terraform/prod/variables.tf",
+          "version": "repo-file-v1:sha256:6d5d9f6a5ee3f42b1b83f4a960afbeed39cc500b1ee14a6e90a14edae99d3a7c"
         }
       ]
     },
     {
       "id": "claim_61c296af27864e86acccec05b81500e1",
-      "statement": "Before merge, AGENTS.md requires the test suite to pass, the frontend and infra/cdk gates, and at least 80 percent patch coverage on added lines; the release command itself does not require those results to be present.",
+      "statement": "Before merge, AGENTS.md requires the test suite to pass, the frontend and release-rehearsal gates, and at least 80 percent patch coverage on added lines; the release job does not require those results to be present.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         }
       ]
     },
     {
       "id": "claim_b84092d9ae724da69aec506a6dea2909",
-      "statement": "Each cdk-nag or CfnGuard acknowledgment sits beside its resource with a reason and requires human review; agents may propose an acknowledgment but may not merge one.",
+      "statement": "Each Checkov skip in the Terraform roots sits beside its resource and cites an exceptions.yml entry that records the reason, the approving role, the status, and an expiry within a year.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/app.ts",
-          "version": "repo-file-v1:sha256:b47eb431b8ffbc100f77c688ec5a33c2032259cbace3897789ec053428b9aec7"
+          "resource": "repo://exceptions.yml",
+          "version": "repo-file-v1:sha256:8af4972f0fd8b92e6ec8970d24149ce1b15bfe6fcd3ad4e01d8acfaf064570e4"
         },
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+          "resource": "repo://infra/terraform/prod/host.tf",
+          "version": "repo-file-v1:sha256:f7f2c6507e3e7b2857ec153059af0f86b657db23a14681e4fbb554f6d1ab1154"
         }
       ]
     },
     {
       "id": "claim_68a255cd3eed44e0a0762fcacee79450",
-      "statement": "A change that alters the production instance's AMI id or its subnet replaces the host and loses its Docker state, while the PostgreSQL root volume is retained with DeleteOnTermination false; the Elastic IP association and the stack's retained resources survive.",
+      "statement": "Terraform ignores changes to the production instance's ami, user_data, and key_name, so an image, first-boot, or key-pair change does not reach the running host; a change that would require replacing the instance, such as a new subnet, is refused by prevent_destroy and fails the plan. The PostgreSQL root volume has delete_on_termination set to false.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/README.md",
-          "version": "repo-file-v1:sha256:3f3a29bc9c0b11a0e764623ef73cecb6f910e6f692b4c57c6c2171ee8a9754e5"
-        },
-        {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+          "resource": "repo://infra/terraform/prod/host.tf",
+          "version": "repo-file-v1:sha256:f7f2c6507e3e7b2857ec153059af0f86b657db23a14681e4fbb554f6d1ab1154"
         }
       ]
     },
     {
       "id": "claim_84119e42803843bd87cbbe00ad820dfc",
-      "statement": "A newly created runtime secret is empty, so every Django process refuses to start until an operator seeds it with both keys: the secret must be a JSON object with exactly DJANGO_SECRET_KEY and PRR_SETTINGS_ENCRYPTION_KEY, and a non-empty DJANGO_SECRET_KEY.",
+      "statement": "A newly created runtime secret is empty, so every Django process refuses to start until an operator seeds it with a JSON object holding exactly DJANGO_SECRET_KEY and PRR_SETTINGS_ENCRYPTION_KEY, with a non-empty DJANGO_SECRET_KEY.",
       "evidence": [
         {
           "resource": "repo://config/runtime_secrets.py",
           "version": "repo-file-v1:sha256:e613add84a90a270cfb889f26d07b4dd29ad45144efe2672e7061b78bbe71346"
         },
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+          "resource": "repo://infra/terraform/prod/secret.tf",
+          "version": "repo-file-v1:sha256:112ad593044d948bc02687e4689fa35d0ba29b57855cfe49d45b614c6bc23b26"
         }
       ]
     },
     {
       "id": "claim_3cbe39b6f72e4e3289686a6f7c4b46c6",
-      "statement": "The deploy gates the Gmail continuity proof on the stored PRR_GMAIL_ENABLED and PRR_GMAIL_INBOUND_POLL_ENABLED switches read from the application settings store rather than the activation overlay file, and an unreadable store fails the deploy instead of reading as disabled.",
+      "statement": "After migrate, the release reads the stored PRR_GMAIL_ENABLED and PRR_GMAIL_INBOUND_POLL_ENABLED switches from the application settings store and runs the Gmail continuity proof only when both are on; an unreadable store fails the release. The compose mode of the replacement containers is set by whether the Gmail activation overlay file is present.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+          "resource": "repo://deploy/release.sh",
+          "version": "repo-file-v1:sha256:6fddb7f2e0f8604966e2c44dfb25d49eaf371be5443bd73860a1afd076274c1d"
+        },
+        {
+          "resource": "repo://infra/aws/prr-compose.sh",
+          "version": "repo-file-v1:sha256:f1b6af802ed2be7f9d422dab49dfbc0d8cad417f60e9b483d50d4673d5284236"
         }
       ]
     },
     {
       "id": "claim_1fb3b1f7c93a4b43a8c599276512dad4",
-      "statement": "If a deployed value for a key not yet imported is one the settings registry refuses, the import fails before writing anything and names each such key, so the deploy fails and rolls back.",
+      "statement": "If a deployed value for a key not yet imported is one the settings registry refuses, the import writes nothing, names each such key, and fails the release; on a warm start the release then restores the previous runtime.",
       "evidence": [
         {
           "resource": "repo://apps/configuration/management/commands/import_environment_settings.py",
           "version": "repo-file-v1:sha256:7a3e9a0a91a6cddbd86c2ae08d924f0078a434b6643d391638312751f5419ed9"
         },
         {
-          "resource": "repo://docs/aws-deploy.md",
-          "version": "repo-file-v1:sha256:a931ab9fb0d5007dfe564ee6daa444ba488d7abc10bb87042fc26e8fabead80f"
+          "resource": "repo://deploy/release.sh",
+          "version": "repo-file-v1:sha256:6fddb7f2e0f8604966e2c44dfb25d49eaf371be5443bd73860a1afd076274c1d"
         }
       ]
     },
     {
       "id": "claim_5b46ce2969cb4b96a4af8a0f18f0c3fb",
-      "statement": "The only Secrets Manager permission the hosting stack grants its runtime role is GetSecretValue on the runtime secret.",
+      "statement": "The only Secrets Manager permission the production runtime role is granted is GetSecretValue on the runtime secret.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+          "resource": "repo://infra/terraform/prod/iam.tf",
+          "version": "repo-file-v1:sha256:3289355793bb1ace685a9251c8d035507c7858a6b651e208d4f09a2e5fc27dc4"
         }
       ]
     },
     {
       "id": "claim_613f32b6e69542f3a79a5c8c37344b10",
-      "statement": "All four CloudWatch alarms (app backup, root disk, inbound Gmail, and audit-stream lag) treat missing data as breaching, so a stopped backup job, disk reporter, Gmail poll telemetry, or audit stream raises an alarm rather than reading as healthy.",
+      "statement": "The app backup, root disk, inbound Gmail, and audit-stream alarms treat missing data as breaching, so a stopped backup job, disk reporter, Gmail poll telemetry, or audit stream raises an alarm rather than reading as healthy; the backups-not-post-quantum alarm does not.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+          "resource": "repo://infra/terraform/prod/alarms.tf",
+          "version": "repo-file-v1:sha256:7a2da826ec3692e2ca7d9d822b6c8eebd2e6b661b1e7e1c25567e107b029b2af"
         }
       ]
     },
     {
       "id": "claim_b1c3505a7159401fbe910c699e767e54",
-      "statement": "Host Compose operations go through prr-compose, which always applies the Gmail activation overlay; a plain docker compose invocation without the overlay silently disables inbound Gmail polling.",
+      "statement": "Host Compose operations go through prr-compose, which always applies the Gmail activation overlay when it is present; a plain docker compose invocation without the overlay silently disables inbound Gmail polling.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+          "resource": "repo://infra/aws/prr-compose.sh",
+          "version": "repo-file-v1:sha256:f1b6af802ed2be7f9d422dab49dfbc0d8cad417f60e9b483d50d4673d5284236"
         }
       ]
     },
     {
       "id": "claim_e0ad8d4600b74c588377e73c629b0294",
-      "statement": "infra/cdk is the only AWS provisioning path for this application until the ADR 0005 cutover step; there is no console, CLI, or Terraform path for its resources before then, and the CDK deploy command remains the release path.",
+      "statement": "infra/terraform/prod is the only AWS provisioning path for production: there is no console, CLI, or CDK path for its resources, and the GitHub Deploy workflow is the release path.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
           "resource": "repo://docs/decisions/0005-terraform-migration.md",
-          "version": "repo-file-v1:sha256:537190b88f0ba4369b3ca6951a7119c981a289d04c782c566950818f4a03f8f8"
-        }
-      ]
-    },
-    {
-      "id": "claim_ebb47301d3244705b85700ee3a3e5fd3",
-      "statement": "Every CloudFormation resource in the hosting stack is marked Retain by an aspect except the DLM snapshot policy, its role, and the stack's alarm topic, which ADR 0005 retires with the stack; deleting the stack therefore leaves the instance, its Elastic IP association, the buckets, and the runtime secret in place.",
-      "evidence": [
-        {
-          "resource": "repo://docs/decisions/0005-terraform-migration.md",
-          "version": "repo-file-v1:sha256:537190b88f0ba4369b3ca6951a7119c981a289d04c782c566950818f4a03f8f8"
-        },
-        {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+          "version": "repo-file-v1:sha256:25a18f6a8500fb7116adeeaefb2117e80c7a35adf3ed3a4253dc11c67924ccf3"
         }
       ]
     },
     {
       "id": "claim_4468ffedb0cd477fa53b704e8f0a73ff",
-      "statement": "ADR 0005 moves the production stack into infra/terraform/prod by adopting existing resources with import blocks; after cutover a merge to main deploys through terraform apply under a GitHub deploy role approved in the prod environment, and the release source becomes a git archive of the merged commit uploaded to a releases bucket, while the SSM deployment script keeps its behaviour.",
+      "statement": "ADR 0005 moved production from CDK to Terraform and is accepted: since 2026-12-21 a merge to main deploys through the GitHub Deploy workflow, which applies the prod root under a deploy role gated by the prod environment, and the release source is a git archive of the merged commit uploaded to a releases bucket, while the SSM deployment script keeps its behaviour.",
       "evidence": [
         {
+          "resource": "repo://.github/workflows/deploy.yml",
+          "version": "repo-file-v1:sha256:9237a5ff8c081fe35cdf906678d430e2b2e0395ee5adac24f9e80b47a120bb9f"
+        },
+        {
           "resource": "repo://docs/decisions/0005-terraform-migration.md",
-          "version": "repo-file-v1:sha256:537190b88f0ba4369b3ca6951a7119c981a289d04c782c566950818f4a03f8f8"
+          "version": "repo-file-v1:sha256:25a18f6a8500fb7116adeeaefb2117e80c7a35adf3ed3a4253dc11c67924ccf3"
         }
       ]
     },
     {
       "id": "claim_000ca55d2d524b25a17082ceb9daf0ea",
-      "statement": "ADR 0005 changes the host recovery point from DLM hourly and daily EBS snapshots to a daily AWS Backup recovery point, so a lost root volume could lose about a day of PostgreSQL rather than about an hour; the daily application backup and the 15-minute off-host audit stream remain, and the CIO accepted this on 2026-12-18.",
+      "statement": "The host's recovery point is a daily AWS Backup recovery point selected by the psd:backup = daily-14d tag, replacing DLM hourly and daily snapshots, so a lost root volume could lose about a day of PostgreSQL rather than about an hour; the daily application backup and the 15-minute off-host audit stream remain, and the CIO accepted this recovery point on 2026-12-18.",
       "evidence": [
         {
           "resource": "repo://docs/decisions/0005-terraform-migration.md",
-          "version": "repo-file-v1:sha256:537190b88f0ba4369b3ca6951a7119c981a289d04c782c566950818f4a03f8f8"
+          "version": "repo-file-v1:sha256:25a18f6a8500fb7116adeeaefb2117e80c7a35adf3ed3a4253dc11c67924ccf3"
         },
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
-        }
-      ]
-    },
-    {
-      "id": "claim_03be84a5f13346a0a3af79ecc79ca5db",
-      "statement": "The CDK code in this repository already carries ADR 0005's pre-move changes: resources Terraform will adopt are Retain, the production stack's termination protection is off, psd:repo and psd:backup tags are set, the DLM role is renamed outside the psd401-prr-* pattern, and every alarm notifies the shared psd-alerts topic.",
-      "evidence": [
-        {
-          "resource": "repo://docs/decisions/0005-terraform-migration.md",
-          "version": "repo-file-v1:sha256:537190b88f0ba4369b3ca6951a7119c981a289d04c782c566950818f4a03f8f8"
-        },
-        {
-          "resource": "repo://infra/cdk/lib/app.ts",
-          "version": "repo-file-v1:sha256:b47eb431b8ffbc100f77c688ec5a33c2032259cbace3897789ec053428b9aec7"
-        },
-        {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
-        }
-      ]
-    },
-    {
-      "id": "claim_116d04883c0b4bf9b3cc157cf78206ee",
-      "statement": "The google-identity Terraform root stores its state in the Terraform state bucket under its own key and uses S3 native lockfile locking (use_lockfile).",
-      "evidence": [
-        {
-          "resource": "repo://infra/terraform/google-identity/versions.tf",
-          "version": "repo-file-v1:sha256:d5d2f951bcb840a9693f3c343bb47b588ae99f41d9e6ca4eb84d9cea5cbfcab9"
-        }
-      ]
-    },
-    {
-      "id": "claim_144a7682c3c04e409376c981bcf0b8d5",
-      "statement": "The psd401-prr-terraform-state CDK stack creates one private, versioned, retained S3 bucket with S3-managed encryption, enforced SSL, and data classification internal, because Terraform state holds identifiers but no records or requester data.",
-      "evidence": [
-        {
-          "resource": "repo://infra/cdk/lib/terraform-state-stack.ts",
-          "version": "repo-file-v1:sha256:3e6ea2e833d48ff3fd93d7380cd686c005e155c82b8a4ced819a46f7e4c04f7d"
+          "resource": "repo://infra/terraform/prod/host.tf",
+          "version": "repo-file-v1:sha256:f7f2c6507e3e7b2857ec153059af0f86b657db23a14681e4fbb554f6d1ab1154"
         }
       ]
     },
     {
       "id": "claim_d155e2efa23142a99d76f46807dee7b4",
-      "statement": "The runtime role can add objects only under the app-backups prefix of the backups bucket, conditioned on if-none-match and SSE-S3 encryption, and holds no read or delete grant on that bucket.",
+      "statement": "The runtime role can add objects only under the app-backups prefix of the backups bucket, conditioned on if-none-match and SSE-S3 encryption, and holds no read, list, or delete grant on that bucket.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
-        }
-      ]
-    },
-    {
-      "id": "claim_df3cdfe560774b4abc11a984d2b028fd",
-      "statement": "The CDK application asset excludes .env files, Terraform state and variable files, openwiki, docs screenshots, frontend build output and dependencies, test directories, and local agent scratch, so the host never receives operator-held secrets or generated wiki pages.",
-      "evidence": [
-        {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
-        }
-      ]
-    },
-    {
-      "id": "claim_9d79692729f942f19b04d8e0cfe8af5d",
-      "statement": "CDK delivers the generated deploy script to the host as an SSM AWS-RunShellScript association with a 3300-second execution timeout and a 3600-second success wait, so CloudFormation reports success only after the host script finishes.",
-      "evidence": [
-        {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+          "resource": "repo://infra/terraform/prod/iam.tf",
+          "version": "repo-file-v1:sha256:3289355793bb1ace685a9251c8d035507c7858a6b651e208d4f09a2e5fc27dc4"
         }
       ]
     },
     {
       "id": "claim_5a1a963839df42dda12517884d4e357e",
-      "statement": "The deploy's ERR rollback trap is armed before the first mutation and disarmed only after the public probe succeeds, immediately before /srv/prr/cdk-current is repointed.",
+      "statement": "The deploy's ERR rollback trap is armed before the first container change and disarmed only after the public probe succeeds, immediately before /srv/prr/cdk-current is repointed.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts",
-          "version": "repo-file-v1:sha256:b58c3aa50eede3e801a271f1ef08999ed9e6aeae0e4fdc52cd097c783532280c"
+          "resource": "repo://deploy/release.sh",
+          "version": "repo-file-v1:sha256:6fddb7f2e0f8604966e2c44dfb25d49eaf371be5443bd73860a1afd076274c1d"
         }
       ]
     },
     {
-      "id": "claim_43e8648d47904124bccb9acfb11567c7",
-      "statement": "The stateful-logical-ids tests pin the logical IDs of the records, backups, and access-log buckets, the runtime secret, the instance, and the Terraform state bucket, so a renamed or split construct fails the test instead of silently replacing retained data.",
+      "id": "claim_973ce55a3d4b4b3da92f7bf699085da0",
+      "statement": "The production host's Terraform lifecycle guards protect retained data: prevent_destroy is set on the instance, the four buckets, and the runtime secret, and disable_api_termination is true on the instance, so a plan that would destroy them fails.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/test/stateful-logical-ids.test.ts",
-          "version": "repo-file-v1:sha256:bba673869f79ad1de66a3583a01311392c4140bfc344b8d4f810fd51881669fa"
+          "resource": "repo://infra/terraform/prod/buckets.tf",
+          "version": "repo-file-v1:sha256:e11c5ad1798cdcabf2041e0cde72966387ae1e84ebdbfe677223d54132f70fe1"
+        },
+        {
+          "resource": "repo://infra/terraform/prod/host.tf",
+          "version": "repo-file-v1:sha256:f7f2c6507e3e7b2857ec153059af0f86b657db23a14681e4fbb554f6d1ab1154"
+        },
+        {
+          "resource": "repo://infra/terraform/prod/secret.tf",
+          "version": "repo-file-v1:sha256:112ad593044d948bc02687e4689fa35d0ba29b57855cfe49d45b614c6bc23b26"
+        }
+      ]
+    },
+    {
+      "id": "claim_dba439e6efa047d0a20ec21654be67df",
+      "statement": "The Deploy workflow plans the prod root on pull requests and on pushes, and applies the saved plan with the deploy role only on a push that changed infra/terraform/prod or exceptions.yml, after a reviewer approves the prod GitHub environment; the change check compares the merge with the commit of the last successful Deploy run on main, so a change a failed or cancelled run never applied is applied by the next run.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/deploy.yml",
+          "version": "repo-file-v1:sha256:9237a5ff8c081fe35cdf906678d430e2b2e0395ee5adac24f9e80b47a120bb9f"
+        }
+      ]
+    },
+    {
+      "id": "claim_4effd8f344824931a77622a93983d69e",
+      "statement": "The release Run Command document accepts only hexadecimal parameters, a 64-character archive SHA-256 and a 40-character commit id, checks the archive against the SHA-256 it was uploaded under, unpacks it into the release directory for that hash, and runs that commit's deploy/release.sh.",
+      "evidence": [
+        {
+          "resource": "repo://infra/terraform/prod/ssm.tf",
+          "version": "repo-file-v1:sha256:3d4599d2f2452836dd9edd3376d9f9666c2c55691d81a4496c9a9c2e19d11b87"
+        }
+      ]
+    },
+    {
+      "id": "claim_71242ef5e1a04843a6492bcbfe67a9bf",
+      "statement": "The Terraform roots are scanned by Checkov at one pinned version in CI, and no lane disables a Checkov rule for every resource; each finding is either fixed or recorded as a per-resource skip that cites an exceptions.yml entry.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_iac_gates.py",
+          "version": "repo-file-v1:sha256:24f8f00747fbd78b022a779ca33259df536717f323a7bc3c5591d6fa2d17f6b0"
+        },
+        {
+          "resource": "repo://exceptions.yml",
+          "version": "repo-file-v1:sha256:8af4972f0fd8b92e6ec8970d24149ce1b15bfe6fcd3ad4e01d8acfaf064570e4"
+        }
+      ]
+    },
+    {
+      "id": "claim_9ce2e4be86e3419fa8a04a32b2e4c6e9",
+      "statement": "The production host's runtime role may read only the records bucket's application prefixes and may delete objects only under the quarantine prefixes, so a malware-scan verdict can remove an unsafe upload; it may list object versions only under those quarantine prefixes.",
+      "evidence": [
+        {
+          "resource": "repo://infra/terraform/prod/iam.tf",
+          "version": "repo-file-v1:sha256:3289355793bb1ace685a9251c8d035507c7858a6b651e208d4f09a2e5fc27dc4"
+        }
+      ]
+    },
+    {
+      "id": "claim_f969a140fb644e34bd99938d072afc1a",
+      "statement": "The production runtime role may invoke only the seven application inference profiles created in the prod root, and the app receives their ARNs through PRR_BEDROCK_PROFILE_ARNS, so advisory AI traffic goes through profiles copied from US cross-region system profiles.",
+      "evidence": [
+        {
+          "resource": "repo://infra/terraform/prod/bedrock.tf",
+          "version": "repo-file-v1:sha256:04ef47c15689e099d2102cbdaf697fbcf59bc8ae65679a52b11db4bdd386a5ce"
+        },
+        {
+          "resource": "repo://infra/terraform/prod/iam.tf",
+          "version": "repo-file-v1:sha256:3289355793bb1ace685a9251c8d035507c7858a6b651e208d4f09a2e5fc27dc4"
+        },
+        {
+          "resource": "repo://infra/terraform/prod/ssm.tf",
+          "version": "repo-file-v1:sha256:3d4599d2f2452836dd9edd3376d9f9666c2c55691d81a4496c9a9c2e19d11b87"
+        }
+      ]
+    },
+    {
+      "id": "claim_ae73986212aa4fddaef118f15afea87e",
+      "statement": "Every bucket in the production root is versioned, encrypted with SSE-S3, has all public access blocked, and has a TLS-only bucket policy; the backups bucket has object lock in compliance mode for 30 days.",
+      "evidence": [
+        {
+          "resource": "repo://infra/terraform/prod/buckets.tf",
+          "version": "repo-file-v1:sha256:e11c5ad1798cdcabf2041e0cde72966387ae1e84ebdbfe677223d54132f70fe1"
+        }
+      ]
+    },
+    {
+      "id": "claim_86c1c96e9f52469aa256d67c7336e2d8",
+      "statement": "The CDK application, the psd401-prr-terraform-state stack, and the CDK-era runtime role and instance profile were removed on 2026-12-22; the old runtime secret remains restorable until 2027-01-21.",
+      "evidence": [
+        {
+          "resource": "repo://docs/decisions/0005-terraform-migration.md",
+          "version": "repo-file-v1:sha256:25a18f6a8500fb7116adeeaefb2117e80c7a35adf3ed3a4253dc11c67924ccf3"
+        },
+        {
+          "resource": "repo://infra/terraform/prod/iam.tf",
+          "version": "repo-file-v1:sha256:3289355793bb1ace685a9251c8d035507c7858a6b651e208d4f09a2e5fc27dc4"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

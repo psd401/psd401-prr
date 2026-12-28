@@ -17,8 +17,10 @@ openwiki:
   validation_commands: ["bash scripts/verify-fast.sh --backend-only"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
+  - id: openwiki-source-6e77c6c39783a03914eefde0
+    resource: repo://.claude/hooks/terraform-check.sh
   - id: openwiki-source-1fe463fcf07912e5cdbb5a91
     resource: repo://.claude/settings.json
   - id: openwiki-source-1e075575622e1a77a3dc46e6
@@ -35,6 +37,8 @@ sources:
     resource: repo://apps/api/tests/test_agent_capabilities.py
   - id: openwiki-source-49ce11d204c8050bbe3f5a2f
     resource: repo://apps/api/tests/test_flaky_register.py
+  - id: openwiki-source-a67563a8278184de8264e7af
+    resource: repo://apps/api/tests/test_iac_gates.py
   - id: openwiki-source-613f2fc5014e9b5099b633e0
     resource: repo://apps/api/tests/test_quality_gates.py
   - id: openwiki-source-542c7f7cebf1632e06816af5
@@ -51,8 +55,6 @@ sources:
     resource: repo://frontend/e2e/reviewer-keyboard-flight.spec.ts
   - id: openwiki-source-2090dca405aa9c3acd6c7ff8
     resource: repo://frontend/playwright.config.ts
-  - id: openwiki-source-94282d70dd6eb5295805c25f
-    resource: repo://infra/cdk/test/app.test.ts
   - id: openwiki-source-05ccef8d4cf1698187f20464
     resource: repo://pyproject.toml
   - id: openwiki-source-d3ee2dee220ae4c44b26c3de
@@ -69,7 +71,7 @@ sources:
     resource: repo://scripts/run-postgres-contract-tests.sh
   - id: openwiki-source-048f50fce1853a39ad1f301b
     resource: repo://scripts/verify-fast.sh
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # Testing and Quality Gates
@@ -78,6 +80,9 @@ PSD401 PRR has several test lanes with different costs. Most work needs one focu
 label. The full backend shard set, the frontend suite, and the Postgres and browser lanes are
 conditional. This page says which lane proves what, and when each one is required. The
 per-domain focused commands live in the [quickstart routing table](../quickstart.md#task-routing).
+Install the locked Python environment with `uv sync --locked` before any lane, and run
+`bun install` in `frontend/` before the frontend lanes. Use `uv run --frozen` when a script needs
+the locked environment without re-resolving it, as CI does.
 
 ## Lanes
 
@@ -91,21 +96,18 @@ per-domain focused commands live in the [quickstart routing table](../quickstart
 | Postgres and browser | `bash scripts/verify-fast.sh --full` | Adds `scripts/run-postgres-contract-tests.sh` and every non-quarantined browser flow | A change touches concurrency, row locking, or a database-level guard |
 | Casework acceptance smoke | `bash scripts/run-casework-acceptance.sh --smoke` | The six `SMOKE_SPECS` Playwright flows, which are the flows that gate a merge in CI | A change touches a staff workflow end to end |
 | Lint and typecheck | `uv run ruff check .` and `uv run python scripts/pyright_baseline.py` | Ruff reports zero findings, and pyright's per-file error counts match `pyright-baseline.json` exactly | Any Python change. `scripts/verify-fast.sh` also runs both |
-| Infrastructure | `cd infra/cdk && bun test` and `bunx cdk synth --quiet` | CDK stack tests, and a credential-free synth | A change touches `infra/cdk`. Patch coverage does not instrument it |
-| IaC policy scan (CI only) | Checkov over the synthesized templates in `infra/cdk/cdk.out` and over the Terraform root, at the version in `PRR_CHECKOV_VERSION`. In the `terraform` job, `fmt`, `validate`, and tflint run first | The rule packs run, and no rule is disabled for every resource. Suppressions are per resource, in `Metadata.checkov.skip` or inline `checkov:skip`. `apps/api/tests/test_iac_gates.py` asserts this wiring | A change touches `infra/cdk`, `infra/terraform`, or the CI workflow that runs them. Minimal local check: `PYTHON_DOTENV_DISABLED=1 uv run python manage.py test apps.api.tests.test_iac_gates --settings=config.test_settings` |
+| IaC policy scan (CI only) | Checkov over the Terraform root `infra/terraform/google-identity`, at the version in `PRR_CHECKOV_VERSION`. The `terraform` job runs `fmt`, `validate`, and tflint first, and never runs a remote plan | The rule packs run, and no rule is disabled for every resource. Suppressions are inline `checkov:skip` comments on the resource they concern. `apps/api/tests/test_iac_gates.py` asserts this wiring | A change touches `infra/terraform` or the CI workflow that runs them. Minimal local check: `PYTHON_DOTENV_DISABLED=1 uv run python manage.py test apps.api.tests.test_iac_gates --settings=config.test_settings` |
 | Terraform google-identity root | `terraform fmt -check -recursive`, then `terraform init -backend=false -input=false` and `terraform validate` in `infra/terraform/google-identity` | Formatting and provider-schema validity without touching remote state | A change touches the Terraform identity root. `init -backend=false` never reaches the remote state, as [development](../../docs/development.md) specifies |
 
 `verify-fast.sh` prints one `PASS` or `FAIL` line per lane. On failure it prints the last 40
 lines of each failing log. Use `--backend-only` while iterating on Python, and do not pipe the
 output through a filter.
 
-Claude Code also runs two infrastructure checks after agent edits. `.claude/settings.json`
-registers `.claude/hooks/cdk-synth.sh` and `.claude/hooks/terraform-check.sh` as `PostToolUse`
-hooks on `Edit`, `MultiEdit`, and `Write`. [Development](../../docs/development.md#local-guards)
-says the CDK hook covers `infra/cdk/bin/`, `infra/cdk/lib/`, `cdk.json`, and `cdk.context.json`, and
-the Terraform hook covers `.tf` and `.tfvars` files under `infra/terraform/`. Both
-hooks are a convenience for the agent loop; CI and the commands above are the gates. The
-[development guide](../../docs/development.md#local-guards) describes their behavior.
+Claude Code also runs a Terraform check after agent edits. `.claude/settings.json` registers
+`.claude/hooks/terraform-check.sh` as a `PostToolUse` hook on `Edit`, `MultiEdit`, and `Write`,
+and it covers `.tf` and `.tfvars` files under `infra/terraform/`. The hook is a convenience for
+the agent loop; CI and the commands above are the gates. The
+[development guide](../../docs/development.md#local-guards) describes its behavior.
 
 The Python lanes in `verify-fast.sh` take their interpreter from `scripts/prr-python.sh`, which
 prints `PRR_PYTHON_BIN` when it is set, then the checkout's `.venv`, then the main checkout's
@@ -167,11 +169,9 @@ alone: it checks that the AI suggestion is inline, that a decision applies witho
 only the full `run-casework-acceptance.sh` run (used by `--full` and nightly), not the merge-gating
 `--smoke` run.
 
-The CDK suite, `infra/cdk/test/app.test.ts`, proves more than stack output. Its cdk-nag and Guard
-tests synthesize the real app with two deliberately unacknowledged probe constructs, an unlogged
-bucket and a public-IP subnet, and assert that synthesis throws. They fail if the rule packs stop
-being registered. The same file asserts that every resource carries the six `psd:` district tag keys
-and that every suppression names its rule pack and gives a reason longer than 80 characters.
+This checkout has no CDK application: `infra/` holds `aws/` and `terraform/` only. No CDK test or
+synth lane exists, so infrastructure gating is the Terraform lane and the IaC policy scan described
+above.
 
 ## Compliance guards are tests
 
@@ -258,13 +258,16 @@ and do not weaken an AST check to make a new code path pass.
   and Istanbul JSON. The base defaults to `origin/main` and can be set with
   `PRR_PATCH_COVERAGE_BASE`. The project has no overall coverage floor on purpose. Coverage runs
   under `COVERAGE_CORE=sysmon`, and `[tool.coverage.run]` must not enable `branch`. A contract
-  test fails if the two settings disagree.
+  test fails if the two settings disagree. Changed files that no report instruments are listed as
+  not instrumented and left out of the denominator. The coverage source list is `apps`, `config`,
+  `integrations`, `scripts`, and `infra/aws`, so a change that adds only Terraform, workflow,
+  documentation, or shell lines prints "patch coverage does not apply".
 - **Pyright ratchet.** `scripts/pyright_baseline.py` compares pyright's error count per file
   with `pyright-baseline.json`. It fails when a file gains errors, including a file the baseline
   has never seen. It also fails when a file has fewer errors than the baseline records, because
   a fix that is not recorded leaves slack that a later change could spend. The fix is to rerun
   with `--update` and commit the baseline. The comparison is per file, never a whole-tree total.
-  `pyproject.toml` pins `pyright==1.1.414` and `ruff==0.17.6`, and the baseline states the
+  `pyproject.toml` pins `pyright==1.1.414` and `ruff==0.17.8`, and the baseline states the
   pyright version it was produced with.
 - **Mutation testing.** `.github/workflows/mutation-testing.yml` runs mutmut monthly over the
   deadline engine, identity, and the intake path that fixes `matter_kind`. `scripts/mutation_score.py`
@@ -312,7 +315,7 @@ The lanes above are what an agent runs locally. GitHub Actions runs them from th
 
 | Workflow | Trigger | Gating role | What it runs |
 |---|---|---|---|
-| `ci.yml` (CI) | Pull request to `main` only. Superseded runs for one ref are cancelled | Blocks merge through the `psd-ci / psd-ci` check | Backend audits and quarantined tests, backend lint and pyright ratchet, four Django test shards with coverage, patch coverage, the PostgreSQL concurrency job, the frontend test, lint, and build job, the Playwright smoke job, the CDK job, the Terraform job, and the deployment Compose overlay checks |
+| `ci.yml` (CI) | Pull request to `main` only. Superseded runs for one ref are cancelled | Blocks merge through the `psd-ci / psd-ci` check | Backend audits and quarantined tests, backend lint and pyright ratchet, four Django test shards with coverage, patch coverage, the PostgreSQL concurrency job, the frontend test, lint, and build job, the Playwright smoke job, the Terraform job, and the deployment Compose overlay checks |
 | `nightly.yml` (Nightly) | Daily at 11:00 UTC, and manual | Not a PR gate. A failed scheduled run opens or updates a tracking issue | Every Playwright flow through `scripts/run-casework-acceptance.sh`, then the quarantined flows with `continue-on-error` |
 | `mutation-testing.yml` | Monthly on the 1st at 12:00 UTC, and manual | Never blocks a merge | `mutmut` over the critical modules, scored by `scripts/mutation_score.py`. A report job files surviving mutants as an issue on a scheduled failure |
 | `mcp-scan.yml` (MCP Scan) | Push to `main` that touches `integrations/mcp/**`, `server.json`, `pyproject.toml`, `uv.lock`, or the workflow; weekly on Monday at 09:30 UTC; manual | Not a PR gate, and deliberately not on `pull_request` because the job holds `SNYK_TOKEN` | Snyk Agent Scan analysis of `integrations/mcp/mcp-scan.json`. Without the `SNYK_TOKEN` secret it writes a skip notice to the step summary instead of passing. The token-free tool enumeration runs inside `ci.yml` |
@@ -332,7 +335,6 @@ flowchart LR
     PG["postgres-concurrency"] --> G
     FE --> G
     AC["acceptance, smoke"] --> G
-    IN["infrastructure"] --> G
     TF["terraform"] --> G
     DC["deployment-compose"] --> G
     BE --> G
@@ -352,9 +354,9 @@ Inside `ci.yml`, the gate shape matters:
 - `postgres-concurrency` uses a `postgres:16` service and the same fixed test list as
   `run-postgres-contract-tests.sh`, then runs the performance measurement and uploads its evidence.
 - `acceptance` runs `run-casework-acceptance.sh --smoke` as the gating browser lane.
-- `infrastructure` builds the staff workspace, runs `bun test` and `bunx cdk synth --quiet` with
-  no AWS credentials, and then runs Checkov over `infra/cdk/cdk.out` at the version pinned in
-  `PRR_CHECKOV_VERSION`.
+- `terraform` runs `terraform fmt -check`, `init -backend=false`, `validate`, and tflint on the
+  Google identity root, then Checkov at the version pinned in `PRR_CHECKOV_VERSION`. It runs no
+  plan, because it holds no Google or state-backend credentials.
 - `deployment-compose` validates the Compose overlays and runs `shellcheck` on the deployment scripts.
 
 The workflow shape is itself under test. `apps/api/tests/test_quality_gates.py` has

@@ -5,7 +5,7 @@ description: MCP access to the PSD401 PRR staff API for LLM clients. The standal
 tags: [integration, mcp, agent, llm, read-only]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -31,6 +31,8 @@ sources:
     resource: repo://docs/agentic-integration.md
   - id: openwiki-source-dcaf88e74f4edde4b525f0b9
     resource: repo://docs/compliance-rules.md
+  - id: openwiki-source-7501e61db97f4591cd581692
+    resource: repo://docs/security.md
   - id: openwiki-source-4dfffceb48cab543949ebbd4
     resource: repo://integrations/mcp/client.py
   - id: openwiki-source-de96a44036c76c913e98bae9

@@ -1,6 +1,6 @@
 ---
 type: Integration
-title: Staff Command-Line Client
+title: Command-Line Integration
 description: The single-file, token-authenticated prr.py client that calls a deployed PRR instance's staff REST API. It maps each command to a registered capability, adds no compliance logic, prints human-only server handoffs with exit status 2, and refuses unsafe transport or configuration before any request. Read before changing a CLI command, its capability mapping, its configuration checks, or its error handling.
 tags: [integration, cli, agent, capabilities, human-in-the-loop, personal-access-token]
 openwiki:
@@ -16,7 +16,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_cli_client --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-7186cedf8dd9a024723fe541
     resource: repo://apps/api/capabilities.py
@@ -36,10 +36,12 @@ sources:
     resource: repo://integrations/cli/prr.py
   - id: openwiki-source-7e605b79e48da9e7d7c5f467
     resource: repo://integrations/cli/README.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+  - id: openwiki-source-867505ba1cecb437b74e5245
+    resource: repo://manage.py
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
-# Staff Command-Line Client
+# Command-Line Integration
 
 `integrations/cli/prr.py` is a single-file command-line client that calls the
 staff REST API of a deployed PRR instance. An operator or an agent working in a
@@ -81,6 +83,16 @@ and `uv` installs its only dependency, `requests`, in an isolated environment. I
 imports nothing from the Django project at runtime; the test suite is the only
 place that imports it.
 
+The repository's root `manage.py` is a different entry point and is not a client.
+It sets `DJANGO_SETTINGS_MODULE` to `config.settings` when the variable is unset and
+hands the arguments to Django's `execute_from_command_line`. Operators use it for
+server-side management commands on the deployed application, such as
+`provision_mcp_readonly` (see the [development guide](../../docs/development.md)
+and [operator commands](../operations/operator-commands.md)). Those commands run
+inside the Django project, while `prr.py` only calls the HTTP API. Use `prr.py` from
+a shell that has the staff API origin and a personal token; use `manage.py` only
+where the application code and its settings are present.
+
 ## Commands and capability mapping
 
 `COMMAND_CAPABILITIES` in `integrations/cli/prr.py` is the authoritative table from
@@ -92,7 +104,11 @@ command path to registered capability id. It covers:
 - Attributed writes: `tasks update` (`collection_tasks.update`), `time log`
   (`time_entries.create`), and `requests transition` (`requests.transition`). The
   transition row is `human_confirmation`, and the request still passes through
-  Django's lifecycle service.
+  Django's lifecycle service. `tasks update` needs at least one of `--state`,
+  `--due-date`, `--instructions`, `--assignee-id`, or `--unassign`; with none of them
+  the client fails locally with exit status 1. `--assignee-id` and `--unassign` are
+  mutually exclusive. `time log` takes the internal request UUID returned by
+  `requests get` or `list` in `--request-id`, not the public PRR number.
 - Correspondence drafts: `correspondence draft general|acknowledgment|clarification|estimate-revision|installment|responsive-records|closure|denial`.
   Each maps to its `correspondence.draft_*` row. The installment row is
   `human_confirmation` and Records-Officer-only; the server enforces that role.
@@ -116,8 +132,15 @@ Exit status carries the outcome class:
 | `1` | An expected, user-actionable failure: missing or unsafe configuration, an unreachable API, a redirect, an HTTP error, or a rejected token. |
 | `2` | A human-only server action. The accountable staff member must complete it in the staff application. |
 
-A response whose body carries `code: human_approval_required` is handled before the
-HTTP status is inspected. `HumanApprovalRequired`, a subclass of `CLIError`, prints
+Status `2` is also what argparse returns for a usage error, such as the obsolete
+`audit search --page` option. Those are rejected before any request is sent, so a
+`2` does not by itself mean a human-only action; the handoff output names the
+capability.
+
+Handoffs are recognized only on error responses. For a personal-token caller the
+server answers a human-only action with HTTP 403 and a body carrying
+`code: human_approval_required`. The client checks that code after a non-2xx
+response and before its 401 and generic error mapping. `HumanApprovalRequired`, a subclass of `CLIError`, prints
 the capability id, the action, the required role, and a staff UI route. The route
 is resolved live: the client reads `/api/staff/capabilities/`, takes the first
 `ui_routes` entry for the handoff's capability id, and substitutes route values
@@ -154,8 +177,10 @@ the Agent Access page. The client never masks the handoff with a raw 403.
   as JSON; without it, errors are printed as `ERROR:` lines on stderr.
 - Request and task lists use numbered pages (`--page`). The audit feed does not:
   `audit search` takes an opaque keyset `--cursor` copied from the previous
-  response's `next` URL and passed back unchanged. The legacy `--page` option is
-  rejected rather than silently replaying page one.
+  response's `next` URL. The client percent-decodes the value once before sending it
+  as the `cursor` query parameter, so copy it as it appears in the URL and do not
+  edit it. The legacy `--page` option is rejected by argparse rather than silently
+  replaying page one; the audit API also refuses a legacy page number.
 
 ## Change guidance
 

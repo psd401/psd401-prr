@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4e3412a561a19288e16626c69722494f1b35d7bf6f4e554369a62d160bf3a02f",
+  "pageVersion": "sha256:bbeb3f6d31cf55a8bbc76283ace574ee2f429661b3a576b01903c01cb112d560",
   "claims": [
     {
       "id": "claim_ae9ae9dd48464ab09d800c49116e8c44",
@@ -18,7 +18,7 @@
     },
     {
       "id": "claim_d475f4e29a8148e59d224e565df60234",
-      "statement": "COMMAND_CAPABILITIES maps every CLI leaf command to a registered capability id, and the test suite asserts each mapped id exists in the capability catalog and is not execution policy human_only.",
+      "statement": "COMMAND_CAPABILITIES maps every CLI leaf command except me to a registered capability id, and the test suite asserts each mapped id exists in the capability catalog and is not execution policy human_only.",
       "evidence": [
         {
           "resource": "repo://apps/api/tests/test_cli_client.py#L61-L74",
@@ -49,7 +49,7 @@
       "statement": "Time logging, task updates, and request transitions call the capability rows time_entries.create, collection_tasks.update, and requests.transition; requests.transition is registered as human_confirmation rather than direct.",
       "evidence": [
         {
-          "resource": "repo://apps/api/capabilities.py#L2025-L2025",
+          "resource": "repo://apps/api/capabilities.py#L2067-L2067",
           "version": "repo-lines-v1:sha256:9449dc98c76e118400013c8d52c1af05c1611ac05e3ea3e10ee4b6f7609a7520:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ0OWRjOThjNzZlMTE4NDAwMDEzYzhkNTJjMWFmMDVjMTYxMWFjMDVlM2VhM2UxMGVlNGI2Zjc2MDlhNzUyMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ0OWRjOThjNzZlMTE4NDAwMDEzYzhkNTJjMWFmMDVjMTYxMWFjMDVlM2VhM2UxMGVlNGI2Zjc2MDlhNzUyMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjllZjFlM2UwYTI4MDU0NzlhOWVmNGE1YmRhYzUwYTI4MmY2NmM1ZWNmM2YzMGFmMmFhMTI1M2NhZGE0NTNhZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmJmYTIzZjUyOWNkNDhiMDk1Y2RjNTYxMzExZDMxNDUyZGI3YjdiMmE5YmRjYzQwYzAyMGY2MGJkZDk0ODdjZiJ9"
         },
         {
@@ -67,7 +67,7 @@
       "statement": "The CLI can create correspondence drafts for each supported kind, including the installment draft whose registered capability is human_confirmation and Records-Officer-only, but it has no command to approve, queue, or send correspondence; those are human-only operations outside the CLI.",
       "evidence": [
         {
-          "resource": "repo://apps/api/capabilities.py#L2493-L2502",
+          "resource": "repo://apps/api/capabilities.py#L2535-L2544",
           "version": "repo-lines-v1:sha256:18dce0dc32db3af50c706ad6da1596c84d1252d09d4fa242fd180fe59dbb4c82:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MTE1MGFlMGNhNWQ3ODcxMDMxNGE0OGUyYzMwMDdhN2RjYjExNDljZTAxNWQzMmEyZDk4Yjg2ODk3NTVhZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1M2FjNTY4NWJjOGM4ZjVmNzZkZmIxMTU1NTRjMGNlODJiM2Y2MjZmNTE5MGQxODdlZjZmZGVlNjkwMjVmYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiMTcwZDZiZmVjMTZkMjYzMjBkZmEyNmIzZGNmZTkzMjEzYzkzYjBiMTBiMTk5YmVkMjM4ZWQ3NmM4MGE5YTIifQ"
         },
         {
@@ -235,7 +235,7 @@
       "statement": "Server-side capability rules are guarded separately: test_agent_capabilities checks that every GUI API operation has an agent capability, and test_human_only_handoffs checks the token-caller handoff behavior, so a CLI change that depends on a new or altered capability row must also run those suites.",
       "evidence": [
         {
-          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L164-L171",
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L163-L170",
           "version": "repo-lines-v1:sha256:82e8e071e9f23b85ba9bca004fcd7fe02da19d7757db3726b26fd9d6aecfc7f8:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTU5Zjk2NGZjYTU1MThlMDIwODBhNGZjNzQ4MTE2ZTEzNWY4M2E5OTE3ZjdlYTA5YWRjYmE4YWI2Zjk5MzkzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmMyMzhjMzc3NWU5NGM0MzEzZWI3NGM1YzhhZGIzNWRlN2NiZGNmNzhkNGEwNTMzZjFjN2QzZTE0NzllZjYxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjI3MDUxMDZkMTk0MmQ2Y2Y1NzIwZTFhMTcyMGFmOGUzMTNhYWFjOTY3MGU1ZmI3MzkwNDVhYWZmY2ZiYTdlMSJ9"
         },
         {
@@ -243,10 +243,86 @@
           "version": "repo-lines-v1:sha256:e08f01acdd66fe2719080e05d46a753b887215241aa3f612e934e335136cce8a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NWM4NzNjY2Q3NzIzOWU2N2I3MTljMWQ2MTAzN2QyOGJhMDBiYjg2ZmVmM2UyYTJiYjk5Zjk3Yzg3ZTA4YTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwYmVkMzQxYmQwN2NlNzJlYWMzNzc5YWM1ODg5YTdhOGZmYzZhZTZjMjQ0MzBmODFjODU0ZWMyOTBjMGZlNWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkYmJhMjRmZmVlZDM3NGIzYzYwZjM0M2Y0OTJkNTkzZjQzZWZhMGYzODJkOThkZTYzMzYwMWMxYTljYWM0MmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjODk4N2MzYmM1ZmVjMjFjNWZiNDIyZWYyNDg3M2UyM2Y5MjVjZWMzZjY2ODhlNDM3MWFmZDllM2ZlZGUxM2QifQ"
         }
       ]
+    },
+    {
+      "id": "claim_0f6d04d229194f6da607626ffb04d9a7",
+      "statement": "manage.py is the Django management entry point: it defaults DJANGO_SETTINGS_MODULE to config.settings and delegates argv to execute_from_command_line. It is separate from prr.py, which calls only the staff HTTP API and imports nothing from Django at runtime.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        },
+        {
+          "resource": "repo://manage.py",
+          "version": "repo-file-v1:sha256:9ea668a3f9aebe86cf570e3fc4535ba71eea08fd196b54b3478796ca8a368220"
+        }
+      ]
+    },
+    {
+      "id": "claim_df094730a62b4100bc7e9d48337efe07",
+      "statement": "The audit search --cursor value is percent-decoded once by the client before being sent as the cursor query parameter, so users must copy the value as it appears in the previous next URL.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_c482570e1db14a7487e80b099383443c",
+      "statement": "tasks update fails locally with exit status 1 when none of --state, --due-date, --instructions, --assignee-id, or --unassign is supplied, and --assignee-id and --unassign are mutually exclusive.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_b0dfc07ef02148d088a50bc65592caff",
+      "statement": "time log requires the internal request UUID (--request-id) rather than the public PRR number, and the UUID is obtained from requests get or list.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/cli/README.md",
+          "version": "repo-file-v1:sha256:b16de76e8479a14f6c76434e443abef3c141406993a46dfc180c43172982d6a2"
+        },
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_df31e21b98ce469fb1bd7820f7abc7f4",
+      "statement": "Exit status 2 is shared by human-only handoffs and argparse usage errors, such as the rejected audit search --page option; the audit test asserts the usage-error exit code is 2 before any request is made.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_cli_client.py#L76-L85",
+          "version": "repo-lines-v1:sha256:2b5a4b875bbe145bc4b4e1571578ee435bc66bbaca32ba8a7bcbb47de34972e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNjkyY2MwMWI1OGI3ZTkwNDgxZGU5NjNiZWUyZmQzMGFhM2RhODViMTJkMzczNDg3M2JmNzM5NWM3YmVmMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5OWI1NGQyOTJhNTQxMGQxZTY0Yjc4OWM4NmZlYWI2OTU3ZGFmNTUwNGE1ZjljMTM1ZTUxYzE3YjhhMGZlOTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiYjE4YWU1MWM2NDMyMGEzMjdhZGRiYzI3NmU2ODMyOTc1YTcxMjU5NzUxNjg5MjRhMmE0NTlhZGVhMTc4OTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmOTEyYjg1NTlkNjM4Yjk5MjEzOWIwMmJkN2U1ZTllY2JiZWUyMWNkZWY4YWI5MmE3YzZlY2M0ZWZmOGVhYmEifQ"
+        },
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_51b7d15f25474aaf8680b59d24557b1d",
+      "statement": "The CLI recognizes a human-only handoff only in the error branch: the server returns HTTP 403 with code human_approval_required for personal-token callers, and the client checks that code after a non-2xx response and before its 401 and generic error mapping.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/handoffs.py#L8-L38",
+          "version": "repo-lines-v1:sha256:8d5334a77a81d2414ead9cd02241cb549c92666b7fcbe89be500d0aceba28622:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjOGY0YmU1ZGFhNDc2OWU1NWMwMDJiYjM4YzhiYjUzYTRjYTQ2ZDNlODEzZTVhZjhkYWJlNTQ1MTRlODcwNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzYTU0NDUwNDdlNmZhMjExOTEyYjdkYmEyZTU5ZDVhNDdlZGVkYzU2YTk2ZjQ4OWZlMzJhNDBjZWZlNWVmMmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://integrations/cli/prr.py",
+          "version": "repo-file-v1:sha256:7e0e82074c36c66e484b6a0acd6eefa3b0bb5eb6b7a41d66e309c75702d6e7cb"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

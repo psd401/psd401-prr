@@ -1,22 +1,26 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:13cf2070df95d303af1afc1a85b41dfea8034451cf4812501e95dc3d0489e669",
+  "pageVersion": "sha256:15afe00b37b34ab890f9a6e21beee7361c470ae2784d02b3ef75b6ab4ccb2c06",
   "claims": [
     {
       "id": "claim_2e443d97d6d24825986c65ff137b6462",
-      "statement": "A new staff-UI outcome must have its atomic REST primitive registered as a row in the capability catalog in the same change; the parity test compares every quoted /api/staff/ operation in non-test frontend/src source files against the registered (method, path) rows and fails on drift in either direction.",
+      "statement": "A new staff-UI outcome must have its atomic REST primitive registered as a row in the capability catalog in the same change; the parity test compares every quoted /api/staff/ operation in non-test frontend/src source files against the registered (method, path) rows that advertise at least one UI route and fails on drift in either direction, so a primitive that no frontend file calls is not detected by that test.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
           "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:ad9c7426e1f56772f4498a013126aac6bd7cd1610080480f11250c8db2737a0d"
+          "version": "repo-file-v1:sha256:dd01ff941a5e220258f43384a7ce2ca84c66306acee56358074a9e985af29a9d"
         },
         {
-          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L164-L170",
-          "version": "repo-lines-v1:sha256:805701bf63c8a98c4b04fc2080caed77ee065aa4d5d6e62c24a62d9b7894cd30:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTU5Zjk2NGZjYTU1MThlMDIwODBhNGZjNzQ4MTE2ZTEzNWY4M2E5OTE3ZjdlYTA5YWRjYmE4YWI2Zjk5MzkzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGRmYmFmZmQ2YWE0MmY4ZTE1MTgxNDNjMjk5ZDY5NmZkZDdlMzk3MDdlNDViMTUyZDY3ZGEyNmQ2M2NlZDc5MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmMyMzhjMzc3NWU5NGM0MzEzZWI3NGM1YzhhZGIzNWRlN2NiZGNmNzhkNGEwNTMzZjFjN2QzZTE0NzllZjYxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWNhZmUwOTY1NWNmYTJiMTFiNDY3MGQyNmVlOTJhNTgxNWRkZDllYzFjYmZmMWU2MmY5Mjk5MzU0YWRhMjdhYSJ9"
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L123-L146",
+          "version": "repo-lines-v1:sha256:d0f52775df6ecb76651cb12e760e540ab0f5cf99c080c95b3cc60c747590b315:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwYWNlZDQ5MmY3YTVhZWRjZDg4NGRiODA5MGFjZGJkOTM5ZTg3ODM1NDJhZWJlODg4NGM1MDEzODhhODU0ZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4ZTE2Mjc5Nzg3MDg1ZjBlNThjODk2N2MwYjNhY2IxMTI4NWZlYzc0YmU0ZDAxYTJkNDkxNjk3ZDE5ZWEwNzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhMzA2NTM3YTEyMTFkYTRiZTEwM2IxY2JiMTBhMzMzZDBiMzQzZjg1NzBlZDBkNDFkYWViNDdlZTlhZTU0ZmQifQ"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L163-L170",
+          "version": "repo-lines-v1:sha256:82e8e071e9f23b85ba9bca004fcd7fe02da19d7757db3726b26fd9d6aecfc7f8:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTU5Zjk2NGZjYTU1MThlMDIwODBhNGZjNzQ4MTE2ZTEzNWY4M2E5OTE3ZjdlYTA5YWRjYmE4YWI2Zjk5MzkzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmMyMzhjMzc3NWU5NGM0MzEzZWI3NGM1YzhhZGIzNWRlN2NiZGNmNzhkNGEwNTMzZjFjN2QzZTE0NzllZjYxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjI3MDUxMDZkMTk0MmQ2Y2Y1NzIwZTFhMTcyMGFmOGUzMTNhYWFjOTY3MGU1ZmI3MzkwNDVhYWZmY2ZiYTdlMSJ9"
         }
       ]
     },
@@ -26,7 +30,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/tests/test_agent_capabilities.py",
-          "version": "repo-file-v1:sha256:8808c526478596ed7031b5f719f74fd806cfd06114ce889d01893eb34751e3b6"
+          "version": "repo-file-v1:sha256:11e1d644497ff01b2f9f21e2b36729e98643d84e54a09ad59e15196ee6cc5da0"
         }
       ]
     },
@@ -36,7 +40,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/tests/test_agent_capabilities.py",
-          "version": "repo-file-v1:sha256:8808c526478596ed7031b5f719f74fd806cfd06114ce889d01893eb34751e3b6"
+          "version": "repo-file-v1:sha256:11e1d644497ff01b2f9f21e2b36729e98643d84e54a09ad59e15196ee6cc5da0"
         },
         {
           "resource": "repo://frontend/src/App.tsx",
@@ -50,21 +54,25 @@
       "evidence": [
         {
           "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:ad9c7426e1f56772f4498a013126aac6bd7cd1610080480f11250c8db2737a0d"
+          "version": "repo-file-v1:sha256:dd01ff941a5e220258f43384a7ce2ca84c66306acee56358074a9e985af29a9d"
         },
         {
           "resource": "repo://apps/api/tests/test_agent_capabilities.py",
-          "version": "repo-file-v1:sha256:8808c526478596ed7031b5f719f74fd806cfd06114ce889d01893eb34751e3b6"
+          "version": "repo-file-v1:sha256:11e1d644497ff01b2f9f21e2b36729e98643d84e54a09ad59e15196ee6cc5da0"
         }
       ]
     },
     {
       "id": "claim_9608f6223e1a4d72b1b89757c145c4b7",
-      "statement": "A row with no UI route is allowed only for authentication paths, anonymous public intake, or capabilities named in AGENT_ONLY_CAPABILITIES; each AGENT_ONLY_CAPABILITIES entry must still be registered with no UI route and names a screen that was removed rather than one never built.",
+      "statement": "A row with no UI route is allowed only for authentication paths, anonymous public intake, or capabilities named in AGENT_ONLY_CAPABILITIES; the test requires each AGENT_ONLY_CAPABILITIES entry to be registered with no UI route, but the requirement that an entry name a removed rather than never-built screen is a comment-level policy that the test does not check.",
       "evidence": [
         {
-          "resource": "repo://apps/api/tests/test_agent_capabilities.py",
-          "version": "repo-file-v1:sha256:8808c526478596ed7031b5f719f74fd806cfd06114ce889d01893eb34751e3b6"
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L171-L190",
+          "version": "repo-lines-v1:sha256:b5a3ed49bdcd4863e5477c09b1ebf96451519d9e5c46da919295ab9a0b7e15c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwOGFlODc5NjZmY2I0MTY2Y2Q3NTc5Yjk1OTFjODJjMjA4YWI5MTIzYmQ1MzNkYmIwYzY4MTllOGE0ZGJlZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhYmY1YTNhYTJhODExZmEyNDFkYzBmZTIzMjY4ZTgxMmM2ZDc5NWYyNzkzYjllNGYxN2IwMTAxMGU2OGVmY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiN2NjYzQ5ODJiMDI0YzIxNzAyODBmOWYzYmY5MWZkMThmYTViNjI0Y2U2NWExMTliMDFiOGYyNTc2MjE3MjUifQ"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L239-L245",
+          "version": "repo-lines-v1:sha256:dc9d7a8c8b769af3c7d8fa82a4dacbbf6e903037236469043d5959ee297d1f97:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTg1NzY2ZWUyOWVhMmMxMjliNTFjMmZkZjE2MThlOWQ4MjRiODExYjg0ZTIyMmQwNDNlOWYzOGM2NDVjNzQ4MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2QxZjg2YjdkYWZiYTM3YjM5M2Q4MTNjODdiMWU0N2RiYzRlZjFkZWJiNjZkN2U3ZTUyMDYyNjE1MTI1NDM0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2FkY2RjOTIzZjk3MDY1MzdiZjhiMWU1ZjBjNzhkMjFhNmE0YjhkZDYxODMyZjVlOGZhMWE2MmY3Mjg1YTMxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2JhNGFkZjZmZjdlNmE4MGUyODdlN2M5MTE0YTc2OWQ4ZjVkZTdiYjNhZjI3NTAzNzNiYWQyNDIyNzM1NTM2ZiJ9"
         }
       ]
     },
@@ -74,7 +82,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:ad9c7426e1f56772f4498a013126aac6bd7cd1610080480f11250c8db2737a0d"
+          "version": "repo-file-v1:sha256:dd01ff941a5e220258f43384a7ce2ca84c66306acee56358074a9e985af29a9d"
         }
       ]
     },
@@ -84,7 +92,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/tests/test_agent_capabilities.py",
-          "version": "repo-file-v1:sha256:8808c526478596ed7031b5f719f74fd806cfd06114ce889d01893eb34751e3b6"
+          "version": "repo-file-v1:sha256:11e1d644497ff01b2f9f21e2b36729e98643d84e54a09ad59e15196ee6cc5da0"
         }
       ]
     },
@@ -142,15 +150,19 @@
     },
     {
       "id": "claim_a4af9fa7f75240a4948c5a45a8c4cc1e",
-      "statement": "The required verification for a staff-outcome change is a failing test first, then the minimal code; the focused parity suite runs with uv run python manage.py test apps.api.tests.test_agent_capabilities --settings=config.test_settings and the full backend suite with apps as the label.",
+      "statement": "The required verification for a staff-outcome change is a failing test first, then the minimal code; the focused parity suite is the apps.api.tests.test_agent_capabilities test label run with --settings=config.test_settings, and AGENTS.md's full backend command uses apps as the label.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py",
+          "version": "repo-file-v1:sha256:11e1d644497ff01b2f9f21e2b36729e98643d84e54a09ad59e15196ee6cc5da0"
         },
         {
           "resource": "repo://docs/development.md",
-          "version": "repo-file-v1:sha256:42554a9281236c71849ef45fa88981da5b5156f059e7446ac5116f9b3c3c85c2"
+          "version": "repo-file-v1:sha256:dcdf94bc1aa45ee38339676b265c275babfd80576e6899a70d1027f404c9c8f1"
         }
       ]
     },
@@ -178,7 +190,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         }
       ]
     },
@@ -188,11 +200,11 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
           "resource": "repo://docs/development.md",
-          "version": "repo-file-v1:sha256:42554a9281236c71849ef45fa88981da5b5156f059e7446ac5116f9b3c3c85c2"
+          "version": "repo-file-v1:sha256:dcdf94bc1aa45ee38339676b265c275babfd80576e6899a70d1027f404c9c8f1"
         },
         {
           "resource": "repo://scripts/verify-fast.sh",
@@ -209,18 +221,30 @@
           "version": "repo-file-v1:sha256:96e02eecc0478f5832b3b6623acd8c8672d106e08d7728449ec9d32b00500837"
         },
         {
+          "resource": "repo://apps/api/tests/test_flaky_register.py",
+          "version": "repo-file-v1:sha256:7bdc85ff260010ff838a92e607db55f9b51062a4137846e01196907f26bfd85f"
+        },
+        {
           "resource": "repo://docs/development.md",
-          "version": "repo-file-v1:sha256:42554a9281236c71849ef45fa88981da5b5156f059e7446ac5116f9b3c3c85c2"
+          "version": "repo-file-v1:sha256:dcdf94bc1aa45ee38339676b265c275babfd80576e6899a70d1027f404c9c8f1"
         }
       ]
     },
     {
       "id": "claim_e5918e14998b4fe8af6d170157f4446c",
-      "statement": "Local identity mode gives any staff user without explicit prr-role groups the development roles from PRR_LOCAL_IMPLICIT_STAFF_ROLES, so a role-sensitive browser check must sign in as an account whose roles come from a real mapping or grant to exercise the denial path.",
+      "statement": "Local identity mode (PRR_AUTH_MODE=local) gives any staff user without explicit prr-role groups the roles listed in PRR_LOCAL_IMPLICIT_STAFF_ROLES, which default to five roles only when DEBUG is on, so a role-sensitive browser check must sign in as an account whose roles come from a real mapping or grant to exercise the denial path.",
       "evidence": [
         {
+          "resource": "repo://apps/api/identity.py#L76-L89",
+          "version": "repo-lines-v1:sha256:d967459a94b742e149cd154959f0b009135cf213ae21125883839b313753090f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzY2JmZmNkZDFlNzk5YWFhYTkyMmRkYWJkNzk2YzRkZDQyN2FiNzcxMjMyOWY2M2YxMjlmMmMxNWMwOGE2OWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjNDk0OTcwODE4NzAxMDgxZjkyMzYxMmY4ZDY3MGJkOGVmNDI1MDA4MTRmYjBkOTMyNDQzNmNjYWI1M2NhZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjZGMyNjM5Nzk1ZDQzOTJlZGUyNTFkOGEzOGNiOTY5YTE1Yjc2YjU2OTA5MzVmOWY5YzMxNWJiNTBiOTI4YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3ZDViZTVkMGQyZGUxZDQxMjBjN2E3NjczYTRkMmE0NDlmMDA0NWZhYjI3ZjdlNDBkMzFjM2ZlMDBlMGYyMmQifQ"
+        },
+        {
+          "resource": "repo://config/settings.py#L413-L419",
+          "version": "repo-lines-v1:sha256:8d7613de47904c32da129ceea3cb31d9618c281307e1512dafabcf7fde3883e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQzNjk4ZTNmODI1OGE0NzRlNjcwYWI0ZDE1MGQ3OTUwOTJhYTBlZTU2YzI2MDlhMmNlMjg1NTAzMDQ5NGJmOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOThkYjY5MmE0OWI1ODRlMTg0MzVkYzMxN2ZhNWFjOGNhYWIwZmY2MWMyOTE3ZTM3ZTNjNGFiNjQyNzM5ZWI1MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmVmYTAwNGY5NGM4ZmZlNDI2OGZiNWMzNzFkNWNjODdlZWYxZjJhYzIyYWE0MzEwNTA2YzgyNmExYWY4NGFiNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTAxNzdhZmM0YjFkYTVlOWViNDljYzMyODA4N2Y3N2I1YWI5NDFiNGRhYTg5N2FkYjFhZDE4ZGYzZjdhMWMwZSJ9"
+        },
+        {
           "resource": "repo://docs/development.md",
-          "version": "repo-file-v1:sha256:42554a9281236c71849ef45fa88981da5b5156f059e7446ac5116f9b3c3c85c2"
+          "version": "repo-file-v1:sha256:dcdf94bc1aa45ee38339676b265c275babfd80576e6899a70d1027f404c9c8f1"
         }
       ]
     },
@@ -240,13 +264,17 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
+        },
+        {
+          "resource": "repo://apps/records/services.py#L628-L628",
+          "version": "repo-lines-v1:sha256:ef12e60532d4d0c6ec0f7e15853b340bb9e50926937ada04456524a138464b00:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWYxMmU2MDUzMmQ0ZDBjNmVjMGY3ZTE1ODUzYjM0MGJiOWU1MDkyNjkzN2FkYTA0NDU2NTI0YTEzODQ2NGIwMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWYxMmU2MDUzMmQ0ZDBjNmVjMGY3ZTE1ODUzYjM0MGJiOWU1MDkyNjkzN2FkYTA0NDU2NTI0YTEzODQ2NGIwMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzc4NWMyODAwYzZmZTdkYWZmMDAyYTdiZTJjNTYxMmE0OTUxZGQ2MWQxYTYyMGRmMzUxZDJhYzNlMzgzMjBjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGVhNDczNTQyZWZiYzIxZGE2YjQ3M2ZkYTQxMDA5NzJkMDJjNjMwMzc1YmM2MjZjZTY4OTEyNGNmN2ExNGU0MCJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

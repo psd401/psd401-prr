@@ -5,7 +5,7 @@ description: The RCW 42.56 and FERPA compliance model of the PSD401 PRR system -
 tags: [domain, compliance, rcw-42-56, ferpa, deadline-engine, audit-trail, ast-guards]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -63,7 +63,7 @@ sources:
     resource: repo://apps/records/triage.py
   - id: openwiki-source-dcaf88e74f4edde4b525f0b9
     resource: repo://docs/compliance-rules.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # Compliance Rules and Statutory Guards
@@ -74,7 +74,9 @@ thirteen non-negotiable rules are written in full in
 [`docs/compliance-rules.md`](../../docs/compliance-rules.md), and
 [`AGENTS.md`](../../AGENTS.md) carries a condensed but still operative statement of
 every rule, including its guard names and prohibitions, so an agent working from
-AGENTS.md alone meets the same limits. Rule numbers are stable and cited from code, tests, and ADRs; they are never renumbered. This page
+AGENTS.md alone meets the same limits. (The opening paragraph of
+`docs/compliance-rules.md` still calls AGENTS.md a one-line index; the current
+AGENTS.md text is the condensed form described here.) Rule numbers are stable and cited from code, tests, and ADRs; they are never renumbered. This page
 explains which rule the code enforces, how, and which guard verifies it. The rules
 apply to `public_records` matters unless a rule says otherwise, and every statutory
 query, watchdog, or letter kind must state which matter kinds it applies to, as

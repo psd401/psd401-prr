@@ -18,7 +18,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_matter_kinds --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -70,7 +70,7 @@ sources:
     resource: repo://docs/decisions/0004-matter-kinds.md
   - id: openwiki-source-4dfffceb48cab543949ebbd4
     resource: repo://integrations/mcp/client.py
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # Matter Kinds
@@ -125,7 +125,7 @@ is described under the immutability section below.
   any other kind, whoever calls it.
 - **Litigation.** No statutory clock. `next_response_due()` in
   [`apps/records/response_due.py`](../../apps/records/response_due.py) returns no
-  due date for it. `_create_draft` in
+  due date for it. `_create_draft`, through `_require_kind_allows_correspondence`, in
   [`apps/correspondence/services.py`](../../apps/correspondence/services.py)
   refuses every letter for the matter, so it sends no requester correspondence.
   ADR 0004 describes production to counsel as a release (a records transfer)
@@ -154,7 +154,9 @@ is described under the immutability section below.
 
 ## Immutability and intake boundary
 
-`matter_kind` is immutable after intake, enforced the same way as `description`.
+**Invariant:** once a `PublicRecordsRequest` row exists, its `matter_kind` never
+changes. The kind is set at intake and stays fixed for the life of the case. The
+rule is enforced the same way as `description`, in the ORM and in the database.
 The ORM rejects a change in `PublicRecordsRequest.save()` (including
 `update_fields` that name it), in `PublicRecordsRequestQuerySet.update()`, and in
 `bulk_update()`, each raising `MATTER_KIND_IMMUTABLE_MESSAGE` from `models.py`.
@@ -165,8 +167,8 @@ creates the trigger `records_prevent_request_matter_kind_rewrite`: a PostgreSQL
 when `matter_kind` changes. The same migration re-arms the description trigger,
 because the SQLite table rebuild that adds the column drops triggers. The
 `test_matter_kinds.MatterKindFieldTests` cases cover the ORM paths and the
-database rewrite. A miscategorized case is closed with a reason and reopened as
-the right kind, so both records stay on the timeline.
+database rewrite. A miscategorized case is closed with a reason and the correct
+kind is opened as a new case, so both records stay on the timeline.
 
 Intake in `apps/records/intake.py` (`submit_intake`) refuses any channel in
 `REQUESTER_ORIGINATED_CHANNELS` (portal and email) that asks for a
@@ -210,7 +212,7 @@ and the tests. The `matter-kind-ast-guard` in `test_compliance` checks only that
 no task records a verification; it does not check disclosure. So the release
 gate that [ADR 0004](../../docs/decisions/0004-matter-kinds.md) requires before a
 `ferpa_parent` matter is disclosed is an open verification item, and the
-[Quickstart](../quickstart.md) also lists the FERPA disclosure gate as open.
+[Quickstart](../quickstart.md) also lists an open gap on the FERPA path.
 
 ## Where kinds show up
 

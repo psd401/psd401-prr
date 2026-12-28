@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:67ae5375f4c44de3a8c504d97bafdae56614efe8a36a275bdef0c52634de59cf",
+  "pageVersion": "sha256:f422b1203495dc40ca50c115cef239e4b329d5f9cf57e8973ff378a27747dba4",
   "claims": [
     {
       "id": "claim_42515a3a0b0b4893890606de791fd56b",
@@ -125,7 +125,7 @@
       "statement": "The poll_vault_exports beat task runs every 10 minutes: a COMPLETED export moves its task to ingesting and enqueues ingest unless a collection deposit gate is open, a FAILED export moves its task to failed with a staff status event, and it also advances Drive and Chat counts.",
       "evidence": [
         {
-          "resource": "repo://apps/records/tasks.py#L555-L611",
+          "resource": "repo://apps/records/tasks.py#L556-L612",
           "version": "repo-lines-v1:sha256:23f55da7291dafcd4a16cdd6685d4c2eb11baa18705c0dd9f5dcebd44d76ebbb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNzJjMDc5Yjc2YzRlYTc5MzY5NmM0MzM3ZGFiNDFhODMzMWE2NzkzN2Y5YWY2NmVlYTExYjkxZmYxNmY4OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyNzE0Nzc3MzdkODFmODQwZDBjYjVjOWJiYjU0Yjg0NjA4MzJkOGNiMmM0N2RkMDgzNzZjNjQzYzdlZjcwNmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmNjgyNWMyMjJkM2YzMzcwMGFjYzgwZjVlYTRkM2E5OWNkYzFiMTYyM2I3ZWViYTFhMjA2YmE5N2NhMWU2ZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxODMxMDQ2MGQxNjIyYzQ4MDc3OTBkNTBkOGRkMWQ5ZDBjZTFmYmM2NGVmNTZjZjU3OWFiNzQ3ZGJjZGNkOGYifQ"
         },
         {
@@ -201,7 +201,7 @@
       "statement": "The automatic collection path exists only when PRR_TRUST_SCOPE_MODE is auto (default suggest): queue_automatic_vault_collection refuses unless the session is an automatic, complete session whose count is its final count and the request has no Vault collection yet; it then creates one CollectionTask per collectable source (Gmail, Drive, and Chat) with trigger automatic and no actor, and scoping.py is the only caller.",
       "evidence": [
         {
-          "resource": "repo://apps/configuration/registry.py#L391-L395",
+          "resource": "repo://apps/configuration/registry.py#L394-L398",
           "version": "repo-lines-v1:sha256:5f5b2d654189217fe31249f84ef16b39c75fa6781bbc6a618e4b019d60320d8a:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTE5YjczODYwNDM0NTMwMzkxMjdlYzZjNmEyOTBiMjRmN2MzM2ZhZDZiNzBiYzhiMTZlMmJlYmQ3MmUwZWQ4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTEzM2Q4ODdkZjc3MjExYjE4ZGFkNGI3Njc2OTRlMTJjZjQzYWEzYjQ5ZjUyNjg2MzZjZDIwODY4ODhmMDViMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODQ4NDg2NTBiN2U0NWE0YjUyN2FhMDgwNWM1NGUzZTU5NmY0ZDVmY2Y0OGRhZWM0MGMzMzYzYjM1ODk2MTc1YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjMwZDViMzBhOTU2YWJlZjIzYmFiMDAzNjYwZDZjOTlkZGVlN2JlZjVkNmQ2ZjBhYmQzMTk4YTdjMmUwYWUxMSJ9"
         },
         {
@@ -255,7 +255,7 @@
       "statement": "An urgent_hold task's collection-task notice is marked URGENT and sent immediately to the system's custodian email, or to the Records Officers when no custodian is set, with the PRA supervisor copied; the notice for a non-urgent task is an ordinary, non-immediate staff notification.",
       "evidence": [
         {
-          "resource": "repo://apps/records/notifications.py#L805-L835",
+          "resource": "repo://apps/records/notifications.py#L858-L888",
           "version": "repo-lines-v1:sha256:917fee609d90e644e35186ec4f24ee4375fc91cdc2bf397e9f756271abecd664:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4NzM1Yjc5YTkzZjg3ZmMzNzI1ZjY3M2U4ODkxMzg4MWU3NzAyODRkMTIwNmE3MmQxOTdkMDg2OWQwYTAwOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2YzdhNzljYzA2YTkxNmNlNDVhMTIzNmE4NTE2ODNmNjQ2NjMyNzQ2MTZiMTc5MjVkODExZjk4ZmZjOTRlODgifQ"
         }
       ]
@@ -287,6 +287,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

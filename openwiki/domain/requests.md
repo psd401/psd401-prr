@@ -5,7 +5,7 @@ description: Core domain model and lifecycle of a PSD401 Public Records Act requ
 tags: [domain, requests, lifecycle, data-model, merges]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-e73f4e4fd07287b2307be245
     resource: repo://apps/api/resources/requests.py
@@ -27,15 +27,16 @@ sources:
     resource: repo://apps/records/services.py
   - id: openwiki-source-abdcb9e909ccb61c9e33bfe2
     resource: repo://apps/records/stages.py
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # Public Records Requests
 
 A request (`PublicRecordsRequest`) is the central case record. Every status
 change goes through `apps/records/services.transition()`, which writes the
-append-only `StatusEvent`, applies clarification tolling, recomputes the
-deadline, and writes the audit row. Inside `services.py`, `reopen_request()` is
+append-only `StatusEvent`, applies clarification tolling (which recomputes the
+statutory deadline when a `public_records` request leaves `clarification`), and
+writes the audit row. Inside `services.py`, `reopen_request()` is
 the one other function that assigns `status`, because `transition()` refuses to
 leave a closed status and reopening is a separate, officer-only act. Code outside
 `services.py` never assigns `status` directly. These invariants, and the append-only status history
@@ -47,6 +48,28 @@ The staff stage rail in `apps/records/stages.py` (Intake, Scope, Collect, Review
 Redact, Release, Close) is a read-only navigation view derived from open work. It
 is not a legal state and does not replace `RequestStatus`. Closure readiness
 remains the authority on what blocks closing.
+
+## Invariants
+
+These rules are the load-bearing guarantees for request state. Each one is
+enforced in code, not only by convention.
+
+1. **Status changes go through `transition()` (AGENTS.md rule 2).** Nothing
+   outside `apps/records/services.py` assigns `PublicRecordsRequest.status`. Inside
+   that module, `transition()` and `reopen_request()` are the only writers. Both run
+   under `select_for_update()`, and `reopen_request()` is the only route out of a
+   closed status.
+2. **Status history is append-only (AGENTS.md rule 4).** `StatusEvent` inherits
+   `AppendOnlyModelMixin`, and migration `0013` installs database triggers that
+   reject `UPDATE` and `DELETE` on `records_statusevent` on PostgreSQL and SQLite.
+   Clarifications, reopens, and merges add events. None of them rewrites an earlier
+   event, so a closure stays on the timeline after a reopen.
+3. **The legal wording is immutable (AGENTS.md rule 9).** `request.description` is
+   never edited after intake, and `matter_kind` is fixed at intake too. Clarifications
+   are new `StatusEvent` rows. Two numbers for one request merge only through
+   `services.merge_requests()`. The ORM save path, the queryset `update()` and
+   `bulk_update()` guards, and the database triggers all enforce this (see
+   [Immutability and merges](#immutability-and-merges)).
 
 ## Numbering
 
@@ -119,8 +142,9 @@ or `installment`.
 4. Refuses while an outbound delivery is unresolved: any unsent or unreconciled
    delivery blocks a closure, and any unresolved requester-lifecycle delivery
    blocks a non-closing change.
-5. Writes `StatusEvent` (with any `correspondence_effect`), applies tolling,
-   recomputes the deadline, audits `request.status_changed`, and schedules work-queue
+5. Writes `StatusEvent` (with any `correspondence_effect`), applies tolling
+   (recomputing `statutory_response_due` only when leaving `clarification` on a
+   `public_records` request), audits `request.status_changed`, and schedules work-queue
    reconciliation. Entering `clarification` also creates a `ClarificationCycle`.
 
 `transition_manually()` is the administrative path for the Records Officer. It

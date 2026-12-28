@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:fcf7145d3814fee7faeb8c0889c9c4d2bfbd1ba26b9553af0c8f74d3dd941e2c",
+  "pageVersion": "sha256:c2e769281e7e6c08382291e16099bb9a052e7c89a8ba4c906b12beb354f6a19c",
   "claims": [
     {
       "id": "claim_a28596146ad5409097415fcfab886958",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
           "resource": "repo://docs/compliance-rules.md#L1-L12",
@@ -143,7 +143,7 @@
       "statement": "The day-5 safety-net task auto_acknowledge_safety_net queues an acknowledgment only for public_records requests still awaiting a first response whose statutory due date has arrived, skips terminal statuses, and reads its AUTO_ACK_SAFETY_NET switch with raise_on_store_error so an unreadable settings store fails the run rather than reading as off.",
       "evidence": [
         {
-          "resource": "repo://apps/records/tasks.py#L702-L762",
+          "resource": "repo://apps/records/tasks.py#L703-L763",
           "version": "repo-lines-v1:sha256:a62007ac132b28883a088c06415b7f5b0ae151fc082d98daeab18d05880fa6b9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkOWNlMTU5OTQyODk2MzVjMDY1OTVhZDNkMDQ1ZjIyNjZiMzM3ZGIyMWZhZTFlNTM1N2EwMGQ2ZGU4ZDFkOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhY2QyZGYxY2UyNGIzM2FmOTdhMDRkMTllNjg2YWQ4MGRlZGYxNWE0MWNhNWIzYTRkMWRkYTU0NWVjOWUxZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlZmE4MDM3NGEyODQ0YTIxN2U2NjQzNDkyOGUwMzE0MzExODJkNTgyMWM0ZmYyZmEwMzYzYzhlNDJlOWQ4MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1MWE4ODAyMzc0NDJkZjVkOTAwMDYxMzg1MmI5OTg3MWJjNTAyYjY2NGU3OTRjZmM1ZmYyZDFlMDEyNTU2MmYifQ"
         },
         {
@@ -314,15 +314,15 @@
     },
     {
       "id": "claim_593950530b6c47c69c7de7ea7a22a776",
-      "statement": "A DirectStaffRoleGrant may only add roles to a staff identity. It is audited on create, change, and delete, expires Google authorizations on change, and never subtracts a role from group-derived roles or bypasses the last-admin guard, as rule 12 requires.",
+      "statement": "A DirectStaffRoleGrant may only add roles to a staff identity. Create, change, and delete are each audited and each expires Google authorizations, and a grant never subtracts a role from group-derived roles. The last-admin guard blocks deleting the final active Application Admin grant, and a Google outage does not lock out a directly granted person, as rule 12 requires.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
-          "resource": "repo://apps/api/identity.py#L240-L255",
-          "version": "repo-lines-v1:sha256:9125aa288f41fac30e05bd59d149e26192983096dd9f585d110990917f6ad06c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1YTRjZWFkYmJkYjZhNDU3ZjI5OGQwYmEwMGU1ZDk2Yjk1YjMyN2Q5ODhmZjk0OWNmNjUyM2IyNGU1NDg0NTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0MjEwN2RjN2IzNWI5MmIxMmIxNGU2YTJiOWI2MDBlMjkzYjk4ZDc0ZjdlM2U0MDkxYmU2ODlhYzE5MjY2MmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkZmJlOTlkZDgzMzFlY2JiNGEyMjczNGI5NmM0ZTBlODUwZjYwMWRiOTg1ZWU5Njc4YmRlNThiMjQyN2JlNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwZWZlMjBlODU3N2VmOTg1NjUwMDdjNjMxZTQ0NWQ4MDBmNzNmZTE5OThhYmU0OGIzMjdjNjRlNGY1ZTNmYjkifQ"
+          "resource": "repo://apps/api/identity.py#L240-L270",
+          "version": "repo-lines-v1:sha256:2e16ecb3b6e4a278c835ff3a7aec7978b50e37e9758a03f7cba134630358e777:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1YTRjZWFkYmJkYjZhNDU3ZjI5OGQwYmEwMGU1ZDk2Yjk1YjMyN2Q5ODhmZjk0OWNmNjUyM2IyNGU1NDg0NTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzYjIyMzQzZTljNzU1OTIzM2RjNDZkY2VhNTg5OTY1OGY2Yzg2YTczMTRmYTQ2MjA5OGYyOTI4YWY2YWQzZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkZmJlOTlkZDgzMzFlY2JiNGEyMjczNGI5NmM0ZTBlODUwZjYwMWRiOTg1ZWU5Njc4YmRlNThiMjQyN2JlNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllNDVlNjIyYzliOThjZWI1MTViNDg1ZmRkMmRhMzZhMTk5ODRlMWFhOWE1MGQ5ODA4OTkzYTdiMTVmYTcxYmEifQ"
         },
         {
           "resource": "repo://apps/api/resources/identity_config.py#L300-L390",
@@ -343,7 +343,7 @@
       "statement": "Decision batches (#43) are proposed by agents but only a person with the batch kind's role decides them in the staff application: decision_batches.approve and decision_batches.reject return a human_approval_required handoff to token callers before any object lookup, and approval runs the same service the staff UI runs.",
       "evidence": [
         {
-          "resource": "repo://apps/api/resources/decision_batches.py#L160-L203",
+          "resource": "repo://apps/api/resources/decision_batches.py#L167-L210",
           "version": "repo-lines-v1:sha256:872abc5ceb17411493cdc8a03822ab8bea9a526f21daa4327007dc781919297f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjZWNkMDE5NzVhMTk3MzY2ZTkwNmZiY2I4ZmFkNjEzOTljYWUzM2E3ODBhODg3NzQ3NGZiMjg4YWM1Njc1N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmMjEzNjdiMGRhZDVjMzI1ODA2MzI4Y2EwZTNkOTVjZDMwMDJiNjJkN2MzZTFkNDI2MjQwZTViZTRiYThkYTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0MDY4N2E4OTNhMThmYzNjNmZjNzQ2ZTA0ZjM5YWU0ODc0NmFhMzc1MTRlYzBhYmUwMmJkNWYwYjdiNGRmYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
@@ -359,10 +359,24 @@
           "version": "repo-lines-v1:sha256:e0adbc75e98de29f1dd7b9eec9bcd808f6bdfc0c597d9b7834af3ae08621b389:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NmRhNjliODY1MzZjOTAwMjZjYWY1OGY2YTUxMGQzYWFkYjljOGJjZjgyY2QyZGVmNGU5NjZlNTZhYmQ4ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzOGM0MTY2MWQxMWU0YWViOTRjMTE2MWY0ZWY3ZDliZTE1YzE1MzdkN2M4YjIwYjU4ODE3NmY0MjM5YThmZWIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_64df7ad632214bbabfbc5e7a448da1c0",
+      "statement": "The opening paragraph of docs/compliance-rules.md describes AGENTS.md as carrying only a one-line index of the thirteen rules, which is out of date. The current AGENTS.md carries a condensed statement of each rule with its guard names and prohibitions.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
+        },
+        {
+          "resource": "repo://docs/compliance-rules.md#L1-L12",
+          "version": "repo-lines-v1:sha256:e0adbc75e98de29f1dd7b9eec9bcd808f6bdfc0c597d9b7834af3ae08621b389:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NmRhNjliODY1MzZjOTAwMjZjYWY1OGY2YTUxMGQzYWFkYjljOGJjZjgyY2QyZGVmNGU5NjZlNTZhYmQ4ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzOGM0MTY2MWQxMWU0YWViOTRjMTE2MWY0ZWY3ZDliZTE1YzE1MzdkN2M4YjIwYjU4ODE3NmY0MjM5YThmZWIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

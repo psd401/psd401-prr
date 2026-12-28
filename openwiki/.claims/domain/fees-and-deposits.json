@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f544e9f48311caed6a06442de8317699415f6ad12053e02aece58cbb4e83943a",
+  "pageVersion": "sha256:3328fd32c8b84f119e4b904436bdd29c9329816c20a3fb40425c3399138c3e51",
   "claims": [
     {
       "id": "claim_4a7cc989e5484d3eb215138ef178b768",
@@ -18,7 +18,7 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:b8b657f587908d83023920f2107a3b8056a4ed585796a312ffe10b2df395f9b2"
+          "version": "repo-file-v1:sha256:e0b830f8119e66c678e9a5aa81a96aead7d7ba71655a8ace079e858eff97e1a5"
         },
         {
           "resource": "repo://apps/records/fees.py",
@@ -136,7 +136,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/production.py",
-          "version": "repo-file-v1:sha256:cee830b4b5362507363eaaa487afdce2835df20a9c99d5dbee4b12d0393da967"
+          "version": "repo-file-v1:sha256:712522af4470cb072efbd143aa4cdde789c38333efcdfb9536e3664952d15629"
         }
       ]
     },
@@ -156,7 +156,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/tasks.py",
-          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+          "version": "repo-file-v1:sha256:44663459dc4c49243f69771e980d641fa8ae00bc619b25f328bd3cb854169e87"
         },
         {
           "resource": "repo://apps/records/vault_collections.py",
@@ -200,7 +200,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/tasks.py",
-          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+          "version": "repo-file-v1:sha256:44663459dc4c49243f69771e980d641fa8ae00bc619b25f328bd3cb854169e87"
         },
         {
           "resource": "repo://apps/work_queue/source_reconciliation.py",
@@ -208,7 +208,7 @@
         },
         {
           "resource": "repo://config/celery.py",
-          "version": "repo-file-v1:sha256:98c54eecd601c168462dc845adee0b9b2c9b38884a6f482bcb98147e93cbb7f9"
+          "version": "repo-file-v1:sha256:246f6cc3b881e13075e01e1e2d057b32e99993ed1ab3ebc56b915906eef78813"
         }
       ]
     },
@@ -218,7 +218,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:ad9c7426e1f56772f4498a013126aac6bd7cd1610080480f11250c8db2737a0d"
+          "version": "repo-file-v1:sha256:dd01ff941a5e220258f43384a7ce2ca84c66306acee56358074a9e985af29a9d"
         }
       ]
     },
@@ -258,13 +258,13 @@
       "evidence": [
         {
           "resource": "repo://apps/records/production.py",
-          "version": "repo-file-v1:sha256:cee830b4b5362507363eaaa487afdce2835df20a9c99d5dbee4b12d0393da967"
+          "version": "repo-file-v1:sha256:712522af4470cb072efbd143aa4cdde789c38333efcdfb9536e3664952d15629"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

@@ -1,0 +1,446 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:49569c558c5d215e0c589bbb6e0efa6c7ae56cc644b258ad0b7716dddb2788de",
+  "claims": [
+    {
+      "id": "claim_e739e28371ed43b7a383254fda56d834",
+      "statement": "The anonymous public request endpoint is the sole anonymous write operation for intake: it has no read method, so a GET returns 405 and it exposes no record data.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/public_urls.py",
+          "version": "repo-file-v1:sha256:a5f318bc117777c36e1dd89d42180aa4dc37c0e8cd712306b40bff5059f45d48"
+        },
+        {
+          "resource": "repo://apps/records/public_views.py",
+          "version": "repo-file-v1:sha256:a018192e0b842f3a7d9a894ddccd1397ae1529a4dbe20e2645c5c335c75b1862"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_public_intake.py",
+          "version": "repo-file-v1:sha256:5a9c6244a032999b976dabd6f7d9919e46c758484bb74483f90f3d63b5094ee3"
+        }
+      ]
+    },
+    {
+      "id": "claim_889d217740ca4a6999db24cb651e59c3",
+      "statement": "Serving the public request page sets a CSRF cookie and an HttpOnly, SameSite=Strict signed form cookie scoped to the public requests path, and marks the response no-store.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/spa.py",
+          "version": "repo-file-v1:sha256:8ed991411aee4cb717321faee4460315fd9318de3464f3b04ed473157da8a62d"
+        },
+        {
+          "resource": "repo://apps/records/public_tokens.py",
+          "version": "repo-file-v1:sha256:f924f105c6128bb04657272afe105a0ded945e6702e8d1e69d2a5f1499532e58"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_public_intake.py",
+          "version": "repo-file-v1:sha256:5a9c6244a032999b976dabd6f7d9919e46c758484bb74483f90f3d63b5094ee3"
+        }
+      ]
+    },
+    {
+      "id": "claim_e050f6d12bfb45848d400ab696c049ca",
+      "statement": "The public intake serializer requires only email and description; name, phone, address, and company are optional and no purpose, reason, identity, or identity-document field exists, which implements requester PII minimization.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L45-L46",
+          "version": "repo-lines-v1:sha256:d50d22ad72d95a7c94d16262539368c5c50e1be549291aa180e8b8feee3f3f0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGUwMzk5ZDJiZDM3YjViYTYwYmY5ZTk4ZDdmZjhkYTE0YWU3MWQ5YTUwZGY1YjU0Mjk3Yjk2ODU4NDRmMTA2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjljYWEzZTA1YjcxZDM2NWM4Mjk0YmVkMGQ1OWJmODY0YzBiMzVkYTYzMGI4ZjQ2MzliMTNmYzY0MmZiOTdhYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGM2NDczMzhiZGNjYzFhYjc0NmI1MDBiYzdmMTg1ODI1MjUyZjQ4ZGViNjQ1ODc4YzNjMDY5YzA3ZmY2NDNjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjg0NzBjZDkzZDE2ZTlhOTgzZDI1MDU3MjBjNzUzMDdiYWJiOTBmNDc0NDQzZTNmZDBlOWU2ODg5MzQwZjI3ZSJ9"
+        },
+        {
+          "resource": "repo://apps/records/public_serializers.py",
+          "version": "repo-file-v1:sha256:4e9c5b3940232b53163c12532bbb5e20a007f43308023408b8b44a7b91f6c2a4"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_public_intake.py",
+          "version": "repo-file-v1:sha256:5a9c6244a032999b976dabd6f7d9919e46c758484bb74483f90f3d63b5094ee3"
+        }
+      ]
+    },
+    {
+      "id": "claim_379766a7e9864075befd113b57fdf743",
+      "statement": "Public submissions are rejected before any legal intake when the honeypot field is filled, the signed form token is missing, invalid, expired, or too new, and all these refusals return the same generic 400 body while the reason is logged only.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/public_tokens.py",
+          "version": "repo-file-v1:sha256:f924f105c6128bb04657272afe105a0ded945e6702e8d1e69d2a5f1499532e58"
+        },
+        {
+          "resource": "repo://apps/records/public_views.py",
+          "version": "repo-file-v1:sha256:a018192e0b842f3a7d9a894ddccd1397ae1529a4dbe20e2645c5c335c75b1862"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_public_intake.py",
+          "version": "repo-file-v1:sha256:5a9c6244a032999b976dabd6f7d9919e46c758484bb74483f90f3d63b5094ee3"
+        }
+      ]
+    },
+    {
+      "id": "claim_2f727e8236784c1b8ded5623e555adb3",
+      "statement": "Public intake applies three atomic fixed-window throttles: per address, per IPv4 /24 or IPv6 /48 network, and an overall ceiling that alerts the records team and never refuses a requester.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/public_views.py",
+          "version": "repo-file-v1:sha256:a018192e0b842f3a7d9a894ddccd1397ae1529a4dbe20e2645c5c335c75b1862"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_public_intake.py",
+          "version": "repo-file-v1:sha256:5a9c6244a032999b976dabd6f7d9919e46c758484bb74483f90f3d63b5094ee3"
+        },
+        {
+          "resource": "repo://apps/records/throttles.py",
+          "version": "repo-file-v1:sha256:999c998f4035866b7876c00d56e5bb6ee49e085398bc47684adca92ad13beb12"
+        }
+      ]
+    },
+    {
+      "id": "claim_cf47cb19a9d34125a1c7cf662ab49951",
+      "statement": "A refused public requester is told to email the intake mailbox instead, so rate limiting does not remove the lawful intake channel.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/public_views.py",
+          "version": "repo-file-v1:sha256:a018192e0b842f3a7d9a894ddccd1397ae1529a4dbe20e2645c5c335c75b1862"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_public_intake.py",
+          "version": "repo-file-v1:sha256:5a9c6244a032999b976dabd6f7d9919e46c758484bb74483f90f3d63b5094ee3"
+        }
+      ]
+    },
+    {
+      "id": "claim_2201053ed629447b98dd7a7ffa33e0e5",
+      "statement": "Public submissions are idempotent per signed form: a receipt keyed by the SHA-256 of the form nonce and a payload digest returns the existing request number for an identical replay, refuses a different payload on the same form with 409, returns 409 with Retry-After while processing, and returns 503 when failed, so a replay cannot create a second legal request.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/models.py#L397-L418",
+          "version": "repo-lines-v1:sha256:52ae67bdc1cd0657dff7fdf69b4fddd30e19ccb40c8f29edb5d8bc10f32361f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyNDgwYjM5MDQzNjVmNThjY2FlNGM4N2VhNjk4ZDYxMzcwM2EzYmEwODlhYzkwMGY5MjNhNWEzOGY4ZjBiODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZDZkYmI0NmY3ODcyNmI2OGE5NWMwYTNkMjJiYzgxYWFhZDQ3M2FhMDNmYjZmNzk0ZDk5OGQzZTEwMzRkMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0ZmQxNzc5YTM4NWIzY2I3YzRmMTJlMGFmMmQyNWNlZGRhYjczNGM4NWM4MGJjZGI0NGI0MDVjZGRhZTE2NTkifQ"
+        },
+        {
+          "resource": "repo://apps/records/public_views.py",
+          "version": "repo-file-v1:sha256:a018192e0b842f3a7d9a894ddccd1397ae1529a4dbe20e2645c5c335c75b1862"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_public_intake.py",
+          "version": "repo-file-v1:sha256:5a9c6244a032999b976dabd6f7d9919e46c758484bb74483f90f3d63b5094ee3"
+        }
+      ]
+    },
+    {
+      "id": "claim_b705f06c627149b487f7a3828b38efc6",
+      "statement": "Every requester-originated intake channel calls the single canonical submit_intake pipeline, which refuses any matter kind other than public records for the public form and the intake mailbox.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/email_intake.py",
+          "version": "repo-file-v1:sha256:23c532435ade13e5abddd754baec89bfd7c022d35546e6b0ab74e223ac720329"
+        },
+        {
+          "resource": "repo://apps/records/intake.py",
+          "version": "repo-file-v1:sha256:7632bcf6003be7b66519e4d7911ae7256943e48791ba8de10aa3d9327fb35822"
+        },
+        {
+          "resource": "repo://apps/records/public_views.py",
+          "version": "repo-file-v1:sha256:a018192e0b842f3a7d9a894ddccd1397ae1529a4dbe20e2645c5c335c75b1862"
+        }
+      ]
+    },
+    {
+      "id": "claim_eca6dfbb89ff42a3a8e8a8999eabc578",
+      "statement": "submit_intake creates a new requester row for each legal request, never reuses or edits one, and commits the requester, request, audit row, and idempotency receipt link in one transaction.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/intake.py",
+          "version": "repo-file-v1:sha256:7632bcf6003be7b66519e4d7911ae7256943e48791ba8de10aa3d9327fb35822"
+        }
+      ]
+    },
+    {
+      "id": "claim_d0fbb1f23123446aae3570a50fd88437",
+      "statement": "submit_intake writes a request.created audit row carrying the integration source and idempotency key, so a request whose later side effects fail remains one attributable record.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/intake.py",
+          "version": "repo-file-v1:sha256:7632bcf6003be7b66519e4d7911ae7256943e48791ba8de10aa3d9327fb35822"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_public_intake.py",
+          "version": "repo-file-v1:sha256:5a9c6244a032999b976dabd6f7d9919e46c758484bb74483f90f3d63b5094ee3"
+        }
+      ]
+    },
+    {
+      "id": "claim_2be4df3dd02445619dc2879413116e12",
+      "statement": "After the intake transaction commits, submit_intake starts the statutory clock only for public records requests, runs footage triage and system routing, persists attachments into quarantine, and queues advisory work, with request-intent advisory deferred until attachments exist for channels that attach files afterwards.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/email_intake.py",
+          "version": "repo-file-v1:sha256:23c532435ade13e5abddd754baec89bfd7c022d35546e6b0ab74e223ac720329"
+        },
+        {
+          "resource": "repo://apps/records/intake.py",
+          "version": "repo-file-v1:sha256:7632bcf6003be7b66519e4d7911ae7256943e48791ba8de10aa3d9327fb35822"
+        }
+      ]
+    },
+    {
+      "id": "claim_492230639d7a48adae14ce73005c8bd8",
+      "statement": "The non-statutory submission receipt is the only automated requester-facing message on the intake path, and a disabled outbound transport does not turn an accepted request into a failed intake.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L50-L56",
+          "version": "repo-lines-v1:sha256:738ada8faae6524ea9c384caa130bccce674c7b5b6df68db91790518175a48ab:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODczZjVhNjY0ZGEwMzIyN2E3OTY0MzRmYzQ1OWEzNDU0MzA3ZmVmNTA3NmZiYzZkYmNmNTNhMzU0MDA5YmIyMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWI0ZmFiYTliZjg2MjhiYWEwMDRkM2RhYTA5YzM4NGRiMDQ2YmU4NTcxNGYzM2VkM2E5Y2U2MTVjOTg0NTI4NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjg0NzBjZDkzZDE2ZTlhOTgzZDI1MDU3MjBjNzUzMDdiYWJiOTBmNDc0NDQzZTNmZDBlOWU2ODg5MzQwZjI3ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjNiYThmYzBmMjMwNDM4YjM4YzYzN2NiNjM0ZjgwMTI4MDlhODNiMTRmMjNmNTk3MzhiMDU5YWEzYzQ4MTAyMiJ9"
+        },
+        {
+          "resource": "repo://apps/records/intake.py",
+          "version": "repo-file-v1:sha256:7632bcf6003be7b66519e4d7911ae7256943e48791ba8de10aa3d9327fb35822"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_public_intake.py",
+          "version": "repo-file-v1:sha256:5a9c6244a032999b976dabd6f7d9919e46c758484bb74483f90f3d63b5094ee3"
+        }
+      ]
+    },
+    {
+      "id": "claim_ccadc6f313794ff1965c72e3b4d922f5",
+      "statement": "If intake processing fails after the receipt exists, the public view marks the receipt failed with the fixed error intake_processing_failed and returns 503 without exposing the internal cause, and stale receipts are recovered by an operator command that requires a reason and refuses receipts that are not yet stale.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/public_views.py",
+          "version": "repo-file-v1:sha256:a018192e0b842f3a7d9a894ddccd1397ae1529a4dbe20e2645c5c335c75b1862"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_public_intake.py",
+          "version": "repo-file-v1:sha256:5a9c6244a032999b976dabd6f7d9919e46c758484bb74483f90f3d63b5094ee3"
+        }
+      ]
+    },
+    {
+      "id": "claim_f80dd9ec04504463abf901cf357626b8",
+      "statement": "Public attachments are validated for count, safe filename, non-empty size, per-file and combined size limits, allowed declared type, and matching content before any legal request is created.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/attachments.py",
+          "version": "repo-file-v1:sha256:8c90857cbd4213b6e9d3b5e092d3e7c900c38b3b792f383f30f357cbb7a2397b"
+        },
+        {
+          "resource": "repo://apps/records/public_views.py",
+          "version": "repo-file-v1:sha256:a018192e0b842f3a7d9a894ddccd1397ae1529a4dbe20e2645c5c335c75b1862"
+        }
+      ]
+    },
+    {
+      "id": "claim_b83da50ca6644670ae3c043d1496e750",
+      "statement": "Intake attachments are stored as IntakeAttachment rows under a quarantine/intake storage key that does not contain the requester filename, are queued for ClamAV scanning, and cannot be downloaded by staff or the requester while pending.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/attachments.py",
+          "version": "repo-file-v1:sha256:8c90857cbd4213b6e9d3b5e092d3e7c900c38b3b792f383f30f357cbb7a2397b"
+        },
+        {
+          "resource": "repo://apps/records/models.py",
+          "version": "repo-file-v1:sha256:51e9b6a431b2cc19588fdcd3b51227c006d1413162bf104ebe3bc32f447a61f3"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_public_intake.py",
+          "version": "repo-file-v1:sha256:5a9c6244a032999b976dabd6f7d9919e46c758484bb74483f90f3d63b5094ee3"
+        }
+      ]
+    },
+    {
+      "id": "claim_4c268fcb25eb473eb52c72579859cabb",
+      "statement": "The intake scan task promotes a clean file to the private intake prefix, deletes an infected file while keeping its filename, digest, and verdict as evidence, and on a scanner or storage outage records an error status and retries with bounded backoff rather than marking the file clean.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/tasks.py#L362-L424",
+          "version": "repo-lines-v1:sha256:7dcf734812cecf10a607d6f76fffd5a46ee9f6f99deb7937c5c0e31bb26d6466:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYjg0ZDg3YzMyMjdmMjcxMjQwZWE5MTA0ZDEyYmI5OTc3NTAxMTQ1NmRhZDk2MGJlYjM3OTg3Mzc3ZTFhZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzMjZkODc3MWZjMWM3ZjFjNWU5YTBkNWU2NzVlYWI5Nzk0NjNhOGY0MWFmMmVlYTkyNDdmNWE2MDY0ZTE5MjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiZjYxNGY3YmUzOGYzM2ZiYTlhMDIzNDM2NGUwN2VhMGQ0NWQ3MmJlOGMzYmI5YTI3OGYzNGIyODAxMzM1NTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwYWI1ZjFhOWNmNzgxMzY1N2JiN2VhMzFiMzRlN2Q2MmYwNjBlYjkyMTkwMmRkMWI5ZjFhY2RjZDk1NjkzNzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6d6806976f50464a9418d0ccae7a555d",
+      "statement": "Requester attachments are IntakeAttachment rows rather than RecordItem rows, because they describe what the requester asked for and are not records gathered in response.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L121-L124",
+          "version": "repo-lines-v1:sha256:7a2412554358b4aa91b9fdf13fff45cb9c8f548a671baf5e5f8a53998396601e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTAzNmMzYTFkZDJkZTZkNTA2NjdlYmIwMTVlMWZlMjQ0MmI4MjVkM2RkOGY0MTgxNDk1MDg3YWVkM2NkOTg0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTA3Mjk1YjI1ZTNjZjk1ZmJlMTg5ZmRhMjJmMjIzYjA3YTg4NTJmNTRhMTc0MjEwM2YxYmVjMzIxZWJlNGNmOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjdiOWUwODU0NmJjZTI1YjE1MmI5OWM0ZDVkODlmMTQwOTcxOTJiMDA4ZGI3YWMwNzRhNjIwNzc2NTdlYjg0ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTI0ZDhkMWVhNjgxZDEyOTQ3OTY4ZGMzZDI4MzAxNDBkOTEyNTZmZTYyNDk4ZWM0NTAxNzQ1M2JkNzBiYTA3NSJ9"
+        },
+        {
+          "resource": "repo://apps/records/models.py",
+          "version": "repo-file-v1:sha256:51e9b6a431b2cc19588fdcd3b51227c006d1413162bf104ebe3bc32f447a61f3"
+        }
+      ]
+    },
+    {
+      "id": "claim_8e168e6e2f2a4f30970cb31f308a4ba9",
+      "statement": "An unmatched intake-mailbox email becomes a request only when it is parsed, not quarantined, unmatched, not a delivery status notification, addressed only to the intake mailbox, has a non-empty body, has one valid sender, and is not automated by Auto-Submitted, Precedence bulk/list/junk, or List-Id headers.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/gmail_sync.py#L256-L295",
+          "version": "repo-lines-v1:sha256:648535153f2edd60b1a8715d2bb92168165f66d4637e3faaad29c63f6749364b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MTNiNWU3NTgyMGNhODA3NTk0ZTE3MTNiNmU5ZTM4ZWIxNzg4ZWYxYjA5OGYwNDY5N2ZjNGI3YTU0ZjNiMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3ZjRlMmZhMGRmNTc2ZmViZTEyZWZkZTEwOTdjN2I4ODk1MDQzNDUwNDMyM2VjNGFjNGRjZWFhN2I1YTNiZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3NWU1Y2ZmNmFkOTE0YWUyYjc3YzhjYmJlYmVjZDFiMzExNzAyZjgyMjAyODU0YmZiN2YyMDExYmI0MWQ5ZGMifQ"
+        },
+        {
+          "resource": "repo://apps/records/email_intake.py",
+          "version": "repo-file-v1:sha256:23c532435ade13e5abddd754baec89bfd7c022d35546e6b0ab74e223ac720329"
+        }
+      ]
+    },
+    {
+      "id": "claim_89950c6863a3471a80bc0acfd28de3a9",
+      "statement": "Email intake claims the inbound receipt inside the request creation, using the receipt idempotency key, so concurrent workers return the one request that was created and never create a second.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/email_intake.py",
+          "version": "repo-file-v1:sha256:23c532435ade13e5abddd754baec89bfd7c022d35546e6b0ab74e223ac720329"
+        }
+      ]
+    },
+    {
+      "id": "claim_26c9837745fa41859069062f85168e32",
+      "statement": "A forwarded email opens the request under the original sender and original sent date, never later than the mailbox arrival time, and records the forwarder in an audit row.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/email_intake.py",
+          "version": "repo-file-v1:sha256:23c532435ade13e5abddd754baec89bfd7c022d35546e6b0ab74e223ac720329"
+        }
+      ]
+    },
+    {
+      "id": "claim_a8f8d635f8fa4b4999d643ec11fe2f8e",
+      "statement": "Email attachments are represented as IntakeAttachment rows whose scan status is mirrored from the correspondence attachment verdict without rescanning the bytes.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/email_intake.py",
+          "version": "repo-file-v1:sha256:23c532435ade13e5abddd754baec89bfd7c022d35546e6b0ab74e223ac720329"
+        }
+      ]
+    },
+    {
+      "id": "claim_9026a6d5c40a4824915f2a48a66f8863",
+      "statement": "A Records Officer may open a request from an unfiled email that bypasses the automatic gates, but only with a reason of at least ten characters and a matching receipt version, and the action is audited.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/email_intake.py",
+          "version": "repo-file-v1:sha256:23c532435ade13e5abddd754baec89bfd7c022d35546e6b0ab74e223ac720329"
+        }
+      ]
+    },
+    {
+      "id": "claim_f903f4b344ee4b16bc43ff127c05f204",
+      "statement": "Moving an auto-created email case onto an existing case is one atomic officer action that locks both request rows in primary-key order, closes the leftover auto case as non-request, refuses a closed destination, and deletes nothing.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/tests/test_email_intake_redirect.py",
+          "version": "repo-file-v1:sha256:4aafd7557a94d95fcdb4809caf25dcaa2cf1a727ab4fea54d242a5db7d179552"
+        },
+        {
+          "resource": "repo://apps/records/email_intake.py",
+          "version": "repo-file-v1:sha256:23c532435ade13e5abddd754baec89bfd7c022d35546e6b0ab74e223ac720329"
+        }
+      ]
+    },
+    {
+      "id": "claim_d98f0b47bb8e4c7db4d02117f31447e6",
+      "statement": "Only the spam and non_request intake labels may be applied without a person, each governed by its own in-app mode and a shared confidence floor, and only for the case's latest automatic complete classification on a case still in the received state with no prior feedback or application (Decided, the CIO, 2026-11-05).",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/intake_trust.py",
+          "version": "repo-file-v1:sha256:9ea34479ab4fd5ac3f4b99b84b54c1b19060a8f6175522cc20492d524276e661"
+        },
+        {
+          "resource": "repo://apps/records/tests/test_intake_trust.py",
+          "version": "repo-file-v1:sha256:5c6546ea09276cf8233b5233a93d6ffb155ce0a78fba4953f0a716be12c37102"
+        }
+      ]
+    },
+    {
+      "id": "claim_521afb7c97314fcd8ab2713e8c469bcd",
+      "statement": "An automatic intake closure is made through the non-request closure service with no human actor, notifies the Records Officers, and is undone by ordinary reopen, while any refusal writes nothing and leaves the case with a person.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/intake_trust.py",
+          "version": "repo-file-v1:sha256:9ea34479ab4fd5ac3f4b99b84b54c1b19060a8f6175522cc20492d524276e661"
+        }
+      ]
+    },
+    {
+      "id": "claim_41aea2c70d9243ebb8ff0fedf2d523a5",
+      "statement": "A Records Officer may create an upload invitation only for a district address on a public records request, with at least twenty characters of instructions, on an open request, and at most one open invitation per address per request.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/models.py#L3865-L3880",
+          "version": "repo-lines-v1:sha256:34e03055e6eaae28bc94ed0fc8e2685b22fc220fe935d4b301ed4e93e5552688:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhZjE2ZjkzMDU1MGU2ZmE3NGY2M2Y0YjViZjQzMmVmOTM0YjIxZTk3N2YzNTk0MDA3MDcyODk5NjFlMDc5YTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1YmFiZTQ1ZGI0NWQzYmU0YzhmZTBkNTY3NzQxMWIzZWY4Y2FjNWUxNDc1MmMyZjZkYTlmZTRkYmU5MGU4OGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjOGQ4MzQ3YzQ3NWQyYWYwMWE4ZTA2ZTAwZGZjZjdmMzAwZjJmNjEyOThkZTYyZTdiMDIxMjU3OTY1YzRlNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZDIwMGJmMWMyZTAyZTM0ZWI4Njc0MWZiZDM4MzRmNWVmMTliNWYxMTZjYmYxMGVjN2JjOGU3NTU0NTNiMzcifQ"
+        },
+        {
+          "resource": "repo://apps/records/upload_invites.py",
+          "version": "repo-file-v1:sha256:eebb210729680d4c42472fd5619ce182f5356be913393f7d9b5b14e46ea4b191"
+        }
+      ]
+    },
+    {
+      "id": "claim_42a19da0b5e640f1b9cf70f6ddb124a7",
+      "statement": "Upload invitation links are stored only as a SHA-256 digest of a random secret, expire after PRR_UPLOAD_INVITE_DAYS, and a reminder replaces the link so the previous one stops working while keeping the expiry; automatic reminders are sent at most twice and never to expired invitations.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/models.py#L3865-L3880",
+          "version": "repo-lines-v1:sha256:34e03055e6eaae28bc94ed0fc8e2685b22fc220fe935d4b301ed4e93e5552688:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhZjE2ZjkzMDU1MGU2ZmE3NGY2M2Y0YjViZjQzMmVmOTM0YjIxZTk3N2YzNTk0MDA3MDcyODk5NjFlMDc5YTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1YmFiZTQ1ZGI0NWQzYmU0YzhmZTBkNTY3NzQxMWIzZWY4Y2FjNWUxNDc1MmMyZjZkYTlmZTRkYmU5MGU4OGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjOGQ4MzQ3YzQ3NWQyYWYwMWE4ZTA2ZTAwZGZjZjdmMzAwZjJmNjEyOThkZTYyZTdiMDIxMjU3OTY1YzRlNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZDIwMGJmMWMyZTAyZTM0ZWI4Njc0MWZiZDM4MzRmNWVmMTliNWYxMTZjYmYxMGVjN2JjOGU3NTU0NTNiMzcifQ"
+        },
+        {
+          "resource": "repo://apps/records/upload_invites.py",
+          "version": "repo-file-v1:sha256:eebb210729680d4c42472fd5619ce182f5356be913393f7d9b5b14e46ea4b191"
+        }
+      ]
+    },
+    {
+      "id": "claim_7cd239774d894141bf985927cda8f4f7",
+      "statement": "An invitee reaches the upload page only with a live link, and everything past the sign-in step requires a Google sign-in whose verified address is exactly the invited address; a mismatch verifies nothing and is audited, and no staff role is granted.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L116-L123",
+          "version": "repo-lines-v1:sha256:3ed773aaccac041e661650adafffe24ec622fad82631b2dbecb2943e6aba87a5:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzFiYThiMWJkMDcxMWRhMjdjYjMwZjA2MDk2YWU2YmZjZGUzNmMwNDQzYjRiZDdiMDQxZTcyMmFkZjY1NTU3MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTliOGJlNDViODE5NTRjOWUwMDU2MDQzMjZmOGE1YTk1OTg4Njg4ZTc0NDFjZTI2ZTA1ZjUwNWNlYWVmMWZkNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDRiZTgyYzhiNjMwOGNiNjc1MjNlNjEwNjRhMTIwMGM0ZmJkNmJmNWIwMGQ4YzZmYTU5YjU0NmEzM2ZlMDk1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjYzZGE0ZDZiNGFmZWVkZjI2OGM1ZGY3MTQ5NDdjZDQ5YTkwMGRhN2Y3ZjBmNTY2NDk2NzVlM2NlMGNmNmM0MiJ9"
+        },
+        {
+          "resource": "repo://apps/records/upload_invite_views.py",
+          "version": "repo-file-v1:sha256:7986498d14a0575fd3903be5863b25528a50540864eb74587f127988a7e795b2"
+        },
+        {
+          "resource": "repo://apps/records/upload_invites.py",
+          "version": "repo-file-v1:sha256:eebb210729680d4c42472fd5619ce182f5356be913393f7d9b5b14e46ea4b191"
+        }
+      ]
+    },
+    {
+      "id": "claim_086cb965a38a488eb5c3709f1b577811",
+      "statement": "Invitee uploads go through the same quarantine and malware-scan path as records, and the invitee sees only the officer's instructions, due date, and upload state, never the request text, requester, or records.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/record_uploads.py#L208-L240",
+          "version": "repo-lines-v1:sha256:f48671259e177a22781e74c69517f010e924a29c4452b0fbbc82e75324f20e83:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzNTYwNDc0Y2Q5NmJmOGQ0YzJhMTFmNDFiN2UxOTU5MDI0YzQ5ZWE3YTEyOWY3OTljNmU0YmJhNDVmYjExMWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2ODk4ZWE0NGJkYzE2YWFjMzVhYzQ2NDIwOTI4YzI5ZWU1YWE1NGZjMjlmNTgzNjVjYTg1OTE3ZDBmYTdkNDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjNDJmYzQ3M2RiYWYyOWMwMzZiYzE3MDIwMjJmYmEwMDg4ZWI1YWI4NjdhNGJkYTAwNjk4ZjA1MThmMDNiMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0ZDk2YzUzYjY4ZTk1ZjlmNTk5OTg0ZmRjMzhkMThkYzY4N2JiMTAxMWNjYTBkMWE1MDkyNTY2NjEyYTk0OTQifQ"
+        },
+        {
+          "resource": "repo://apps/records/upload_invite_views.py",
+          "version": "repo-file-v1:sha256:7986498d14a0575fd3903be5863b25528a50540864eb74587f127988a7e795b2"
+        },
+        {
+          "resource": "repo://apps/records/upload_invites.py",
+          "version": "repo-file-v1:sha256:eebb210729680d4c42472fd5619ce182f5356be913393f7d9b5b14e46ea4b191"
+        }
+      ]
+    },
+    {
+      "id": "claim_14d69ea3241d434d8e41692377bb3f82",
+      "statement": "An upload invitation is closed by a signed certification using one of two fixed statements, where the all-records statement requires at least one upload, and the certification is recorded with the exact text, signed name, verified account, a status event, and an audit row.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/models.py#L3865-L3880",
+          "version": "repo-lines-v1:sha256:34e03055e6eaae28bc94ed0fc8e2685b22fc220fe935d4b301ed4e93e5552688:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhZjE2ZjkzMDU1MGU2ZmE3NGY2M2Y0YjViZjQzMmVmOTM0YjIxZTk3N2YzNTk0MDA3MDcyODk5NjFlMDc5YTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1YmFiZTQ1ZGI0NWQzYmU0YzhmZTBkNTY3NzQxMWIzZWY4Y2FjNWUxNDc1MmMyZjZkYTlmZTRkYmU5MGU4OGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjOGQ4MzQ3YzQ3NWQyYWYwMWE4ZTA2ZTAwZGZjZjdmMzAwZjJmNjEyOThkZTYyZTdiMDIxMjU3OTY1YzRlNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZDIwMGJmMWMyZTAyZTM0ZWI4Njc0MWZiZDM4MzRmNWVmMTliNWYxMTZjYmYxMGVjN2JjOGU3NTU0NTNiMzcifQ"
+        },
+        {
+          "resource": "repo://apps/records/upload_invites.py",
+          "version": "repo-file-v1:sha256:eebb210729680d4c42472fd5619ce182f5356be913393f7d9b5b14e46ea4b191"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-28T08:16:23.949Z"
+  }
+}
