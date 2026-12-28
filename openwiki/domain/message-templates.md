@@ -13,7 +13,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.correspondence.tests.test_automatic_message_templates apps.correspondence.tests.test_editable_templates --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-7186cedf8dd9a024723fe541
     resource: repo://apps/api/capabilities.py
@@ -45,8 +45,14 @@ sources:
     resource: repo://apps/correspondence/services.py
   - id: openwiki-source-24293ef58c422e9d5e1148ec
     resource: repo://apps/correspondence/tests/test_acknowledgment_wording.py
+  - id: openwiki-source-db52a0de85d4519cf9cdd290
+    resource: repo://apps/correspondence/tests/test_inbound_mailbox_hardening.py
   - id: openwiki-source-7917d9cfae75a4e95c2b3375
     resource: repo://apps/correspondence/transport.py
+  - id: openwiki-source-04f6d7a3e80b65fc7e991f0f
+    resource: repo://apps/records/burned_redactions.py
+  - id: openwiki-source-763e3df6e5bc8102980d976a
+    resource: repo://apps/records/decision_batches.py
   - id: openwiki-source-e600c0c80189915494f64f7a
     resource: repo://apps/records/digest.py
   - id: openwiki-source-991c3302a730642b75f8f610
@@ -81,9 +87,13 @@ sources:
     resource: repo://templates/notifications/deadline.txt
   - id: openwiki-source-a41adfeb701f17f07c84769a
     resource: repo://templates/notifications/intake_surge.txt
+  - id: openwiki-source-65a01238aeb98b55c48cc55c
+    resource: repo://templates/notifications/release_approval_decided.txt
+  - id: openwiki-source-d87f0767ef8c32bf40bae93a
+    resource: repo://templates/notifications/release_approval_requested.txt
   - id: openwiki-source-73f2ed3f0a5297d7edf05e81
     resource: repo://templates/notifications/upload_invite.txt
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # Message Templates
@@ -318,8 +328,7 @@ Django template rendered with `render_to_string` in `build_notification` against
 calling notify function assembles. Editing a file changes the next message of that kind. Values
 such as `request_description` are rendered with Django's default autoescaping, because most of these
 files do not wrap their body in `{% autoescape off %}`. The plain-text part can therefore show
-escaped characters such as `&#x27;`. Only `daily_digest.txt` and `upload_invite.txt` disable
-autoescaping.
+escaped characters such as `&#x27;`. Four files disable autoescaping with `{% autoescape off %}`: `daily_digest.txt`, `upload_invite.txt`, `release_approval_requested.txt`, and `release_approval_decided.txt`. The other files keep Django's default autoescaping.
 
 | Signal type or caller | Template | When it is sent |
 |---|---|---|
@@ -337,9 +346,12 @@ autoescaping.
 | `staff.daily_digest` | `daily_digest.txt` | Weekday morning summary; its `digest_text` is built by `apps/records/digest.py` |
 | `intake.surge` | `intake_surge.txt` | Public intake global throttle, once per window |
 | `api.credential_ceiling` | `api_credential_ceiling.txt` | Staff API per-account throttle, once per window |
-| Inbound mailbox alerts | `inbound_message_quarantined.txt`, `inbound_message_failed.txt`, `inbound_messages_recovered.txt`, `inbound_triage_waiting.txt` | Mailbox-level alerts from the Gmail sync and triage code, not one case |
+| `record.redaction_not_black` | `redaction_not_black.txt` | Mailbox-level, immediate: a redacted file is not fully black and needs a person to check it (`apps/records/burned_redactions.py`) |
+| `release.approval_requested` | `release_approval_requested.txt` | A release package was proposed; sent to its approvers on commit |
+| `release.approval_decided` | `release_approval_decided.txt` | The officer who proposed a release package is told it was approved or sent back |
+| Inbound mailbox alerts | `inbound_message_quarantined.txt`, `inbound_message_failed.txt`, `inbound_messages_recovered.txt`, `inbound_triage_waiting.txt` | Mailbox-level alerts from the Gmail sync and triage code, not one case. The quarantine notice is not deliverable as the code stands; see below |
 
-Mailbox-level alerts (surge, credential ceiling, inbound) use `MAILBOX_ALERT_TARGET` in place of a
+Mailbox-level alerts (surge, credential ceiling, inbound, redaction) use `MAILBOX_ALERT_TARGET` in place of a
 request number, and their context adds an `inbox_url`. Case-bound alerts add the request number,
 received date, description, and a staff `status_url` built from `PORTAL_BASE_URL`.
 
@@ -365,6 +377,20 @@ when `PRR_STAFF_NOTIFICATIONS_ENABLED` or `PRR_GMAIL_ENABLED` is off, and in a n
 environment it is blocked unless every recipient is in `PRR_CORRESPONDENCE_DEV_RECIPIENT_ALLOWLIST`.
 Blocking is audited. When the block is found at delivery time, the dedupe marker is released too, so a later
 attempt is not suppressed.
+
+Delivery is either immediate or queued. A caller that passes `immediate=True` (for example the footage hold alerts, delivery-effect
+failures, urgent collection tasks, upload invitations, and the mailbox surge and credential alerts) sends inside the
+calling request.
+If Gmail is unavailable there, the payload is queued for `deliver_staff_notification`, a Celery task that retries
+Gmail failures up to five times with a countdown of 60 seconds doubled per attempt, capped at 900 seconds. After the
+last retry it records `staff_notification.failed`. A non-Gmail internal fault is recorded as a failure instead of
+being raised.
+
+One signal does not reach staff as the code stands. `apps/correspondence/gmail_sync.py` raises
+`inbound.message_quarantined` through `notify_inbound_mailbox`, but that name is missing from `SIGNAL_TYPES`.
+`build_notification` therefore raises, `enqueue_staff_notification` logs a warning and returns false, and no
+quarantine notice is sent, so `inbound_message_quarantined.txt` is unused until the signal is registered. The
+inbound hardening tests patch the notify call and do not exercise this path.
 
 The upload invitation is the one kind addressed to someone outside the staff. `apps/records/upload_invites.py`
 sends it to the invitee's own address through this staff path, immediately, and with a custom HTML

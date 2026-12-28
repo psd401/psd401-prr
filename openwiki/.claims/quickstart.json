@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d3f7587a052c2571b0ad3d8389c63f2bd71c4145e7bd2c5b5c5973bfe117b243",
+  "pageVersion": "sha256:06c79f4f151504277d2ed249da248b0cdcbbd7df7166ef33312bea4ca9ac1e8b",
   "claims": [
     {
       "id": "claim_cff8f68e5bbb4bf3970cf0c6b7116301",
@@ -18,11 +18,11 @@
     },
     {
       "id": "claim_d9877646826a44229fd38fe4386e263a",
-      "statement": "The Celery beat schedule is defined in config/celery.py (watchdogs, Vault polling, advisory and letter draft preparation, footage release and stall sweeping, correspondence recovery, and inbound Gmail polling), and the local compose stack runs a single worker and a beat process using the Django database scheduler.",
+      "statement": "config/celery.py defines the Celery beat schedule for the whole application: deadline, estimate, and unpaid-fee watchdogs, Vault export polling, drafts-only preparation of advisory readings and scope and estimate letters, footage release and stalled-hold sweeping, correspondence delivery and inbound Gmail recovery and polling, and work-queue reconciliation. The local compose stack runs a single worker and a single beat process, with beat using the Django database scheduler.",
       "evidence": [
         {
-          "resource": "repo://config/celery.py#L1-L138",
-          "version": "repo-lines-v1:sha256:98c54eecd601c168462dc845adee0b9b2c9b38884a6f482bcb98147e93cbb7f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNzI3YWRmZjUyNGUwNjE2MDIyZWFkZDhmNGFmMjFhMDc3OGIyOWZjNGM3N2JkZmVmZDFhZmNlMmNiZjVlNGI3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://config/celery.py#L1-L142",
+          "version": "repo-lines-v1:sha256:246f6cc3b881e13075e01e1e2d057b32e99993ed1ab3ebc56b915906eef78813:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNzI3YWRmZjUyNGUwNjE2MDIyZWFkZDhmNGFmMjFhMDc3OGIyOWZjNGM3N2JkZmVmZDFhZmNlMmNiZjVlNGI3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://docker-compose.yml#L80-L102",
@@ -32,15 +32,19 @@
     },
     {
       "id": "claim_865db8033eb64236b5f3eea5e682805b",
-      "statement": "Production is the sole deployed environment, hosted at prr.psd401.net, and its release path is the single CDK deploy command for the stack psd401-prr-prod, with no step between merge to main and that command and no local or CI test run required as a deploy prerequisite.",
+      "statement": "Production is the sole deployed environment, hosted at prr.psd401.net, and is deployed from GitHub rather than from a laptop: merging to main starts the Deploy workflow, which plans the Terraform root infra/terraform/prod and, after a reviewer approves the prod environment, applies any saved infrastructure plan and runs deploy/release.sh on the host. The Deploy workflow does not depend on a local run or on the CI workflow, and no step may be added between merge and that workflow.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "resource": "repo://.github/workflows/deploy.yml#L1-L20",
+          "version": "repo-lines-v1:sha256:5ceaea67bf27cf43756a3bd9761d9b747f32794f7875fda9227c25d762ab428f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzNThhNzlhYjkzNTYzMGFhZTIyZTc1NWYxMzEzZTNjMTY3YmNhMDAxOGZmZTJkMjg4YzNkNzEwYjliYWZhNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MDg5MmIzMTE4MGNiMzZhOThkMDE5MGU0NWYyM2Q5ZWM3ZTYzZGRhOGU0ZmRhZGY4MDI4Njc4ZGY2N2E5NmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjMWEwNzcxMTNhMjZhYjk4MGVmN2Y2NmNjNmRhYThmOTI4M2Q0MDNkYTI5Y2Y0Y2RmNTQ0YjdhNTZhMDc3M2EifQ"
         },
         {
-          "resource": "repo://infra/cdk/lib/app.ts#L104-L104",
-          "version": "repo-lines-v1:sha256:78788684850edc42c55f7d37f59b0eda2bd05cd8751cdfea1eebfb30679a4cd1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg3ODg2ODQ4NTBlZGM0MmM1NWY3ZDM3ZjU5YjBlZGEyYmQwNWNkODc1MWNkZmVhMWVlYmZiMzA2NzlhNGNkMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg3ODg2ODQ4NTBlZGM0MmM1NWY3ZDM3ZjU5YjBlZGEyYmQwNWNkODc1MWNkZmVhMWVlYmZiMzA2NzlhNGNkMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjNkNzk2MzQ5ZTk1Yzk4OGI0YThjY2UxNmRlMzUxYzVjNDBkYWUzMDAxZjRlM2JlMzAzM2Q2OTQ1ZWFjYzA4NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmY0NmE5MzAwMDE0ZDE4MWI5MTk0NmUxZTZhZGFmOGRkODhjYWY2M2FkMjE3MmQwN2IyZDZmZWYyMWZmMDlkYSJ9"
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
+        },
+        {
+          "resource": "repo://docs/aws-deploy.md",
+          "version": "repo-file-v1:sha256:079f780b527ef883b997adf29d07e0c77f29aeddd3bbc1129bbbb2cc5cf88266"
         }
       ]
     },
@@ -50,18 +54,22 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
           "resource": "repo://docs/development.md",
-          "version": "repo-file-v1:sha256:42554a9281236c71849ef45fa88981da5b5156f059e7446ac5116f9b3c3c85c2"
+          "version": "repo-file-v1:sha256:dcdf94bc1aa45ee38339676b265c275babfd80576e6899a70d1027f404c9c8f1"
         }
       ]
     },
     {
       "id": "claim_f98301189074454cb753d3e4caf7b165",
-      "statement": "Local development selects local Django-user sign-in when DJANGO_DEBUG=true, requiring no Google or AWS access; a production deployment refuses local sign-in mode and accepts only Google OIDC staff sign-in.",
+      "statement": "Local development selects local Django-user sign-in when DJANGO_DEBUG=true, requiring no Google or AWS access; a production deployment refuses password sign-in in every case and accepts only Google OIDC staff sign-in.",
       "evidence": [
+        {
+          "resource": "repo://apps/api/auth_backends.py#L1-L30",
+          "version": "repo-lines-v1:sha256:74bc2c9f92ebb846d4317c03136b7c4d672393da6ad88e2bd646a0cb1535fecf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyYzVmMWNmMGI3YjQxOGNhZTRjNTk4NGIwMjBkNDk2YTc4MDAzOWEzY2RkZDNiYjkxODZmMjUwYmVmMTI3MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ZGNlMTQ5YjQyYmU2NDBhZWExM2UyODRkYWM0MzAwYjMyNzhkMDFmYzE4NzQ2Y2JjMzRkMThiZTM0NzZiYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiZjgwZWM1MDY0NWQ3ODU5NDE1ZmFmNTIxNzJhMmI3NzhkMDFmMjc4MGMxZTE5NTQwOWMzOGUzMjUzMjE0MGUifQ"
+        },
         {
           "resource": "repo://apps/configuration/signin.py",
           "version": "repo-file-v1:sha256:67fe3ae2489e4d4bee8bd9fb4101677d52f1d2c69bb1309738d39ecdbafa960b"
@@ -72,7 +80,7 @@
         },
         {
           "resource": "repo://docs/development.md",
-          "version": "repo-file-v1:sha256:42554a9281236c71849ef45fa88981da5b5156f059e7446ac5116f9b3c3c85c2"
+          "version": "repo-file-v1:sha256:dcdf94bc1aa45ee38339676b265c275babfd80576e6899a70d1027f404c9c8f1"
         }
       ]
     },
@@ -82,7 +90,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
           "resource": "repo://apps/append_only.py",
@@ -108,7 +116,7 @@
       "evidence": [
         {
           "resource": "repo://docs/project-status.md#L1-L10",
-          "version": "repo-lines-v1:sha256:28c13cc6a854f7a0b2d5e79ebe8e1600b2ad9d429d3a22e9de01851fa473f0b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ZDgxZGFkZTM5YjY3YjM0Mzk4OThiOGM1MDdhYjdmMGIzZmRkYThjZDgyOWQ1MTg3YTVmNDgzODhjY2ZlMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmNzYxZDAxZDFjODU3NTBkOTI4NTEzYWRiOWM3YWMyOTU1NWFkOGYxOGZjY2QzN2IzNmRiNDQ2MDdmMjlmNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwMzZiMjBlOTgxYTJkNmYxYjdlOGNlNjAwMDVjYmM5ZjYxNjZlY2UzMmIzOTBiODkwNjUxYzA0MzIzYThkYzYifQ"
+          "version": "repo-lines-v1:sha256:101451809dc32740f5b5dce5b24354bba9c5b98df58c6b6ed25a2a8980988620:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ZDgxZGFkZTM5YjY3YjM0Mzk4OThiOGM1MDdhYjdmMGIzZmRkYThjZDgyOWQ1MTg3YTVmNDgzODhjY2ZlMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmNzYxZDAxZDFjODU3NTBkOTI4NTEzYWRiOWM3YWMyOTU1NWFkOGYxOGZjY2QzN2IzNmRiNDQ2MDdmMjlmNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwMzZiMjBlOTgxYTJkNmYxYjdlOGNlNjAwMDVjYmM5ZjYxNjZlY2UzMmIzOTBiODkwNjUxYzA0MzIzYThkYzYifQ"
         },
         {
           "resource": "repo://scripts/verify-fast.sh",
@@ -152,7 +160,7 @@
       "evidence": [
         {
           "resource": "repo://docs/development.md",
-          "version": "repo-file-v1:sha256:42554a9281236c71849ef45fa88981da5b5156f059e7446ac5116f9b3c3c85c2"
+          "version": "repo-file-v1:sha256:dcdf94bc1aa45ee38339676b265c275babfd80576e6899a70d1027f404c9c8f1"
         }
       ]
     },
@@ -165,10 +173,42 @@
           "version": "repo-lines-v1:sha256:02ee4545779ed3d94ba9af373422e92447473d2f01f67d24be35850483d4b637:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZDk1ZmMwNGE4MGM5NTJmNDljZTQxODg2MjdjNTNiMGZiZThjNDQwNDFiOTUyZDU5MmFjZDFkZTk5ODYxNDY2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwYzY4NjhjMmM0NGYwNTM2MTljZWYxY2MzODNlMWQ1MzA3NDNiNTc0Y2ExOTJhY2U5MTY4YTljY2Y0NmE4NmUzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
+    },
+    {
+      "id": "claim_0b4c9249497b426ea89fa914b0050b12",
+      "statement": "The repository's root docker-compose.yml is a local developer dependency stack only (Postgres, Redis, MinIO, ClamAV, and web, worker, and beat containers); production uses the separate reviewed deploy overlays and must not be deployed from this file.",
+      "evidence": [
+        {
+          "resource": "repo://docker-compose.yml#L1-L2",
+          "version": "repo-lines-v1:sha256:7be25d5d469b20978312b1e07348429073db2d958fcbd6e75de7a2bfa924122b:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTE0NjlhYjgzNmY3ZjllZDY5ZGMxYjYxYTc2NjU1MjNhOGRkOTIwM2JiOGE3OGIwMzljZTZjZjg3MjMyZWQzMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQ5NDAxY2ExY2RiOTNlY2VjNWRjYjYxYjI1MWU1N2MxYTAyMDFkNmY3NjA4MzAxOWM5Zjc4NTI1ZTM3OGU0NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGMxNzRkZDIxOGY0NWJiNzRlZDA5ZDEyMGU2NjRmZDZmYzM3MDBhNDkwYzQ1NTJjN2NjMmFhMDM0OWE2MWFlOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2638d55f43e343da85e9700dc1e8911d",
+      "statement": "The identity verification record for a ferpa_parent matter is written through services.record_ferpa_identity_verification() and exposed by the request API, but the installment, release package, and requester download modules do not read it, so the ferpa_parent disclosure gate is not enforced on those paths.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/installments.py",
+          "version": "repo-file-v1:sha256:3053ba241d45d0c79ba3436b473884158c003e747a02488ff3527ccf7fa18044"
+        },
+        {
+          "resource": "repo://apps/records/models.py#L2588-L2600",
+          "version": "repo-lines-v1:sha256:39716d850ae623beb87177c3d3e71f14b9f0d8e202e5648eca7d1c313f2297d8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjMzhkNWNiMzM3MjIzZTU3NWUxMzc4NTA0MmNiZTAzNmI2MDU4MmE5MGU4YmQyNGI2ODAxYTRhY2Q3MWExNmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjNDc3ODRkMDY5YTY2OGNmOGFiMjA5ZDhmZTdkNWZkNWZiMTc1NDNhMDhjYTEwODVlNjE4MWIzZTBiNTMyMGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3YzkwNmQ4ZGZiNzgyYzU1Mjk2MzJlNWE3Y2YwZjcyMzM4YTYzNzczNzJlOTBkOTRlY2E2YjEyZjI1NmIyN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1MjBlMjczMmU2ZWRmZTBiZTgwMTNlNzM3YWFkYmVkZGM3Y2M4Zjc2ZTk0NmUyNDhmNTE3ZWM0MjU1MjAyYjcifQ"
+        },
+        {
+          "resource": "repo://apps/records/release_package.py",
+          "version": "repo-file-v1:sha256:98a778c38eda9c955da9af0530e19bc7efb25dc8b39e4b11230304adcdf80d07"
+        },
+        {
+          "resource": "repo://apps/records/requester_downloads.py",
+          "version": "repo-file-v1:sha256:6de688a1e545a85f45bee96a9c6bb93e356db2532ea7a76123766b7e0239fa69"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

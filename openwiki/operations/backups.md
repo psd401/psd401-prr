@@ -1,7 +1,7 @@
 ---
 type: Operations
-title: Application Backup and Restore
-description: The recovery layers for PSD401 PRR - the EBS snapshot policy, the daily PostgreSQL plus audit-ledger application backup with its manifest commit marker, the 15-minute audit stream, monitoring, and the restore verifier. The release script takes a backup before migrating, but the source does not enforce the restore drill that docs/backups.md requires before migration-bearing releases.
+title: Backups
+description: The recovery layers for PSD401 PRR - the tag-selected whole-host backup, the daily PostgreSQL plus audit-ledger application backup with its manifest commit marker, the 15-minute audit stream, monitoring, and the restore verifier. The release script takes a backup before migrating, but no restore-drill gate is enforced in the release path.
 tags: [operations, backups, restore, postgresql, audit, production, object-lock]
 openwiki:
   roles: [operations]
@@ -14,9 +14,17 @@ openwiki:
     - infra/aws/prr-app-backup@.timer
     - infra/aws/run-audit-ship.sh
     - infra/aws/prr-audit-ship@.timer
+    - infra/aws/report-disk-usage.sh
+    - infra/terraform/prod/buckets.tf
+    - infra/terraform/prod/iam.tf
+    - infra/terraform/prod/alarms.tf
+    - infra/terraform/prod/host.tf
+    - deploy/release.sh
+    - deploy/rehearsal/run.sh
   symbols: [backup_manifest, run-app-backup.sh, manifest.json]
   test_paths:
     - apps/api/tests/test_backup_system.py
+    - apps/api/tests/test_audit_stream.py
   invariants:
     - "A backup prefix without manifest.json is incomplete and must never be restored."
     - "The host can create a new backup object only when its key does not already exist; it cannot list, read, overwrite, or delete backups."
@@ -25,14 +33,22 @@ openwiki:
     - "PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_backup_system --settings=config.test_settings"
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
+  - id: openwiki-source-c6b1ac39d3eb49250b673f32
+    resource: repo://apps/api/tests/test_audit_stream.py
   - id: openwiki-source-004343a30eca86a7975707a4
     resource: repo://apps/api/tests/test_backup_system.py
+  - id: openwiki-source-0cc34ebe943ac9e998cc6348
+    resource: repo://deploy/rehearsal/run.sh
+  - id: openwiki-source-ee35d60fd303c45ef9d1e8ca
+    resource: repo://deploy/release.sh
   - id: openwiki-source-41e09c94331d89c8f5a048af
     resource: repo://docs/backups.md
+  - id: openwiki-source-7bec2303ede6d921844f36aa
+    resource: repo://docs/decisions/0005-terraform-migration.md
   - id: openwiki-source-239092618702c742c5ffccc8
     resource: repo://infra/aws/backup_manifest.py
   - id: openwiki-source-b3c623ca5d46d77fde0a03cb
@@ -49,22 +65,29 @@ sources:
     resource: repo://infra/aws/run-audit-ship.sh
   - id: openwiki-source-4b4357cda682272ae58ee686
     resource: repo://infra/aws/verify-app-backup-restore.sh
-  - id: openwiki-source-ecdf6298a0cb124ebc44967d
-    resource: repo://infra/cdk/lib/prr-hosting-stack.ts
-  - id: openwiki-source-165feff2f09c69b768e91e60
-    resource: repo://infra/cdk/test/prr-hosting-stack.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+  - id: openwiki-source-7aaea89ff31dff5373ba4d4c
+    resource: repo://infra/terraform/prod/alarms.tf
+  - id: openwiki-source-fe1671d9a02200695d791e4f
+    resource: repo://infra/terraform/prod/buckets.tf
+  - id: openwiki-source-3ac11969bdaa80e266ec5927
+    resource: repo://infra/terraform/prod/host.tf
+  - id: openwiki-source-53d8d3945e8840cd506ae130
+    resource: repo://infra/terraform/prod/iam.tf
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
-# Application backup and restore
+# Backups
 
 Production has two independent recovery layers, both described in
 [`docs/backups.md`](../../docs/backups.md), plus a 15-minute audit stream that
 narrows the loss window between daily backups. This page is the wiki's summary
 of them and of the release ordering that depends on them.
 
-- **Whole-host disaster recovery.** AWS Data Lifecycle Manager (DLM) snapshots
-  the instance's EBS volume daily and hourly. It is not records retention.
+- **Whole-host recovery.** The production instance carries the tag
+  `psd:backup = daily-14d`, which the district's shared AWS Backup plan (defined
+  outside this repository) uses for daily whole-host recovery points. The root
+  volume is encrypted. This is not records retention. The earlier DLM snapshot
+  policy belonged to the retired CDK stack; see [Scope boundaries](#scope-boundaries).
 - **Application backup.** A daily systemd timer (`prr-app-backup@prod.timer`)
   writes a PostgreSQL custom-format dump and a canonical, independently readable
   audit-ledger export to the production backup bucket. The manifest written last
@@ -72,8 +95,9 @@ of them and of the release ordering that depends on them.
 - **Audit stream.** A 15-minute timer ships newly added audit rows to the same
   bucket as separate objects. It is not a complete backup and is not manifest-committed.
 
-The repository's `scripts/` directory holds no backup tooling. The backup,
-verifier, and installer scripts live under `infra/aws/`.
+The repository has no `scripts/` backup tooling. The backup, verifier, and
+installer scripts live under `infra/aws/`. The production infrastructure is
+defined by the Terraform root in `infra/terraform/prod/`.
 
 ## Schedule and installation
 
@@ -120,9 +144,10 @@ to the release that was running when it was taken.
 `infra/aws/backup_manifest.py` creates and verifies the manifest without AWS
 access. Verification re-checks the exact manifest schema, the UTC timestamp, the
 bucket and S3 prefix against the backup identity, each file's size, content type,
-and SHA-256, and that the audit export matches its recorded boundary. It also
-proves that a restored database contains at least the exported audit boundary. The
-unit tests in [`apps/api/tests/test_backup_system.py`](../../apps/api/tests/test_backup_system.py)
+and SHA-256, and that the audit export matches its recorded boundary. The audit
+export must contain positive, strictly increasing row IDs. Verification also
+proves that a restored database contains at least the exported audit boundary.
+The unit tests in [`apps/api/tests/test_backup_system.py`](../../apps/api/tests/test_backup_system.py)
 exercise that module and the shell scripts.
 
 All three uploads use `If-None-Match: *`, an S3 SHA-256 checksum, and AES256
@@ -156,24 +181,29 @@ Caption: one successful run; the manifest upload is the step that makes the pref
 
 ## Audit stream
 
-A separate `prr-audit-ship@prod.timer` runs every 15 minutes (installed by each
-release, see [Release ordering](#release-ordering)). It exports audit rows after a
-stored cursor from the web container, gzips them, and uploads each batch as one
-object under an `app-backups/audit-stream/` key that is named by its first and last
-row ID. Uploads use the same no-overwrite, SHA-256, and AES256 conditions as the
-daily backup. The job advances its local cursor only after the upload succeeds.
-Rows are held back while a write transaction is open, and the job publishes the
-lag as `AuditStreamLagSeconds`. A CDK alarm breaches when that lag exceeds one hour
-or stops arriving. These batches do not carry a manifest, so the daily
+A separate `prr-audit-ship@prod.timer` runs every 15 minutes. The release script
+installs and enables it on every release (see [Release ordering](#release-ordering)).
+It exports audit rows after a stored cursor from the web container, waits for a
+300-second settling window, gzips the rows, and uploads each batch as one object
+under an `app-backups/audit-stream/` key named by its first and last row ID. Uploads
+use the same no-overwrite, SHA-256, and AES256 conditions as the daily backup. The
+job advances its local cursor only after the upload succeeds. Rows are held back
+while a write transaction is open, and the job publishes the lag as
+`AuditStreamLagSeconds`.
+
+The Terraform alarm `audit-stream-behind` breaches when the maximum lag exceeds
+3600 seconds in two consecutive 30-minute periods, and it also breaches when the
+metric stops arriving. These batches do not carry a manifest, so the daily
 manifest-committed backup remains the complete, verified ledger copy.
 
 ## Monitoring and failure response
 
 Each completed run publishes `PSD401/PRR AppBackupSuccess=1` with the `prod`
 environment dimension. A failed run publishes `0` when the AWS CLI is available.
-The CDK alarm `psd401-prr-prod-app-backup-missing-or-failed` breaches when the
-daily value is below 1 and also when daily data is missing. Its notifications go
-to the stack's SNS alarm topic (see [Scope boundaries](#scope-boundaries)).
+The Terraform alarm `psd401-prr-prod-app-backup-missing-or-failed`
+([`alarms.tf`](../../infra/terraform/prod/alarms.tf)) breaches when the daily
+minimum is below 1, and it treats missing data as breaching. Alarm notifications
+go to the shared alerts topic (see [Scope boundaries](#scope-boundaries)).
 
 For an alarm:
 
@@ -183,34 +213,47 @@ For an alarm:
 4. Restart the service and require a new `manifest.json` URI. Never reuse or edit an incomplete prefix.
 5. Run the restore drill if the failure involved PostgreSQL tooling, the manifest, checksums, or S3.
 
+Each run also publishes `BackupPostQuantumTls`: `1` when the host's AWS CLI is
+new enough (2.34.54) to send backups over post-quantum TLS, `0` when it is not.
+The alarm `backup-not-post-quantum` fires on `0` and does not treat missing data
+as a breach, because `app-backup-missing-or-failed` already pages when no backup
+reports at all. The backup itself is complete and encrypted either way. Every
+release refreshes the CLI, so the next release clears the alarm. If it does not,
+read `aws_cli_refresh_failed` in that release's output.
+
 ## Release ordering
 
-In the production release script generated by
-[`infra/cdk/lib/prr-hosting-stack.ts`](../../infra/cdk/lib/prr-hosting-stack.ts),
-`run_application_backup` starts `prr-app-backup@prod.service` with a 600-second
+In the production release script
+([`deploy/release.sh`](../../deploy/release.sh)), `run_application_backup` starts
+`prr-app-backup@prod.service` through `systemctl --wait` with a 600-second
 timeout. If it does not complete, the script stops the unit, prints
 `application_backup_unavailable`, and the release fails before any migration.
-The same script installs the backup script, the disk-usage reporter, and the audit
-stream units on every release.
+On every release the same script installs the backup script, the disk-usage
+reporter, and the audit stream units.
+
+Before the backup, every release runs `snap refresh aws-cli` with a 300-second
+timeout. A failed refresh prints `aws_cli_refresh_failed` but does not stop the
+release, because an old CLI still uploads.
 
 - On a **warm** start (a running application exists), the backup runs before
   `release_manage migrate --noinput`.
-- On a **cold** start, the script first brings up `db`, `redis`, and `clamav` and
-  starts `web`, `worker`, and `beat` with Gmail and scheduled work disabled, then
-  takes the backup, and only then runs the migration.
+- On a **cold** start, the script first brings up `db`, `redis`, and `clamav`,
+  starts `web`, `worker`, and `beat` in the disabled compose mode, waits for
+  health, takes the backup, and only then runs the migration.
 
 A migration-bearing release therefore always has a backup taken by the same release
-before its migration. The CDK test suite asserts this ordering on both paths. The
-rehearsal harness in [`infra/cdk/rehearsal/run.sh`](../../infra/cdk/rehearsal/run.sh)
-checks it too: the backup is taken once, before the migrate step, and a failed
-backup gate refuses to migrate.
+before its migration. The deploy rehearsal harness in
+[`deploy/rehearsal/run.sh`](../../deploy/rehearsal/run.sh) checks this ordering:
+the backup is taken once, before the migrate step, and a failed backup gate refuses
+to migrate.
 
-The release script does not check restore-drill evidence. The stack contains no
-check for pending migrations, no migration digest pin, and no drill-evidence
-requirement before `release_manage migrate`. `docs/backups.md` describes a drill
-that must be retained before migration-bearing or data-destructive deployments, so
-that gate is documented but not enforced by the recurring release path. The
-release mechanics are in [aws-deployment.md](aws-deployment.md).
+The release script does not check restore-drill evidence. It contains no check for
+pending migrations, no migration digest pin, and no drill-evidence requirement
+before `release_manage migrate`. [`docs/backups.md`](../../docs/backups.md)
+describes a recurring path that rejects pending migrations unless a reviewed deployer
+pins the additive set, file digests, and retained drill evidence. That gate does not
+appear in `deploy/release.sh`, so the requirement is documented but not enforced by
+the recurring release path. The release mechanics are in [aws-deployment.md](aws-deployment.md).
 
 ## Restore verifier and the drill
 
@@ -249,20 +292,26 @@ after PostgreSQL major-version changes.
 
 ## Retention and deletion
 
-The runtime role's only backup permission is `s3:PutObject` on the `app-backups/`
-prefix, conditioned on `If-None-Match` and AES256 encryption. It has no delete,
-list, or read permission on the backup bucket, and the stack defines no lifecycle
-deletion rule for it.
+The host instance role's only backup permission is `s3:PutObject` on the
+`app-backups/` prefix. The write is allowed only when the `if-none-match` condition
+key is present and the request uses AES256 encryption. The role has no delete,
+list, or read permission on the backup bucket.
 
 The backup bucket is versioned and has Object Lock enabled with a default
 compliance-mode retention of 30 days. In compliance mode, object versions cannot be
 deleted or overwritten by anyone, including the root account, until that retention
-expires. The bucket's removal policy is `RETAIN`, so deleting the stack does not
-delete it. The 14-snapshot DLM setting is a recovery window for whole-host
-snapshots, not authorization to dispose of application backups or public records.
-Once the CIO records the governing retention schedule, encode it as a separate,
-tested infrastructure change that preserves legal holds. Until then, backups
-accumulate and must not be deleted.
+expires. Overwrites create new versions. It is the only bucket with Object Lock.
+Its lifecycle configuration expires noncurrent versions after 35 days, and no
+lifecycle rule expires current objects. The windows were Decided (the CIO, 2026-12-21).
+Because the host cannot overwrite or delete backup objects, noncurrent versions arise
+only from administrator action. The bucket resource has `prevent_destroy` set, so
+Terraform will not delete it.
+
+The whole-host snapshot retention recorded in ADR 0005 (14 daily and 48 hourly
+snapshots under the earlier DLM policy) is a recovery window for whole-host snapshots.
+It is not authorization to dispose of application backups or public records. Once the CIO records the governing retention schedule, encode it as a
+separate, tested infrastructure change that preserves legal holds. Until then,
+current backups accumulate and must not be deleted.
 
 ## Host disk-usage reporter
 
@@ -270,22 +319,20 @@ The same installer also installs a second host timer. `prr-disk-usage@.timer` ru
 `prr-report-disk-usage` (from
 [`infra/aws/report-disk-usage.sh`](../../infra/aws/report-disk-usage.sh)) three
 minutes after boot and every five minutes after that. The timer is frequent because
-a disk fills between daily checks. The release transaction in
-[`infra/cdk/lib/prr-hosting-stack.ts`](../../infra/cdk/lib/prr-hosting-stack.ts)
-installs and enables the same units.
+a disk fills between daily checks. The release script installs and enables the same
+units on every release.
 
 - The script reads the root mount (`PRR_DISK_MOUNT`, default `/`) with `df -P`, rejects
   an unreadable or impossible value, and publishes `RootDiskUsedPercent` to the
   `PSD401/PRR` namespace, dimensioned by environment. It is read-only and deletes nothing.
-- CDK's `root-disk-filling` alarm breaches at 80% for two periods. Missing data also
-  breaches, so a stopped reporter is visible rather than silently healthy.
+- The Terraform alarm `root-disk-filling` breaches when the Maximum is at least 80% in
+  two consecutive 5-minute periods. Missing data also breaches, so a stopped reporter
+  is visible rather than silently healthy.
 - Deployments prune superseded images, which removes the cause that first filled the
   disk. The reporter covers other growth, such as database size, logs, or a conversion spike.
-- Tests: `infra/cdk/test/prr-hosting-stack.test.ts` asserts the installed reporter command,
-  the timer enablement, and the `RootDiskUsedPercent` metric. Run it with
-  `cd infra/cdk && bun test test/prr-hosting-stack.test.ts` when you change the
-  install commands or the alarm. The Python backup tests in `apps/api/tests/test_backup_system.py`
-  do not cover the disk reporter.
+- The backup test module does not cover this reporter, and CI ShellCheck does not
+  include `report-disk-usage.sh`. When you change it, check the alarm in
+  `infra/terraform/prod/alarms.tf` as well.
 
 ## Tests and validation
 
@@ -293,25 +340,31 @@ installs and enables the same units.
   (including tampered artifacts, schema strictness, boolean counts, and identity
   checks), the restore-evidence boundary, the backup script's Docker routing and
   atomic-upload behavior, the post-quantum TLS version check, the networkless restore
-  drill, the systemd unit hardening, the installer, and the CI ShellCheck coverage of
-  the three backup scripts.
+  drill, the systemd unit hardening, and the installer.
+- `apps/api/tests/test_audit_stream.py` covers the audit-stream export cursor, the
+  settling window, write-once upload with cursor advance only after upload, and the
+  timer's schedule and hardening. `apps/api/tests/test_audit_stream_postgres.py`
+  covers a row committed after an open transaction.
+- CI ShellCheck covers `run-app-backup.sh`, `verify-app-backup-restore.sh`,
+  `install-app-backup.sh`, `deploy/release.sh`, and the rehearsal scripts. It does not
+  cover `run-audit-ship.sh` or `report-disk-usage.sh`.
 - The validation command for this area is
   `PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_backup_system --settings=config.test_settings`.
-- The CDK stack tests cover the release ordering, the write-only runtime policy, the
-  Object Lock and DLM settings, the audit-stream alarm, and the backup and disk alarms;
-  the rehearsal harness covers the backup-gate ordering.
+- The rehearsal harness covers the backup-gate ordering and refusal of migration when
+  the backup gate fails.
 
 ## Scope boundaries
 
 - The backup is not a records retention schedule (see [Retention and deletion](#retention-and-deletion)).
 - The instance carries a `psd:backup` tag that a district-shared AWS Backup plan,
-  defined outside this stack, uses to back up the host daily. That plan runs alongside
-  DLM until the stack is deleted, at which point its retirement is governed by the
-  decision recorded in ADR 0005.
-- The alarms publish to the stack's SNS alarm topic, which emails the addresses in
-  `alarmEmails` (`infra/cdk/lib/config.ts`). Changing who receives them is a CDK config
-  change, and each new address must confirm its AWS subscription before it receives
-  alarms. See [aws-deployment.md](aws-deployment.md).
+  defined outside this repository, uses to back up the host daily. [ADR 0005](../../docs/decisions/0005-terraform-migration.md)
+  records that the earlier DLM snapshot policy and its role were to run alongside
+  this plan until the retired CDK stack was deleted. The repository's Terraform
+  defines no DLM policy.
+- The alarms publish to the shared alerts topic. The Terraform alarms in
+  `infra/terraform/prod/alarms.tf` set both alarm and OK actions to that topic.
+  Changing who receives those notifications is a change to the shared alerts setup
+  outside this repository. See [aws-deployment.md](aws-deployment.md).
 
 ## Related
 

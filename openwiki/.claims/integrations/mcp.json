@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:99c0f52e3a38bc1a5880f8570dd175a11ebc663c9f5b2e129f0cdb2350647c58",
+  "pageVersion": "sha256:c1ee68694f8d85fe81fbb4317f6efa5a4e360d8442dab8a8902b5cbc260e7b76",
   "claims": [
     {
       "id": "claim_c5220647a974472ab7c607cc383b1b31",
@@ -58,7 +58,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/tests/test_mcp_write_tools.py",
-          "version": "repo-file-v1:sha256:e072d906fa7cd25d14b22720fa6e628a3599912301d4b141253a2ab0d6b988d0"
+          "version": "repo-file-v1:sha256:25dd6a7f25c8735a30cf2753b17041d1f5205754ae99dac84e071c458acd44a3"
         },
         {
           "resource": "repo://integrations/mcp/client.py",
@@ -72,7 +72,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/tests/test_mcp_write_tools.py",
-          "version": "repo-file-v1:sha256:e072d906fa7cd25d14b22720fa6e628a3599912301d4b141253a2ab0d6b988d0"
+          "version": "repo-file-v1:sha256:25dd6a7f25c8735a30cf2753b17041d1f5205754ae99dac84e071c458acd44a3"
         },
         {
           "resource": "repo://integrations/mcp/hosted.py",
@@ -82,11 +82,11 @@
     },
     {
       "id": "claim_c81ad130851e41f597eb82a24d4a1291",
-      "statement": "The hosted reads of records, clusters, advisories, and decision batches have no client-side personal-token check; their reviewer and Records Officer limit is declared in the tool contract and the staff API role policy.",
+      "statement": "The hosted reads of records, clusters, advisories, and decision batches have no client-side personal-token check; their reviewer and Records Officer limit is declared in the tool descriptions and the tool contract, and the shared read identity does not hold those roles.",
       "evidence": [
         {
-          "resource": "repo://docs/agentic-integration.md",
-          "version": "repo-file-v1:sha256:42925e7dba362ebd83ef26d73128ea581891af7e139ae8223a022bfd2b1d4a7e"
+          "resource": "repo://docs/security.md#L29-L34",
+          "version": "repo-lines-v1:sha256:027f24be05791bbf3269ff156c57a5a61c727748b3fc3283658458e343a9894b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2M4Nzc2NmRmYWQzNmQ1NDMwNjRhZWJiNWZiNzVjM2E5YTJjYjEwOTNkMDQ4NWNkODU0NzE2ZTRlZTI2YjY3YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQyZDlmOTBmMTkxZWFiMTBkNTFmNDAzZDdmZjE2ZWE4MDYwM2JhZjZmNGM4OGQ5YjBlNTk3ODBiYjkxMGFkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTg5OGYzY2Y3OWJlN2JmMGNlNjU5NGFhNzEwYjAxMTMwYWI5Y2U2ZjIzZThhNGZmYzhiNjg5NTgzY2U0MTUzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDYzYmQ4ZTVlMWUwNzc4NWYzZDRhOWU1YjkzNzQ4YmRhM2JmNTA1NGYyZGUzN2NiMTcyMDY5OWYyY2Y5YzAxZSJ9"
         },
         {
           "resource": "repo://integrations/mcp/client.py",
@@ -182,7 +182,7 @@
       "evidence": [
         {
           "resource": "repo://docs/agentic-integration.md",
-          "version": "repo-file-v1:sha256:42925e7dba362ebd83ef26d73128ea581891af7e139ae8223a022bfd2b1d4a7e"
+          "version": "repo-file-v1:sha256:c228646d0c9c21d40dd532d10cacde6cf0a8385a2f43b7d2c14169a92589fd48"
         },
         {
           "resource": "repo://docs/compliance-rules.md#L311-L320",
@@ -341,7 +341,7 @@
       "statement": "The authenticated Snyk Agent Scan analysis in mcp-scan.yml runs only on pushes to main that touch MCP paths and on a weekly schedule, not on pull requests, because it holds a secret; the token-free inspect enumeration runs in ci.yml.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L100-L123",
+          "resource": "repo://.github/workflows/ci.yml#L105-L128",
           "version": "repo-lines-v1:sha256:ff13124076d239dec5b342bc0597a4cb20076e92badc4bfabe8868141068a8fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzYzVkMGI3Y2YwNzI5MGM3ZWFjMTU3YzNiZWFlY2IwZjhlNWJhODYxMmU3NjljZWJkMTc2M2FmMzY4NDIwN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwNDM4YWZhMzcyZGFjZGJiYTZlZjE4OTIwOTMxYmI1NzcxOGQ3YTUyOWMxMGQwYjY5YmU1ZjIyNDM1NDNhN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2MzI5ZTM1MjkwMzY2YTY4NjFiNWJjMTA0MWNkYjJiMjNhYTdlZDc4YmJjYjk2Mzg3NjI2NDZiMmIyNGVmZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjYzFjMWYyMDQ5MjBlMWU4YzdhZTVmMzE0ODE1MzZiNmIxOTU5YzQ3MWU1ZDVhYWY5NTliNTcyZDAwN2I3NzIifQ"
         },
         {
@@ -353,6 +353,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

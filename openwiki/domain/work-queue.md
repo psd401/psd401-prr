@@ -18,7 +18,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.work_queue --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-eda836346dc43804561be7cb
     resource: repo://apps/api/resources/collection_tasks.py
@@ -64,7 +64,7 @@ sources:
     resource: repo://config/test_settings.py
   - id: openwiki-source-454c9bcdde0b77b35e0fc994
     resource: repo://frontend/src/App.tsx
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # Work Queue and Ownership
@@ -227,8 +227,8 @@ source state, and it writes only work metadata.
   unreviewed. When an eligible source stops being eligible, a non-terminal
   projection becomes `source_excluded`; a later eligible state reopens it. A
   case-source projection cannot move to a different public-records request.
-- **Retired second review.** Second review of redactions was removed (CIO
-  decision, 2026-12-15). `reconcile_record_item_work` never opens a
+- **Retired second review.** Second review of redactions was removed (decided by
+  the CIO, 2026-12-15). `reconcile_record_item_work` never opens a
   `second_review` item. It retires any still-open legacy `second_review` projection
   for the record as `source_excluded`, so the scheduled backfill closes them. The
   enum value remains so historical rows and events still read.

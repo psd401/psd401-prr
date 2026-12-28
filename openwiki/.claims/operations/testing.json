@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0f7a4f14f1ce21b029ae5c83c7244c6374a147d53d9c558219d6445c292f795f",
+  "pageVersion": "sha256:5412dbb47f985059d39a0da4508ec4eaa402b3e8f2794673498ef4bf346b5f6e",
   "claims": [
     {
       "id": "claim_9e380b67d9904dcb865dd4cbb70a0085",
@@ -41,11 +41,11 @@
       "statement": "Every gating Django lane passes --exclude-tag=quarantine, while quarantined tests still run only in non-gating CI steps marked continue-on-error in the backend-audit and acceptance jobs.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L125-L137",
+          "resource": "repo://.github/workflows/ci.yml#L130-L142",
           "version": "repo-lines-v1:sha256:501d28baaef0d604d1532f470930a93efd1bb68c7cc44b98c2b03f5cb75a5e50:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhOTU5ODIyODM1NjAzODQzZDU1ZTc2ODg4Njg2MDU2OTk0NzYxZTJhOGQxOTVhZTFlNmFhNzUwNmY1MDdiNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlYzc3NmI2YzM3ZWMxN2ViMDU0YjM2Y2M1YmU5N2Q5MGJhZmVhZDM0M2YzMTM4YjVkNzVmYzllOTgwNWQ5MjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhYTk1MDcwOTFjMDFkMTg3NWYzMzQ3YWRmMjQxZjQ2NjM4ZDk0ODYwZWY3NWI1NWRkOGE4NDdjNjBiODE3NTAifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci.yml#L209-L220",
+          "resource": "repo://.github/workflows/ci.yml#L214-L225",
           "version": "repo-lines-v1:sha256:94f0d6b138c4ff2bb3bcf58a269271e11bee0f73fba333738f9c2eeee3abb301:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3MjAyMmZlZjZjMWI0ODZmOTk0ZmQ0NDIzNDU0NTM2ZmMyMzliYzM1M2Q3NmJiZjVjNzdkNGFmMDFhODZlMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0YzlhNzhhNWQ3Mjk4MzE0NGUyZDVkMjBiZDYzY2Y2MWY1NDkyM2JlYjZhMTFlZWJiMjI1ZTUyZDNlZjM4Y2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2ODMyODhjMzg0M2NlZDgyMTNmNjAyMjIzNGFiOWI3YjdmNzQ3NDVkMjYxNjRlNDEyOTEwMjViNzU3YmJjNGUifQ"
         },
         {
@@ -60,7 +60,7 @@
       "evidence": [
         {
           "resource": "repo://pyright-baseline.json",
-          "version": "repo-file-v1:sha256:2a854b9c418565c0d9da223b43f1909c106d0ff4dc86bb978c4b5e5f43624b4f"
+          "version": "repo-file-v1:sha256:93924c667897c3f9717faba39f12925242dcf8d21758e6ecdc29d0f06805bedc"
         },
         {
           "resource": "repo://scripts/pyright_baseline.py",
@@ -70,11 +70,15 @@
     },
     {
       "id": "claim_c06a587d8b0241deaaebc65abc90e13f",
-      "statement": "Ruff and pyright are pinned to exact versions (ruff 0.17.6 and pyright 1.1.414) in the dev dependency group of pyproject.toml, and the ruff select list is explicit so a ruff upgrade cannot silently widen or narrow the gate.",
+      "statement": "Ruff and pyright are pinned to exact versions (ruff 0.17.8 and pyright 1.1.414) in the dev dependency group of pyproject.toml, and the ruff select list is explicit so a ruff upgrade cannot silently widen or narrow the gate.",
       "evidence": [
         {
           "resource": "repo://pyproject.toml",
-          "version": "repo-file-v1:sha256:57dbb2b45097db3bbfd87600e0637b333a027caf1b0ad56ec23fe3f964969f20"
+          "version": "repo-file-v1:sha256:67c988aea0d28b489486126f4e638b8512038d90117c6111088e5558a66db333"
+        },
+        {
+          "resource": "repo://pyproject.toml#L56-L62",
+          "version": "repo-lines-v1:sha256:5036de03f6da3a849da558b323a0230ede238aada0e1979ac60014b892ac2272:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTdjMGVmYTFlNGVhYjRkNWUyODlmZTdjZjRjMjA1ODhkODcwODFkOTFlMjIzM2VmZDU5ZjdkNDU2ZTVkMWYyMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWQ2NTdmMjhmNDEwMjJlN2I5NDI3ZWQ1ZGQ3MWVmOGRiYzA4YjkyYTJmMmExNDFlOGU1MDIxZTliMzcwMDc2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjU3YmYwN2RhMzIzZmUwODFkZDM2ODM0NTZlZmFiY2ZjMTNlZWQ4MWExYzQwMTQ0NWQwNzg0MTVjNjM3ZjdiMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODI2MmJhMzFiYmZiMWFlYTk0ZDk2NDIzMDY5ZTJjYWNhOTliY2VhZDhkZmViYTYwOGZkOGUxMGM2NmY0OWM3ZSJ9"
         }
       ]
     },
@@ -83,26 +87,26 @@
       "statement": "Patch coverage is the only coverage gate: scripts/patch_coverage.py intersects lines added by the git diff with executable lines in coverage.py JSON and Istanbul reports and requires at least 80% of added lines covered, with no project-wide coverage floor.",
       "evidence": [
         {
-          "resource": "repo://pyproject.toml#L63-L86",
-          "version": "repo-lines-v1:sha256:9989dfffc23b2e41dfdbba84348baa93b6f4ec5a01e968694ee81ea8f7c4431f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZjNjZDk5YzJmZTNhYWQ2MDU1MTljYmU1NDQ0YmY2YjlmMmQwZTRiYmFmMDNlYjJhNTI3MGEzZjJhMTIwODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYjc4OWQ4ODE4ZWUzMzEyMGE5ZmUyOGJlMGY5NmUxYWE2Y2ZhMDI2NTRiOWVkMjdjYzNiNTE4NzQ2ODM0NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4NWRjZDQ5MjcxZDY5MzQwMDNhZmFjZjE3MjA0YjMwMWVkYTE5ZGY0ZmQ5NTQ2NTA1YWIyYWNlNDVlZDkzMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2ZWNmYjNiODI5M2M0ZGQ4ZTMyODkzMGRiMjUzNDQ1MGRmMzIyMDdmNDA3NTg5ZjJjOTllYjJkYzY0ZmFiYmYifQ"
+          "resource": "repo://pyproject.toml#L86-L112",
+          "version": "repo-lines-v1:sha256:9e2477ea921f54cdf6373724662ae7b08c98e0fc8a5740b988e5092488d0e218:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmZjg3ODg3NzNlMzFjN2E5MzkzNmM5ZWFlMWViMTUzMTE2N2M4OTU3N2ZmMzNiN2Y2NWNkOGVjMDhhMmM4MGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzY2NjZjU5NGY5ZWYwNjQ2YTkzYTAyODY2MzBiYjdhYThlNjkxMTdlY2YxZDk2Yzg2MDEyNzdiYjY1ZmM4M2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjZTAxZDg4ZTE0ZTY0YjY1OTk4NzVhYWU0MTMwZjQwMDk5MjYzZGYwYWExYmNhZjcyNjAxZDcwNjkyYzY5MGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiOTZkMmQzZjU3MjMwOGNiODkyYTNkZDcwMWIzNmRhZjdiNDllNWIwY2ExZGEyZWFkYmEyYmI4NDViOTYyNWUifQ"
         },
         {
           "resource": "repo://scripts/patch_coverage.py",
-          "version": "repo-file-v1:sha256:07f8b10903d78051758104c7d07803ee3f4745f029670b0ef9596bd20899b436"
+          "version": "repo-file-v1:sha256:9decbcfe51ca197b73a422dbde41bbc504e95cfeccd38bc7569b4b4a11842d3b"
         }
       ]
     },
     {
       "id": "claim_520d145986894cec950fd9c01271a2c1",
-      "statement": "Files that no coverage report instruments are listed and excluded from the patch-coverage denominator, so infra/cdk, docs, workflows, and shell changes pass the patch gate with 'patch coverage does not apply' and are gated by their own CDK tests and synth instead.",
+      "statement": "Changed files that no coverage report instruments are listed as not instrumented and left out of the patch-coverage denominator; the coverage source list covers apps, config, integrations, scripts, and infra/aws, so a change touching only Terraform, workflows, docs, or shell gets 'patch coverage does not apply'.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L300-L330",
-          "version": "repo-lines-v1:sha256:2b6063a30300126648d738cc468e58338aa67bc537b398f6eaae55d5c7aa2a4b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjZDk5ZWY5ZGIwZTY2YTc0ZTI1NjRjMmJlMWZhMjUwMjg1NWUxNzE2NGQ5OGU3NGU1ZmFkODQ1YjNlN2FlMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiMzJiOTg3MjYzZGYyMTYzZTcyNmQ0OGI5MmY2Zjk2NTE0OGNiNmI2ZDI4MzE3OTE1MTRjOTM5ZjgzN2ExNDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjNmZmNjUyMTY2OWRmZGQyNDg1MTA4OGZkODBhNmQ5YWQ4ZDIyYzc5NmE1NDcwNjhiMjYyODZkOWQ2YmNiZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5ZWMwZGY0N2M3NDJhZDJhZTI4NThkMmU2ZGIyMGUwNzE3ZDg1ZWU0YmM2YjkwY2IxMjE4ZjM2N2ViYWM5ZDQifQ"
+          "resource": "repo://pyproject.toml#L86-L112",
+          "version": "repo-lines-v1:sha256:9e2477ea921f54cdf6373724662ae7b08c98e0fc8a5740b988e5092488d0e218:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmZjg3ODg3NzNlMzFjN2E5MzkzNmM5ZWFlMWViMTUzMTE2N2M4OTU3N2ZmMzNiN2Y2NWNkOGVjMDhhMmM4MGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzY2NjZjU5NGY5ZWYwNjQ2YTkzYTAyODY2MzBiYjdhYThlNjkxMTdlY2YxZDk2Yzg2MDEyNzdiYjY1ZmM4M2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjZTAxZDg4ZTE0ZTY0YjY1OTk4NzVhYWU0MTMwZjQwMDk5MjYzZGYwYWExYmNhZjcyNjAxZDcwNjkyYzY5MGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiOTZkMmQzZjU3MjMwOGNiODkyYTNkZDcwMWIzNmRhZjdiNDllNWIwY2ExZGEyZWFkYmEyYmI4NDViOTYyNWUifQ"
         },
         {
           "resource": "repo://scripts/patch_coverage.py",
-          "version": "repo-file-v1:sha256:07f8b10903d78051758104c7d07803ee3f4745f029670b0ef9596bd20899b436"
+          "version": "repo-file-v1:sha256:9decbcfe51ca197b73a422dbde41bbc504e95cfeccd38bc7569b4b4a11842d3b"
         }
       ]
     },
@@ -111,12 +115,16 @@
       "statement": "Coverage runs under COVERAGE_CORE=sysmon with branch coverage disabled in pyproject.toml, and test_quality_gates fails if the two settings disagree.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L165-L175",
-          "version": "repo-lines-v1:sha256:b3e3cbc912e8c1a3ae2c2b3ed108dc19007ed4926143b8579853e38f6d48e4c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5MDEyOTM3MDhkZGNhZDJlOWJhYjM0ODQ5YjgwZjg4MmU4ZTIyNzQyNjEyZTg4ODBhMDU2NWViZjc0N2Q5MTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNWU2NTk1NWE4MGFkMDNmM2NjMDI0NzEwZWM1Njk0YzcyMWE1M2Y2MTRhZGZhNTJmMTIyODViNWFiYWU3NWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiMzY2YzY4OWZkODkwYWFhMTNkOTRiNDdkODhhMzY4OTkzNDIzZjNhMmQ0ODg3MDcyNGIxZTZhYjRhMDFkMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzZGM3MDliYjYwNWYwNmVjZjVjNzAxNDY3ZDE2YzRhMzFkNDI5MGFhYWNjNjFkMDY0MjM4NTZjMjhkNTU4YjkifQ"
+          "resource": "repo://.github/workflows/ci.yml#L205-L205",
+          "version": "repo-lines-v1:sha256:caa699a71130ec2785ab77a9f1e8e5d6f7236cc234012965a72c7277f342a3eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2FhNjk5YTcxMTMwZWMyNzg1YWI3N2E5ZjFlOGU1ZDZmNzIzNmNjMjM0MDEyOTY1YTcyYzcyNzdmMzQyYTNlYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2FhNjk5YTcxMTMwZWMyNzg1YWI3N2E5ZjFlOGU1ZDZmNzIzNmNjMjM0MDEyOTY1YTcyYzcyNzdmMzQyYTNlYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjNmZjJmMjgwY2U5NTZlODkyNjk4YzFhOTliYjg3M2FlMDgxYTQzOGVkYmI5ZGY1ZGMxOWNjNWNkNWM2NTllYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTU0ODExYzlmNzc1ZTRjYWEyYzdlMTBlYTcxZmI4ZGZjODQ2MDBmMGNkZTkzOTBhMTcyMzY1ZTVjM2YxNzNlMiJ9"
         },
         {
-          "resource": "repo://pyproject.toml#L63-L86",
-          "version": "repo-lines-v1:sha256:9989dfffc23b2e41dfdbba84348baa93b6f4ec5a01e968694ee81ea8f7c4431f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZjNjZDk5YzJmZTNhYWQ2MDU1MTljYmU1NDQ0YmY2YjlmMmQwZTRiYmFmMDNlYjJhNTI3MGEzZjJhMTIwODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYjc4OWQ4ODE4ZWUzMzEyMGE5ZmUyOGJlMGY5NmUxYWE2Y2ZhMDI2NTRiOWVkMjdjYzNiNTE4NzQ2ODM0NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4NWRjZDQ5MjcxZDY5MzQwMDNhZmFjZjE3MjA0YjMwMWVkYTE5ZGY0ZmQ5NTQ2NTA1YWIyYWNlNDVlZDkzMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2ZWNmYjNiODI5M2M0ZGQ4ZTMyODkzMGRiMjUzNDQ1MGRmMzIyMDdmNDA3NTg5ZjJjOTllYjJkYzY0ZmFiYmYifQ"
+          "resource": "repo://apps/api/tests/test_quality_gates.py#L271-L283",
+          "version": "repo-lines-v1:sha256:c2416bfd045d6c6abe17b92f0f3e066f6855ebb9ee5051b6dba82ac8c2760f57:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjNDgyZjY3NTJmNDZlYmEyYjI0MzYwODAwYjE2NTcwZDg2ZjI3OTBlNjZkMTZlZWZiYjU5ZmNjYjVmNGRhZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0NTRlNTVlODYwZmE2OTk3Yjg5OTFlNTQ0NThjOGRjODU2NjgwNjJmYTI4OTViYzgwZWViNTYyY2U0OGQ2ZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzN2FlMmU5Njg0MTgxZjc3M2ZjOGMxOWFjZWUwZDJlNGY0NjViYWNhZThiZjU0ZjRjMjk3YTIzYzI4OGYyODQifQ"
+        },
+        {
+          "resource": "repo://pyproject.toml#L86-L112",
+          "version": "repo-lines-v1:sha256:9e2477ea921f54cdf6373724662ae7b08c98e0fc8a5740b988e5092488d0e218:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmZjg3ODg3NzNlMzFjN2E5MzkzNmM5ZWFlMWViMTUzMTE2N2M4OTU3N2ZmMzNiN2Y2NWNkOGVjMDhhMmM4MGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzY2NjZjU5NGY5ZWYwNjQ2YTkzYTAyODY2MzBiYjdhYThlNjkxMTdlY2YxZDk2Yzg2MDEyNzdiYjY1ZmM4M2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjZTAxZDg4ZTE0ZTY0YjY1OTk4NzVhYWU0MTMwZjQwMDk5MjYzZGYwYWExYmNhZjcyNjAxZDcwNjkyYzY5MGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiOTZkMmQzZjU3MjMwOGNiODkyYTNkZDcwMWIzNmRhZjdiNDllNWIwY2ExZGEyZWFkYmEyYmI4NDViOTYyNWUifQ"
         }
       ]
     },
@@ -139,12 +147,12 @@
       "statement": "ci.yml runs only on pull_request to main, and its psd-ci job runs with if: always() and needs every gate job, handing their results to the reusable psd-ci workflow pinned in PSD401/.github, which fails unless every upstream result is success.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L1-L40",
-          "version": "repo-lines-v1:sha256:545d0910703c7eeffd6b680f5e01dee877a53a3b2b7edfaacd0436756d55784a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwN2IzNmMzMGFlMTBiMDQ5NWRhMzk5MTU5ODY1Yjk2NjRiNzkwZjM2NjFiZTViYjgxMDg1NDExYjc0MzU1OTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MWJkMGZhNjMzYzY0ZDQwNTA1ZmQ0ZTI5NDg0YzNiYjE4NDRhNTczYjZjYjJhODEzOGRiZjM4MGYzZDA4YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhNGM3NDY0YWI4MDVkNjc4NDkwNzMxMWRiZmI5NzNhOGMyMTJjYzRkY2Y4ZGNlMmFjYWRjZDU0YWE0NzBmMTIifQ"
+          "resource": "repo://.github/workflows/ci.yml#L1-L13",
+          "version": "repo-lines-v1:sha256:4b99e63f10353f1116c1f3a298c437c67259e76f99b758861e7210540a3f513c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwN2IzNmMzMGFlMTBiMDQ5NWRhMzk5MTU5ODY1Yjk2NjRiNzkwZjM2NjFiZTViYjgxMDg1NDExYjc0MzU1OTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmZDViMDlkMGM1ZDg3N2Y3NWUzMjI1OGYzZDBkZDQ0ZGYxNDg4ZTMyYmZmYWE1MGQ4ZmQzYzRmZmQ4NDY1NzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiM2Y4MTdjZTlkZDkyYTc5NmFjZjk0M2FmMTg0NWNkYWFiMjgzNmI0YWUzODIyNDFkZGQ0N2VhMzFlNGY0MGUifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci.yml#L693-L721",
-          "version": "repo-lines-v1:sha256:02dcd510ab2def466c2bb32811d043687fc6de34f9e0132bfdb0c6e7c2ffd42f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1OGMxY2UwMjRjOGIxNGIyM2JhNzg0ZGE4ZjRmNTViMTUxN2U1OWI0NDYxOTk4ZDE2MzNmMjJiNmQzMWMzYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5ZGVlYTQ5YmRlOGM4OTRiOWU0YzM0ODgyOWI3NDgzM2UzZjU5ZWQxMjIxNWNjYTI5YTAzYWI5YzExNzk2ODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjYThkMDY0OTg0ZGY5ZTA3MWFiMWMzOGE5MThlOTQ3NDRhNmFjMDliNGRkMzMwZGMxN2E0NjQxMDg1MTk4MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://.github/workflows/ci.yml#L660-L688",
+          "version": "repo-lines-v1:sha256:e0f51a2ac5c3813644c25274af237375b4afc5f1ec4cf57e47fade8b091284b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1OGMxY2UwMjRjOGIxNGIyM2JhNzg0ZGE4ZjRmNTViMTUxN2U1OWI0NDYxOTk4ZDE2MzNmMjJiNmQzMWMzYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5ZGVlYTQ5YmRlOGM4OTRiOWU0YzM0ODgyOWI3NDgzM2UzZjU5ZWQxMjIxNWNjYTI5YTAzYWI5YzExNzk2ODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmNTgyZWQ2ODEwZWUxMDc0ZmM5NzY1NjM4ZDUzMzI0ZGRmMjhiNDEyODkxZDJlMjMyZTAyMWFmNWYzNDZmZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -235,7 +243,7 @@
       "statement": "test_agent_capabilities in apps/api/tests/test_agent_capabilities.py enforces GUI/agent parity: every GUI API operation has an agent capability, every capability has policy and transport metadata, and every advertised UI route is served by the staff router.",
       "evidence": [
         {
-          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L164-L210",
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L163-L209",
           "version": "repo-lines-v1:sha256:48098a55eb454d25a5341f3eee5a81ed540c930a41c65e3e6de340f320ca4876:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1OWY5NjRmY2E1NTE4ZTAyMDgwYTRmYzc0ODExNmUxMzVmODNhOTkxN2Y3ZWEwOWFkY2JhOGFiNmY5OTM5M2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjMjM4YzM3NzVlOTRjNDMxM2ViNzRjNWM4YWRiMzVkZTdjYmRjZjc4ZDRhMDUzM2YxYzdkM2UxNDc5ZWY2MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0YjY4M2RmN2JkYjU2NGNlYWY5Mzc5YjY3OTljOTliZDY4NjNlYzQ3MDJlNzVmNGYzYTNkMzI4NzdiZDVlZGUifQ"
         }
       ]
@@ -278,21 +286,21 @@
         },
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         }
       ]
     },
     {
       "id": "claim_55c63e3fe6614ffa9f809600f70f63ec",
-      "statement": "The ci.yml infrastructure job runs CDK tests and a credential-free cdk synth, then runs Checkov over the synthesized templates at the version pinned in PRR_CHECKOV_VERSION, while the terraform job runs fmt, validate, tflint, and Checkov before any remote plan.",
+      "statement": "The ci.yml terraform job runs terraform fmt, init with -backend=false, validate, and tflint on the Google identity root, then Checkov at the version pinned in PRR_CHECKOV_VERSION over that root; it runs no remote plan, and no CDK test or synth job exists in ci.yml.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L446-L476",
-          "version": "repo-lines-v1:sha256:170c12dc8f056f3bbfc1f1618f595fe8cbeca88cdb8aebe06a7302087e2c423f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiMzJiOTg3MjYzZGYyMTYzZTcyNmQ0OGI5MmY2Zjk2NTE0OGNiNmI2ZDI4MzE3OTE1MTRjOTM5ZjgzN2ExNDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwZmZlNzYxZTMzZDY4NDYyYTBiODhjMmE5MzIxNTQ1YTU2ZjRhNzkyZTY0NTEwMzVjZDJlNTVmYzhmNDMzZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4ZDA0M2I5MjZiMzNjMjRiYzAzMmMwYjM2NDBlN2U0ZTQ4MjgyYmNiYTk0MmY0NWIwMDI0MjRlMWQzYWEwNTAifQ"
+          "resource": "repo://.github/workflows/ci.yml#L512-L590",
+          "version": "repo-lines-v1:sha256:1cc3bc3e41295286dc93d078930dbe761a1e2c7e8b732298fb848ba0fce3b1f8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhNWE0OGFkNTcyYzZjMmMwYWNjMWJhYTU4MmE0OGQwNTQ1MTdjZjQ2YTNhNDc0NTliZWZjNTQ2Y2JjMWY1ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1MTc0ZmQyNTVjZTU2NzBiNDc4YWYwNDZjZDQzYzY3MzRmMjA2NTljZDExMjM4NWY3NTMzMDc1ODNiZmNkZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxOTY5ZWQ1NDgxN2FjMjBiNGVmMDVmMzE4YmIxYWNjMjU2YmFkMmE2MWFhMzYxZDgxOTYzOTdkZTMzNmE4YWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2YmY2ZjExMWE5MDQ3M2RhN2UwNDMyN2MyZjM3ODNlYWQxZjM1NzBmNzAxNGY1OWNjYzM1N2ExZWVlMDkxNGQifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci.yml#L496-L566",
-          "version": "repo-lines-v1:sha256:667a09a93ea2d20115d06f4c05da43b7c70d1fc2ace23d21e094519c25f05fc5:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OTk5MTEwM2Y2YmE4ODhlM2RlNzY1MWM1YTMwNWM3N2U1NTQ3Njc3M2FiYTgzOTU5MWVjYzViZDBmMmFiMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxYWM3NjE3ZmU2YTNkYzZjMDUzY2VjNWVhMTBjYjIwMTI0ZmNhMWUwN2M3YmI5MWRmZTBhMzk2NDQ1NDFjNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkMTcxZDZiZWJjYmMzODZhMjNiNDYxMWI2Y2M0ODMxNTEwZTAzZGM5NDI2Mjk2Mjc2MTEwNTkxMDk0YWQ5MmEifQ"
+          "resource": "repo://apps/api/tests/test_iac_gates.py#L1-L120",
+          "version": "repo-lines-v1:sha256:f9724a7ec41709f410bb742b7bfe4e3badb802f81ade4a85469487891c4ee4ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyNTg0NTVkMTNhNWEyNjdmMTdhYjc0YzAzNTZlMWZhMTgxMzkxMTQ3ZGU1ZDNiY2UxZmUwNTkxNmYwZmRkNzNjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlOTFlNTQ1NzllY2I3Y2Y2Y2ViNjg3NzAwYjQ5NTUzN2ZlNGY1NDdiNmMyMTIyNjA4NzQ5NWY2MDE0NTZhNzRkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlNjIwNWQ5Y2IyZTM2MjliMzdmNzlhMDhjNmZlNzdiMjc0YTczNDAyMzIxMzA4ZGZmNDBlMzk4NzQxMjZlMDU3In0"
         }
       ]
     },
@@ -308,11 +316,15 @@
     },
     {
       "id": "claim_5d72f6e8a6ca4383a9643ef4a8c992ce",
-      "statement": "Claude Code PostToolUse hooks for cdk-synth.sh and terraform-check.sh run after Edit, MultiEdit, and Write tool calls; they are an agent-loop convenience, while CI and the documented local commands are the gates.",
+      "statement": "The Claude Code PostToolUse hook in .claude/settings.json runs terraform-check.sh after Edit, MultiEdit, and Write tool calls, and it is an agent-loop convenience while CI and the documented local commands are the gates.",
       "evidence": [
         {
+          "resource": "repo://.claude/hooks/terraform-check.sh",
+          "version": "repo-file-v1:sha256:430941483bda702141732c3fcc1b42dcb9f7448fc5f62075bb2e6dd6e6f912d9"
+        },
+        {
           "resource": "repo://.claude/settings.json",
-          "version": "repo-file-v1:sha256:f0fed5b5eebc8261cd3a86eb1e1b7710ce2a7e66d91a20c6eb19ece15eaab4d7"
+          "version": "repo-file-v1:sha256:d24bf9553d189be9923926debfa43a541a71824223955cae1f68f30249b5f5ea"
         }
       ]
     },
@@ -322,7 +334,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
           "resource": "repo://config/postgres_test_settings.py",
@@ -351,20 +363,10 @@
           "version": "repo-file-v1:sha256:9d89742dceb5ec5fbda4c2f88ffe5b9d3daea0bb6e6329bdccc0088218a9f39b"
         }
       ]
-    },
-    {
-      "id": "claim_82cd674209734800899c0846c7d38db4",
-      "statement": "The infra/cdk/test/app.test.ts suite synthesizes the real CDK app with deliberately unacknowledged probe constructs (an unlogged bucket and a public-IP subnet) and asserts that synthesis throws, proving the cdk-nag and Control Tower Guard rule packs are registered and gating; it also asserts the six psd: district tag keys on resources and that each suppression names its pack and gives a reason longer than 80 characters.",
-      "evidence": [
-        {
-          "resource": "repo://infra/cdk/test/app.test.ts",
-          "version": "repo-file-v1:sha256:2b44a153b6281ffebfc2655f9bed377c154e9f08a10315d9fda8d078d6b057fc"
-        }
-      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

@@ -1,14 +1,18 @@
 ---
 type: Overview
 title: Quickstart
-description: Entry point for the PSD401 public-records wiki. Summarizes what the Public Records Request system is, the legal constraints (RCW 42.56, FERPA, compliance rules 1-13) that shape code, the update-safe reading order, local setup and test commands, and a task-routing map into architecture, domain, workflows, integrations, and operations pages.
+description: Entry point for the PSD401 Public Records Request system. Summarizes what the system is, the legal constraints (RCW 42.56, FERPA, compliance rules 1-13) that shape code, the reading order, local setup and test commands, the production-only deployment path, and a task-routing map into architecture, domain, workflows, integrations, and operations pages.
 tags: [overview, quickstart, psd401, public-records, compliance, routing, entrypoint]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
+  - id: openwiki-source-6766b7a0c14857435d2077c9
+    resource: repo://.github/workflows/deploy.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-6c33fa160702f79b0a327022
+    resource: repo://apps/api/auth_backends.py
   - id: openwiki-source-e73f4e4fd07287b2307be245
     resource: repo://apps/api/resources/requests.py
   - id: openwiki-source-5548c90c5fde3e1724d5e3ea
@@ -35,23 +39,23 @@ sources:
     resource: repo://config/test_settings.py
   - id: openwiki-source-b79fbbd921df689b4bbdc82f
     resource: repo://docker-compose.yml
+  - id: openwiki-source-d77a9b418e99ecc4c3e8e73f
+    resource: repo://docs/aws-deploy.md
   - id: openwiki-source-70991026f1538e8215a8789e
     resource: repo://docs/development.md
   - id: openwiki-source-9d3ff5e157e729d55d439c78
     resource: repo://docs/project-status.md
-  - id: openwiki-source-e2fbade91419226c970833fb
-    resource: repo://infra/cdk/lib/app.ts
   - id: openwiki-source-048f50fce1853a39ad1f301b
     resource: repo://scripts/verify-fast.sh
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # Quickstart
 
 This page is the entry point for the PSD401 Public Records Request (PRR) system. It
 tells you what the system is, which legal rules constrain code changes, how to set up
-and test locally, and where to go next for a given task. It deliberately stays short:
-each detail lives on the page that owns it.
+and test locally, how production is deployed, and where to go next for a given task.
+It deliberately stays short: each detail lives on the page that owns it.
 
 ## What the system is
 
@@ -141,29 +145,40 @@ values live in `apps/configuration/` and are read through `runtime.get()`, not
 
 These commands come from [`AGENTS.md`](../AGENTS.md) and
 [`docs/development.md`](../docs/development.md). Prerequisites are Docker, `uv` (0.13.1 or
-newer), and Bun.
+newer), and Bun. Python dependencies come only from the committed `uv.lock`.
 
 ```bash
+docker compose up -d db redis minio clamav    # local backing services; clamav is needed for intake scanning
 uv sync --locked                              # Python deps from uv.lock
-docker compose up -d db redis minio           # backing services (add clamav for intake scanning)
+(cd frontend && bun install && bun run build) # staff SPA build
+uv run python manage.py migrate
+uv run python manage.py seed_exemptions       # exemption taxonomy
+uv run python manage.py seed_systems          # system registry
 PYTHON_DOTENV_DISABLED=1 uv run python manage.py test apps --settings=config.test_settings
 uv run ruff check . && uv run python scripts/pyright_baseline.py   # lint and typecheck ratchet
 uv run celery -A config worker -l info        # separate terminal, for asynchronous work
 uv run celery -A config beat -l info          # exactly one beat process per database
 bash scripts/verify-fast.sh                   # backend and frontend gates together
+bash scripts/verify-fast.sh --full            # adds Postgres and every browser flow
 ```
 
 - Create local configuration from `.env.example` yourself. Coding agents must never read,
   write, or commit `.env`; secrets live there.
+- `PYTHON_DOTENV_DISABLED=1` is not optional locally: `config/settings.py` loads `.env` at
+  import, and a populated `.env` can override values the tests assert on.
 - Local development needs no Google or AWS access. `DJANGO_DEBUG=true` selects local
-  Django-user sign-in, and production rejects that mode at startup. Host-run overrides,
-  the MinIO bucket, and local mail behavior are in [development](../docs/development.md).
+  Django-user sign-in, and a production deployment refuses password sign-in. Host-run
+  overrides, the MinIO bucket, and local mail behavior are in
+  [development](../docs/development.md).
+- The Compose file in the repository root is a local developer dependency stack only;
+  production runs the separate reviewed deploy overlays described below.
 - Tests run on SQLite in memory through `config.test_settings`; the runtime database is
-  Postgres 16 and deadline math depends on the America/Los_Angeles timezone.
+  Postgres 16 and deadline math depends on the America/Los_Angeles timezone. Check a
+  database-dependent change against Postgres.
 - `verify-fast.sh` runs the backend shards and the frontend by default. `--backend-only`
   skips the frontend, `--full` adds the Postgres and browser suites, and
-  `--patch-coverage` enforces the 80% patch-coverage gate on added lines. See
-  [testing and quality gates](operations/testing.md).
+  `--patch-coverage` enforces the 80% patch-coverage gate on added lines. There is no
+  project-wide coverage floor. See [testing and quality gates](operations/testing.md).
 - Pass dotted module labels to `manage.py test` while iterating; run the whole `apps`
   suite when a change crosses modules or touches a shared symbol such as
   `services.transition()`, `runtime.get()`, or the capability registry.
@@ -171,18 +186,27 @@ bash scripts/verify-fast.sh                   # backend and frontend gates toget
 ## Deployment
 
 Production is the only deployed environment, hosted at `prr.psd401.net`. There is no dev
-environment. After a change merges to `main`, the single CDK command is the whole release
-path:
+environment. Production is deployed from GitHub, never from a laptop: merging to `main`
+starts the `Deploy` workflow (`.github/workflows/deploy.yml`). That workflow plans the
+Terraform root `infra/terraform/prod`, and after a reviewer approves the `prod`
+environment it applies any saved infrastructure plan and then runs the release on the
+host through a Systems Manager Run Command document, which executes `deploy/release.sh`
+for the merged commit. The release builds the application image, takes an application
+backup, applies migrations, replaces the containers, and rolls back on a failed
+replacement. Do not add steps between merge and that workflow, and do not treat a local
+or CI test run as a deploy prerequisite.
+
+The only local Terraform check is validation, not provisioning:
 
 ```bash
-cd infra/cdk && bunx cdk deploy psd401-prr-prod --require-approval never --profile <production profile>
+cd infra/terraform/prod && terraform init -backend=false && terraform validate   # local check only
 ```
 
-Do not add steps between merge and that command, and do not treat local or CI test runs as
-deploy prerequisites. CDK remains the only AWS provisioning path until the Terraform
-cutover described in [ADR 0005](../docs/decisions/0005-terraform-migration.md). Container
-and Compose layering are in [deployment](operations/deployment.md), and the stack is in
-[AWS production deployment](operations/aws-deployment.md).
+Never apply, import, or deploy from a laptop. Terraform under `infra/terraform/prod/` is
+the production AWS provisioning path ([ADR 0005](../docs/decisions/0005-terraform-migration.md)).
+Container and Compose layering are in [deployment](operations/deployment.md), and the
+hosting stack and release procedure are in [AWS production deployment](operations/aws-deployment.md)
+and [`docs/aws-deploy.md`](../docs/aws-deploy.md).
 
 ## Task routing
 
@@ -194,6 +218,7 @@ tests.
 | Request status, transitions, closure, merge | [requests](domain/requests.md), [compliance](domain/compliance.md) | `apps/records/services.py` (`transition`) |
 | Statutory clock, holidays, day-5 safety net | [compliance](domain/compliance.md), [background jobs](architecture/background-jobs.md) | `apps/records/deadlines.py`, `apps/records/tasks.py` |
 | Matter kinds and FERPA intake | [matter kinds](domain/matter-kinds.md) | `apps/records/intake.py`, `apps/records/models.py` |
+| Public request form and upload invitations | [public intake](domain/public-intake.md) | `apps/api/resources/requests.py`, `apps/records/intake.py` |
 | Work queue and Inbox | [work queue](domain/work-queue.md) | `apps/work_queue/services.py` |
 | Case screen and stage rail | [case workspace](domain/case-workspace.md) | `frontend/src/case/CaseWorkspace.tsx` |
 | Record review, redaction, batches | [record review and handling](domain/record-review-and-handling.md) | `apps/records/review.py`, `apps/records/redaction_batches.py` |
@@ -214,11 +239,11 @@ tests.
 | MCP tools | [MCP](integrations/mcp.md) | `integrations/mcp/tools.py`, `integrations/mcp/hosted.py` |
 | Staff command-line client | [CLI](integrations/cli.md) | `integrations/cli/` |
 | Compose, container startup | [deployment](operations/deployment.md) | `docker-compose.yml`, `docker/entrypoint.sh` |
-| Production CDK stack and release | [AWS production deployment](operations/aws-deployment.md) | `infra/cdk/bin/prr.ts`, `infra/cdk/lib/prr-hosting-stack.ts` |
+| Production infrastructure and release | [AWS production deployment](operations/aws-deployment.md) | `infra/terraform/prod/`, `.github/workflows/deploy.yml`, `deploy/release.sh` |
 | Backups and restore | [backups](operations/backups.md) | `infra/aws/run-app-backup.sh` |
 | Operator management commands | [operator commands](operations/operator-commands.md) | `apps/*/management/commands/` |
 | Test lanes and quality gates | [testing and quality gates](operations/testing.md) | `scripts/verify-fast.sh`, `.github/workflows/ci.yml` |
-| Adding a new staff outcome | [adding a staff outcome](workflows/adding-a-staff-capability.md) | `apps/api/capabilities.py` |
+| Adding a new staff outcome | [adding a staff capability](workflows/adding-a-staff-capability.md) | `apps/api/capabilities.py` |
 
 ## Map of the wiki
 
@@ -247,10 +272,11 @@ your change.
 - [Public records requests](domain/requests.md): the request aggregate, status model, and merge rules.
 - [Compliance rules and legal guards](domain/compliance.md): the rule set and where the guards live.
 - [Matter kinds](domain/matter-kinds.md): why a case's kind decides its law.
+- [Public intake and upload invitations](domain/public-intake.md): the anonymous write-only
+  request form, email intake, and staff upload invitations.
 - [Case workspace](domain/case-workspace.md) and [work queue](domain/work-queue.md): the
   per-request screen and the ownership projection.
-- [Record review and handling](domain/record-review-and-handling.md),
-  [record facts and tags](domain/record-facts-and-tags.md), and
+- [Record review and handling](domain/record-review-and-handling.md) and
   [decision batches](domain/decision-batches.md): review, redaction, and human approval.
 - [Trust ladder](domain/trust-ladder.md), [advisory AI](domain/advisory-ai.md),
   [advisory evaluation](domain/advisory-evaluation.md), and
@@ -266,32 +292,37 @@ your change.
 
 - [Request lifecycle end to end](workflows/request-lifecycle.md): intake to closure, with
   the human stops.
-- [Adding a staff outcome safely](workflows/adding-a-staff-capability.md): the change path
+- [Adding a staff capability](workflows/adding-a-staff-capability.md): the change path
   for new staff-UI outcomes.
 
 **Integrations**
 
-- [MCP integration](integrations/mcp.md): the read-only stdio server and the hosted tools.
-- [Command-line client](integrations/cli.md): the token-authenticated `prr` client.
+- [MCP integration](integrations/mcp.md): the shared stdio server and the hosted tools.
+- [Command-line integration](integrations/cli.md): the token-authenticated `prr` client.
 
 **Operations**
 
-- [AWS production deployment](operations/aws-deployment.md): the CDK-managed stack and its release path.
-- [Container deployment and Compose](operations/deployment.md): images, overlays, and the Caddy front.
+- [AWS production deployment](operations/aws-deployment.md): the Terraform-managed stack and its release path.
+- [Container deployment and Compose](operations/deployment.md): images, overlays, and the release script.
 - [Backups and restore](operations/backups.md): recovery layers and restore checks.
 - [Operator management commands](operations/operator-commands.md): seeding, provisioning, and recovery commands.
 - [Testing and quality gates](operations/testing.md): test lanes, CI gates, and quarantine.
 
 ## Current status and verification gaps
 
-Phase 2 application workflows are implemented in the repository. The repository being
-complete does not make the system production-ready: district credentials, counsel and
-records-officer approvals, representative-data rehearsals, backup and restore validation,
-and cutover remain governed operational handoffs documented in
-<!-- openwiki: broken internal link [../docs/phase-2-production-handoffs.md] file "../docs/phase-2-production-handoffs.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-[`docs/phase-2-production-handoffs.md`](../docs/phase-2-production-handoffs.md).
-[`docs/project-status.md`](../docs/project-status.md) is a dated ledger, not a current
-status page.
+Phase 2 application workflows are implemented in the repository: public, email, and staff
+intake; integrity-checked storage; Vault ingest; human review and redaction; exemption
+logs and installment release; fees; JLARC reporting; migration tooling; advisory-only AI;
+and human-only no-records closure. The repository being complete does not make the system
+production-ready. District credentials, counsel and records-officer approvals,
+representative-data rehearsals, backup and restore validation, and cutover remain
+governed operational handoffs. The handoff checklist that `AGENTS.md` and
+`docs/development.md` name is not present in this checkout, so confirm each readiness item
+with the project team rather than inferring it from the code.
+
+[`docs/project-status.md`](../docs/project-status.md) is a dated point-in-time ledger of the
+2026-07-01 kickoff items, not a current status page. The current gate is
+`bash scripts/verify-fast.sh --full`.
 
 Open gap to check before relying on the FERPA path: the identity verification record for a
 `ferpa_parent` matter is written and exposed through the request API, but the installment,

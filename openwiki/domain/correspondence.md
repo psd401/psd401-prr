@@ -5,8 +5,10 @@ description: Requester correspondence for PSD401 PRR - immutable outbound and in
 tags: [domain, correspondence, legal-records, transport, mime, held-messages]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
+  - id: openwiki-source-9bb67768a44574e4b26408df
+    resource: repo://apps/correspondence/branded_email.py
   - id: openwiki-source-179ff31663751d20e9b0a917
     resource: repo://apps/correspondence/denial_basis.py
   - id: openwiki-source-be72b5a8c365c726d9de0f0e
@@ -37,7 +39,7 @@ sources:
     resource: repo://config/settings.py
   - id: openwiki-source-6cccc7f79693d07e3f3f67b7
     resource: repo://docs/gmail-transport.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # Requester Correspondence
@@ -150,6 +152,17 @@ sequenceDiagram
 Caption: outbound approval, queueing, and in-process send. The database lease, not the
 cache nudge, is the correctness boundary. Confirmed delivery is what unlocks
 correspondence-driven request statuses.
+
+Lease expiry is recovered by reconciliation, never by resend. The minute
+`watch_stuck_correspondence_deliveries` beat (`config/celery.py`) finalizes an expired
+claim as a lease-expired attempt and moves the delivery to `awaiting_reconciliation`
+(`_transition_expired_claim_to_reconciliation`). It then nudges that same delivery. The
+next task runs a reconciliation action that searches Gmail for the deterministic
+Message-ID and never sends. A not-found result becomes `retryable` with a
+`reconciliation_not_found` category, and a person must queue it again. While outbound
+transport is disabled, the watchdog still finalizes expired claims but suppresses the
+nudges. The operator view is in the
+[Gmail transport runbook](../../docs/gmail-transport.md#outbound-task-and-duplicate-send-safety).
 
 ### Inbound
 
@@ -522,6 +535,9 @@ and reconciliation run in [`apps/correspondence/gmail_sync.py`](../../apps/corre
   Outbound sending requires `PRR_CORRESPONDENCE_OUTBOUND_ENABLED`, and automated
   correspondence additionally requires `PRR_CORRESPONDENCE_AUTOMATED_OUTBOUND_ENABLED`.
   Both are app-managed and default off ([configuration.md](../architecture/configuration.md)).
+  The global `PRR_GMAIL_ENABLED` switch is checked by the send task and by the inbound poll
+  and reconciliation paths, so it stops both directions. The poll switch alone stops
+  inbound polling, and the outbound switch alone stops new sends while replies still flow.
 - **Inbound**: The minute-scheduled `poll-inbound-gmail` task reads
   `users.history.list` from the mailbox checkpoint and hands each raw message to
   the receiving layer. Polling is gated by `PRR_GMAIL_INBOUND_POLL_ENABLED`, off
@@ -556,6 +572,10 @@ and reconciliation run in [`apps/correspondence/gmail_sync.py`](../../apps/corre
   Django's console backend. The rule is pinned by `test_production_has_no_parallel_django_smtp_transport`
   and `test_application_code_cannot_bypass_gmail_with_django_mail` in
   `apps/api/tests/test_security_boundaries.py`.
+- **Branded body**: every outbound RFC822 message keeps the approved plain-text body as the
+  message of record. `apps/correspondence/branded_email.py` adds an HTML alternative derived
+  only from that text (escaped, with links and button lines), so the HTML cannot say more
+  than the text. `transport.build_delivery_message()` attaches it.
 - **Authoritative fields**: Gmail `message.id`, `threadId`, and `internalDate`
   (epoch milliseconds converted to UTC RFC 3339).
 

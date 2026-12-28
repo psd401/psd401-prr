@@ -5,7 +5,7 @@ description: How the estimate engine computes a responsive range, fee, and compl
 tags: [domain, estimates, rcw-42-56, correspondence, scope-letter]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-7186cedf8dd9a024723fe541
     resource: repo://apps/api/capabilities.py
@@ -35,7 +35,7 @@ sources:
     resource: repo://templates/correspondence/interpretation_estimate/v1.txt
   - id: openwiki-source-037f6728a47aab9110e6ee94
     resource: repo://templates/correspondence/scope_clarification/v1.txt
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # Estimates and the Interpretation Letter
@@ -46,9 +46,11 @@ what the copying charge would be, and when review could finish. It stores the
 answer and every input behind it. A separate drafter turns the stored estimate
 into an interpretation-and-estimate letter. The system may also draft an
 informational scope letter after a Vault count. Both letters are system-prepared
-drafts only. The system never approves, queues, or sends them, and every estimate
-revision and every send is a human action ([AGENTS.md](../../AGENTS.md) rule 6).
-Neither reaches a requester unless a Records Officer approves and sends it.
+drafts only. The system never approves, queues, or sends them. Under
+[compliance rule 6](../../docs/compliance-rules.md) (indexed in [AGENTS.md](../../AGENTS.md)),
+estimate revisions are human-only: no background task may create one, and only a
+person may change `estimated_completion`. Every send is also a human action.
+Neither letter reaches a requester unless a Records Officer approves and sends it.
 
 ## Components
 
@@ -238,8 +240,9 @@ complete.
 - `estimate_request()` changes no status, no `estimated_completion`, and sends nothing.
   `estimated_completion` moves only through the `EstimateRevision` that a confirmed
   delivery creates.
-- A system-prepared draft is never approved or queued by the system, and the
-  estimate revision and the send are human actions ([AGENTS.md](../../AGENTS.md) rule 6).
+- A system-prepared draft is never approved or queued by the system. Estimate revisions
+  are human-only under [compliance rule 6](../../docs/compliance-rules.md), and so is the
+  send that carries a letter to a requester.
   `estimate-letter-ast-guard` (`test_a_system_prepared_letter_is_drafted_never_sent`
   in `test_compliance`) checks the interpretation-letter drafting path for calls to
   approval, queueing, transition, estimate-revision, or fee functions.
@@ -254,10 +257,10 @@ complete.
 - Only `public_records` matters get an RCW 42.56 estimate or letter (rule 13).
 - The fee and the deposit follow the adopted schedule and the ten-percent cap.
 - `RecordsEstimate` rows cannot be updated or deleted (`AppendOnlyModelMixin`).
-- Human estimate revisions go through `letters.revise_estimate()`, which requires a
-  current human staff identity and a reason of at least ten characters. It creates a
-  draft and changes nothing on the request. `test_no_automated_path_exists` asserts that
-  no task calls it.
+- Estimate revisions are human-only under [compliance rule 6](../../docs/compliance-rules.md).
+  They go through `letters.revise_estimate()`, which requires a current human staff
+  identity and a reason of at least ten characters. It creates a draft and changes
+  nothing on the request. `test_no_automated_path_exists` asserts that no task calls it.
 
 ## Where estimates meet other concepts
 

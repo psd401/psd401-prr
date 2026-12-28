@@ -19,7 +19,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.correspondence.tests.test_operations apps.records.tests.test_systems --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-8f8411897d961f5846a8330f
     resource: repo://apps/audit/management/commands/export_audit_log.py
@@ -105,11 +105,13 @@ sources:
     resource: repo://config/e2e_settings.py
   - id: openwiki-source-9c5fc04f7e107f028c450dc9
     resource: repo://config/settings.py
+  - id: openwiki-source-ee35d60fd303c45ef9d1e8ca
+    resource: repo://deploy/release.sh
   - id: openwiki-source-b39c2a237ec6484b934d931f
     resource: repo://docker/entrypoint.sh
-  - id: openwiki-source-ecdf6298a0cb124ebc44967d
-    resource: repo://infra/cdk/lib/prr-hosting-stack.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+  - id: openwiki-source-80aca1933e9cd486078dd670
+    resource: repo://infra/terraform/prod/ssm.tf
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # Operator management commands
@@ -133,10 +135,12 @@ Two groups run without an operator at deploy time. The container entrypoint
 - With `RUN_MIGRATIONS=true`, it runs `migrate`, then `import_environment_settings`.
 - With `AUTO_SEED=true`, it runs `seed_exemptions`, then `seed_systems`.
 
-Production replaces that entrypoint path. The CDK stack runs `import_environment_settings`
-in the worker service and runs `verify_settings_secrets` after the new release starts;
-see [deployment](deployment.md) and [AWS deployment](aws-deployment.md). The
-settings-store commands are described below.
+Production does not use that entrypoint path. The production release runs
+[`deploy/release.sh`](../../deploy/release.sh), which the SSM release document in
+`infra/terraform/prod` executes from the uploaded commit. That script runs `migrate`, then
+`import_environment_settings` in the `worker` service, then `verify_settings_secrets`, all
+before the `web` container is recreated; see [deployment](deployment.md) and
+[AWS deployment](aws-deployment.md). The settings-store commands are described below.
 
 ## Seeding the taxonomy and registry
 
@@ -189,7 +193,7 @@ bucket names, or requester data, and they exit nonzero when the dependency is un
 | `gmail_inbound_status [--json]` | Reports the inbound poller's status and freshness from `gmail_inbound_status_snapshot()`. Exits nonzero when it is not healthy. The poll metrics it reflects are described in [background jobs](../architecture/background-jobs.md#gmail-poll-telemetry). | `apps/correspondence/management/commands/gmail_inbound_status.py` | `apps/correspondence/tests/test_operations.py` (the `gmail_inbound_status` JSON tests) |
 | `check_nextrequest_cutover SOURCE_CSV MAPPING_JSON` | Plans the import in memory, then assesses it against the committed batch. Prints JSON with `ready`, `plan_sha256`, source and imported row counts, activated open rows, `blockers`, and `warnings`. Exits nonzero when blocked. It blocks when the plan has never been committed, when the committed row count or source IDs differ from the reviewed plan, or when an open imported request is not activated. | `apps/records/management/commands/check_nextrequest_cutover.py` | `apps/records/tests/test_nextrequest_migration.py` (cutover assessment) |
 
-`check_nextrequest_cutover` is the gate the NextRequest runbook ([`docs/nextrequest-migration.md`](../../docs/nextrequest-migration.md)) uses before activation. No deployment command in the CDK stack invokes it, so the release pipeline does not enforce it.
+`check_nextrequest_cutover` is the gate the NextRequest runbook ([`docs/nextrequest-migration.md`](../../docs/nextrequest-migration.md)) uses before activation. Neither `deploy/release.sh` nor `docker/entrypoint.sh` invokes it; the release runs only `import_environment_settings` and `verify_settings_secrets` from the management commands, so the release path does not enforce the cutover gate.
 
 ## NextRequest import and migration
 

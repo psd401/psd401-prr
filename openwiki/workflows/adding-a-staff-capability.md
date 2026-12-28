@@ -1,11 +1,11 @@
 ---
 type: Workflow
-title: Adding a Staff Outcome Safely
+title: Adding a Staff Capability
 description: Numbered change checklist for a coding agent adding a new staff-UI outcome. Covers the failing test first, the atomic REST primitive registered in the capability catalog in the same change, the parity guards that fail on drift, the human-only handoffs and footage rules that parity never weakens, and the UI, browser, and coverage evidence the change must carry.
 tags: [workflow, parity, capabilities, staff-ui, tdd, human-handoff, testing, coverage]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-1e075575622e1a77a3dc46e6
     resource: repo://.github/pull_request_template.md
@@ -15,14 +15,22 @@ sources:
     resource: repo://apps/api/capabilities.py
   - id: openwiki-source-a85bceea45fffe15ec230f0b
     resource: repo://apps/api/handoffs.py
+  - id: openwiki-source-8ef220876f3ec8cf55cee065
+    resource: repo://apps/api/identity.py
   - id: openwiki-source-e73f4e4fd07287b2307be245
     resource: repo://apps/api/resources/requests.py
   - id: openwiki-source-98da614756cb2d54679c495f
     resource: repo://apps/api/tests/test_agent_capabilities.py
+  - id: openwiki-source-49ce11d204c8050bbe3f5a2f
+    resource: repo://apps/api/tests/test_flaky_register.py
   - id: openwiki-source-1cf06f96350e4d1d1449da23
     resource: repo://apps/api/tests/test_human_only_handoffs.py
+  - id: openwiki-source-523e968c38ffb7bfe320c53c
+    resource: repo://apps/records/services.py
   - id: openwiki-source-b86fec2b4b0cdbd8ca3d5157
     resource: repo://config/e2e_settings.py
+  - id: openwiki-source-9c5fc04f7e107f028c450dc9
+    resource: repo://config/settings.py
   - id: openwiki-source-70991026f1538e8215a8789e
     resource: repo://docs/development.md
   - id: openwiki-source-2fd821e726e3b6f54b24dffc
@@ -37,10 +45,10 @@ sources:
     resource: repo://scripts/run-casework-acceptance.sh
   - id: openwiki-source-048f50fce1853a39ad1f301b
     resource: repo://scripts/verify-fast.sh
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
-# Adding a Staff Outcome Safely
+# Adding a Staff Capability
 
 This is the change path for a new staff-UI outcome: a button, screen, or action a
 Records Officer performs in the staff application. Follow the steps in order. The
@@ -94,8 +102,11 @@ them, and confirm each fails for the reason you expect.
    that matter most are:
    - `test_every_gui_api_operation_has_an_agent_capability`: scans every non-test
      `frontend/src` file for quoted `/api/staff/` literals and compares the
-     `(method, path)` set against the registered rows. Drift fails in both
-     directions.
+     `(method, path)` set against the registered rows that advertise at least
+     one `ui_routes` entry. Drift fails in both directions. A row with no UI
+     route sits outside this comparison, and a primitive that no frontend file
+     calls is not detected by it at all, so rule 10 and review still have to
+     catch those.
    - `test_every_capability_has_policy_and_transport_metadata`: checks the
      execution, risk, and transport values, and that a row with no UI route is an
      authentication path, an anonymous path, or a named agent-only capability.
@@ -162,8 +173,10 @@ if handoff is not None:
 ## 4. Register the capability in the same change
 
 Rule 10 requires the row in [`apps/api/capabilities.py`](../../apps/api/capabilities.py)
-in the same change as the primitive. A primitive without a row fails the parity
-test, and a row without a primitive is a catalog lie an agent will act on.
+in the same change as the primitive. A frontend call without a row fails the
+parity test. A primitive that no frontend file calls is not caught by that test,
+so the row is still required by rule 10 and must be checked in review. A row
+without a primitive is a catalog lie an agent will act on.
 
 Add one `_capability(...)` entry to `CAPABILITIES`, with these arguments:
 
@@ -186,9 +199,11 @@ Three exceptions to the ui-route rule exist, and each is narrow:
 
 - An authentication path or an anonymous public path may have no UI route.
 - `AGENT_ONLY_CAPABILITIES` in `test_agent_capabilities.py` lists the few
-  capabilities whose screen was removed on purpose. Each entry must name a screen
-  that existed and was removed, not one never built. Do not add an entry to make a
-  new outcome pass.
+  capabilities whose screen was removed on purpose. The test checks only that each
+  listed id is registered and has no UI route. The rule that an entry names a
+  screen that existed and was removed, not one never built, is written in the
+  list's comment and is not checked by the test, so review it by hand. Do not add
+  an entry to make a new outcome pass.
 - The statutory handoff tests pin specific rows. For example,
   `test_statutory_human_handoffs_remain_explicit` asserts that
   `requests.revise_estimate` has no row, that `preservations.release` has no row,
@@ -249,9 +264,12 @@ python manage.py runserver  # Django routes; the staff workspace at http://127.0
 
 Use `bun run dev` in `frontend/` for hot reload at `http://127.0.0.1:5173/`.
 Set `DATABASE_URL` to the Postgres container, not SQLite. Local identity mode
-gives every staff user without explicit `prr-role:*` groups the four development
-roles, so for a role-sensitive change sign in as an account whose roles come from
-a real mapping or a grant, and confirm the denial as well as the allowed path.
+gives every staff user without explicit `prr-role:*` groups the roles listed in
+`PRR_LOCAL_IMPLICIT_STAFF_ROLES`. When `DEBUG` is on, that default is five roles:
+`records_officer`, `intake_clerk`, `liaison`, `reviewer`, and `admin`. Local
+identity mode is selected by `PRR_AUTH_MODE=local`. For a role-sensitive change,
+sign in as an account whose roles come from a real mapping or a grant, and
+confirm the denial as well as the allowed path.
 
 Two automated browser lanes exist, and they are not the same thing:
 

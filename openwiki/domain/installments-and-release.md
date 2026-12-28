@@ -1,11 +1,11 @@
 ---
 type: Domain Concept
 title: Installments and Release
-description: How a PRR case's responsive records are grouped into requester installments, packaged with an exemption log, fee-gated, released behind an expiring requester link, and announced by notice. Covers membership rules, the one-step "Build package" action, the release-and-send action, revocation, optional access codes, the requester download pages, and the staff Installments screen as the frontend test describes it.
-tags: [domain, public-records, release, installments, requester-delivery, staff-ui]
+description: How a PRR case's responsive records are grouped into requester installments, packaged with an exemption log, optionally held for another Records Officer's approval, fee-gated, released behind an expiring requester link, and announced by notice. Covers membership rules, the one-step "Build package" action, the release approval gate and reopening a package, the release-and-send action, revocation, optional access codes, the requester download pages, and the staff Installments screen.
+tags: [domain, public-records, release, installments, release-approval, requester-delivery, staff-ui]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-7186cedf8dd9a024723fe541
     resource: repo://apps/api/capabilities.py
@@ -13,6 +13,10 @@ sources:
     resource: repo://apps/api/resources/records_misc.py
   - id: openwiki-source-e73f4e4fd07287b2307be245
     resource: repo://apps/api/resources/requests.py
+  - id: openwiki-source-e64a6fa5c900a6dc9bacea2b
+    resource: repo://apps/configuration/registry.py
+  - id: openwiki-source-763e3df6e5bc8102980d976a
+    resource: repo://apps/records/decision_batches.py
   - id: openwiki-source-6f43a274fe7cc9d633a5e738
     resource: repo://apps/records/exemption_logs.py
   - id: openwiki-source-3e39676975e3cadac586b48c
@@ -21,51 +25,65 @@ sources:
     resource: repo://apps/records/models.py
   - id: openwiki-source-9b93360d133b764caeadad6b
     resource: repo://apps/records/production.py
+  - id: openwiki-source-89566623646e0bb8da9d09d6
+    resource: repo://apps/records/release_approvals.py
   - id: openwiki-source-6b8c3ba108225314f8e7be98
     resource: repo://apps/records/release_package.py
   - id: openwiki-source-1eb289ef94aee5ab87d552bc
     resource: repo://apps/records/requester_downloads.py
   - id: openwiki-source-6e5cc5c998d16614ca557fc4
     resource: repo://apps/records/scanned_records.py
+  - id: openwiki-source-1b26ba8605363c5ec7a56d81
+    resource: repo://apps/records/tests/test_release_approvals.py
   - id: openwiki-source-1612a5a12c539fd5aa06ef6e
     resource: repo://frontend/src/case/CaseWorkspace.tsx
+  - id: openwiki-source-0f2dfae581c26ad8b6a7d48b
+    resource: repo://frontend/src/case/releaseApproval.ts
+  - id: openwiki-source-76d5e1dcdc47b8ea31906933
+    resource: repo://frontend/src/case/ReleaseApproval.tsx
   - id: openwiki-source-e0df8dd4fc7201a0d5ac735f
     resource: repo://frontend/src/pages/Installments.test.tsx
   - id: openwiki-source-baa78f487919eaae389b7149
     resource: repo://frontend/src/pages/Installments.tsx
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+  - id: openwiki-source-d3ae241ab76865241ce851d9
+    resource: repo://frontend/src/pages/ReleaseApproval.test.tsx
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # Installments and Release
 
 An **installment** is the unit in which a Public Records Act request is delivered to a
 requester. It is a numbered batch of release-ready record items from one request, packaged
-into one immutable ZIP, released behind a scoped and expiring link, and announced by a
-notice. The legal rules are not stored in this page: the deadline, exemption, and
-notice-content rules live in [compliance](compliance.md), and the requester notice contract
-lives in [correspondence](correspondence.md). This page explains how the installment
-lifecycle enforces them. The installment production rule rests on RCW 42.56.080, and the
-exemption and withholding log that accompanies a package is generated under RCW 42.56.210(3).
+into one ZIP, released behind a scoped and expiring link, and announced by a notice. Before
+the first release, an officer may ask another Records Officer to approve the exact package
+(see [release approval](#release-approval)). The legal rules are not stored in this page: the
+deadline, exemption, and notice-content rules live in [compliance](compliance.md), and the
+requester notice contract lives in [correspondence](correspondence.md). This page explains how
+the installment lifecycle enforces them. The installment production rule rests on RCW 42.56.080,
+and the exemption and withholding log that accompanies a package is generated under
+RCW 42.56.210(3).
 
 ## Lifecycle
 
-Each stage is a separate action with its own guard. Membership moves only while the
-installment is open; packaging freezes the contents; release is the only step that makes
-bytes reachable by the requester.
+Each stage is a separate action with its own guard. Membership moves only while no package is
+prepared; packaging freezes the contents until the package is reopened; release is the only
+step that makes bytes reachable by the requester.
 
 ```mermaid
 stateDiagram-v2
     [*] --> Open: create_installment (Records Officer)
     Open --> Open: set_installment_items (no package yet)
     Open --> Packaged: prepare_installment (deposit gate clear, exemption log if withheld)
-    Packaged --> Released: release_installment (fee paid, package verified)
+    Packaged --> Open: reopen_package (never released, no fee assessed)
+    Packaged --> Packaged: release approval asked, approved, or sent back
+    Packaged --> Released: release_installment (approval given if asked, fee paid, package verified)
     Released --> Released: release_installment again (renews an expired link)
     Released --> Revoked: revoke_installment (reason recorded)
     Revoked --> [*]
 ```
 
-Caption: the installment lifecycle; membership changes stop at packaging, and a revoked
-installment never returns to Released.
+Caption: the installment lifecycle; membership changes stop at packaging and resume only if a
+prepared, unreleased package is reopened. A revoked installment never returns to Released.
 
 - **Create** (`create_installment`, `apps/records/installments.py`) takes selected record
   items. Each must be release-ready, belong to the same request, and not already sit in a
@@ -93,14 +111,20 @@ installment never returns to Released.
   manifest, and the exemption log. It records the package SHA-256, size, manifest hash,
   preparer, and time. A repeat on an unchanged installment returns the existing package;
   a changed one is refused.
+- **Reopen** (`reopen_package`, `apps/records/release_approvals.py`) undoes a prepared package
+  that was never released, so its records can be corrected. It clears the package and
+  exemption-log fields on the installment, leaves the stored objects in place under their
+  recorded digests, and is audited with the digests it dropped. The refusal rules are in
+  [release approval](#release-approval) and [the invariants](#invariants).
 - **Release** (`release_installment`, `apps/records/production.py`) requires a verified
-  package, a paid fee when one is assessed, and an open request. The one exception is
+  package, a paid fee when one is assessed, an open request, and, on a first release, any
+  approval that was asked for on this package. The one exception to the open-request rule is
   renewing an expired link on a case closed as fulfilled, which re-offers records already
-  released. It re-checks the package against the current legal evidence before it activates
-  anything. The deposit gate is checked only on the first release. It sets a fresh
-  `download_token` and a `download_expires_at`. Releasing an already-released installment
-  does not re-deliver records. While the link is still live, a repeat returns the same link.
-  Once it has expired, a renewal issues a new token and a new expiry, and only the
+  released (the CIO, 2026-12-07). It re-checks the package against the current legal evidence
+  before it activates anything. The deposit gate is checked only on the first release. It sets
+  a fresh `download_token` and a `download_expires_at`. Releasing an already-released
+  installment does not re-deliver records. While the link is still live, a repeat returns the
+  same link. Once it has expired, a renewal issues a new token and a new expiry, and only the
   notice-release path (`release_installment_with_notice`) may do that. A direct call on an
   expired link is refused.
 - **Notice** (`release_installment_with_notice`) drafts an `installment_notice` correspondence
@@ -150,7 +174,64 @@ output already exists, which is why a repeated build does not duplicate the inst
 
 The matching capability is `installments.build_package` in `apps/api/capabilities.py`. It is
 `human_confirmation` and high risk, so an agent must not treat it as a release. Release and send
-stay separate actions, described next.
+stay separate actions, described below.
+
+## Release approval
+
+Asking for approval is optional. A package nobody asked about releases as it always has. Once a
+Records Officer asks for approval of a built package, that package cannot be released until
+another Records Officer approves the exact package they were shown. The request and the answer
+are a `DecisionBatch` of kind `release` and its append-only decision
+([decision batches](decision-batches.md)). This module, `apps/records/release_approvals.py`,
+owns what is specific to a release: who may answer, whether a package may go out, and reopening
+a package that was sent back.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Waiting: officer asks for approval of a built package
+    Waiting --> Approved: another Records Officer approves the package shown
+    Waiting --> SentBack: another Records Officer sends it back with a reason
+    Approved --> Outdated: the package or a record changes after approval
+    Approved --> Released: first release (is_final matches the approval)
+    SentBack --> Open: officer reopens, corrects, rebuilds, and asks again
+    Outdated --> Waiting: officer asks again
+```
+
+Caption: approval states as `approval_state` reports them. Only `Approved` lets the first release
+proceed; `Waiting`, `SentBack`, and `Outdated` each refuse it with a message that tells the
+officer what to do next.
+
+- **Who decides.** The answer belongs to a Records Officer other than the one who asked. The
+  approvers are the addresses in `PRR_RELEASE_APPROVERS`, or every other Records Officer when
+  that setting is empty. Asking is refused when nobody else could answer, so a package is never
+  held with no one able to decide it.
+- **What is decided.** Asking freezes the installment, its sequence, the `is_final` flag, the
+  package manifest SHA-256, and the record item identifiers. The approver is shown that package.
+  Approval fails if the package no longer matches the prepared manifest, or if a record in it
+  changed after the request; the approver must then send it back. Approval releases and sends
+  nothing. The officer who asked still presses the release action.
+- **Final flag.** The approved `is_final` value binds the release. Releasing with the other value
+  is refused, so the notice cannot announce a different installment than the one approved.
+- **One open request at a time.** A package has at most one waiting or approved request. A
+  request may not be made for a released or revoked package, or for one that is not built yet.
+  The latest decision is the one that counts.
+- **Sent back.** A package that was sent back cannot be released. The officer corrects it by
+  reopening it (`reopen_package`), changing its contents, rebuilding it, and asking again.
+- **Changed after approval.** An approved package whose manifest no longer matches is reported as
+  outdated and needs a fresh approval before release.
+- **Reopening.** `reopen_package` is refused while the package is waiting for approval, after it
+  is released, or when a fee has been assessed at more than $0.00 or a payment recorded. A
+  package with a $0.00 assessment may be reopened. The call clears the prepared package and
+  exemption-log fields and writes an `installment.package_reopened` audit entry.
+- **Notices.** Approvers are emailed when a request is made, and the officer who asked is told
+  when it is decided.
+
+On the staff screen, the approval appears under the package in the Release card. An officer who
+may ask sees "Ask for approval first" (or "Ask for approval again" after a decision) and writes a
+note and whether this is the final installment. While the request is waiting, the card shows who
+it is waiting on and no release button; the row's action reads "Waiting for approval" or "Needs
+approval" instead of "Release and send". An approver sees an "Approve or send back" link to the
+decisions queue. Changing a package is not offered while its approval is waiting.
 
 ## The one-action release
 
@@ -169,10 +250,12 @@ sequenceDiagram
     participant API as InstallmentViewSet
     participant Inst as installments.py
     participant Prod as production.py
+    participant Appr as release_approvals.py
     participant Corr as correspondence services
     Officer->>API: POST release-and-send action
     API->>Inst: release_installment_and_send_notice
     Inst->>Prod: release_installment_with_notice (one transaction)
+    Prod->>Appr: require_release_approval (first release only)
     Prod->>Prod: release_installment (token, expiry, audit)
     Prod->>Corr: create_installment_notice_draft
     Inst->>Corr: approve_and_send (after commit)
@@ -183,29 +266,37 @@ sequenceDiagram
     end
 ```
 
-Caption: the release-and-send path; the release commits before the notice is sent, so a
-transport failure leaves a released installment with an unsent notice.
+Caption: the release-and-send path; the approval check runs before the release commits, and the
+release commits before the notice is sent, so a transport failure leaves a released installment
+with an unsent notice.
 
 ## Staff Installments screen
 
 The staff screen is the Release tab of the case workspace: `frontend/src/case/CaseWorkspace.tsx`
 mounts `Installments` for that tab, and `frontend/src/pages/Installments.tsx` implements it.
 Its behavior is specified by `frontend/src/pages/Installments.test.tsx`, which is the source
-for the description below. For the shell around it, see [staff frontend](../architecture/staff-frontend.md).
+for the description below. The approval card is `frontend/src/case/ReleaseApproval.tsx`, and its
+state helper is `frontend/src/case/releaseApproval.ts`. For the shell around it, see
+[staff frontend](../architecture/staff-frontend.md).
 
 - **Ready list.** For one case, the screen reads the records that are release-ready and not
   yet in a live installment (the `release_ready` and `unreleased` filters), follows every
   page, and lets the officer select them into a new installment. The test selects 60 records
   across two pages and checks that all 60 identifiers are posted.
-- **Role gating.** The "Release package" card, with its build, preview, and release steps, and
-  every installment dialog (preparation, exemption log, release, revocation, contents edits, and
-  access codes) render only for a `records_officer` (`canPrepare` in `Installments.tsx`). A
+- **Role gating.** The "Release package" card, with its build, preview, approval, and release
+  steps, and every installment dialog (preparation, exemption log, release, revocation, contents
+  edits, and access codes) render only for a `records_officer` (`canPrepare` in `Installments.tsx`). A
   reviewer sees no preparation control.
 - **Build package.** Step 1 posts to the request-level release-package endpoint. Afterward the
   screen previews the package: the records it contains, whether an exemption log is included,
   the package size, and any fee due. A server blocker is shown as an alert with a link
   "Go to <tab> to fix this" to the case tab that fixes it. When an open partial installment
   leaves ready records out, the screen says how many, and that a later build packages them.
+- **Approval.** Once a package is built, an officer who may ask can request approval as
+  described in [release approval](#release-approval). The release button is not offered while
+  a requested approval is waiting, sent back, or outdated.
+- **Change this package.** For a built package that is not waiting for approval, the officer can
+  undo the preparation so the contents can be corrected (`reopen-package`).
 - **Release and send.** The release dialog states that the link will expire and asks for
   confirmation. On success the screen shows the download link and that the notice has been
   sent. A 409 response with `installment_notice_unsent` is shown as a release that stands
@@ -286,14 +377,16 @@ erDiagram
     Installment }o--o{ RecordItem : "contains while open or released"
     Installment ||--o{ FeeAssessment : "revised append-only"
     Installment ||--o{ FeePayment : "recorded append-only"
+    Installment ||--o{ DecisionBatch : "release approval request (payload installment_id)"
 ```
 
-Caption: the installment data model; the release notice refers to its installment by draft
-metadata rather than a foreign key.
+Caption: the installment data model; the release notice and the release approval refer to their
+installment by draft or payload metadata rather than a foreign key.
 
 The release notice is not a foreign key. It refers to the installment through its draft
 metadata (`installment_id`), which the correspondence layer validates against the release
-snapshot.
+snapshot. A release approval request is a `DecisionBatch` whose payload carries the installment
+identifier and the frozen package manifest digest.
 
 `Installment` (`apps/records/models.py`) carries package fields (`package_storage_key`,
 `package_sha256`, `package_size`, `package_manifest_sha256`, `package_prepared_at`),
@@ -307,21 +400,30 @@ together: a package, a revocation, or an access code cannot be half set. Object 
 ## Staff API and capabilities
 
 `InstallmentViewSet` in `apps/api/resources/records_misc.py` exposes list, retrieve, create,
-`set-items`, `assess-fee`, `record-payment`, `prepare`, `generate-exemption-log`, `release`,
-`release-and-send`, `revoke`, `set-access-code`, and `clear-access-code`. Each write action
-maps to an `installments.*` entry in the capability catalog (`apps/api/capabilities.py`).
-Within that catalog, `installments.prepare`, `installments.build_package`,
+`set-items`, `assess-fee`, `record-payment`, `prepare`, `reopen-package`,
+`generate-exemption-log`, `release`, `release-and-send`, `revoke`, `set-access-code`, and
+`clear-access-code`. Each write action maps to an `installments.*` entry in the capability catalog
+(`apps/api/capabilities.py`). Within that catalog, `installments.prepare`,
+`installments.reopen_package` (moderate risk), `installments.build_package`,
 `installments.generate_exemption_log`, `installments.release`, `installments.set_access_code`,
 and `installments.clear_access_code` are `human_confirmation`, and
 `installments.release_and_send` and `installments.revoke` are `human_only` and high risk. The
-one-step build is the request-level `release-package` action described above. The parity
-contract is in [agent parity](../architecture/agent-parity.md).
+one-step build is the request-level `release-package` action described above. Asking for and
+answering a release approval go through the decision-batch endpoints; answering is a human
+decision in the staff application. The parity contract is in
+[agent parity](../architecture/agent-parity.md).
 
 ## Invariants
 
-- Only a current Records Officer may create, prepare, release, revoke, or set access codes.
-  The one-step build uses the same authority check.
-- Membership changes only before packaging, and a record cannot sit in two live installments.
+- Only a current Records Officer may create, prepare, reopen, release, revoke, or set access
+  codes. The one-step build uses the same authority check. A release approval is answered only
+  by a Records Officer other than the one who asked.
+- Membership changes only while no package is prepared. A prepared, unreleased package returns to
+  that state only through a deliberate reopen, which is refused while an approval is waiting, after
+  release, or once a fee has been assessed above $0.00 or paid. A record cannot sit in two live
+  installments.
+- When an approval was asked for, the first release happens only if that approval was given for
+  the exact package now prepared, with the same final flag.
 - The one-step build checks its blockers before it creates anything, and it never releases or
   sends a package.
 - A package is verified before release and before any byte reaches a requester.
@@ -332,16 +434,17 @@ contract is in [agent parity](../architecture/agent-parity.md).
 - Every release, revocation, access-code change, and download attempt on a resolved installment
   is audited. An unknown token and a plain GET on a code-protected page are not.
 - Nothing here reads the FERPA identity verification row. See the open item under
-<!-- openwiki: broken internal link [../quickstart.md#verification-gaps] heading anchor "verification-gaps" does not exist in "../quickstart.md". Fix the href or restore the target, then delete this comment. -->
-  [verification gaps](../quickstart.md#verification-gaps) in the quickstart.
+  [current status and verification gaps](../quickstart.md#current-status-and-verification-gaps) in the quickstart.
 
 ## Change guidance
 
-Start with `apps/records/installments.py` for membership, revocation, and access codes, and with
-`apps/records/production.py` for packaging and release. Change the requester side in
+Start with `apps/records/installments.py` for membership, revocation, and access codes, with
+`apps/records/production.py` for packaging and release, and with `apps/records/release_approvals.py`
+for the approval gate and reopening. Change the requester side in
 `apps/records/requester_downloads.py` and its URLs in `config/urls.py`. Change the staff screen
-in `frontend/src/pages/Installments.tsx` and keep its behavior in step with
-`frontend/src/pages/Installments.test.tsx`. Keep each new state-changing action audited, guarded
+in `frontend/src/pages/Installments.tsx` and the approval card in `frontend/src/case/ReleaseApproval.tsx`,
+and keep their behavior in step with `frontend/src/pages/Installments.test.tsx` and
+`frontend/src/pages/ReleaseApproval.test.tsx`. Keep each new state-changing action audited, guarded
 by `_require_current_records_officer`, and matched by a capability entry.
 
 Focused tests:
@@ -356,17 +459,21 @@ Focused tests:
 - `apps/records/tests/test_release_package.py`: the one-step build. `BuildReleasePackageTests`
   covers the blockers and their tabs, reuse of an open package, and a withheld record getting
   its exemption log first. `BuildReleasePackageApiTests` covers the HTTP 400 blocker shape.
+- `apps/records/tests/test_release_approvals.py`: asking and answering, named approvers, sent-back
+  and outdated packages, reopening refusals, and the approval state the release tab reads.
 - `apps/records/tests/test_fees.py` and `apps/records/tests/test_exemption_logs.py`: fee
   assessment and the exemption log.
 - `apps/api/tests/test_records_misc.py` (`InstallmentApiTests`) and
   `apps/api/tests/test_agent_capabilities.py`: the API and capability contract.
 - `frontend/src/pages/Installments.test.tsx`: the staff screen, including role gating, the
   build preview and blockers, the unsent-notice refresh, deposit holds, and expired-link reopen.
+- `frontend/src/pages/ReleaseApproval.test.tsx`: the approval card, from asking through sent-back
+  correction to the release that follows an approval.
 
 Minimal validation:
 
 ```bash
-PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_installment_lifecycle apps.records.tests.test_installment_production apps.records.tests.test_installment_downloads apps.records.tests.test_release_package --settings=config.test_settings
+PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_installment_lifecycle apps.records.tests.test_installment_production apps.records.tests.test_installment_downloads apps.records.tests.test_release_package apps.records.tests.test_release_approvals --settings=config.test_settings
 ```
 
 The full `apps` suite is needed only when a change touches a shared symbol such as

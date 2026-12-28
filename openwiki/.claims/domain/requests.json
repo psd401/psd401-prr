@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4261f5733a8096141dafe83679ab5e7a594fdef26d0ffb6891d2120647739ac9",
+  "pageVersion": "sha256:f41272fc3bcac52b9bee216e0571a9c3f4928d4e0066251a575226c910fad8e8",
   "claims": [
     {
       "id": "claim_92667dcc89ed49a89555d356496a95df",
@@ -140,15 +140,15 @@
     },
     {
       "id": "claim_ad90493e90fc41dba13a03f9e567789c",
-      "statement": "Merges are reachable only through the Records Officer merge endpoint, which takes a target_number and reason, is a human-only handoff for token callers, and calls merge_requests(); and through a person-approved duplicate_of intake_label decision batch that calls merge_requests().",
+      "statement": "Merges are reachable only through the Records Officer merge endpoint, which takes a target_number and reason, is a human-only handoff for token callers, and calls services.merge_requests(); and through a person-approved duplicate_of intake_label decision batch, whose approval runs _execute() and calls merge_requests() with the batch's request, target, actor, and reason.",
       "evidence": [
         {
-          "resource": "repo://apps/api/resources/requests.py",
-          "version": "repo-file-v1:sha256:4cdd2533e229590b631223904615fe3f54db87b345c8b77ed8735844333c1960"
+          "resource": "repo://apps/api/resources/requests.py#L2916-L2950",
+          "version": "repo-lines-v1:sha256:fe2e7437f117f213a6bfb8431c1fc71603e49828fa0b0f8a118c3ac218ca6c15:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNjI4OWY0ZWY2YzQ5NjgxN2EyMzBkZTQxMDk1NWI0ZjJiYjhlZWFkOGE2YjliYjRmOWMzNjhmOWZiMjEwYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyMWJjYzkwZWRkZjBhMWFhMDRkNDIwY2Q4NDkxODE4NDUyOGExZjA0YzUwYjI3ZTEwNjc0MjNmMGJiNGJlNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmNzA1YjU5N2YzOTk1YzBiMDYzNGY2N2Y5NmRkM2Q0NGM0MDdhNDhhOGZiMzNlNzM5YTk4ZTlmMzJkMWU2N2IifQ"
         },
         {
-          "resource": "repo://apps/records/decision_batches.py#L213-L220",
-          "version": "repo-lines-v1:sha256:cf8c450a5646e72f67cbd2b4c8aa5c9001a88ab0fcd6e73e49afeda1aba5a314:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTkwOWE1M2E2MThkMDI4ZTFkMzAwMGMwYTdhYmNlZWNiZTVmYjM3ZjRlNTExZWZlNDY2NDNmYWQ2ZTY2ODcyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDRlMWJkMjRhYmFkNWQ1NmFmZjM4ODEwYjcyMjVmYjZiMWNiNDc0Zjc0YzQ3MWJhOTg0ZTdmZWFlMDFhMzdjMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjU4ZWY5MGMyYTQwNWU0OGQwNDhkNWI5MzYzZDM2N2Y0Y2JkNmQwZDc4MjJkODUxNGMwODg3NzQ4NzQ3NDE1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGUxMjhkODFlMzcxMmEwMjhlYTg5OWYzNWNjZThkNGE5ODNjMmJlYzAxZTAzYWQxYmNlY2U5OTcyMmQwN2M1YSJ9"
+          "resource": "repo://apps/records/decision_batches.py#L234-L239",
+          "version": "repo-lines-v1:sha256:009e5ae6828a4896307e70bdde6ce9e7d7c880dbe71322a52b42157c9aeed86d:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzVkMmYxNDljODZlZjZhODNhNTMwZWI2NzMxNzkxYzEyNzZmODdmMDRmNDZmNDQxMDFmMTljODdlZmMwNTljZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDRlMWJkMjRhYmFkNWQ1NmFmZjM4ODEwYjcyMjVmYjZiMWNiNDc0Zjc0YzQ3MWJhOTg0ZTdmZWFlMDFhMzdjMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTJhYjVmNDA4YzFjYjQzZGU5OTUyMjZmNDcwNmNhZDNkMDE3ZTU4MmM4ODhhNTdjOTliMTUwZDA2NGU0ZWJmOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGUxMjhkODFlMzcxMmEwMjhlYTg5OWYzNWNjZThkNGE5ODNjMmJlYzAxZTAzYWQxYmNlY2U5OTcyMmQwN2M1YSJ9"
         }
       ]
     },
@@ -196,7 +196,7 @@
         },
         {
           "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
+          "version": "repo-file-v1:sha256:51e9b6a431b2cc19588fdcd3b51227c006d1413162bf104ebe3bc32f447a61f3"
         }
       ]
     },
@@ -210,7 +210,7 @@
         },
         {
           "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
+          "version": "repo-file-v1:sha256:51e9b6a431b2cc19588fdcd3b51227c006d1413162bf104ebe3bc32f447a61f3"
         }
       ]
     },
@@ -249,6 +249,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

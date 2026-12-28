@@ -1,11 +1,11 @@
 ---
 type: Architecture
-title: Google Identity and Role-Based Access
-description: Staff sign-in through Google Workspace OIDC, group-derived and directly granted application roles, per-request role revalidation, and the keyless read-only group lookup model.
+title: Google Workspace Staff Identity
+description: Direct Google Workspace OIDC sign-in for staff, group-derived and directly granted application roles, per-request role revalidation, the last-admin guard, the keyless read-only group and directory readers, and the local-only password path.
 tags: [architecture, authentication, sso, google, rbac, security, authorization]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-6c33fa160702f79b0a327022
     resource: repo://apps/api/auth_backends.py
@@ -27,16 +27,26 @@ sources:
     resource: repo://apps/api/resources/requests.py
   - id: openwiki-source-3ee89888f7432ffbb162d2df
     resource: repo://apps/api/tests/test_google_identity_infrastructure.py
+  - id: openwiki-source-8a02985d0b209b90c3b742ce
+    resource: repo://apps/api/tests/test_no_password_sign_in_outside_local.py
+  - id: openwiki-source-509b78a99c04892a0b53fdee
+    resource: repo://apps/configuration/management/commands/recover_sign_in_setting.py
+  - id: openwiki-source-a8ccd2948155386224358976
+    resource: repo://apps/configuration/migrations/0004_retire_break_glass_switches.py
   - id: openwiki-source-e64a6fa5c900a6dc9bacea2b
     resource: repo://apps/configuration/registry.py
   - id: openwiki-source-81ec69d3e1e6ed250a3faddf
     resource: repo://apps/configuration/runtime.py
+  - id: openwiki-source-61576f862b5b74c070832d02
+    resource: repo://apps/configuration/services.py
   - id: openwiki-source-285b068f9a0b0da471e35a9c
     resource: repo://apps/configuration/signin.py
   - id: openwiki-source-cf8cc268984b6123d74bc89c
     resource: repo://apps/configuration/verification.py
   - id: openwiki-source-b7e1cdd78dea32cba23fbcfb
     resource: repo://apps/correspondence/authorization.py
+  - id: openwiki-source-adc0903d23427593b8028f67
+    resource: repo://apps/records/directory.py
   - id: openwiki-source-c282c057e49b69e6eb0913a4
     resource: repo://apps/work_queue/authorization.py
   - id: openwiki-source-0ccdc588ce5513c8041de2be
@@ -51,17 +61,20 @@ sources:
     resource: repo://infra/terraform/google-identity/main.tf
   - id: openwiki-source-1630363a87708fe2a476fe0c
     resource: repo://infra/terraform/google-identity/versions.tf
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
-# Google Identity and Role-Based Access
+# Google Workspace Staff Identity
 
-Staff sign in with their district Google Workspace account through direct OIDC,
-with no passwords in Google mode. Authorization stays inside the application:
-administrators map Workspace groups, and in narrow cases named addresses, to five
+Staff sign in with their district Google Workspace account through direct OIDC.
+In Google mode there are no passwords: the password backend answers only on a
+developer's machine in local mode. Authorization stays inside the application.
+Administrators map Workspace groups, and in narrow cases named addresses, to five
 stable application roles. Those roles are re-derived from Google while sessions
-are live, and the only Google access the application holds is a keyless,
-read-only lookup of a named user's direct group membership.
+are live. The only Google access used for authorization is a keyless, read-only
+lookup of whether a named user is a direct member of a configured group (compliance
+rule 12). A separate keyless, read-only directory reader supplies names and
+addresses for lookup only and never grants a role.
 
 ## Architecture Decision
 
@@ -70,7 +83,8 @@ keeps authorization in the application. There is no separate identity broker:
 the district has one identity provider, every account already uses Google
 two-factor sign-in, and a second control plane would add complexity without
 capability. See [ADR 0001](../../docs/decisions/0001-google-workspace-identity.md)
-for the full rationale.
+for the full rationale, including its 2026-12-18 note that removed the
+incident-only break-glass password backend.
 
 ## Roles
 
@@ -106,9 +120,8 @@ group to one role. Its group address must use a domain in the
 pair, so one group may be mapped to several roles. Group separation is an
 operational governance choice rather than an application constraint. Each role
 still needs its own audited mapping row, so Application Admin authority never
-implicitly grants Records Officer authority. Before live casework, a pre-launch
-test group may hold several roles; the application enforces the audit trail and
-role independence regardless of how many groups hold each role.
+implicitly grants Records Officer authority. The application enforces the audit
+trail and role independence however many groups hold each role.
 
 ### Direct role grants
 
@@ -181,8 +194,8 @@ sequenceDiagram
     G-->>B: Redirect to callback with code
     B->>O: Callback with code
     O->>G: Exchange code for ID token
-    O->>O: Check issuer audience and azp
-    O->>I: Validate sub email hd and email_verified
+    O->>O: Check issuer, audience, and azp
+    O->>I: Validate sub, email, hd, and email_verified
     I->>A: Read direct grants for the address
     I->>D: Direct membership lookup for each active mapping
     D-->>I: Member or not found
@@ -191,13 +204,16 @@ sequenceDiagram
 ```
 
 Caption: the sign-in callback validates the token, resolves roles from both
-sources, and provisions the user only if at least one role resolves.
+sources, and provisions the user only if at least one role resolves. A sign-in
+that began on an upload invitation page is the one exception: it verifies only
+the invitation and grants no role.
 
 The backend in [`apps/api/oidc.py`](../../apps/api/oidc.py) checks, in order:
 
-- **Issuer and audience.** The issuer must be a Google accounts issuer, the
-  configured client ID must be in the audience, and the authorized presenter
-  (`azp`) must equal the client ID. This prevents token reuse from another client.
+- **Issuer, audience, and presenter.** The issuer must be a Google accounts issuer,
+  the configured client ID must be in the audience, and the authorized presenter
+  (`azp`), when the token carries one, must equal the client ID. This prevents
+  token reuse from another client.
 - **Verified email, immutable subject, and hosted domain.** `validate_google_claims`
   in [`apps/api/identity.py`](../../apps/api/identity.py) requires a `sub`, a
   verified email, and a hosted-domain (`hd`) claim equal to the configured
@@ -209,11 +225,12 @@ The OIDC callback is wired through an early gate that rejects any token without 
 ### Identity key and account linking
 
 The `sub` claim is the identity key. `StaffIdentity.google_subject` is unique and
-documented as immutable; email is a mutable attribute and is never used to find an
-account. A new Google login matches an existing user by email only if an
-administrator has granted a one-use link approval on that existing account. The
-approval is consumed on use. Two or more matches, or any match without an approval,
-is refused until an administrator resolves it.
+documented as immutable, and the lookup for returning users is by subject alone.
+Email is a mutable attribute. It is used for one purpose only: to find an existing
+local account for a first-time Google link. That match happens only when an
+administrator has set the one-use `allow_next_google_link` approval on that
+account. The approval is consumed on use. Two or more email matches, or any match
+without an approval, is refused until an administrator resolves it.
 
 ### Just-in-time provisioning
 
@@ -234,6 +251,8 @@ calls the Cloud Identity `groups.lookup` method to find the group, then
 `memberships.lookup` for the member's address. A 404 means "not a member". Any other
 HTTP, auth, or credential error raises `GoogleDirectoryUnavailable`. The directory
 never enumerates group members and never reads groups that are not configured.
+Its credential uses only the Cloud Identity read-only scope; the credential
+mechanics are under [Keyless group-reader model](#keyless-group-reader-model).
 
 `resolved_roles_for_email` unions the group-derived roles with the direct grants.
 Grants are additive, so this can only widen what the directory reports.
@@ -265,20 +284,23 @@ flowchart TD
     N -->|No| X["End sessions and deny with 403"]
     N -->|Yes| Y["Apply roles and continue"]
     U -->|No| S{"Last good check older than max stale"}
-    S -->|Yes| Z["End session and return 503"]
+    S -->|Yes| Z["Middleware ends session and returns 503"]
     S -->|No| K["Continue on stored roles"]
 ```
 
-Caption: revalidation runs on each due request; a directory outage ends the session
-only after the maximum staleness window has passed.
+Caption: revalidation runs on each due request. A directory outage ends the
+session only after the maximum staleness window has passed. The permission layer
+behaves differently: past that window it returns 503 for the call but does not end
+the session.
 
 ### Outage behavior
 
 `PRR_GOOGLE_GROUP_MAX_STALE_SECONDS` (default 1800) bounds how old a membership
-answer may be before it is no longer trusted. A Google outage therefore signs
-group-dependent staff out instead of keeping stale roles. The validation rule that
-staleness may not be shorter than the recheck interval is a registry relation,
-checked on save.
+answer may be before it is no longer trusted. Once a directory outage outlasts that
+window, the revalidation middleware ends the session with a 503, and the permission
+layer refuses the call with a 503. Either way, group-dependent staff are not kept
+on stale roles. The registry relation that staleness may not be shorter than the
+recheck interval is checked on save, from either side.
 
 The exception is a holder of a direct grant. When the directory is unreachable,
 `resolved_roles_for_email` lets that person continue on their grants alone. Their
@@ -333,52 +355,79 @@ Identity** (`/configuration/identity`). Code reads these values through
 
 | Setting | Purpose |
 |---------|---------|
-| `PRR_AUTH_MODE` | `google` (default, deployed) or `local` (developer machines only) |
+| `PRR_AUTH_MODE` | `google` (default, deployed) or `local` (developer machines only; production refuses it) |
 | `PRR_GOOGLE_OIDC_CLIENT_ID` | OAuth client presented to Google |
 | `PRR_GOOGLE_OIDC_CLIENT_SECRET` | Write-only and encrypted at rest; never read back |
 | `PRR_GOOGLE_HOSTED_DOMAIN` | The only Workspace sign-in domain whose accounts may sign in |
 | `PRR_GOOGLE_OIDC_TIMEOUT_SECONDS` | Sign-in request timeout (1 to 30 seconds) |
 | `PRR_GOOGLE_GROUP_CREDENTIALS_FILE` | Credential configuration for the group reader; blank uses the container's own identity |
 | `PRR_GOOGLE_GROUP_ALLOWED_DOMAINS` | Workspace domains whose groups may be mapped to a role |
-| `PRR_GOOGLE_GROUP_RECHECK_SECONDS` | Revalidation interval (default 900) |
-| `PRR_GOOGLE_GROUP_MAX_STALE_SECONDS` | Maximum age of a membership answer (default 1800) |
-| `PRR_ENABLE_ADMIN` | Turns on the break-glass Django admin route (off by default) |
-| `PRR_BREAK_GLASS_PASSWORD_AUTH` | Allows password sign-in while Google is the mode; requires the route switch |
+| `PRR_GOOGLE_GROUP_RECHECK_SECONDS` | Revalidation interval (default 900, minimum 60) |
+| `PRR_GOOGLE_GROUP_MAX_STALE_SECONDS` | Maximum age of a membership answer (default 1800); may not be shorter than the recheck interval |
+| `PRR_DIRECTORY_IMPERSONATION_TARGET` | The directory-reader service account the application impersonates for name lookup; blank means lookup knows only people the system has already seen |
 
 Operator-held bootstrap values seed these settings on first import through
 `manage.py import_environment_settings`; after that the stored value wins and the
-environment is ignored. The sign-in client secret is write-only: it can be
-replaced or cleared, never displayed.
+environment is ignored. The import also refuses local sign-in mode on a production
+deployment. The sign-in client secret is write-only: it can be replaced or cleared,
+never displayed.
+
+The two break-glass switches of the previous design, `PRR_ENABLE_ADMIN` and
+`PRR_BREAK_GLASS_PASSWORD_AUTH`, are retired. Migration
+`configuration.0004_retire_break_glass_switches` deletes their stored rows (their
+change history stays), and on a production deployment it moves a stored `local`
+sign-in mode to `google`, recording that change with a reason.
 
 ### Lockout guard
 
 Every change to a sign-in key, in either direction, is checked by
 [`apps/configuration/signin.py`](../../apps/configuration/signin.py) before it is
-saved. The change is refused if it would leave no Application Admin able to sign in
-through any of three doors: local mode with a usable administrator password, Google
-mode with a client ID, client secret, sign-in domain, and an active Application Admin
-in that domain, or the break-glass route with both of its switches on and an active
-superuser. The refusal names the door it is counting on, because the check cannot see
-whether Google will honour the client or whether the break-glass password is known.
+saved. The sign-in keys are the sign-in mode, the client ID, the client secret, the
+Workspace sign-in domain, and the sign-in timeout. The change is refused if it would
+leave no Application Admin able to sign in through either of two doors:
+
+- **Local mode**, on a developer's machine only, where at least one Application
+  Admin has a usable password.
+- **Google mode**, where a client ID, a client secret, and a sign-in domain are all
+  set, and an Application Admin's address is in that domain. The admin count includes
+  a direct grant even before its holder has signed in, because provisioning is
+  just-in-time.
+
+A production deployment refuses a switch to local mode before the lockout rule is
+even consulted, and that refusal is never waived. The refusal names the door it is
+counting on, because the check cannot see whether Google will honour the client or
+whether the admin is still in the mapped group.
 
 ### Break-glass paths
 
-The break-glass Django admin route and the password backend are gated on the
-settings store, not on process start. `BreakGlassAdminRouteMiddleware` returns 404
-for every `/admin/` path while `PRR_ENABLE_ADMIN` is off.
-`GatedPasswordBackend` in [`apps/api/auth_backends.py`](../../apps/api/auth_backends.py)
-answers a password only in local mode or while break-glass password sign-in is on.
-If the store cannot be read, both fail closed. These paths bypass the staff
-application's role checks by design, which is why they are off except during an
-incident.
+There is no password sign-in on production, and no break-glass password door.
+
+- `DevelopmentAdminRouteMiddleware` in
+  [`apps/api/middleware.py`](../../apps/api/middleware.py) returns 404 for the whole
+  `/admin/` prefix unless `password_sign_in_allowed()` is true.
+- `GatedPasswordBackend` in [`apps/api/auth_backends.py`](../../apps/api/auth_backends.py)
+  exchanges a password for a session only under the same test.
+- That test is true only when the deployment is `development` and the stored
+  `PRR_AUTH_MODE` is `local`. A production deployment refuses a password even if the
+  store says local, and an unreadable store refuses too. The gate is read per request,
+  so a developer switching modes needs no restart.
+
+When Google sign-in itself is broken, the recovery path is the operator command
+`manage.py recover_sign_in_setting` in
+[`apps/configuration/management/commands/recover_sign_in_setting.py`](../../apps/configuration/management/commands/recover_sign_in_setting.py).
+An operator holding the AWS break-glass role runs it on the host. It changes exactly
+one sign-in key through the same save path as the Settings page (history, audit, and
+the lockout rule). The change is attributed to a named active Application Admin, and a
+secret is read from stdin.
 
 ### Local development
 
 Developers run without Google or AWS access by setting the sign-in mode to `local`.
 Local mode creates ordinary Django users with the stable roles. When a user has no
 managed group roles, `staff_roles()` falls back to `PRR_LOCAL_IMPLICIT_STAFF_ROLES`
-(`config/settings.py` sets this from an environment variable, and defaults to all
-five roles only under `DEBUG`). Production refuses local mode; see
+(`config/settings.py` reads it from an environment variable, and defaults to all five
+roles only under `DEBUG`). Production refuses local mode in the password backend, in
+the admin route, and in the settings save and import paths; see
 [`docs/security.md`](../../docs/security.md).
 
 ## Components
@@ -391,12 +440,15 @@ five roles only under `DEBUG`). Production refuses local mode; see
 | [`apps/api/identity.py`](../../apps/api/identity.py) | Claim validation, direct-membership lookup, role resolution and sync, provisioning, session revocation |
 | [`apps/api/models.py`](../../apps/api/models.py) | `StaffRole`, `StaffIdentity`, `GoogleGroupRoleMapping`, `DirectStaffRoleGrant` |
 | [`apps/api/resources/identity_config.py`](../../apps/api/resources/identity_config.py) | Admin CRUD for mappings and grants, last-admin guard, Records Officer authority checks |
-| [`apps/api/middleware.py`](../../apps/api/middleware.py) | Per-request revalidation, fail-closed staleness, break-glass route gate |
+| [`apps/api/middleware.py`](../../apps/api/middleware.py) | Per-request revalidation, fail-closed staleness, and the local-only admin route gate |
 | [`apps/api/permissions.py`](../../apps/api/permissions.py) | Role matrix enforcement and due-check for API and token callers |
 | [`apps/api/case_scope.py`](../../apps/api/case_scope.py) | Liaison case scoping |
-| [`apps/api/auth_backends.py`](../../apps/api/auth_backends.py) | Password backend gated by the settings store |
+| [`apps/api/auth_backends.py`](../../apps/api/auth_backends.py) | Password backend, answering only in local mode on a development deployment |
 | [`apps/configuration/signin.py`](../../apps/configuration/signin.py) | Refuses a sign-in change that would leave no Application Admin able to sign in |
 | [`apps/configuration/verification.py`](../../apps/configuration/verification.py) | Live check of the group-reader credential when its setting is saved |
+| [`apps/configuration/management/commands/recover_sign_in_setting.py`](../../apps/configuration/management/commands/recover_sign_in_setting.py) | Host-side repair of one sign-in setting, attributed to an Application Admin |
+| [`apps/configuration/migrations/0004_retire_break_glass_switches.py`](../../apps/configuration/migrations/0004_retire_break_glass_switches.py) | Drops the retired break-glass switch rows |
+| [`apps/records/directory.py`](../../apps/records/directory.py) | Staff name lookup from the keyless directory reader; never used for roles |
 
 ### Frontend
 
@@ -409,8 +461,7 @@ five roles only under `DEBUG`). Production refuses local mode; see
 
 | Path | Purpose |
 |------|---------|
-| [`infra/terraform/google-identity/`](../../infra/terraform/google-identity/) | Terraform root (Terraform 1.16, S3 remote state) for the Google project, APIs, the group-reader, Gmail, and Vault service accounts, the production workload-identity federation, and an empty client-secret container |
-| [`infra/cdk/lib/terraform-state-stack.ts`](../../infra/cdk/lib/terraform-state-stack.ts) | S3 bucket for shared, versioned Terraform remote state |
+| [`infra/terraform/google-identity/`](../../infra/terraform/google-identity/) | Terraform root (Terraform 1.17, Google Cloud Storage remote state) for the Google project, APIs, the group-reader, directory-reader, Gmail, and Vault service accounts, the production workload-identity federation, and an empty client-secret container |
 
 ## Keyless group-reader model
 
@@ -419,16 +470,16 @@ Google access for authorization is deliberately narrow. Rule 12 in
 sets the boundary, and the Terraform root enforces part of it.
 
 - **One dedicated identity.** A group-reader service account is the only identity
-  that performs group lookups. It is not the Vault identity, the Gmail identity, or
-  any role group member.
+  that performs group lookups. It is not the Vault identity, the Gmail identity, the
+  directory reader, or any role group member.
 - **Keyless federation only.** Production's AWS runtime role is federated to the
   service account through Workload Identity; no Google private key is created for it.
   The Terraform root creates no key for it, and its comments tie domain-wide
   delegation only to the separate Gmail and Vault identities.
 - **No token-creation or admin privileges.** The service-account token-creator
-  binding is granted only to the Gmail and Vault identities, never to the group
-  reader. Groups Editor, Groups Administrator, and domain-wide delegation are not
-  granted.
+  binding is granted only to the Gmail, Vault, and directory-reader identities, never
+  to the group reader. Groups Editor, Groups Administrator, and domain-wide delegation
+  are not granted.
 - **Read-only scope, configured groups only.** The application requests only the
   Cloud Identity groups read-only scope and calls the lookup methods only for
   configured mapping groups, per member, as described above.
@@ -438,12 +489,6 @@ sets the boundary, and the Terraform root enforces part of it.
   membership, so its compensating controls are the exact workload-identity trust, no
   key, the read-only scope, configured-group-only calls, and fail-closed sessions.
 
-The Terraform root is held to this boundary by a static contract test,
-`apps/api/tests/test_google_identity_infrastructure.py`. It asserts that the
-root federates only the production runtime, that no Secret Manager secret
-version or `roles/owner` binding appears in it, that the state backend is
-encrypted and locked, and that the root pins Terraform rather than OpenTofu.
-
 Credential handling is in `GoogleGroupDirectory._api()`. When the credential file
 setting is set, the reader loads that file with the read-only scope. When it is blank,
 it uses the container's default identity. A malformed credential or an
@@ -451,12 +496,44 @@ unavailable directory raises `GoogleDirectoryUnavailable`, which ends sessions r
 than granting roles. Saving the credential setting runs `_google_group_reader` in
 `apps/configuration/verification.py`, which records whether the directory answered.
 
+The Terraform root is held to this boundary by a static contract test,
+`apps/api/tests/test_google_identity_infrastructure.py`. It asserts that the
+root federates only the production runtime, that no Secret Manager secret version or
+`roles/owner` binding appears in it, that the root keeps its state in a Google Cloud
+Storage bucket rather than S3, and that the root pins Terraform 1.17 rather than
+OpenTofu.
+
+## Keyless directory reader
+
+The staff directory is a separate identity from the group reader. It answers a
+different question: what name and address belong to a staff member, for lookup in the
+Vault scope and the upload-invitation form. It is not an authorization input.
+
+- **Dedicated, keyless, read-only account.** The Terraform root creates a
+  `prr-directory-reader` service account. It holds no private key and no domain-wide
+  delegation. A Workspace administrator grants it a custom admin role with only
+  "Users > Read". The production runtime may mint its token through Token Creator on
+  this one account.
+- **Impersonation, read-only scope.** `apps/records/directory.py` builds the credential
+  by impersonating the account named in `PRR_DIRECTORY_IMPERSONATION_TARGET`, with the
+  Admin SDK directory read-only scope. A blank target means no Google call is made.
+- **District-only rows.** The listing is restricted to the district's domain and skips
+  suspended or archived accounts. Only addresses in `PRR_GOOGLE_HOSTED_DOMAIN` are
+  stored.
+- **Lookup only.** A directory row never grants a role. Google-sourced rows are marked
+  inactive when Google no longer lists the account, but their history rows stay.
+- **Failure leaves the table alone.** A Google error is logged and reported as a
+  fixed sentence, and the existing rows are left as they were. An empty directory
+  never results from an outage.
+
 ## Security properties
 
-- **Passwordless in Google mode.** Google-provisioned users have unusable passwords,
-  and the password backend answers only in local mode or with break-glass enabled.
+- **Passwordless in Google mode.** Google-provisioned users have unusable passwords.
+  The password backend answers only in local mode on a development deployment, and
+  the Django admin route is 404 everywhere else.
 - **Identity by subject.** The immutable `sub` is the key. Email never identifies a
-  person, and email matches never link accounts without a one-use approval.
+  person on its own, and an email match links an existing account only after a one-use
+  approval.
 - **Direct membership only.** Only a named user's direct membership in a configured
   group counts. Groups are not enumerated, and membership is never inferred from
   nesting.
@@ -465,13 +542,13 @@ than granting roles. Saving the credential setting runs `_google_group_reader` i
 - **Immediate effect of changes.** Mapping and grant changes end every other Google
   session and force a fresh role check. The administrator's own session survives.
 - **Audit trail.** Mapping and grant creates, changes, and deletes, role changes, and
-  Google logins are written to the append-only audit log with actor and timestamp.
+  Google logins are written to the audit log with actor and timestamp.
 - **Fail closed.** Directory errors deny group-dependent access, and the session ends
   once the staleness window passes. Grant holders keep their grants alone.
 - **Two-factor boundary.** Existing district Google two-factor policy is the MFA
   boundary; the application does not add a second factor.
 
 Related: [Security Model](../../docs/security.md), [ADR 0001](../../docs/decisions/0001-google-workspace-identity.md),
-[Integration Identities](integration-identities.md), and [Personal Access Tokens](personal-access-tokens.md).
-For the production deployment of these settings and identities, see
-[AWS deployment](../operations/aws-deployment.md).
+[Integration Identities](integration-identities.md), [Personal Access Tokens](personal-access-tokens.md),
+and [Compliance](../domain/compliance.md). For the production deployment of these
+settings and identities, see [AWS deployment](../operations/aws-deployment.md).

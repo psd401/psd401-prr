@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8a9a8c8eb40e00870f2e9f4ae77c151cbe98c87b9f8f60364e5a810961a8cdd5",
+  "pageVersion": "sha256:4046662af4f039f4239c39b7c6bd65863751f342ec7a3014dc31a1024715861e",
   "claims": [
     {
       "id": "claim_7542b53d54a74ff8b3baa82bf9bc595b",
@@ -66,7 +66,7 @@
         },
         {
           "resource": "repo://config/celery.py",
-          "version": "repo-file-v1:sha256:98c54eecd601c168462dc845adee0b9b2c9b38884a6f482bcb98147e93cbb7f9"
+          "version": "repo-file-v1:sha256:246f6cc3b881e13075e01e1e2d057b32e99993ed1ab3ebc56b915906eef78813"
         }
       ]
     },
@@ -206,7 +206,7 @@
       "evidence": [
         {
           "resource": "repo://config/celery.py",
-          "version": "repo-file-v1:sha256:98c54eecd601c168462dc845adee0b9b2c9b38884a6f482bcb98147e93cbb7f9"
+          "version": "repo-file-v1:sha256:246f6cc3b881e13075e01e1e2d057b32e99993ed1ab3ebc56b915906eef78813"
         }
       ]
     },
@@ -299,6 +299,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

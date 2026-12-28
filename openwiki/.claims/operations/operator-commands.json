@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:939550ebd5ffd25a7d53c68e3052ec913c4052e29631c240620e745ce10d0138",
+  "pageVersion": "sha256:326010db81afa0b3521d674e9bdf05997809549d9859295c9fdc4774ba9ac6f2",
   "claims": [
     {
       "id": "claim_a147b57972dc4fb8936b91ef351c83ee",
@@ -32,11 +32,15 @@
     },
     {
       "id": "claim_73cdecda84e14e909851cd38fb89186e",
-      "statement": "The CDK release commands do not invoke check_nextrequest_cutover, so the deployment pipeline does not enforce the NextRequest cutover gate; it runs only import_environment_settings and verify_settings_secrets.",
+      "statement": "The production release script deploy/release.sh runs import_environment_settings (in the worker service) and verify_settings_secrets, and does not invoke check_nextrequest_cutover, so the production release path does not enforce the NextRequest cutover gate.",
       "evidence": [
         {
-          "resource": "repo://infra/cdk/lib/prr-hosting-stack.ts#L1240-L1252",
-          "version": "repo-lines-v1:sha256:7670d4f27bb9704f792016f1aa229fe572f30f9be4fa02ce1aacad87155594c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyMjFkODYwNzA5NDYwNGYxNGI3ZjhjMDYyNTRjYWYxOGEwNzc2Nzg4NjNhODU5Mzc0YWIwM2U2ZDZlODhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzMzk2ODI4MDJmMzAyNmU1MWFiN2I1YjM1Y2E0OTc4ZjFkMWRmNDVlZDhmZDgyOTEwNzQyYzlhZjNiNGE2ZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNzY4NTJjMDJmODg3NDA1NTExMTgzNDEzOWU5NWNjNDIwYjhhMzc5YjAwZjhlZTJjYmE2YWY4ZGViZjIzOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0MDFiY2NkYjU1OTZhYTFkYzU1Mjg0MzRhYmZkYTNmYzZlZDhkY2Y1MTY5NmIwZTMwNjRhYWRmYmYzN2E0MTMifQ"
+          "resource": "repo://deploy/release.sh#L294-L295",
+          "version": "repo-lines-v1:sha256:dd403f38ffd8509aa19bde01078cf6265912829d62f1e55e826e9949d0724543:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY3Y2Y2ODNmYzg4NWJmNDUxOWEyYjMyMWUxOWI0MjUyZDgzZDA2MWQ2YjJjOTNjOTUxMTgxMTAxODM1ZjJhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjg0NzYyOWU5ZWVlY2M2MTQ2YWI1YWY3NmViZDExOGZiN2ExN2M3N2FkZmJlYmUzNWZhNzlkMjNhZjVjZDcxNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWJiZmQ3ZjM2ZmQ5NmY4Y2M5ZTY2MjYzNjBkNTFjODkxMjY2MmZhNWY2YjhjMTgxYjQxNWZlYjlmM2I1MGQzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGE3YmMzZTI5ZjM4OWVkOTNhMGY4NmQzMGVhNzM5OTZkODY3YzhlMGIxMmE4NWY4ZWIzNDQ4OWJkMGZmZWYzOSJ9"
+        },
+        {
+          "resource": "repo://infra/terraform/prod/ssm.tf#L44-L50",
+          "version": "repo-lines-v1:sha256:039d8e4f9b91234a1d8ff382dea1820ad4eca21e3ae7b9024637dacd77524fba:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjllZDg5OTk1NjgwZjZjNTEyNzEyZDBlNzI0MTQ2MDQyOGEzMjQ5M2NkZmMzNDVlMDBjMzU4OGYyYThlZDBjMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzA2NDhmNzdmZDVhOWM2M2IzY2RkMGFmNDlkYWExMjk5MjIwYjc1NDFlODhjYTE3ZWZlMWE2YTExNGI5ZmYyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmNmYjJiZDc4M2U2ZjViYmU3MmNjNGZjNzRkOWJkNWE2YWIxNTQ4ZjIwYjk0ZjI1ODRhMGQxZDJkMjEwNDkwOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTQ3NDgxN2IwNTkxZGRlMjRmM2ZiMjllZTZhM2QyYjA4ZTM1Yjg0ZTkxNTI4MTc1OWJlZjE1ODZhMjhiOGZlMyJ9"
         }
       ]
     },
@@ -209,8 +213,8 @@
       "statement": "The container entrypoint runs migrate followed by import_environment_settings when RUN_MIGRATIONS is true, and runs seed_exemptions followed by seed_systems when AUTO_SEED is true.",
       "evidence": [
         {
-          "resource": "repo://docker/entrypoint.sh#L41-L65",
-          "version": "repo-lines-v1:sha256:306e02fe19220290f2cfc83bf67f6945a241e76cf40191de6936285f8fcf8f0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjYjNiZTQ4MjViNjJmY2NmYzVjYmMzMDkwZjA1ZDBiNmQwNWUzNDM2N2Q4ODFiN2ViNjM0OTEyYjlkMmE3Y2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMTY0Yjg3YzgwYWMwZGYyMWZlYTZjMDkxMmEwMjU2ZTE0ZjlmYTU1OWVkOWFjODIxMWE0NDJhMDNmMmU0NmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyM2UyNjYzMGNjNjJmNTk0MTUyNGVhZDMxNWUxYzUzNzU5MjUyYTVmYTZmNWM3ZjJiOTk2NjFjZjkwMzAxN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxZWI5MWQxMGIyOWU2YmM0YjhiZThkN2RmYmQ2ZDA4OTFkOTM3YTAzYTI5ZjAwZWYxZjdlOGQ1NTM2OTIwODAifQ"
+          "resource": "repo://docker/entrypoint.sh#L43-L59",
+          "version": "repo-lines-v1:sha256:b214105cb8ead5e7a4aa955617d424a5d3837cb7a00ecb38186dbe6db546451c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxMmRmM2FiNWNlZWZkZGM5YTBkNGI3ZTNiOGE0MGJmMWVmMDBkMzE4MjI3NzU4N2RkNzBiYmY2ODJjZGI2NzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NjlkMjM3Y2Q0MjBiOWQzOGI5ODFhMGE0ZjY3NzAxOTBhNGE4M2RjYTFmZTU2YzRmNWJhMWUyY2JjMGVmNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzMDA2MWU4Y2EwMzdmZjE4MGVjMmJlNmI3MGRkNjVmMGFjNjYwOGMzYTJlNjBlYWI4ZGIzYWZmZmI3OTQ5NGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0YjY4MThlNDVhZjYwMjg3MjNlYTdlYzZmZTdkZTY1NTYwYTc3OWZhZDczYThjNDY3MmFkOGY2NjhjODIxZTgifQ"
         }
       ]
     },
@@ -247,7 +251,7 @@
           "version": "repo-lines-v1:sha256:26514f25528dbb0e6881060c75bdd4e1d29111f8cd815abde2d9950162298fe3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjZTkxNDY2ZjYwOTc1MzgxZjRlZTY0ZjJlN2ExMjExMWI3NzU1OTc5NDRlMDVlYzE2ODZhZTJkNmJmZDBiNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhZTZhMWEzNmRlMGE0YmYwN2RjNTQ4ODI5YmExZmQ5OGYyNWY4OTY2MmU5NzM0MzU4MDYwMTI4NDE5M2MwN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0YmZlMWQ5ZmMzZWJkMTkyZTY1MTI0ZTdhMjIxNjBkZjYyNzRmMjI5NDE1ZTU4N2M3YTgwZDMzMzRiNTRhMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkMzE0OWQ1M2Q3ZmZkNjA5NmMxNzNjZDNjZGJkZDZlYjk0MjYyYmNkN2RmY2NlNWM4M2FkZjM1MDFhZjAwNzkifQ"
         },
         {
-          "resource": "repo://apps/correspondence/management/commands/seed_casework_test_fixture.py#L3181-L3184",
+          "resource": "repo://apps/correspondence/management/commands/seed_casework_test_fixture.py#L3195-L3198",
           "version": "repo-lines-v1:sha256:1e6b5912d5c41e6f5ea767e2278797906efd1fd954ad88b5f505017a5f0b4b12:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDg1NDgzNWU4OWM5NTczODFmZGJlYWQ4NzlmNzZkZDE1NTI0MTBhOWQyMzYxZmRhN2U2M2VjMjJjODNiOWZjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDlkMmZhNzJlOWUwNGQzNzJhODU0MTlkN2VlZGM3OWUwM2NiNDIxZjU4Zjg2ZDFmMjMxZGVkNGZmYmRiZjU1MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjk5MmU2MzYzNTg3ZGRjMDczNzI0YmMwNGFhMjZhNThhNmFkNGYzZjdkMGQ1MTYyNzA1ZjJmMTk3NmJkZGY4ZCJ9"
         },
         {
@@ -373,6 +377,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

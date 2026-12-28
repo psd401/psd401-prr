@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4d533f9193c3b9871067d6d7b7b8a5596fb29df2188bf10f0ecc24b38b3e4c1d",
+  "pageVersion": "sha256:3a2f5dfd95b2822813a44395f7c3d53e7ae21979d299d44b9ca6832b0661fd44",
   "claims": [
     {
       "id": "claim_a16ebcf52f964052bc8a59541ef3c903",
-      "statement": "The capability registry CAPABILITIES holds 220 rows built by the _capability helper, and every row carries id, outcome, method, path, ui_routes, agent_transport set to rest, execution, risk, mcp_tool, and constraints.",
+      "statement": "The capability registry CAPABILITIES holds 233 rows built by the _capability helper, and every row carries id, outcome, method, path, ui_routes, agent_transport set to rest, execution, risk, mcp_tool, and constraints.",
       "evidence": [
         {
           "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:856877dcc744958176144033b44a49171602bdd06142a2cd97890f4bd2ff1b75"
+          "version": "repo-file-v1:sha256:dd01ff941a5e220258f43384a7ce2ca84c66306acee56358074a9e985af29a9d"
         }
       ]
     },
     {
       "id": "claim_6e13217b38394d00bb40a1400bbf0ff6",
-      "statement": "Execution policy is distributed as 1 anonymous row (requests.submit_public), 106 direct rows (default when no execution argument is given), 77 human_confirmation rows, and 36 human_only rows.",
+      "statement": "Execution policy is distributed as 1 anonymous row (requests.submit_public), 111 direct rows (default when no execution argument is given), 83 human_confirmation rows, and 38 human_only rows.",
       "evidence": [
         {
           "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:856877dcc744958176144033b44a49171602bdd06142a2cd97890f4bd2ff1b75"
+          "version": "repo-file-v1:sha256:dd01ff941a5e220258f43384a7ce2ca84c66306acee56358074a9e985af29a9d"
         }
       ]
     },
@@ -28,7 +28,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:856877dcc744958176144033b44a49171602bdd06142a2cd97890f4bd2ff1b75"
+          "version": "repo-file-v1:sha256:dd01ff941a5e220258f43384a7ce2ca84c66306acee56358074a9e985af29a9d"
         },
         {
           "resource": "repo://apps/api/urls.py#L1-L50",
@@ -51,7 +51,7 @@
       "statement": "Human-only actions call human_only_handoff first, before loading or changing state; for example exclude_camera returns the handoff before looking up the camera hold.",
       "evidence": [
         {
-          "resource": "repo://apps/api/resources/preservations.py#L100-L110",
+          "resource": "repo://apps/api/resources/preservations.py#L101-L111",
           "version": "repo-lines-v1:sha256:a2afe79905b10de3504e7f81f9bcb0449571bf64f3bd1ad9e368db5adbb554d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxNTMzODNmOTgxZjI2ZGZmNWQ2Mjk0YWU2MDExNDU2MGRhOTNkNDY0NWJjNzY4YTdiYzgzYmE4OGNkM2VkODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiMmI1MGNiZWRjNGUxYzg5MjBkNTA0NGM3NDhhNDdlMmU4M2RiZDE2ODNlOWFhNzBmOGM4NDViMzJhYmVkZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3OWRkZTFlZWY4YmY2NGFmNmRjNzY2MmNjYWUyODUwNWJmYjljNGNmNjgyNzZiMDljMTAyODdkOTdlNDg3Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5Nzc2N2RhNDhhMGUyZWZkOGYwZWQ0YThlZGVlMzFiY2RkYjg5OWVlMzUyNjA4NDU4NjA3YTE2YWNiZTc3MGYifQ"
         }
       ]
@@ -61,22 +61,26 @@
       "statement": "The parity test scans every production frontend api() call and fails when a GUI method and path has no registered capability row with ui_routes, excluding only browser session login, logout, me, and OIDC authenticate calls.",
       "evidence": [
         {
-          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L164-L170",
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L163-L169",
           "version": "repo-lines-v1:sha256:805701bf63c8a98c4b04fc2080caed77ee065aa4d5d6e62c24a62d9b7894cd30:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTU5Zjk2NGZjYTU1MThlMDIwODBhNGZjNzQ4MTE2ZTEzNWY4M2E5OTE3ZjdlYTA5YWRjYmE4YWI2Zjk5MzkzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGRmYmFmZmQ2YWE0MmY4ZTE1MTgxNDNjMjk5ZDY5NmZkZDdlMzk3MDdlNDViMTUyZDY3ZGEyNmQ2M2NlZDc5MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmMyMzhjMzc3NWU5NGM0MzEzZWI3NGM1YzhhZGIzNWRlN2NiZGNmNzhkNGEwNTMzZjFjN2QzZTE0NzllZjYxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWNhZmUwOTY1NWNmYTJiMTFiNDY3MGQyNmVlOTJhNTgxNWRkZDllYzFjYmZmMWU2MmY5Mjk5MzU0YWRhMjdhYSJ9"
         }
       ]
     },
     {
       "id": "claim_7bebfb15e0eb4f119faec1835dc088f6",
-      "statement": "Six capability rows may exist without a UI route: requesters.list, requesters.update, correspondence.approve, installments.release, decision_batches.propose, and decision_batches.retrieve; the parity tests require each to be registered with no ui_routes, and the set is the only exception to the GUI parity guard.",
+      "statement": "Five capability rows may exist without a UI route: requesters.list, requesters.update, correspondence.approve, installments.release, and decision_batches.retrieve; the parity tests require each to be registered with no ui_routes, and the set is the only named exception to the no-UI-route rule. decision_batches.propose is not in that set and is registered with the UI route /requests/:number/release.",
       "evidence": [
         {
-          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L240-L246",
-          "version": "repo-lines-v1:sha256:dc9d7a8c8b769af3c7d8fa82a4dacbbf6e903037236469043d5959ee297d1f97:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTg1NzY2ZWUyOWVhMmMxMjliNTFjMmZkZjE2MThlOWQ4MjRiODExYjg0ZTIyMmQwNDNlOWYzOGM2NDVjNzQ4MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2QxZjg2YjdkYWZiYTM3YjM5M2Q4MTNjODdiMWU0N2RiYzRlZjFkZWJiNjZkN2U3ZTUyMDYyNjE1MTI1NDM0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2FkY2RjOTIzZjk3MDY1MzdiZjhiMWU1ZjBjNzhkMjFhNmE0YjhkZDYxODMyZjVlOGZhMWE2MmY3Mjg1YTMxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2JhNGFkZjZmZjdlNmE4MGUyODdlN2M5MTE0YTc2OWQ4ZjVkZTdiYjNhZjI3NTAzNzNiYWQyNDIyNzM1NTM2ZiJ9"
+          "resource": "repo://apps/api/capabilities.py#L1331-L1360",
+          "version": "repo-lines-v1:sha256:a436b8f2163518e9001225b53db78fb4d82bb64854f7d616faf8d481aede82c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwNmFjODU4N2VjNDM0MDMwMTJmOTU1NjliMmQyYzk1MGI4ZGU2ZWRlZDQ5ODBjMTBiNWM0ZTM5MWI1NTEyNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxM2U1OTNlMmIxYmJlZGNiNzRmYjkwODZmOWZmMDMwMjlhZDg5ZjZjMTliYzkxOWI3ZjE3ZTM1MTExOTQ3MWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlMWMwZGE0NzY2MDc5YmE1YThiZWM1MDc5NzYwNWJlY2Y3YzdiMTFmMGVmMTA4MWQ1ZjZiMjQ5OTA1ZWQ3YmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkNGZiOGNlZTkwM2JmMDRhZjQ3NGFjMzM0M2I5ZDM4MzNlMmEwYzc2OTNjOTU2N2Q1MTUxMTBhZTUzODc1MjYifQ"
         },
         {
-          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L44-L60",
-          "version": "repo-lines-v1:sha256:53d8a070d8a8d31b58917dee7701e79933518de11d3466aa3b322105ea489e04:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiZTljYzE1MTgyZTg3MjZiN2Q4OGRmZDk4OWZkOWQ0YzdmZjUzZTJkNjgyMDgwZGFjYTliNDE0MDZkZDVkY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxYTY2ZGNhMzhjZjVkZGRhYTMwNDVkN2I2Y2UzY2M1Y2I2NzRiZDAxMDU1OGU3NjI0MmExZGMxNDM1N2Q5NzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmMTM0YjAwN2I4NTBmZDFjY2RkNGZjNmQ3MGQ5OGUwZmU0MThiMzFlYjI1ZDc0ZmI2MDYyOGZiYjIzMWNhNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyOGFkZDAzN2IxYTA5ZTA0ZmU4M2Y4NDNhZjE0MDA2MTBhNDlkMGYwN2RiZDM3MTNhMDNkYTY1ZWMxNzJmM2QifQ"
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L239-L246",
+          "version": "repo-lines-v1:sha256:2605cf5230921b8839143bf1c602402728737899811b85c7ab2a267eee738088:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTg1NzY2ZWUyOWVhMmMxMjliNTFjMmZkZjE2MThlOWQ4MjRiODExYjg0ZTIyMmQwNDNlOWYzOGM2NDVjNzQ4MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2FkY2RjOTIzZjk3MDY1MzdiZjhiMWU1ZjBjNzhkMjFhNmE0YjhkZDYxODMyZjVlOGZhMWE2MmY3Mjg1YTMxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTIxMjljMDIwN2JjYmI0ZGI4ZWZiZjcxMmFlZmNkZjBmZjIxMTMyMGFjZjUwZGNlNDJkYjM4ZTE0ZWMxMGFiNyJ9"
+        },
+        {
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L33-L60",
+          "version": "repo-lines-v1:sha256:f82d057507c5dd5398559b75b96f81fe80fd3ec34c35e10bcdcdde37024fe937:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2YzEwMmVmYjAyMjI5MDgyZjcyNjc2MDg3Mzc3NTM2NGIxNjQ5ZDJlMWIyOTA1MTdiNmM1YjYzY2U4ZGQxOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwNjcyZmY2MDgxZjhmOTQ0NzUzMjIzNjFmNmM2MzNiMWMzYmQ2YzA0MjZjNTQyM2M1MmU4NDQ3MTk4MjAxNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlZjBlZGZiYWM3OGYwZDRmMjA5YzU3YzgyMmI0MGU1NWFmYzM4MDg2ZDEzMjVmYzUwODdjODFjYjFhYTQzN2QifQ"
         }
       ]
     },
@@ -85,7 +89,7 @@
       "statement": "Each constraint named in a capability row must be defined in AGENT_CONSTRAINT_DEFINITIONS, and every defined constraint must be used by at least one row.",
       "evidence": [
         {
-          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L248-L265",
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L247-L264",
           "version": "repo-lines-v1:sha256:0e0a3da28a3bf7f18daa984a1b488a19c24b080b8eaa4f4174a7459e9720ac72:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2MmQ1M2RlMWIyODE0ODBjMDdjNTYxOTJiZjQxMmNjZjU0ZDkzN2VjYTY1YmVkMDE2YTgzY2ZlOGIwZDc1ZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzZjdiZTUwNjM0ZjdmYmRhOTNhYmNjOTkwOWI0MThhYzk4ODIxYWM2ZDZjYTdkZWViYTQ4OTFmYjk5MDEwNzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5MTdjMGQ5M2JkNTc2NDg2OWYyM2QyZjI3MzZiMTBkZTUyMjEzM2Q1NTk2OTBjNThhZTJiMDEzMDU1MmM1YTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0MmM5NGRjZTJlYjkyYjRhOTQyMzdlODA5OTA0NjMwY2M5MWJlMmEzNDExNWFjOWE2OGQ5MjZhNjNjOGVjOWMifQ"
         }
       ]
@@ -95,7 +99,7 @@
       "statement": "Every ui_routes entry advertised by the catalog must be served by the staff router, so a handoff never points an officer to a route that does not exist.",
       "evidence": [
         {
-          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L192-L209",
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L191-L208",
           "version": "repo-lines-v1:sha256:a77b96ec33845c611872b357e7054bc0407e52d033a1bb062d202bf27a3fe7f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYmJjMjFmNzg3YTQyZmZkM2NlZTFmMmVjNWY2ZDliZGIwNzY4YTY4MTkyZjEwNTZhNjkwZmMzMmM3NzFjYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkZTBiOTQ1MzlkMWE2NjgwZTdlNWY1NmRiNWFhM2Q2ODFhOTIwMDFjMzFhNmFiMDdlZDU2Yzk5NGYzYmZmZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhN2UwYzdiYTA3MmI0NDQ0YmU3MGEwNzAyYWRhYzNmOTg4YWNiOGJiNDczY2UyNmNiMzMwODVkNDJhMDk2NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlM2MzMzZmNGVlNmVhY2ZjYmIzZTM2YWJmNTRkN2ZiZTFkNzkwZjdlZjA5NGNmMWZiZDQ0NWUwMjJiYTMyZTcifQ"
         }
       ]
@@ -105,11 +109,11 @@
       "statement": "Statutory effects are never direct agent actions: estimate revision has no requests.revise_estimate row, the draft capability correspondence.draft_estimate_revision is direct and carries substantive_reason and accountable_human_actor, and camera exclusion, transition to denied, and correspondence approval are human-only or human-confirmed rows.",
       "evidence": [
         {
-          "resource": "repo://apps/api/capabilities.py#L652-L665",
+          "resource": "repo://apps/api/capabilities.py#L663-L676",
           "version": "repo-lines-v1:sha256:1a6d6e9e4deec6246ec68d1233bdf669995b77b216ae8fcb072668e9aec5c28a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MTE1MGFlMGNhNWQ3ODcxMDMxNGE0OGUyYzMwMDdhN2RjYjExNDljZTAxNWQzMmEyZDk4Yjg2ODk3NTVhZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjOTA4ZWRhNzk4NDg2ZGI3YWY1NzBmMDRiYjI5NGI5MGEwNzQyOWRlNGRjN2UxYTAzY2YxZjY1NzM2YzdiZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1M2FjNTY4NWJjOGM4ZjVmNzZkZmIxMTU1NTRjMGNlODJiM2Y2MjZmNTE5MGQxODdlZjZmZGVlNjkwMjVmYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1NmQwNGQwYjI3ZjA3NTFjNTY3N2NiZjcyNTAwY2RjMTAyMjI0YmU5ODcwZjUwYmIwM2NlYjgzYmU3N2Y5OGQifQ"
         },
         {
-          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L276-L290",
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L275-L289",
           "version": "repo-lines-v1:sha256:787a7a9301d66e3faf975a883468f0656a59cdbee3c9783b09f278b907c63410:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNzZmMjI3Y2U0NDM3MzVkYjllODc0NjA1ZTE1MTM5ZWQxMjc2NWM1ZTg4ZTFmZTU0MzdhNzc5ZmZhYWNmM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzMzZiZWRkYjY2MGI0Yjc3ZDEzNWVkMDJkN2U3OTZhNWQwNGEwYmM2OTQ4YTliNjk0OTUyMTU3OTY5MTgwY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkNzE1NWQxOTZlZmU0OTEwNGYxZDEwZWQ4ODI1ZGJjN2JkOTNkOWFhYzY3MjlkNzFjZjQ0ZTAyMzdhYTBjYmUifQ"
         }
       ]
@@ -119,15 +123,15 @@
       "statement": "No-action decisions on work items (work_items.no_action_required) and decision batch approval (decision_batches.approve) are human-only rows, while token callers may still propose a decision batch, which changes nothing else.",
       "evidence": [
         {
-          "resource": "repo://apps/api/capabilities.py#L1211-L1222",
+          "resource": "repo://apps/api/capabilities.py#L1361-L1372",
           "version": "repo-lines-v1:sha256:08b617af3ff4dea4a64dac2f8a4ee520a027c62cb9c618408f4e3d911b96053a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxYWI0N2FhOWNmODhiZDJkYzk3NjViNjUwYmVjYzU3MTJjNzk5ODJkYzFiMGFlNzRlMGUxNmY0NGI4MDk1OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3YjJiNGMzYmMzZmRlMjNlZDBlNmM5OGIzOWY0ZmE0MDgyZjExOGMxYzI5ODU2Yjc5MTYyYjQzN2I1M2QwY2MifQ"
         },
         {
-          "resource": "repo://apps/api/capabilities.py#L2913-L2926",
+          "resource": "repo://apps/api/capabilities.py#L3059-L3072",
           "version": "repo-lines-v1:sha256:1d7d775d54ffc863d32641097496befbff69982d056f6970bf6d8b07364959d8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhN2RhNjU3NjU2ZmE0YzQwZThkN2E1M2EzMGJhYTM4MTYwNWY2M2Q5NmE3ZDE3MzdmZWM5ODVjOWU4NGY1MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4N2IzYTkwODE0YWVkMWU1ZWRiOWJjNzA1YjIzMjkyNTQzZDU0MTc2NWQ4Nzc3MDBkMjBmNWQ5ODk3MDFhODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllNjU4NmRjNWFmMTFiZGM5NzlkMzRlYzkzOWI4Y2U0MzhkYjRhNjA1MDI1NzQyYzAwMDYwZTc2OTRiZDY3OTUifQ"
         },
         {
-          "resource": "repo://apps/api/resources/decision_batches.py#L165-L190",
+          "resource": "repo://apps/api/resources/decision_batches.py#L172-L197",
           "version": "repo-lines-v1:sha256:844ed13e07577c751a68b2ca7e60d31abf20092628e0aa30611e090a99342a2e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NTMyMmJhOWMyOGFiYjNjODQzOTFiNDQ2OTY1ZThlZWJjMmJjNTIyNDRlZjk1ZDgzNjQzNmY0MzMzZTg4NTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxNDFjNTBmNzIwODdjNGM0YzI4ZGFkMDA4ZGZlMjJjYzc2ZTc1OGQ4MTc5YzM0MGNlZjliZTRhYWVmYzAwZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1N2JhNTc3MTdiZGFlZjk2MGUyZjNjMDlhN2E2ZjQ2ZDU1OTM2MTk2ZGRlOTQxYjA2MDZlNzdkMDllZmVhMjcifQ"
         }
       ]
@@ -138,7 +142,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/access_tokens.py",
-          "version": "repo-file-v1:sha256:602d8f4463f24e91d569142912efc699105171fed658ddc75b0945231b3dd58d"
+          "version": "repo-file-v1:sha256:22e72c59eda7aeb519102341ce67c481ee2d538fefea621fd93f8a8cf179d4b1"
         },
         {
           "resource": "repo://apps/api/tests/test_agent_capabilities.py#L357-L392",
@@ -151,7 +155,7 @@
       "statement": "Hosted MCP exposes exactly five gated write tools (acknowledgment draft, clarification letter draft, collection-task note proposal, exemption citation suggestion, and decision batch proposal), and each only drafts or proposes; the test suite asserts the hosted write surface has no approval or legal-effect tool.",
       "evidence": [
         {
-          "resource": "repo://apps/api/tests/test_mcp_write_tools.py#L591-L600",
+          "resource": "repo://apps/api/tests/test_mcp_write_tools.py#L588-L597",
           "version": "repo-lines-v1:sha256:6e1cb5907150d34195f8a3686aa3a4b28b9cca46c0b70d2c91e8d8241572e23a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyMzg0OGFhMjBjZTA0ZTZlNjY5MDdjNjBlM2FlYzdmM2ZiYjkwNzFlYTQ2YWE3ZjlmYjc2YTYzMWFiMzA5MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ZDYzNTE2ZGY1MzY1NzI3ZTc4NGI0ZjlmODgxZmUzNGRjNzQ4YzQ5ZjhiOTg0NmQwNTNlNDQzMTQyMzg0NTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxYjZkOTViYzRhMDQ1M2I1ZjRjZDM4OWU3MjIzZGZmMTg0ZDdjYWM1NmRmMDQwZTA1MzQ5YTcyZTA2OGRhMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5NzUwZWM0Njk1ZjU1OWJjZTkwMTZjZDFiZjJlNDAwN2ZlYTI2OWM4YWE2ZWIxMTYzMWZmMGIyMDAxZmZhNDkifQ"
         },
         {
@@ -166,7 +170,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:856877dcc744958176144033b44a49171602bdd06142a2cd97890f4bd2ff1b75"
+          "version": "repo-file-v1:sha256:dd01ff941a5e220258f43384a7ce2ca84c66306acee56358074a9e985af29a9d"
         },
         {
           "resource": "repo://apps/api/tests/test_mcp_tool_contract.py#L235-L282",
@@ -194,17 +198,17 @@
       "evidence": [
         {
           "resource": "repo://apps/api/authentication.py",
-          "version": "repo-file-v1:sha256:7e018df3dcb0b3ddb703edfa67d896fcf9f9613ec4a27d220211bd7aa5fa7d13"
+          "version": "repo-file-v1:sha256:269cbcba855193aa7184a7f8e29a44e5848e1a751344f4e9c9f66fc547dfae0f"
         }
       ]
     },
     {
       "id": "claim_5cd482a64bb34021bd48b94924071bcd",
-      "statement": "Named integration transport principals are non-interactive and checked against their exact scope on each request through require_exact_outbound_identity and require_exact_inbound_identity; they are backend actors and are not catalog rows.",
+      "statement": "Named integration transport principals are backend actors, not catalog rows; each call to require_exact_outbound_identity or require_exact_inbound_identity re-reads the principal under a lock and requires its exact transport permission, and a presented credential must still be current.",
       "evidence": [
         {
-          "resource": "repo://apps/records/service_identities.py",
-          "version": "repo-file-v1:sha256:adae61be6c2966ee0137b0a663797f5fdc0aba4583650006eded6ad8a12f0563"
+          "resource": "repo://apps/records/service_identities.py#L308-L360",
+          "version": "repo-lines-v1:sha256:bf5bec4070916bf09ddc5ce8cc907cc10e7380ffaf1b81b82f1905e562b10008:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzZjM2MjE2OTZhMjdmMGI0MzMwNWU5ZjMwMDRjY2I1YTFjMzhmZWVkMGM1ZWRhNTRiODc2ODkwZGJiMjMyZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -214,21 +218,21 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:a1af5e66a4ee2f23c4e09a2e7a5a6090454816166d6665c099080407676ea8f6"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
-          "resource": "repo://apps/api/capabilities.py#L899-L930",
-          "version": "repo-lines-v1:sha256:cf2cccc70443d2e3fc74a14f5d77be689cf3413777700ae7293ebbbc5bd6d274:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MTE1MGFlMGNhNWQ3ODcxMDMxNGE0OGUyYzMwMDdhN2RjYjExNDljZTAxNWQzMmEyZDk4Yjg2ODk3NTVhZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MTE1MGFlMGNhNWQ3ODcxMDMxNGE0OGUyYzMwMDdhN2RjYjExNDljZTAxNWQzMmEyZDk4Yjg2ODk3NTVhZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxOTE4MTMwOTc5MjViNTkyZjNjNzVkNGUwZjExMzNmYjhiZmNmYzlmMWE0ZmViZjM2YTk4NjVhNDJjYTMwYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3MzNmMmY1ZjNjOWNmNGEwYTYxY2M2YjgxYmZhMjM3N2E5ODI0MTNiODI3YTlhNjEwNmFlNmYwYTE1YWJlYzEifQ"
+          "resource": "repo://apps/api/capabilities.py#L1003-L1052",
+          "version": "repo-lines-v1:sha256:a45b5fd7a840101ed5b30732d0e08cd91d0644e08dc7253c2cdb748031605abe:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MTE1MGFlMGNhNWQ3ODcxMDMxNGE0OGUyYzMwMDdhN2RjYjExNDljZTAxNWQzMmEyZDk4Yjg2ODk3NTVhZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MTE1MGFlMGNhNWQ3ODcxMDMxNGE0OGUyYzMwMDdhN2RjYjExNDljZTAxNWQzMmEyZDk4Yjg2ODk3NTVhZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxOTE4MTMwOTc5MjViNTkyZjNjNzVkNGUwZjExMzNmYjhiZmNmYzlmMWE0ZmViZjM2YTk4NjVhNDJjYTMwYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3MzNmMmY1ZjNjOWNmNGEwYTYxY2M2YjgxYmZhMjM3N2E5ODI0MTNiODI3YTlhNjEwNmFlNmYwYTE1YWJlYzEifQ"
         },
         {
-          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L289-L294",
-          "version": "repo-lines-v1:sha256:a7846eb46a2f2cc9e95ee8e94c483c0690c5cdf75397c45915ac16b1dc865abd:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODA4MGE0ZmQ3MDIwYWUxNTE0NzhlYzhkZmU3MmU0MjRiZmRjNTcwZjBlNGY4NTFiYWMxYzg4YWI4YjIxOTdhMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2YyNmIyODg5NGZhNmYxN2MwYWU3NGM5NTQ5OGQyYjQ5MDE1MmY3MzdiZDQ1ZWNmNzJjMjVhZjY4MDE4MmQ2NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGU3NDUxNWNhNDNlNTBiMDNmZGExMDEzMzAzY2YyNGYxMzliOTQyZjlmMDQ2NjQ2ODQwNDY1OTVlMjFiMDhkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDM0ZTc2NjZlYjA3NGEzMWI4MDBkZmNiOTZkODJlOWQ5Zjk0ODZlYjI5MmRlOGIxMGZjNzRmNTMzNGIxMDg1OCJ9"
+          "resource": "repo://apps/api/tests/test_agent_capabilities.py#L288-L294",
+          "version": "repo-lines-v1:sha256:543fb32fb9255624258da8b8d92eab7b3e508aa9bc9fa7009ac68078d3ecf3ca:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODA4MGE0ZmQ3MDIwYWUxNTE0NzhlYzhkZmU3MmU0MjRiZmRjNTcwZjBlNGY4NTFiYWMxYzg4YWI4YjIxOTdhMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2YyNmIyODg5NGZhNmYxN2MwYWU3NGM5NTQ5OGQyYjQ5MDE1MmY3MzdiZDQ1ZWNmNzJjMjVhZjY4MDE4MmQ2NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGU3NDUxNWNhNDNlNTBiMDNmZGExMDEzMzAzY2YyNGYxMzliOTQyZjlmMDQ2NjQ2ODQwNDY1OTVlMjFiMDhkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDM0ZTc2NjZlYjA3NGEzMWI4MDBkZmNiOTZkODJlOWQ5Zjk0ODZlYjI5MmRlOGIxMGZjNzRmNTMzNGIxMDg1OCJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:21:12.744Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

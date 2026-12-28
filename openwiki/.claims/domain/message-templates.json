@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:702fde16d59378da540d92c0bd16fea9ca7ef0a52fc7a76d9758ff7606e08710",
+  "pageVersion": "sha256:1de9d666bbfdbcf58009a29814dad35ba827dda59186f1ba0272d55d42078b9e",
   "claims": [
     {
       "id": "claim_efdc9ef62d6d4a5fa5a37f579f961bf4",
@@ -352,7 +352,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/notifications.py",
-          "version": "repo-file-v1:sha256:4c9a4cb1e222ab4947ace3deaa845e608f927e9cf14f8aba038746426d5a5356"
+          "version": "repo-file-v1:sha256:46b88a0e603f2694203bdb9d0b579b791b4c0d8c38e9428d7a00a2ac07ee69ea"
         },
         {
           "resource": "repo://templates/notifications/deadline.txt",
@@ -366,7 +366,7 @@
     },
     {
       "id": "claim_d09f0390d126468b85e35d4af085fc16",
-      "statement": "Each internal staff notification signal type is bound to one template and caller: deadline warning and critical use deadline.txt, estimate approaching and overdue use estimate.txt, request.stalled uses stalled.txt, footage signals use footage_manual_hold, footage_scope_narrowed, footage_hold_complete, and footage_adequate_search templates, intake.auto_applied, correspondence.delivery_effects_failed, collection.task_created, collection.upload_invite, staff.daily_digest, intake.surge, and api.credential_ceiling each use their named file, and mailbox-level inbound alerts use inbound_* templates.",
+      "statement": "Each internal staff notification signal type is bound to one template and caller: deadline warning and critical use deadline.txt, estimate approaching and overdue use estimate.txt, request.stalled uses stalled.txt, the footage signals use their footage_* templates, intake.auto_applied, correspondence.delivery_effects_failed, collection.task_created, collection.upload_invite, staff.daily_digest, intake.surge, api.credential_ceiling, record.redaction_not_black, and release.approval_requested and release.approval_decided each use their named file, and mailbox-level inbound alerts use inbound_* templates.",
       "evidence": [
         {
           "resource": "repo://apps/api/throttles.py",
@@ -377,12 +377,20 @@
           "version": "repo-file-v1:sha256:16c1b4086f333643a1dc36b8a799255d0ec0bb628e730d70be225d4c5074153e"
         },
         {
+          "resource": "repo://apps/records/burned_redactions.py",
+          "version": "repo-file-v1:sha256:3eed80ef5f25628b71c54329a5a8397b37e758c9609d5c389e1ea2934476ed28"
+        },
+        {
+          "resource": "repo://apps/records/decision_batches.py",
+          "version": "repo-file-v1:sha256:e66fe3379a899c0a291f88dd54eb5b0262e1408f1935d1946cc243cf573e6251"
+        },
+        {
           "resource": "repo://apps/records/digest.py",
           "version": "repo-file-v1:sha256:d78a1df66ff2adc0b58a65f434d723236b1e4ac6df92b9b6c1a664659e7dcf8f"
         },
         {
           "resource": "repo://apps/records/notifications.py",
-          "version": "repo-file-v1:sha256:4c9a4cb1e222ab4947ace3deaa845e608f927e9cf14f8aba038746426d5a5356"
+          "version": "repo-file-v1:sha256:46b88a0e603f2694203bdb9d0b579b791b4c0d8c38e9428d7a00a2ac07ee69ea"
         },
         {
           "resource": "repo://apps/records/throttles.py",
@@ -408,7 +416,7 @@
         },
         {
           "resource": "repo://apps/records/notifications.py",
-          "version": "repo-file-v1:sha256:4c9a4cb1e222ab4947ace3deaa845e608f927e9cf14f8aba038746426d5a5356"
+          "version": "repo-file-v1:sha256:46b88a0e603f2694203bdb9d0b579b791b4c0d8c38e9428d7a00a2ac07ee69ea"
         },
         {
           "resource": "repo://templates/notifications/daily_digest.txt",
@@ -422,7 +430,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/notifications.py",
-          "version": "repo-file-v1:sha256:4c9a4cb1e222ab4947ace3deaa845e608f927e9cf14f8aba038746426d5a5356"
+          "version": "repo-file-v1:sha256:46b88a0e603f2694203bdb9d0b579b791b4c0d8c38e9428d7a00a2ac07ee69ea"
         },
         {
           "resource": "repo://apps/records/tests/test_staff_notifications.py",
@@ -444,7 +452,7 @@
         },
         {
           "resource": "repo://apps/records/notifications.py",
-          "version": "repo-file-v1:sha256:4c9a4cb1e222ab4947ace3deaa845e608f927e9cf14f8aba038746426d5a5356"
+          "version": "repo-file-v1:sha256:46b88a0e603f2694203bdb9d0b579b791b4c0d8c38e9428d7a00a2ac07ee69ea"
         }
       ]
     },
@@ -454,7 +462,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/notifications.py",
-          "version": "repo-file-v1:sha256:4c9a4cb1e222ab4947ace3deaa845e608f927e9cf14f8aba038746426d5a5356"
+          "version": "repo-file-v1:sha256:46b88a0e603f2694203bdb9d0b579b791b4c0d8c38e9428d7a00a2ac07ee69ea"
         },
         {
           "resource": "repo://apps/records/tests/test_staff_notifications.py",
@@ -464,7 +472,7 @@
     },
     {
       "id": "claim_a17b53f009674acf83a1f93369ea0777",
-      "statement": "Most staff notification templates do not wrap their body in autoescape off, so Django's default HTML autoescaping applies to values such as request_description in the plain-text body; only daily_digest.txt and upload_invite.txt disable autoescaping.",
+      "statement": "Staff notification templates mostly do not wrap their body in autoescape off, so Django's default HTML autoescaping applies to values such as request_description in the plain-text body; four files disable autoescaping with {% autoescape off %}: daily_digest.txt, upload_invite.txt, release_approval_requested.txt, and release_approval_decided.txt.",
       "evidence": [
         {
           "resource": "repo://templates/notifications/daily_digest.txt",
@@ -473,6 +481,14 @@
         {
           "resource": "repo://templates/notifications/deadline.txt",
           "version": "repo-file-v1:sha256:429228ed8e49484ba453e8c021ea4206878ac013d68639b2759af5c012023cb5"
+        },
+        {
+          "resource": "repo://templates/notifications/release_approval_decided.txt",
+          "version": "repo-file-v1:sha256:bdfcd775322ad893cbcc95ff96a58a6a64c22009f8031225f3297779372f1ace"
+        },
+        {
+          "resource": "repo://templates/notifications/release_approval_requested.txt",
+          "version": "repo-file-v1:sha256:8cc58ca30805b8e7642291c32c0a75efc43cb4eec8fbb1e8c55d337ed9f6a851"
         },
         {
           "resource": "repo://templates/notifications/upload_invite.txt",
@@ -515,10 +531,56 @@
           "version": "repo-file-v1:sha256:222cb2b6ce03be9ecef5e16a1dc46dc47b1a5c557cbbdfea47ebd58c0df623b1"
         }
       ]
+    },
+    {
+      "id": "claim_ef1e9d661203458c83b8dda6419d2598",
+      "statement": "The release approval notices are sent by apps/records/notifications.py: release.approval_requested goes to the approvers returned by approvers_for on commit of a proposed batch, and release.approval_decided goes to the officer who proposed the batch when a decision is recorded; both are routine notices with no request-state effect and their bodies state that nothing goes to the requester until approval.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/decision_batches.py",
+          "version": "repo-file-v1:sha256:e66fe3379a899c0a291f88dd54eb5b0262e1408f1935d1946cc243cf573e6251"
+        },
+        {
+          "resource": "repo://apps/records/notifications.py",
+          "version": "repo-file-v1:sha256:46b88a0e603f2694203bdb9d0b579b791b4c0d8c38e9428d7a00a2ac07ee69ea"
+        },
+        {
+          "resource": "repo://templates/notifications/release_approval_requested.txt",
+          "version": "repo-file-v1:sha256:8cc58ca30805b8e7642291c32c0a75efc43cb4eec8fbb1e8c55d337ed9f6a851"
+        }
+      ]
+    },
+    {
+      "id": "claim_eedbe66990064233868c21664cd85c6a",
+      "statement": "The inbound.message_quarantined signal raised by the Gmail sync is not registered in SIGNAL_TYPES, so build_notification rejects it, enqueue_staff_notification logs a warning and returns false, and no quarantine notice reaches staff even though templates/notifications/inbound_message_quarantined.txt exists.",
+      "evidence": [
+        {
+          "resource": "repo://apps/correspondence/gmail_sync.py",
+          "version": "repo-file-v1:sha256:16c1b4086f333643a1dc36b8a799255d0ec0bb628e730d70be225d4c5074153e"
+        },
+        {
+          "resource": "repo://apps/correspondence/tests/test_inbound_mailbox_hardening.py",
+          "version": "repo-file-v1:sha256:b8ed1df59812bc59fed7a49235fa8f7be4c1d7dadc479801a8163a2e2cb159f3"
+        },
+        {
+          "resource": "repo://apps/records/notifications.py",
+          "version": "repo-file-v1:sha256:46b88a0e603f2694203bdb9d0b579b791b4c0d8c38e9428d7a00a2ac07ee69ea"
+        }
+      ]
+    },
+    {
+      "id": "claim_7b21846a31394958a6cfa64a87cbb38d",
+      "statement": "Staff notifications are sent either immediately or queued: a caller passing immediate=True sends inside the calling request, and a GmailUnavailable failure there queues the payload to deliver_staff_notification, which retries Gmail failures up to five times with a countdown of min(60 * 2**retries, 900) seconds and then records staff_notification.failed; non-Gmail internal faults are recorded as failures rather than raised.",
+      "evidence": [
+        {
+          "resource": "repo://apps/records/notifications.py",
+          "version": "repo-file-v1:sha256:46b88a0e603f2694203bdb9d0b579b791b4c0d8c38e9428d7a00a2ac07ee69ea"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

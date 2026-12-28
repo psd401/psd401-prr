@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f55933240a41600ca578996350913780dd360bfb03947da49406f9d95e455450",
+  "pageVersion": "sha256:67842580a9f5ff3b39bc260561b7da8f60d533d144c32131e1304648c7ddae95",
   "claims": [
     {
       "id": "claim_18fc8e47c1b14854a11f6b0c994a5f69",
@@ -12,7 +12,7 @@
         },
         {
           "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
+          "version": "repo-file-v1:sha256:51e9b6a431b2cc19588fdcd3b51227c006d1413162bf104ebe3bc32f447a61f3"
         },
         {
           "resource": "repo://docs/decisions/0004-matter-kinds.md",
@@ -26,7 +26,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
+          "version": "repo-file-v1:sha256:51e9b6a431b2cc19588fdcd3b51227c006d1413162bf104ebe3bc32f447a61f3"
         },
         {
           "resource": "repo://apps/records/tests/test_request_numbering.py",
@@ -40,7 +40,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
+          "version": "repo-file-v1:sha256:51e9b6a431b2cc19588fdcd3b51227c006d1413162bf104ebe3bc32f447a61f3"
         },
         {
           "resource": "repo://apps/records/tests/test_matter_kinds.py",
@@ -84,7 +84,7 @@
         },
         {
           "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
+          "version": "repo-file-v1:sha256:51e9b6a431b2cc19588fdcd3b51227c006d1413162bf104ebe3bc32f447a61f3"
         },
         {
           "resource": "repo://apps/records/public_views.py",
@@ -116,7 +116,7 @@
         },
         {
           "resource": "repo://apps/records/tasks.py",
-          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+          "version": "repo-file-v1:sha256:44663459dc4c49243f69771e980d641fa8ae00bc619b25f328bd3cb854169e87"
         }
       ]
     },
@@ -130,7 +130,7 @@
         },
         {
           "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
+          "version": "repo-file-v1:sha256:51e9b6a431b2cc19588fdcd3b51227c006d1413162bf104ebe3bc32f447a61f3"
         },
         {
           "resource": "repo://apps/records/tests/test_matter_kinds.py",
@@ -184,7 +184,7 @@
         },
         {
           "resource": "repo://apps/records/tasks.py",
-          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+          "version": "repo-file-v1:sha256:44663459dc4c49243f69771e980d641fa8ae00bc619b25f328bd3cb854169e87"
         }
       ]
     },
@@ -281,7 +281,7 @@
       "statement": "The deadline watchdog query in apps/records/tasks.py reads only PublicRecordsRequest.objects.public_records(), so a litigation or FERPA matter never raises a statutory overdue alert.",
       "evidence": [
         {
-          "resource": "repo://apps/records/tasks.py#L440-L470",
+          "resource": "repo://apps/records/tasks.py#L441-L471",
           "version": "repo-lines-v1:sha256:77394b9d764519d4750b567daba3a6b29a7f30a1a829017df4826171c26b7924:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5MTAyYWYyMmU1NTkxYmNlMzc1N2I2YzM0YTBkYjgyOTJlYTFmMGI3MWY1ZjJkYTZiOWZmMzk2ZThhZmNlNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4YTI4YmUxYTVkMDI2YjJlMTZiY2M4YTRlY2IzOTA2YzIyZmZlNjI2YWJiOTQxMGM1YjA4ZjkyNWVlYWZiMjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhOGY4MDQxNDZiYTc3NGFiNDkzZjU5NmViMDMyYmZmOTRiNDkyYmUzZDNjNDc0NDM2MmRhMjU3NjU5OWQzNGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzMTdkYjczNmE1MGE2MzA5MDBkNmIzODQwNjAzYjMxYzMyNDZhMTI0MzZlMGRhYTBjN2ExNjM1OTE5NjA1NGYifQ"
         }
       ]
@@ -337,6 +337,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

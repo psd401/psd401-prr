@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4ed493ec58f4a21ca4332a97f4584671f62d55a09a2c87ab07f8f2d908dee62e",
+  "pageVersion": "sha256:b359b35bfa1871967e42fd90364c09101e225b75d2bcce9d6e4cb6217455f606",
   "claims": [
     {
       "id": "claim_f863704e979043d9bfaa184c4e42a3b2",
@@ -25,7 +25,7 @@
       "statement": "evaluate_models calls _feature_enabled before any model is invoked, so with advisory AI off or no approved model configured no example is sent to a provider and no EvaluationRun is stored.",
       "evidence": [
         {
-          "resource": "repo://apps/records/advisory_ai.py#L362-L378",
+          "resource": "repo://apps/records/advisory_ai.py#L427-L443",
           "version": "repo-lines-v1:sha256:8da52513baab2868c4152c362bdfbe5dbab599bd22dcfa94ca6caa91837c3db3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkNDU0N2MyMjRmNTVlN2NkMWMzOWFjMzViZjljOGUwZWQ0MGQ3ZWU0NDU2ZWNkMmU4MmUyYzlmYTJlNTUyNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0MzZiYzE2NWIwZWZlZGNjNzZjYmQyNzM4MTRmNmI3ZDllOTE2NTM3MzIzZTBhNzMwMjE4ZWJkNzhmZmRlNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhZmQ1MGNmZDYzYjE3ZDA5ZDFiN2Q2MDNlYWJmNjAxYjlhNjBmMmMxZTJhODQxNzk2NmZiZjg1NmU5YTZkYzMifQ"
         },
         {
@@ -76,7 +76,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/evaluation.py#L1-L20",
-          "version": "repo-lines-v1:sha256:13aad1624e958e5082958ff599536fc50c1ae907fcb2e1f9dbc1c22dbd5251b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhOTg0Nzg3NzBhZjE2YTVmZjUwZjcwOWJlYWI2ZTA4ZGYxMTg1N2JjNWQyZWY1N2UwNmUwYmIyZTRlZjE0ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4ZWVjODE1YjIyM2E0OGQ5ZDRkYmJkOWJmY2MyY2M3MGI4YTNmMTUwMmZjYzVkYTA0NTA2MmFhNDJjNGVlNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5YzhmNWI4MWJhNTA4ZjczODkzOTkyNWY1NTIxNDgyNTIxZTEwYzA4MjgzMGEyY2I1NGVjMjI1NmJhNjJjMmUifQ"
+          "version": "repo-lines-v1:sha256:dca5a3ed76f4afcda35758165a41f3916e5efd58fa76fe65517694367fb5674c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhOTg0Nzg3NzBhZjE2YTVmZjUwZjcwOWJlYWI2ZTA4ZGYxMTg1N2JjNWQyZWY1N2UwNmUwYmIyZTRlZjE0ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4ZWVjODE1YjIyM2E0OGQ5ZDRkYmJkOWJmY2MyY2M3MGI4YTNmMTUwMmZjYzVkYTA0NTA2MmFhNDJjNGVlNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5YzhmNWI4MWJhNTA4ZjczODkzOTkyNWY1NTIxNDgyNTIxZTEwYzA4MjgzMGEyY2I1NGVjMjI1NmJhNjJjMmUifQ"
         },
         {
           "resource": "repo://apps/records/evaluation.py#L255-L262",
@@ -90,15 +90,15 @@
     },
     {
       "id": "claim_294b67e4f9eb4e58b1dd2c007a02f8c1",
-      "statement": "The production model allow-list is the Bedrock grant in infra/cdk, not application code: evaluation does not validate candidate model identifiers, so a model outside the grant scores every example as an error.",
+      "statement": "The production model allow-list is the advisory_models map in the Terraform Bedrock configuration (infra/terraform/prod/bedrock.tf), not application code: evaluation does not validate candidate model identifiers, so a model outside that grant scores every example as an error.",
       "evidence": [
         {
           "resource": "repo://apps/records/evaluation.py#L1-L12",
-          "version": "repo-lines-v1:sha256:862c368166aebb242f9c1995ba1c6a7739b5f467af9c002ea567027579b2145b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhOTg0Nzg3NzBhZjE2YTVmZjUwZjcwOWJlYWI2ZTA4ZGYxMTg1N2JjNWQyZWY1N2UwNmUwYmIyZTRlZjE0ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NjBjYWY5NGE2NTM1ZmIzZGY3N2VlYzU3ZDU2ZjA0YWEzM2JjMDUxN2I2OWVjNWE5MjFiNWFjNzI0YzAwZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwNzM5M2FmY2QxYzkyMzAzYWUzY2EwZjczNjAyYzIzNWMxZThmMDViMDYxOWI4YzRjNmNkYmQxYTQ1YjE4ZWUifQ"
+          "version": "repo-lines-v1:sha256:4fd02d4d55276ae7fe3b348046076835751292721ab67181eed49d0946d4c3c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhOTg0Nzg3NzBhZjE2YTVmZjUwZjcwOWJlYWI2ZTA4ZGYxMTg1N2JjNWQyZWY1N2UwNmUwYmIyZTRlZjE0ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NjBjYWY5NGE2NTM1ZmIzZGY3N2VlYzU3ZDU2ZjA0YWEzM2JjMDUxN2I2OWVjNWE5MjFiNWFjNzI0YzAwZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwNzM5M2FmY2QxYzkyMzAzYWUzY2EwZjczNjAyYzIzNWMxZThmMDViMDYxOWI4YzRjNmNkYmQxYTQ1YjE4ZWUifQ"
         },
         {
-          "resource": "repo://docs/advisory-ai.md#L300-L340",
-          "version": "repo-lines-v1:sha256:e0c1a4bbe966cb682ad99284e0a2bfba8fa343bd5d88763d80c24623af1789c5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczYWMzNzJmNmMxNzY3NjljNDE4NjhiZTYwOTcxZjY3MDRiZDg2NTM4NjI3MjVlN2I2MWNjOGZkYzYxM2Q5NDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkOGZjMTVkYWM5MmQ3N2Q3ZGY0OTdmZTI5NGQ2NmNhNGQzODQ1NjhlZTI1NzBmMGU0ZDcxMWQ5MzljNjFhY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiZWE1NzYzZTQ2M2I4NWEwMjYzNzE1ZTg2NmM2OGFmNjk5NjVjMTU5MGU5NjRjNmVmYzBjZDE0NmZkN2IwODQifQ"
+          "resource": "repo://infra/terraform/prod/bedrock.tf#L8-L17",
+          "version": "repo-lines-v1:sha256:6188859064717bf83d7151880c9aae44e5843daccab5ad85f8d787c6ab1fb785:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZmRkY2M2YmJkZmFkOGY2MDc3OGQ3ZmEzZDFlNDdlNTg3NTYyOWI0MGNlNTYyMWY3YzNkYmY5ZDVjNjY0OGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Yjc1MjhlNGQ0OTRjN2VmMjEzNmYyMjY3MDkyMmVlNGM1ZDM3NWU0YzU4ZmYzMGRhYmYzYjEzYzY4NGY1OTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmNTRjODY3OWZhNzU1ZmI1ZDMwNDExZWEzODk5NWJkNmRjYjg0NGU1MWJjZjZlZGJjMDIyZjI0MDgyYTk2YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyZmUyZjQ4ZGFiNGIwNjRhODViY2Q0NWY2NDA0NDNhMWQ4OGI2YWM3OTRiNDkxYjY1YjliYjUwY2VkMzk1YjEifQ"
         }
       ]
     },
@@ -135,7 +135,7 @@
       "statement": "The staff screen at /oversight/ai-evaluation is read-only and states that runs start from manage.py evaluate_models.",
       "evidence": [
         {
-          "resource": "repo://frontend/src/App.tsx#L99-L99",
+          "resource": "repo://frontend/src/App.tsx#L100-L100",
           "version": "repo-lines-v1:sha256:b01deddce572f905e6d2a8da13364fde975934de2a974be5ed99dbb2c33057ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjAxZGVkZGNlNTcyZjkwNWU2ZDJhOGRhMTMzNjRmZGU5NzU5MzRkZTJhOTc0YmU1ZWQ5OWRiYjJjMzMwNTdhZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjAxZGVkZGNlNTcyZjkwNWU2ZDJhOGRhMTMzNjRmZGU5NzU5MzRkZTJhOTc0YmU1ZWQ5OWRiYjJjMzMwNTdhZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzIzYmIxNjBkZWU5YzA1NzQyNzQxYWY1ZDQyNDM4NzY5MWRiMmMxMWU5ZTcyNGQzNWEwOGEyM2QwMjRmYjU1ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2I2NGI0NmU4YWIzZGJhYjc5MzQ4YzM2NzQ1YzkzNWQwYWVlOWRmYWY1NDkwNWQ5ZmJhNjg1NjY4OWI2ZWYzOSJ9"
         },
         {
@@ -147,6 +147,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:18:29.136Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

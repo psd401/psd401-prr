@@ -17,7 +17,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.api.tests.test_agent_capabilities --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:21:12.744Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -49,7 +49,7 @@ sources:
     resource: repo://integrations/cli/prr.py
   - id: openwiki-source-ff1924affe0fcfa99a5aae4b
     resource: repo://integrations/mcp/tools.py
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:21:12.744Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # GUI and Agent Parity
@@ -64,7 +64,7 @@ which MCP tool, if any, names the action.
 
 ## The catalog
 
-`CAPABILITIES` is a tuple of 220 rows built by `_capability(...)`. A row carries:
+`CAPABILITIES` is a tuple of 233 rows built by `_capability(...)`. A row carries:
 
 - `id`, `outcome`, `method`, and `path`, which is the REST primitive.
 - `ui_routes`, the canonical staff UI routes where the same outcome appears. Case routes
@@ -94,9 +94,9 @@ and the same data is discoverable through the MCP `psd_prr_capabilities_list` to
 | Policy | Rows in source | Meaning |
 |---|---|---|
 | `anonymous` | 1 | The public intake submission only (`requests.submit_public`). It is write-only, CSRF-protected, rate-limited, and idempotent. |
-| `direct` | 106 | An agent may execute with its attributed token through the REST API. These rows omit an explicit `execution` argument, so `direct` is the default. |
-| `human_confirmation` | 77 | An agent may prepare the action, but a human must explicitly approve it before it runs. |
-| `human_only` | 36 | The agent must hand off. The accountable human executes the action in the staff UI. |
+| `direct` | 111 | An agent may execute with its attributed token through the REST API. These rows omit an explicit `execution` argument, so `direct` is the default. |
+| `human_confirmation` | 83 | An agent may prepare the action, but a human must explicitly approve it before it runs. |
+| `human_only` | 38 | The agent must hand off. The accountable human executes the action in the staff UI. |
 
 The `human_only` and `human_confirmation` rows cover legal and statutory actions:
 correspondence approval and queueing, denials, camera exclusions, no-action
@@ -175,9 +175,9 @@ and a token gets `403 human_approval_required` on them.
   [MCP server](../integrations/mcp.md) explains the transports.
 - Named integration principals are provisioned by `apps/records/service_identities.py`;
   see [integration identities](integration-identities.md) for the exact-scope rules.
-  A transport principal is non-interactive, cannot be given a presented token, and
-  each request is checked against its exact scope (`require_exact_outbound_identity`,
-  `require_exact_inbound_identity`). Transport behavior for those principals is in
+  Each call to `require_exact_outbound_identity` or `require_exact_inbound_identity`
+  re-reads the principal's row under a lock and checks it against the exact transport
+  permission; when a credential is presented, that credential must also still be current. Transport behavior for those principals is in
   [requester correspondence](../domain/correspondence.md#gmail-transport). These
   principals are not catalog rows; they are backend actors, not GUI outcomes.
 
@@ -216,13 +216,15 @@ Other guards keep the catalog honest:
 - Every constraint used by a row must be defined in `AGENT_CONSTRAINT_DEFINITIONS`,
   and every defined constraint must be used.
 - Rows with no UI route are allowed only for authentication paths, the anonymous
-  intake, or the named `AGENT_ONLY_CAPABILITIES` set: `requesters.list`,
-  `requesters.update`, `correspondence.approve`, `installments.release`,
-  `decision_batches.propose`, and `decision_batches.retrieve`. Each has a stated reason
+  intake, or the named `AGENT_ONLY_CAPABILITIES` set, which holds five ids:
+  `requesters.list`, `requesters.update`, `correspondence.approve`,
+  `installments.release`, and `decision_batches.retrieve`. Each has a stated reason
   in the test file, for example `correspondence.approve` is no longer a screen because
   the staff workspace approves and sends in one action (`correspondence.approve_and_send`).
-  The list is the only escape from the parity guard, and a test checks that each entry is
-  registered with no UI route.
+  `decision_batches.propose` is not in the set: it is registered with a UI route
+  (`/requests/:number/release`) and is covered by the GUI parity guard like any other row.
+  The set is the only named exception to the no-UI-route rule, and a test checks that
+  each entry is registered with no UI route.
 
 ## Change guidance
 

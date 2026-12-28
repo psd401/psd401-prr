@@ -20,7 +20,7 @@ openwiki:
   validation_commands: ["PYTHON_DOTENV_DISABLED=1 python manage.py test apps.records.tests.test_case_notes apps.records.tests.test_next_response_due apps.api.tests.test_case_activity --settings=config.test_settings"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-d5814ad4a444eed6cd1a97d1
     resource: repo://apps/api/case_scope.py
@@ -36,6 +36,8 @@ sources:
     resource: repo://apps/records/jlarc.py
   - id: openwiki-source-7c2bffbb4d4a6449f68c3b53
     resource: repo://apps/records/record_uploads.py
+  - id: openwiki-source-89566623646e0bb8da9d09d6
+    resource: repo://apps/records/release_approvals.py
   - id: openwiki-source-5502667f4dfaccb754cd7d0a
     resource: repo://apps/records/response_due.py
   - id: openwiki-source-6e5cc5c998d16614ca557fc4
@@ -56,17 +58,21 @@ sources:
     resource: repo://frontend/src/case/CaseWorkspace.test.tsx
   - id: openwiki-source-1612a5a12c539fd5aa06ef6e
     resource: repo://frontend/src/case/CaseWorkspace.tsx
+  - id: openwiki-source-76d5e1dcdc47b8ea31906933
+    resource: repo://frontend/src/case/ReleaseApproval.tsx
   - id: openwiki-source-591c89c134408dd04faa0d8e
     resource: repo://frontend/src/case/ReviewFlight.tsx
   - id: openwiki-source-07bbd86ea5bb5a1bc5f59fde
     resource: repo://frontend/src/nav.ts
+  - id: openwiki-source-baa78f487919eaae389b7149
+    resource: repo://frontend/src/pages/Installments.tsx
   - id: openwiki-source-743174513cf9736107ff1c99
     resource: repo://frontend/src/pages/RequestDetail.tsx
   - id: openwiki-source-6572acf876ddbfb26dcf27a6
     resource: repo://frontend/src/pages/Today.tsx
   - id: openwiki-source-eb9e1e5675ed46649d213ddb
     resource: repo://frontend/src/today.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # Case Workspace
@@ -235,7 +241,7 @@ the Liaison role are not filtered by it.
 | `collect` | Collect | Records Officer, Liaison, Admin | One card per collection (view records, Supersede, Re-scope), collection assignments, preservations, Vault handoffs, Upload records |
 | `review` | Review | Records Officer, Reviewer, Admin | "Review one by one" (the keyboard flight) or the "Record list" with filters; Admin reads the list only |
 | `redact` | Redact | Records Officer, Reviewer | AI redaction proposal groups, then the redaction workspace |
-| `release` | Release | Records Officer, Reviewer, Admin | Installments, fees, packages, exemption-log readiness, downloads |
+| `release` | Release | Records Officer, Reviewer, Admin | Installments, fees, packages, release approval, exemption-log readiness, downloads |
 | `close` | Close | Records Officer, Liaison, Reviewer, Admin | Closure-readiness blocker report (Records Officer, Reviewer, Admin only), request closing actions |
 | `messages` | Messages | Records Officer, Liaison | Correspondence panel for the case: drafting, approval, queueing, delivery |
 | `activity` | Activity | Records Officer, Liaison, Reviewer, Admin | The full running log |
@@ -301,7 +307,12 @@ action, and a merged duplicate cannot be reopened at all; see
   proposal opened from the groups sets `item` in the URL. The redaction workspace and its
   decisions are described in [record review](record-review-and-handling.md#the-redact-stage).
 - **Release.** `Installments` for the case. Its readiness and packaging rules are in
-  [installments and release](installments-and-release.md).
+  [installments and release](installments-and-release.md). Each prepared package
+  shows a `ReleaseApproval` panel. A Records Officer may ask another Records Officer
+  to approve the exact package. Once asked, the package is held until an approver
+  approves it. The approver is never the officer who asked. Approving releases and
+  sends nothing; the asking officer still presses Release and send. A package that was
+  sent back or changed after approval is refused and must be asked for again.
 - **Close.** The closure-readiness card renders only for roles that may open Release, so a
   Liaison sees the Close stage without the blocker report. Its blockers link to their own
   stage. The closing controls are the same as on Intake, and the card is read-only.

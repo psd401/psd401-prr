@@ -5,7 +5,7 @@ description: Traces a public records request from anonymous intake through triag
 tags: [workflow, lifecycle, intake, records-request, compliance, rcw-42-56, status-model]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T08:16:58.523Z
+    at: 2026-12-28T08:16:23.949Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -39,6 +39,8 @@ sources:
     resource: repo://apps/records/production.py
   - id: openwiki-source-1d7dc8aea2105047a2b3f09c
     resource: repo://apps/records/public_views.py
+  - id: openwiki-source-89566623646e0bb8da9d09d6
+    resource: repo://apps/records/release_approvals.py
   - id: openwiki-source-6b8c3ba108225314f8e7be98
     resource: repo://apps/records/release_package.py
   - id: openwiki-source-98b0e8f9032016477ac08945
@@ -59,7 +61,7 @@ sources:
     resource: repo://apps/records/vault_counts.py
   - id: openwiki-source-dcaf88e74f4edde4b525f0b9
     resource: repo://docs/compliance-rules.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:16:58.523Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:16:23.949Z" }
 ---
 
 # Request Lifecycle End to End
@@ -123,7 +125,7 @@ The diagram shows the main path. Each arrow to `Mail` is a durable queued delive
 
 ## Stage 1: anonymous intake
 
-The public form is the only anonymous write in the system. `PublicIntakeView` accepts `POST /api/public/requests/` with no read surface and returns only the request number on success (see [AGENTS.md](../../AGENTS.md) rule 11). The requester must first open the form, which issues a CSRF cookie and a signed form token. A submission is refused without a valid token, when a hidden honeypot field is filled, or when the request is throttled per IP, per network, or globally. A throttled requester is pointed to the intake mailbox rather than given a dead end.
+The public form is the only anonymous write in the system. `PublicIntakeView` accepts `POST /api/public/requests/` with no read surface and returns only the request number on success (see [AGENTS.md](../../AGENTS.md) rule 11). The requester must first open the form, which issues a CSRF cookie and a signed form token. A submission is refused without a valid token, when a hidden honeypot field is filled, or when the requester exceeds the per-IP or per-network ceiling (`PublicIntakePerIpThrottle`, `PublicIntakePerNetworkThrottle`). The global ceiling (`PublicIntakeGlobalThrottle`) never refuses a requester: when the window's total crosses it, it only raises a surge alert to the records team. A refused requester is pointed to the intake mailbox rather than given a dead end.
 
 Intake is idempotent. The form token digest keys a receipt row. A retry with identical content returns the original result. A retry with different content returns a conflict, and a retry while the original is still processing returns a conflict with a retry hint. If processing fails after the receipt is written, the receipt is marked failed and the response is a 503 that still carries the request number when one exists.
 
@@ -202,7 +204,7 @@ A production deposit gate blocks package building and release until the deposit 
 Release is split into two human-accountable steps so that preparation can be automatic without releasing anything.
 
 1. **Build (Records Officer action; the work is automatic once started).** `release_package.build_release_package` opens an installment from every release-ready, unclaimed record, generates the exemption log when the installment has exemptions, and prepares the immutable, hash-verified package. It blocks with a named tab when a case is closed, a deposit is open, or no record is ready. It sends nothing.
-2. **Release (human-only).** `production.release_installment` requires a current Records Officer, an open case (or a renewal of an expired link on a fulfilled case), a verified prepared snapshot that is rebuilt and compared before release, and a paid fee where one applies. It sets a scoped download token and an expiry.
+2. **Release (human-only).** `production.release_installment` requires a current Records Officer, an open case (or a renewal of an expired link on a fulfilled case), a verified prepared snapshot that is rebuilt and compared before release, and a paid fee where one applies. A first release also needs the production deposit gate clear. If an officer asked for release approval, `release_approvals` blocks the release until a named approver (a Records Officer other than the one who asked) approves the exact package shown; approving releases and sends nothing. The release sets a scoped download token and an expiry.
 3. **Notice (human-only).** `installments.release_installment_and_send_notice` releases and drafts the notice in one transaction, then a named person approves and sends it. If sending fails, the release stands and an `installment.release_notice_unsent` audit entry records that the notice did not go out.
 
 Requesters download through a tokenized, sequence-scoped page. The page is available only while the installment is released and unexpired.
@@ -223,30 +225,30 @@ Every status change goes through `apps/records/services.transition()`, which run
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Received
-    Received --> Acknowledged : acknowledgment delivered
-    Received --> Clarification : clarification delivered
-    Acknowledged --> Clarification : clarification delivered
-    Received --> Gathering : Records Officer
-    Acknowledged --> Gathering : Records Officer
-    Clarification --> Gathering : clarification resolved
-    Gathering --> Review : Records Officer
-    Review --> Installment : Records Officer
-    Installment --> Fulfilled : completion delivered
-    Review --> Denied : denial delivered
-    Clarification --> ClosedWithdrawn : withdrawn
-    Clarification --> ClosedAbandoned : abandoned
-    Gathering --> ClosedWithdrawn : withdrawn
-    Gathering --> ClosedAbandoned : abandoned
-    Received --> ClosedNonRequest : non-request closure
-    Gathering --> ClosedNoRecords : no-records delivered
-    Review --> ClosedDuplicate : merged into case of record
-    Fulfilled --> Gathering : reopened
-    Denied --> Received : reopened
-    ClosedWithdrawn --> Received : reopened
+    [*] --> received
+    received --> acknowledged : acknowledgment delivered
+    received --> clarification : clarification delivered
+    acknowledged --> clarification : clarification delivered
+    received --> gathering : staff transition
+    acknowledged --> gathering : staff transition
+    clarification --> gathering : clarification resolved
+    gathering --> review : staff transition
+    review --> installment : staff transition
+    installment --> fulfilled : completion delivered
+    review --> denied : denial delivered
+    clarification --> closed_withdrawn : withdrawn
+    clarification --> closed_abandoned : abandoned
+    gathering --> closed_withdrawn : withdrawn
+    gathering --> closed_abandoned : abandoned
+    received --> closed_non_request : non-request closure
+    gathering --> closed_no_records : no-records delivered
+    review --> closed_duplicate : merged into case of record
+    fulfilled --> gathering : reopened
+    denied --> received : reopened
+    closed_withdrawn --> received : reopened
 ```
 
-The diagram shows the main paths, not every legal transition. `Received` is the state at intake, and the statutory clock runs from it. Every arrow into `Acknowledged`, `Clarification`, `Denied`, and `ClosedNoRecords` depends on a confirmed delivery, and every arrow out of `Clarification` is a clarification workflow or an attributed closure. `Fulfilled`, `Denied`, the withdrawn and abandoned closures, `ClosedNonRequest`, `ClosedNoRecords`, and `ClosedDuplicate` are closed statuses, and only `reopen_request` leaves them.
+The diagram shows the main paths, not every legal transition, and its edge labels summarize the guard each path needs rather than quoting code. `received` is the state at intake, and the statutory clock runs from it. Arrows into `acknowledged`, `clarification`, `denied`, and `closed_no_records` depend on a confirmed delivery of the matching correspondence (`transition()` refuses them otherwise). `fulfilled`, `denied`, `closed_withdrawn`, `closed_abandoned`, `closed_non_request`, `closed_no_records`, and `closed_duplicate` are the closed statuses (`services.CLOSED_STATUSES`), and `transition()` refuses to leave them; only `reopen_request` does, and it may land only on `received`, `gathering`, `review`, or `installment`, never on a correspondence-driven status.
 
 ## Where automation stops
 

@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0e5a98c4aeb0b04df179f130d74edef65ebb30d1e4bcb417bd2e542a685ecbf6",
+  "pageVersion": "sha256:08ee4206cc06ca924b8a2004a5a128541024f3334b7a3d95092846212195f173",
   "claims": [
     {
       "id": "claim_1b3a19c86d9a4b3db5dd03f58b34e17f",
       "statement": "config/ holds the process-start credentials (the Django signing key and the settings-store encryption key, loaded from one runtime secret), infrastructure addresses, the Google OIDC endpoints, deployment mode and environment name, the eleven Phase A on/off switches kept only as bootstrap seeds, and code-level constants; apps/configuration/ holds every other registered district-tunable value, including switches, limits, rates, timeouts, domain and address lists, the advisory model, Google service identities, sign-in settings, and write-only secrets.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L136-L143",
+          "resource": "repo://AGENTS.md#L154-L161",
           "version": "repo-lines-v1:sha256:3eba0971792122cca432d5f8f88980992b84195eced5219ff22c0c05966a5539:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJhMjczOGQyNTA0NmJhN2VlOTMwNjU3YzFmYzkxN2RjYjdkMWQ4NGE5NWRhNDVmYzQ0OTk4MzdjMWRkMjFjOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2FjMmI4MGUzNDhmMTBmZjNkZTMzOGUyZTNkZThiNWEwZTQ5Yzg4NDVjYTMyMzNlNjczNjFlNDkxZWFmNTMwNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjA0NzI2MGU0YzlmZjkyZDZlZDBiMTE4ODFkN2YyNGU2NzBmZmMwZTg2MDQwN2E5NTY4Y2YzZDc2NzFlY2VkYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDcxMzgwYTFjMzU5YjVhZTBlZGQwNDE0MmYxZjRhN2RkNmJkMjBiODQzODY1ODUwYTViZGQ2YWQxZmVmMDliZSJ9"
         },
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
+          "version": "repo-file-v1:sha256:e0b830f8119e66c678e9a5aa81a96aead7d7ba71655a8ace079e858eff97e1a5"
         },
         {
           "resource": "repo://config/runtime_secrets.py",
@@ -20,35 +20,35 @@
         },
         {
           "resource": "repo://config/settings.py",
-          "version": "repo-file-v1:sha256:bc56b6d99e73ee60ff47ed9dff2498cdaadde4e78cbbd242efdfdbab98de0e9f"
+          "version": "repo-file-v1:sha256:7b301040ddcd4adf38ac272aba8ded8e34881937968e1b7a6d4e048961d9884f"
         }
       ]
     },
     {
       "id": "claim_5b5776995b624aa893b9f3125ed6cf3d",
-      "statement": "Exactly eleven Phase A boolean switches remain assigned in config/settings.py; the Phase B test suite fails if any other registered managed key is assigned there, the only exceptions being two development-only sign-in seeds assigned solely inside the DEBUG branch, so no managed key outside those bootstrap seeds has a second definition in Django settings.",
+      "statement": "Exactly eleven Phase A boolean switches remain assigned in config/settings.py; the Phase B test suite fails if any other registered managed key is assigned there, and the only other assignment is the development-only staff sign-in mode seed PRR_AUTH_MODE, assigned solely inside the DEBUG branch, so no managed key outside those bootstrap seeds has a second definition in Django settings.",
       "evidence": [
         {
-          "resource": "repo://apps/configuration/tests/test_phase_b_settings.py#L596-L628",
-          "version": "repo-lines-v1:sha256:37d9b3c4517b7b65b2b13c50e00630ae994c1c9731a63411f3e5954461510031:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ZDQ3ZTIxMzJiMTgwODBjN2JiMzc1YzNkYjc2MzNhOGU5NDFjNjhmZTU5NDNkMjQwZmMwZmIzNDc4YzY0NDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4MTQ3YWM5YmNiMDc0NTI2NmVkYzFjYjRmOGYyOGJjNjkyZjMxYjlmYzAwZDUzZmFjNDUzMmE5MGQ3YmE3NDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkYjM3YTA4OGJmNzlmNmEzM2JmZTcwNGUwYmFhYzkzNTRmNTVjNmQwNTkwZmNmNmQxY2I1MDFkMjM2OTc1YzQifQ"
-        },
-        {
-          "resource": "repo://apps/configuration/tests/test_settings_store.py#L36-L47",
-          "version": "repo-lines-v1:sha256:e23f9323af930c5023f74c2f87a83e0df11196dd8c45c2fb960dd51ab58d4e79:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1NjcyNGRiNmZkYzA4MGUzMzFlNjM0NDk0NWRkMTc3NTAwYzg3Mzg0NWI5OTM1NGFmYzlkNmU2MjU0ZmI3YTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0OGJmY2Q3NmQ2OTMzNjRmZjQ5ZWIxMGZlZTg2MjE2NDQwOTE2NDA2YzIzODIwYjY4ZTk2MTJkM2I3ZWIyZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4OTI2ZTZmYWI5MWEyOTFiZDUwNzJhMmE4YmRjMDMyODhlZTRkOTlmODc2YzMzN2ZhZDkzOTBmYzNiOWVlNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljZWUzNGYyMjIyMTQ1OTg5OTU4ZTI0Y2JkYmY4MGY1YmY3YzA2MGRlNWU3YWVkNmIyZjE0M2FkNDk2YTVjMGUifQ"
+          "resource": "repo://apps/configuration/tests/test_phase_b_settings.py#L596-L676",
+          "version": "repo-lines-v1:sha256:943c0535c303dca9d50628ed86a47b4fa386238b0ce9143a2b5d4c3ccf6e8944:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjYWUyYjVhZTkyYzYwZWI5Mzg5MjhiZjRkNjExMTcxODA0ODk2YmQyODE0NTczMzYyNWJiZjM1MjJjNDY5ZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhOWFkZTZlNDJjODY1NTU1OTBhOTlmMTMyNDk5ZmI5YWYxZWJhNzI2ZDcxYTBhZDYzNmY1MDk5Yjk3OGUwNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4MzU3M2EwMTRhNjY4ZGNjMDUyYmZlOGFkNWNkNDk0MDc1YjJjNjg0MjU4MzM0OWQ5YjZkNzA3ODVjNzI4YmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4MWIxZWVjNTkyZTViMTQ1NGMzY2QwYmE2YTMyM2I4OTYwY2RhZmMwMTA1OGRiZWJiOTI5MjViNzg0MjM4YjIifQ"
         },
         {
           "resource": "repo://config/settings.py",
-          "version": "repo-file-v1:sha256:bc56b6d99e73ee60ff47ed9dff2498cdaadde4e78cbbd242efdfdbab98de0e9f"
+          "version": "repo-file-v1:sha256:7b301040ddcd4adf38ac272aba8ded8e34881937968e1b7a6d4e048961d9884f"
         }
       ]
     },
     {
       "id": "claim_1f36542f455e49a2a3a05100c33b50c1",
-      "statement": "The registry is a list of 149 SettingSpec entries across 14 categories, each declaring a type, a safe default, a category, and a consequence sentence, with bounds, requires, and prerequisite rules optional; at import, a secret spec that carries a default is refused, and every default must pass the save-path coercion.",
+      "statement": "The registry is a list of 156 SettingSpec entries across 14 categories, each declaring a type, a safe default, a category, and a consequence sentence, with bounds, requires, and prerequisite rules optional; at import, a secret spec that carries a default is refused, every default must pass the save-path coercion, and every RELATIONS entry must name registered keys.",
       "evidence": [
         {
-          "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
+          "resource": "repo://apps/configuration/registry.py#L2653-L2674",
+          "version": "repo-lines-v1:sha256:44b770b2fa61f6a10998377310d6e52da46f5d7a2a42b8522a58524cc00e61af:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyYzk2YWJhZGM3NzNjM2EzNjVkMjk4YjFmMDY0ZGUxMWY0NzBlZDJiMGQwYjY2MDAzMWVhNTNlM2Q1OWZkZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MWY3Y2Q0MTM1MDc3M2RlZTBmMjQ1N2UxZjM5NWE1OGJiZDg2YTg1ODI4NGUxNWIyYTA3OWEzNzE4NTY5YzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://apps/configuration/registry.py#L86-L125",
+          "version": "repo-lines-v1:sha256:c5becf500937e72d2c56d7209ed2ee043c9c311c3e816e04b27d91091a71728e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjYTgxNTI4ZGJkM2UxNWUxODEyZTk5MGI3NzY5ZjcyZjQyNWU0NTYyMTJjZDczZWU1Yzg0MjIyMmZmMjE0N2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhZmI4ZmI4Y2M1YmNhZTg3OTFjZDEzOGNjZTBhMWU0ODU2ZDkyYWNmOWI2NmJlNTVhMDgxYTA1ZDI5ZTdkMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3NTYzYTliODU0YjZiYWEyNDZiMzlhNjY0NjE0OWFmZTgzYWUwNWZhMDUzOGE0N2QyMTE5N2YxYmQ1MTJhMDkifQ"
         }
       ]
     },
@@ -62,7 +62,7 @@
         },
         {
           "resource": "repo://apps/records/tasks.py",
-          "version": "repo-file-v1:sha256:b1e324d5bef32222c70599c6112d7becb6c01a81faa5f0cf088c7ac978f4be22"
+          "version": "repo-file-v1:sha256:44663459dc4c49243f69771e980d641fa8ae00bc619b25f328bd3cb854169e87"
         }
       ]
     },
@@ -86,7 +86,7 @@
         },
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
+          "version": "repo-file-v1:sha256:3b1922c019888bf35b9c740ae3cbc8ca943600e34e0822537ae99624673657d6"
         }
       ]
     },
@@ -96,7 +96,7 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
+          "version": "repo-file-v1:sha256:3b1922c019888bf35b9c740ae3cbc8ca943600e34e0822537ae99624673657d6"
         }
       ]
     },
@@ -110,11 +110,11 @@
         },
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:efec24762442f52da51f44ad03c3916203df69ebd24dd09a43704b4e0fa661d1"
+          "version": "repo-file-v1:sha256:e0b830f8119e66c678e9a5aa81a96aead7d7ba71655a8ace079e858eff97e1a5"
         },
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
+          "version": "repo-file-v1:sha256:3b1922c019888bf35b9c740ae3cbc8ca943600e34e0822537ae99624673657d6"
         }
       ]
     },
@@ -128,21 +128,25 @@
         },
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
+          "version": "repo-file-v1:sha256:3b1922c019888bf35b9c740ae3cbc8ca943600e34e0822537ae99624673657d6"
         }
       ]
     },
     {
       "id": "claim_a7d3f959bd37473d987ed5629ca3e56e",
-      "statement": "Write-only secrets are stored as Fernet ciphertext in a separate AppSecret table, encrypted under PRR_SETTINGS_ENCRYPTION_KEY when set or a key derived from SECRET_KEY with HKDF otherwise; rotating SECRET_KEY without an explicit settings key makes stored secrets unreadable and they must be re-entered.",
+      "statement": "Write-only secrets are stored as AES-256-GCM ciphertext (v2 seals) in a separate AppSecret table, under a key taken from PRR_SETTINGS_ENCRYPTION_KEY when set or derived with HKDF from SECRET_KEY otherwise; rows sealed earlier as Fernet tokens still open and are re-sealed by migration 0003; rotating SECRET_KEY without an explicit settings key makes stored secrets unreadable and they must be re-entered.",
       "evidence": [
+        {
+          "resource": "repo://apps/configuration/migrations/0003_reseal_secrets_aes_gcm.py",
+          "version": "repo-file-v1:sha256:b0c68c942f8d8200d594bd92eb904adbf23f7b966303900c3f57fe5dab761985"
+        },
         {
           "resource": "repo://apps/configuration/models.py",
           "version": "repo-file-v1:sha256:31ba2c29e0f2fc1921927380c211f0f0fafd50eacd5c6a6232a95c6c6f5c16bf"
         },
         {
           "resource": "repo://apps/configuration/secrets.py",
-          "version": "repo-file-v1:sha256:949109f1af23aead75f9468e8311550d39b13cfced69a9bd58243f1ca3408649"
+          "version": "repo-file-v1:sha256:e0fc1cde1d5e5eaf478d5126cb801c1ccd229165f3d13cb1133e18b2d8bc2628"
         }
       ]
     },
@@ -156,11 +160,11 @@
         },
         {
           "resource": "repo://apps/configuration/secrets.py",
-          "version": "repo-file-v1:sha256:949109f1af23aead75f9468e8311550d39b13cfced69a9bd58243f1ca3408649"
+          "version": "repo-file-v1:sha256:e0fc1cde1d5e5eaf478d5126cb801c1ccd229165f3d13cb1133e18b2d8bc2628"
         },
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
+          "version": "repo-file-v1:sha256:3b1922c019888bf35b9c740ae3cbc8ca943600e34e0822537ae99624673657d6"
         }
       ]
     },
@@ -170,7 +174,7 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
+          "version": "repo-file-v1:sha256:3b1922c019888bf35b9c740ae3cbc8ca943600e34e0822537ae99624673657d6"
         }
       ]
     },
@@ -180,7 +184,7 @@
       "evidence": [
         {
           "resource": "repo://apps/api/capabilities.py",
-          "version": "repo-file-v1:sha256:856877dcc744958176144033b44a49171602bdd06142a2cd97890f4bd2ff1b75"
+          "version": "repo-file-v1:sha256:dd01ff941a5e220258f43384a7ce2ca84c66306acee56358074a9e985af29a9d"
         },
         {
           "resource": "repo://apps/api/handoffs.py",
@@ -194,15 +198,15 @@
     },
     {
       "id": "claim_a61198fc06374166a1a36f770edf82e4",
-      "statement": "The sign-in lockout guard runs on every change to a sign-in key in both directions and refuses only a change that closes the last open door for the sign-in mode the save would leave in place: in local mode a usable Application Admin password, in Google mode a client ID, client secret, Workspace sign-in domain, and admin address in that domain; the break-glass admin route counts as a door in either mode. It compares before and after state, so an already-broken sign-in can still be repaired.",
+      "statement": "The sign-in lockout guard runs on every change to a sign-in key, in both directions, and refuses only a change that closes the last open way in for the sign-in mode the save would leave: in local mode a usable password on an Application Admin; in Google mode a client ID, a client secret, a Workspace sign-in domain, and an Application Admin address in that domain. It compares before and after state, so an already-broken sign-in can still be repaired; there is no break-glass door.",
       "evidence": [
         {
-          "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
+          "resource": "repo://apps/configuration/services.py#L124-L150",
+          "version": "repo-lines-v1:sha256:fc2bdea3f2bb2fa012ff509be049d0cd77105138aab0231bf291eba243190827:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwNGVlZDEyNGNiZmNlMmFhMDY5M2VmOWFlNWU2YWYzZGQ3MWI3NTUzMDJkOWI0MDJhYWQwZjhkY2ZlYzdkODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ZTFhYjhmYjM5YzlkZGY3ZWUxNWM3NzkzZWRhZGZlZjYwNDA0MDA5ZjU5YzNjNGNiYjU5NzBiMjg3NDBmZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzZGYyYWNmMDZlOGMzZjAzYzcxMzVjNmU4YWM1YTljYTU0MzJhYmUwNmE3NGFjYTBmZGQ5YTUzYTAwOGY5ODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0Mzc4ZWNmYzJiMGZmYmIxYTcxYzVlZjRhY2ZjZTI2MDQ4MDA4OGQyYjQ2YTM2MzgyZDI5MjAwOGQ1ZjU1ZmEifQ"
         },
         {
           "resource": "repo://apps/configuration/signin.py",
-          "version": "repo-file-v1:sha256:1bdb893d07257a227b446a6fbe25a1d73b276af7c9eb0142dc0dec2f7d2c57b6"
+          "version": "repo-file-v1:sha256:67fe3ae2489e4d4bee8bd9fb4101677d52f1d2c69bb1309738d39ecdbafa960b"
         }
       ]
     },
@@ -212,7 +216,7 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
+          "version": "repo-file-v1:sha256:3b1922c019888bf35b9c740ae3cbc8ca943600e34e0822537ae99624673657d6"
         }
       ]
     },
@@ -226,7 +230,7 @@
         },
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
+          "version": "repo-file-v1:sha256:3b1922c019888bf35b9c740ae3cbc8ca943600e34e0822537ae99624673657d6"
         },
         {
           "resource": "repo://apps/configuration/verification.py",
@@ -236,15 +240,15 @@
     },
     {
       "id": "claim_b8b82311022944cdb78763ebd4e198a8",
-      "statement": "The import_environment_settings command is idempotent: keys that already have a stored row are never overwritten, it refuses to import anything when any deployed value fails registry validation, keeps imported values the Settings page would refuse while logging a warning, and imports no blank secrets.",
+      "statement": "The import_environment_settings command is idempotent: keys that already have a stored row are never overwritten; it refuses to import anything when any deployed value fails strict registry validation or when a production deployment is in local sign-in mode; it keeps imported values the Settings page would refuse while logging a warning; and it imports no blank secrets.",
       "evidence": [
         {
           "resource": "repo://apps/configuration/management/commands/import_environment_settings.py",
-          "version": "repo-file-v1:sha256:6814040a3f0493a3ec027483472ed1b1967ab0c36c76a60d6b4aaae4a0ccf169"
+          "version": "repo-file-v1:sha256:7a3e9a0a91a6cddbd86c2ae08d924f0078a434b6643d391638312751f5419ed9"
         },
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
+          "version": "repo-file-v1:sha256:3b1922c019888bf35b9c740ae3cbc8ca943600e34e0822537ae99624673657d6"
         }
       ]
     },
@@ -262,7 +266,7 @@
         },
         {
           "resource": "repo://config/settings.py",
-          "version": "repo-file-v1:sha256:bc56b6d99e73ee60ff47ed9dff2498cdaadde4e78cbbd242efdfdbab98de0e9f"
+          "version": "repo-file-v1:sha256:7b301040ddcd4adf38ac272aba8ded8e34881937968e1b7a6d4e048961d9884f"
         }
       ]
     },
@@ -286,17 +290,17 @@
       "evidence": [
         {
           "resource": "repo://apps/api/checks.py",
-          "version": "repo-file-v1:sha256:42274ffa8913cfdf1fb4833fe536e17580634f21b0e6302c7c4ef678b61cd88d"
+          "version": "repo-file-v1:sha256:c0a52ff1e835279133e5a6039074dcf50458e345f7f197758fa4eea7aae4b88e"
         }
       ]
     },
     {
       "id": "claim_1ad03582b2ff4c7f9ac8055e2281917b",
-      "statement": "Development-only bootstrap seeds for local sign-in mode and the admin route are assigned only inside the DEBUG branch, so a deployed instance with DEBUG false resolves those keys from the settings store alone.",
+      "statement": "The development-only staff sign-in mode seed (PRR_AUTH_MODE) is assigned only inside the DEBUG branch of config/settings.py, so a deployed instance with DEBUG false resolves that key from the settings store alone.",
       "evidence": [
         {
           "resource": "repo://config/settings.py",
-          "version": "repo-file-v1:sha256:bc56b6d99e73ee60ff47ed9dff2498cdaadde4e78cbbd242efdfdbab98de0e9f"
+          "version": "repo-file-v1:sha256:7b301040ddcd4adf38ac272aba8ded8e34881937968e1b7a6d4e048961d9884f"
         }
       ]
     },
@@ -305,7 +309,7 @@
       "statement": "Production modules outside apps/configuration may not read a managed setting from Django settings or resolve one at import time; a Phase B AST scan over apps, config, and integrations enforces this, so a saved change reaches the reader on its next read without a restart.",
       "evidence": [
         {
-          "resource": "repo://apps/configuration/tests/test_phase_b_settings.py#L512-L610",
+          "resource": "repo://apps/configuration/tests/test_phase_b_settings.py#L515-L613",
           "version": "repo-lines-v1:sha256:57e6208ee3c6270b89f2580c313a39e2b17ce665245d2184864f57c64382e9c6:eyJzZWxlY3RlZExpbmVDb3VudCI6OTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5OGI1OTY2MWUzZjVkNTQyODJhODFkMTQ1YWZlMDgwN2FhYmY2ODhhNTk3NjE2ZTFlOTliMjliYTJiZjY3NGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhMWYwMzkzNDc2Mjg0M2YyYzc3MTAyYTE0M2E0ODI4YzVmMTQ1MWU0YTQ2MzJlZTIwYzY1M2RiZDI3MjQ1OWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjMWZlZTJjMWMyYTg5YTdhYmVhYTJkMGViNWY2YWY5ZDhmMzdlYzJhNzM5OTk5NGViODNjOGU3NDJlNDA5MDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzNGE3OWI3MzI3MzM5NDE4ZGQ4ZTE3ODljNjExYTRhYTg2YTE5OGZkZjg2NDBmOTVmMzgwMTY0YWNkMWE3ZDAifQ"
         }
       ]
@@ -316,17 +320,141 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/management/commands/import_environment_settings.py",
-          "version": "repo-file-v1:sha256:6814040a3f0493a3ec027483472ed1b1967ab0c36c76a60d6b4aaae4a0ccf169"
+          "version": "repo-file-v1:sha256:7a3e9a0a91a6cddbd86c2ae08d924f0078a434b6643d391638312751f5419ed9"
         },
         {
           "resource": "repo://apps/configuration/services.py",
-          "version": "repo-file-v1:sha256:8684d43e75ff2fcd3308b8e2380366fa8718cf8812480c76a908137d34586bff"
+          "version": "repo-file-v1:sha256:3b1922c019888bf35b9c740ae3cbc8ca943600e34e0822537ae99624673657d6"
+        }
+      ]
+    },
+    {
+      "id": "claim_0c6a0a938ece422a98093e6934e83504",
+      "statement": "The sign-in key set is the staff sign-in mode, the Google sign-in client ID and client secret, the Workspace sign-in domain, and the sign-in request timeout; the sign-in mode defaults to google, and on a production deployment a save or import that would set it to local is refused before the lockout rule runs and is never waived by it.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/registry.py",
+          "version": "repo-file-v1:sha256:e0b830f8119e66c678e9a5aa81a96aead7d7ba71655a8ace079e858eff97e1a5"
+        },
+        {
+          "resource": "repo://apps/configuration/services.py#L124-L150",
+          "version": "repo-lines-v1:sha256:fc2bdea3f2bb2fa012ff509be049d0cd77105138aab0231bf291eba243190827:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwNGVlZDEyNGNiZmNlMmFhMDY5M2VmOWFlNWU2YWYzZGQ3MWI3NTUzMDJkOWI0MDJhYWQwZjhkY2ZlYzdkODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ZTFhYjhmYjM5YzlkZGY3ZWUxNWM3NzkzZWRhZGZlZjYwNDA0MDA5ZjU5YzNjNGNiYjU5NzBiMjg3NDBmZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzZGYyYWNmMDZlOGMzZjAzYzcxMzVjNmU4YWM1YTljYTU0MzJhYmUwNmE3NGFjYTBmZGQ5YTUzYTAwOGY5ODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0Mzc4ZWNmYzJiMGZmYmIxYTcxYzVlZjRhY2ZjZTI2MDQ4MDA4OGQyYjQ2YTM2MzgyZDI5MjAwOGQ1ZjU1ZmEifQ"
+        },
+        {
+          "resource": "repo://apps/configuration/signin.py",
+          "version": "repo-file-v1:sha256:67fe3ae2489e4d4bee8bd9fb4101677d52f1d2c69bb1309738d39ecdbafa960b"
+        }
+      ]
+    },
+    {
+      "id": "claim_f455e8a03b434127b85b094a32259d7d",
+      "statement": "Password sign-in is answered only on a development deployment in local sign-in mode: the gated password backend and the login route both refuse on production, and migration 0004 retired the break-glass switches and moved a production site stored in local mode to google.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/auth.py",
+          "version": "repo-file-v1:sha256:5738e2bd0b6e65611bb946a039d879856c4318c0aaa41e4cc2bece06ffb3f32b"
+        },
+        {
+          "resource": "repo://apps/api/auth_backends.py",
+          "version": "repo-file-v1:sha256:74d74cb8ea11c69a5f75ea9cfe9c83c5752e75e1558e4aaee47c82193e34c25c"
+        },
+        {
+          "resource": "repo://apps/configuration/migrations/0004_retire_break_glass_switches.py",
+          "version": "repo-file-v1:sha256:d93bbdb12cb23f89e1e8922ea79c3d65c5daf3d4e9844a4e40eeccf121bc1aef"
+        }
+      ]
+    },
+    {
+      "id": "claim_b914868d7adf45ed9f0c64b76d5ea24b",
+      "statement": "manage.py recover_sign_in_setting is the host-side path for changing one sign-in key when Google sign-in is broken and no staff member can reach the Settings page; it runs the ordinary write door, so the Application Admin authority re-check, reason, history, audit row, and lockout rule still apply, and the named operator must be an active staff user.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/management/commands/recover_sign_in_setting.py",
+          "version": "repo-file-v1:sha256:83e272f996b9513be3918c9feb3c28bc55ba486c6326c053b4210d8b4150213c"
+        },
+        {
+          "resource": "repo://apps/configuration/services.py#L237-L352",
+          "version": "repo-lines-v1:sha256:e641d7f0672653027032b07fe582fdf784096fcfe495f1a92f0dcba9ad3bb436:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwNTU5M2I5ZjdkNTI2ZTE1MjQ4YmJlMjgwNjk5ZTNkZDhiYzkwYjFiMmUxMzMxYjk3ZGM2OGU1OTY2OWMwNDkxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNzg1YzI4MDBjNmZlN2RhZmYwMDJhN2JlMmM1NjEyYTQ5NTFkZDYxZDFhNjIwZGYzNTFkMmFjM2UzODMyMGMzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjYTI1NWE3ZTViODhmZWFkMWQzNDAxZTJkNGNkN2QwYzQ0N2RiNDg3Njg0MGMzNzA5MWE1N2VlOTAyZGZmYzkzIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_023c0d09a2fa47a2b53a8f3a24f08a19",
+      "statement": "For a registered key with no stored row, the effective value is resolved in order from the Django setting of that name, the environment variable, the variable the key used to inherit its default from, and then the registry default; this bootstrap path is not cached and stops being consulted once a row exists, after which the stored value wins outright.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/runtime.py#L118-L145",
+          "version": "repo-lines-v1:sha256:cc5ce23ab7b50849ffa0a12e3794139270a9ca7b809d02f280a968122404a35e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NDdkYzIzYTkyYWEwMDU0Y2U4ZGVhMDk3ZDcyZjRlNTY1N2Y5ZmE3MjU1YWNkNDI3NDE4ODE4M2VjZDBjMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0NDk5NzJiNDdlNDE4MDdjZGFhZDc5NWZkY2QyMWE5MzE4YTRiMjM3ZmI1MzBiMjhmYTkyMjJjNWZjNWU1ZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlMWVkNTk3NjY0N2EzM2MwNTM3ZTExNDBmNzIxMmMxMzZjM2E4MWFmYmNlMzlkNzRmOWI3N2Y5Mzc2YTkxZDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d288ac1144dc42f7a9b035986262e4d3",
+      "statement": "A stored value the current registry refuses resolves to the registry's safe default with a logged warning, so a read of a tightened or malformed value never raises to its caller.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/runtime.py#L64-L80",
+          "version": "repo-lines-v1:sha256:22fa91ceb4acd42334c04aab7b27cfb1ada0149570b9b17e60f58b2bb9eecc74:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzODA3ZmQ1ZmUwNzM4ZDI1ODUzNWRjMGFjMGQzNjdmZGM1ZmE1OWJjY2MxZmEyZDc0Y2EzNDZjMmZmMTU1NzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMjRmZmNkYTgzZDFiZDkyZmFlOGQ2OWRiZDZkODc2YTgzMGYwNTNkODU2ZDJjMjA0Njc1N2MzOThmY2NjZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwMDBhNTA0MTk0MDE0ZDU3NTI4MmFhMWQ2Njk0NjVjMTc2Zjg2OTE4ZmY3ODdiNTlkZDI4MzcwZTY3ODJiY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhYTliYTljOWM3NDMxNzNhZGQ5M2VmOTA4ZGM1N2U4ZjBhNjBjMzcwY2EwNDJjNjBhZWFmNjVlZjZhNDBjMmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b86ed69f04654c85992d7e552f9dde59",
+      "statement": "Before a write-only secret has a stored row, runtime.get_secret resolves the deployment's own bootstrap value through the same resolver used at process start; a failed resolution is logged and treated as unset, and a cleared secret row outranks that bootstrap value.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/runtime.py#L174-L258",
+          "version": "repo-lines-v1:sha256:b0032316bfb8316cc0e6fadb2ccd42cc76980e8d564563eadf0fd95638a56573:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzOTZkYzliZWRkMWJlZmI4ODEwYTUxMTQyYzBkMzMyMmQ4MmVkNmUwOTdhNTM2MDNjMWVmMGU0ODQ0MTA2YmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYWFhYzdiOTVkNzAzNWMyYTEyY2RjNzMyZTc4YzA3MGQwMDQ4ZDA5Y2I1YzgyNmIxZjdkNmVlZWIxZjY1ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0ZjViZDEyZjBiYzc2MTg2ZDA1OGRhOGNjMDdhZjBkNjdjMGMxMjRhNzI3MWIzMjIyOTEwNGZmNThjNzI2ZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwMDRhYzM1MzE3MzExNjJkOGRjMjY0ZjVhMmQyMmE3YTQ1ZjU2Y2YzMWUwNzU5OTU1NzcyMzY3ZjYxMmE3MDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5919599d8a8b4f2db1359e9eb263a302",
+      "statement": "manage.py verify_settings_secrets exits with an error unless every stored write-only secret decrypts under the running key, reporting only counts and key names, because get_secret alone only logs an unreadable secret and would not fail a deploy.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/management/commands/verify_settings_secrets.py",
+          "version": "repo-file-v1:sha256:2a35ae9b3ed2adc0e967e6245058544560f0d09a0eb0fa565b1bb2e17a3f96dd"
+        }
+      ]
+    },
+    {
+      "id": "claim_d2fee7e06a424b64a00a8dccbac07fef",
+      "statement": "production_security_checks also refuses a production start when the converter sandbox or renderer sandbox address is blank, so untrusted files are never converted or opened beside the application's credentials.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/checks.py",
+          "version": "repo-file-v1:sha256:c0a52ff1e835279133e5a6039074dcf50458e345f7f197758fa4eea7aae4b88e"
+        }
+      ]
+    },
+    {
+      "id": "claim_e7477fb559c2453fb6a65a2788ae2e24",
+      "statement": "Prerequisite rules are asked of the settings store on enable: Gmail transport needs a mailbox and, outside development, a keyless impersonation target; staff alerts need at least one records-officer recipient; advisory AI needs the Bedrock provider, a valid AWS region, and an approved model identifier.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/prerequisites.py",
+          "version": "repo-file-v1:sha256:c8d3d238fd27391027979a6275eea827b8e2c8be70186120f0462db183e0bf60"
+        }
+      ]
+    },
+    {
+      "id": "claim_7bd723195d2b4d38b9bd517065abadb8",
+      "statement": "The write path judges each change against the locked current row and uncached values of the other settings, while the Settings page resolves every non-secret key in one query through runtime.all_values.",
+      "evidence": [
+        {
+          "resource": "repo://apps/configuration/runtime.py",
+          "version": "repo-file-v1:sha256:5a4b1b56509d7841666882e497ef0468084d42caf1a5927cddca3d26d692c662"
+        },
+        {
+          "resource": "repo://apps/configuration/services.py#L237-L352",
+          "version": "repo-lines-v1:sha256:e641d7f0672653027032b07fe582fdf784096fcfe495f1a92f0dcba9ad3bb436:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwNTU5M2I5ZjdkNTI2ZTE1MjQ4YmJlMjgwNjk5ZTNkZDhiYzkwYjFiMmUxMzMxYjk3ZGM2OGU1OTY2OWMwNDkxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNzg1YzI4MDBjNmZlN2RhZmYwMDJhN2JlMmM1NjEyYTQ5NTFkZDYxZDFhNjIwZGYzNTFkMmFjM2UzODMyMGMzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjYTI1NWE3ZTViODhmZWFkMWQzNDAxZTJkNGNkN2QwYzQ0N2RiNDg3Njg0MGMzNzA5MWE1N2VlOTAyZGZmYzkzIn0"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:21:12.744Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

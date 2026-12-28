@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ae390cf6139422335f63da18535904b25e07d2ea886c3261257b29974db77c83",
+  "pageVersion": "sha256:80ceaabf07a20bccd2b4088b57ff369264abae8df7588d4f632a12b5a2437f57",
   "claims": [
     {
       "id": "claim_9ae97782b0eb41b49f868edf80b8b398",
@@ -30,7 +30,7 @@
         },
         {
           "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
+          "version": "repo-file-v1:sha256:51e9b6a431b2cc19588fdcd3b51227c006d1413162bf104ebe3bc32f447a61f3"
         },
         {
           "resource": "repo://apps/records/review_batches.py",
@@ -64,7 +64,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
+          "version": "repo-file-v1:sha256:051dede21d3a6dcb94e8405ed1aa2468cb64064ce87ef064882338945a132a52"
         },
         {
           "resource": "repo://apps/records/review_batches.py",
@@ -118,7 +118,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/redaction_batches.py",
-          "version": "repo-file-v1:sha256:5089a3a2a625b8507dd9829c484b26959bf37dc584be31dda4be75a13bfd9b09"
+          "version": "repo-file-v1:sha256:6e0c56a60ff6da91cdef52ea44c8e333745d7c5ac5047569ca6612d373c8a3d3"
         }
       ]
     },
@@ -128,7 +128,7 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:b8b657f587908d83023920f2107a3b8056a4ed585796a312ffe10b2df395f9b2"
+          "version": "repo-file-v1:sha256:e0b830f8119e66c678e9a5aa81a96aead7d7ba71655a8ace079e858eff97e1a5"
         },
         {
           "resource": "repo://apps/records/intake_trust.py",
@@ -142,7 +142,7 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:b8b657f587908d83023920f2107a3b8056a4ed585796a312ffe10b2df395f9b2"
+          "version": "repo-file-v1:sha256:e0b830f8119e66c678e9a5aa81a96aead7d7ba71655a8ace079e858eff97e1a5"
         }
       ]
     },
@@ -184,7 +184,7 @@
         },
         {
           "resource": "repo://apps/records/notifications.py",
-          "version": "repo-file-v1:sha256:4c9a4cb1e222ab4947ace3deaa845e608f927e9cf14f8aba038746426d5a5356"
+          "version": "repo-file-v1:sha256:46b88a0e603f2694203bdb9d0b579b791b4c0d8c38e9428d7a00a2ac07ee69ea"
         },
         {
           "resource": "repo://apps/records/tests/test_intake_trust.py",
@@ -246,7 +246,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/advisory_ai.py",
-          "version": "repo-file-v1:sha256:4d23a2d3feebe7fe75de14540d85db408e0bfb3dd5e7c1828a284d0fe2bfe399"
+          "version": "repo-file-v1:sha256:242e9f7e77e3dcab5eb4cea77acaaad96b62c93ff359736e1c8f4fc7018104c5"
         }
       ]
     },
@@ -256,7 +256,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/decision_batches.py",
-          "version": "repo-file-v1:sha256:e0501e5158e14e8dc21f726439c204460dc83f5a65c3ddab52275f5720e95e03"
+          "version": "repo-file-v1:sha256:e66fe3379a899c0a291f88dd54eb5b0262e1408f1935d1946cc243cf573e6251"
         }
       ]
     },
@@ -265,7 +265,7 @@
       "statement": "PRR_TRUST_SCOPE_MODE at suggest leaves Vault collection to a Records Officer, while at auto a completed automatic scoping session starts the collection on commit with no officer.",
       "evidence": [
         {
-          "resource": "repo://apps/configuration/registry.py#L391-L405",
+          "resource": "repo://apps/configuration/registry.py#L394-L408",
           "version": "repo-lines-v1:sha256:9f69fb764ede348a31975d112113622c97da97b646eb81339a8c3321a0cb0932:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExOWI3Mzg2MDQzNDUzMDM5MTI3ZWM2YzZhMjkwYjI0ZjdjMzNmYWQ2YjcwYmM4YjE2ZTJiZWJkNzJlMGVkODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0ODQ4NjUwYjdlNDVhNGI1MjdhYTA4MDVjNTRlM2U1OTZmNGQ1ZmNmNDhkYWVjNDBjMzM2M2IzNTg5NjE3NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzODQ3ZTE5ZDMwNzZhYTQ4Nzc2MjEzZDYwNTIwMDkzMDBjZGViZjNjZGYyYmE4YmVhMmIxYTI1OTAyNTQ5NGMifQ"
         },
         {
@@ -284,7 +284,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
           "resource": "repo://apps/records/triage.py#L1-L40",
@@ -337,8 +337,12 @@
           "version": "repo-lines-v1:sha256:5d9ec208cb63264a5d41b32c9dfe63f8d29ecdec64926527748820ab2d0d1c55:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0Y2E2YzQ1ZTk1MzI3YTljZTg5Mzc4MTA4ZTU5Njc3NjU5YWMxYTYyOGVlMTgzZGM2NjIyZWUwNWY4YjBkMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1OGRlOTg2MjgyZTVlZTY0Y2Y4MDAyMTYwNTM0YjA5NWNlOWJkZTA1YTE4NDI2MGFkNTA2ODM1N2Y1ZTY2YjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyMjhhYTIwZjE5NWJhNmI2Y2NkNzU0ZmJiMjhiMjQzZDk0NTJjODQyNTlhMDQ3MTdhMzM4NzNhYjE1OGFiZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3NWIyY2M5ZjdiMTE4NDNkODkwOGRjM2UxOTQxYjA1OWU5YjQ0ZjZhOWExM2RjOGMyOWZhMjM5NjIxZGUyZjcifQ"
         },
         {
-          "resource": "repo://apps/api/resources/redaction_batches.py#L160-L204",
-          "version": "repo-lines-v1:sha256:b58e71f7d3afaca0b412a9a55056ec6d5fa3bfd7fb06d721cc3ddf28afd5c671:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0ODg1ZDNkYzZlMTE4MGE3NWFmYmYyNmVmODI4NDYwNTljNTdkODJmNzQ4NzQ0NWYzMjcwODcwZjc3M2YyMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyMDVlN2Q3YzJkMjg4YzBiZDJhMGJlZTYyZDNjMGQxMjUzNTYwZjA3MzFkMjdiNjJiMzUwMjllOGY1NjJhNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNmZkYWY5ZjgyZTljNTYyY2ZhMjI4N2M4MGMzYTAwZTI4OGI4N2JmNGMzOTFjOWQxYjVhOTZmNDc4ZDExOTMifQ"
+          "resource": "repo://apps/api/resources/redaction_batches.py#L264-L275",
+          "version": "repo-lines-v1:sha256:9de2b6731bff1b8436df1b71d40e7591df9a58581210f94548d87b1c223fdfac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZDRmOTc5YTExZTkwNDQ5ZDdiNTMyOTdhYTkxZjc4YjI3MGFjZDRlYjAxNmZlMGE2MGQyOThjYzdjYjY1YTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0ODg1ZDNkYzZlMTE4MGE3NWFmYmYyNmVmODI4NDYwNTljNTdkODJmNzQ4NzQ0NWYzMjcwODcwZjc3M2YyMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxM2YyYjhiY2QxM2NiMzk5MTk0OTgyZmYxNzYxMzAyNTYzYzgxZGQyOWFlOWVhNzk3MGYxNjU4ZmI2YWRjYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkYWY4OWNjYjlkMjFmN2Q0Mjg1YzQ3MzQwOGE0YzJmZDY0NjgwZWRmNzg5YjBiYzg2ZDQxNGJiOTU4ZTYzZWIifQ"
+        },
+        {
+          "resource": "repo://apps/api/resources/redaction_batches.py#L304-L316",
+          "version": "repo-lines-v1:sha256:617d8c7751d25c13dd67d60f6a4f562fba330899b373d091a3f9969ab0221b9d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxY2E3YWJiNzg3Mzc2NTY1ODQxNzRlNjcyMGIwYjk1MGU3NmU0ZDlkNjJlMjdhODJiYWNkY2I4NGViNTZkYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0ODg1ZDNkYzZlMTE4MGE3NWFmYmYyNmVmODI4NDYwNTljNTdkODJmNzQ4NzQ0NWYzMjcwODcwZjc3M2YyMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkZGEwOTZmNzU2MjY0NzIzZGQ4MDRiYzkzNWQyMzEzYzYxNTk4ZDZkM2Q4OWRjMjlmMjliNGRhMTExM2YzNjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNmZkYWY5ZjgyZTljNTYyY2ZhMjI4N2M4MGMzYTAwZTI4OGI4N2JmNGMzOTFjOWQxYjVhOTZmNDc4ZDExOTMifQ"
         },
         {
           "resource": "repo://apps/api/resources/review_batches.py#L137-L150",
@@ -352,7 +356,7 @@
       "evidence": [
         {
           "resource": "repo://apps/configuration/registry.py",
-          "version": "repo-file-v1:sha256:b8b657f587908d83023920f2107a3b8056a4ed585796a312ffe10b2df395f9b2"
+          "version": "repo-file-v1:sha256:e0b830f8119e66c678e9a5aa81a96aead7d7ba71655a8ace079e858eff97e1a5"
         }
       ]
     },
@@ -365,10 +369,24 @@
           "version": "repo-file-v1:sha256:3b1922c019888bf35b9c740ae3cbc8ca943600e34e0822537ae99624673657d6"
         }
       ]
+    },
+    {
+      "id": "claim_2de8275b6c8945b2be4a58128ef75274",
+      "statement": "A reviewer can accept or dismiss selected redaction proposals on a group page in one action without any trust setting; the endpoint is human-only, is capped at 50 proposals per call, and records each decision as its own one-at-a-time decision plus one redaction.selection_decided audit row.",
+      "evidence": [
+        {
+          "resource": "repo://apps/api/resources/redaction_batches.py",
+          "version": "repo-file-v1:sha256:42834fc9e3cfd6c8e810f551c7b0c559318bc8497a9b667be54e89f94bf9701b"
+        },
+        {
+          "resource": "repo://apps/records/redaction_batches.py",
+          "version": "repo-file-v1:sha256:6e0c56a60ff6da91cdef52ea44c8e333745d7c5ac5047569ca6612d373c8a3d3"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }

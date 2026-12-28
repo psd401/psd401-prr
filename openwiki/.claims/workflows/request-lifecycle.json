@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:20bc198317e9e4499df31d0b74fc969ad90b78f24c0663ff8440884d4d3f564a",
+  "pageVersion": "sha256:a21e27427711d5c0c3b23f764c43848342b1f63716fd2b4e76f2ba6bd9827124",
   "claims": [
     {
       "id": "claim_9c41cef5934644c69e177b5d4cfdcfb2",
-      "statement": "The public intake endpoint POST /api/public/requests/ is the sole anonymous write operation: it requires a CSRF cookie and a signed form token, rejects submissions that fill a hidden honeypot, is rate-limited per IP, per network, and globally, and returns only the request number on success.",
+      "statement": "The public intake endpoint POST /api/public/requests/ is the sole anonymous write operation: it requires a CSRF cookie and a signed form token, rejects submissions that fill a hidden honeypot, refuses a requester who exceeds the per-IP or per-network rate ceiling, and its global rate ceiling never refuses anyone but only raises a staff surge alert; on success it returns only the request number.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
           "resource": "repo://apps/records/public_views.py",
@@ -64,7 +64,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
           "resource": "repo://apps/records/intake.py",
@@ -72,7 +72,7 @@
         },
         {
           "resource": "repo://apps/records/models.py",
-          "version": "repo-file-v1:sha256:4b991f5a711a455ea76ba6773e24983d8f2e808f968383578f433c8d541e85fa"
+          "version": "repo-file-v1:sha256:51e9b6a431b2cc19588fdcd3b51227c006d1413162bf104ebe3bc32f447a61f3"
         }
       ]
     },
@@ -90,7 +90,7 @@
         },
         {
           "resource": "repo://apps/records/tasks.py",
-          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+          "version": "repo-file-v1:sha256:44663459dc4c49243f69771e980d641fa8ae00bc619b25f328bd3cb854169e87"
         }
       ]
     },
@@ -114,7 +114,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
           "resource": "repo://apps/records/triage.py",
@@ -136,7 +136,7 @@
         },
         {
           "resource": "repo://apps/records/tasks.py",
-          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+          "version": "repo-file-v1:sha256:44663459dc4c49243f69771e980d641fa8ae00bc619b25f328bd3cb854169e87"
         },
         {
           "resource": "repo://apps/records/triage.py",
@@ -154,7 +154,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
           "resource": "repo://apps/records/collection_suggestions.py",
@@ -198,7 +198,7 @@
         },
         {
           "resource": "repo://apps/records/tasks.py",
-          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+          "version": "repo-file-v1:sha256:44663459dc4c49243f69771e980d641fa8ae00bc619b25f328bd3cb854169e87"
         }
       ]
     },
@@ -208,7 +208,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/tasks.py",
-          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+          "version": "repo-file-v1:sha256:44663459dc4c49243f69771e980d641fa8ae00bc619b25f328bd3cb854169e87"
         }
       ]
     },
@@ -222,7 +222,7 @@
         },
         {
           "resource": "repo://apps/records/tasks.py",
-          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+          "version": "repo-file-v1:sha256:44663459dc4c49243f69771e980d641fa8ae00bc619b25f328bd3cb854169e87"
         },
         {
           "resource": "repo://docs/compliance-rules.md",
@@ -236,7 +236,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
           "resource": "repo://apps/records/tests/test_compliance.py",
@@ -254,7 +254,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
           "resource": "repo://apps/records/services.py",
@@ -390,11 +390,11 @@
       "evidence": [
         {
           "resource": "repo://apps/records/review.py",
-          "version": "repo-file-v1:sha256:e707d0fc86093200693aa57683c639f6a63ef6154bc5abb4a44d2b42e6d11308"
+          "version": "repo-file-v1:sha256:051dede21d3a6dcb94e8405ed1aa2468cb64064ce87ef064882338945a132a52"
         },
         {
           "resource": "repo://apps/records/tasks.py",
-          "version": "repo-file-v1:sha256:f2090f07ef38260407069bb9204a0bf81c80975124af20c7cb4f16bf8b104df8"
+          "version": "repo-file-v1:sha256:44663459dc4c49243f69771e980d641fa8ae00bc619b25f328bd3cb854169e87"
         },
         {
           "resource": "repo://docs/compliance-rules.md",
@@ -408,7 +408,7 @@
       "evidence": [
         {
           "resource": "repo://apps/records/production.py",
-          "version": "repo-file-v1:sha256:cee830b4b5362507363eaaa487afdce2835df20a9c99d5dbee4b12d0393da967"
+          "version": "repo-file-v1:sha256:712522af4470cb072efbd143aa4cdde789c38333efcdfb9536e3664952d15629"
         },
         {
           "resource": "repo://apps/records/release_package.py",
@@ -418,7 +418,7 @@
     },
     {
       "id": "claim_0c3cb756946d4fd2814f22c643f185b2",
-      "statement": "Releasing an installment is a human-only act that requires a current Records Officer, an open case (or renewal of an expired link on a fulfilled case), a verified prepared package snapshot rebuilt and compared before release, and a paid approved fee; a deposit gate for production must be clear for a first release.",
+      "statement": "Releasing an installment is a human-only act that requires a current Records Officer, an open case (or renewal of an expired link on a fulfilled case), a verified prepared package snapshot rebuilt and compared before release, and a paid approved fee; a deposit gate for production must be clear for a first release, and when an officer has asked for release approval, a named approver other than the requester must approve the exact package shown before it can be released.",
       "evidence": [
         {
           "resource": "repo://apps/records/fees.py",
@@ -426,7 +426,11 @@
         },
         {
           "resource": "repo://apps/records/production.py",
-          "version": "repo-file-v1:sha256:cee830b4b5362507363eaaa487afdce2835df20a9c99d5dbee4b12d0393da967"
+          "version": "repo-file-v1:sha256:712522af4470cb072efbd143aa4cdde789c38333efcdfb9536e3664952d15629"
+        },
+        {
+          "resource": "repo://apps/records/release_approvals.py",
+          "version": "repo-file-v1:sha256:63d71c87ae9466ad47f3ba480db277e7576d1259f11b49bff1cb7eed9662cbdf"
         }
       ]
     },
@@ -446,7 +450,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:b3f38aca8a2c4689fc1d13536aa5d756bb320d97c53d1bb03f9bef50f26eb935"
+          "version": "repo-file-v1:sha256:24a364323fae6ec3976bfdb5a0d1bc2afd3773bed019edaa823a736c6d6868ed"
         },
         {
           "resource": "repo://apps/records/vault_collections.py",
@@ -461,6 +465,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T08:16:58.523Z"
+    "at": "2026-12-28T08:16:23.949Z"
   }
 }
