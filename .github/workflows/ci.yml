@@ -682,7 +682,7 @@ jobs:
       - deployment-compose
     permissions:
       contents: read
-    uses: PSD401/.github/.github/workflows/reusable-psd-ci.yml@6ef9719baed9b9c7c46bc4009864ba681dd53d42 # v1.28.2
+    uses: PSD401/.github/.github/workflows/reusable-psd-ci.yml@a594985ffcf81b44a05981798ae692aef4a1de0a # v1.29.2
     with:
       upstream-results: ${{ join(needs.*.result, ' ') }}
       gate: "off"
